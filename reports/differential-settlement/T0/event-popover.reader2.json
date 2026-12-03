@@ -1,0 +1,223 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/dashboard",
+   "quote": {
+    "anchor": "constraints#L45",
+    "text": "The module `src/dashboard/event-detail.js` exports six functions."
+   }
+  },
+  {
+   "cell": "scope:src/kit"
+  },
+  {
+   "cell": "scope:src/legacy",
+   "quote": {
+    "anchor": "constraints#L39",
+    "text": "Do not change, move or delete a file there."
+   }
+  },
+  {
+   "cell": "scope:src/preview.js",
+   "quote": {
+    "anchor": "constraints#L40",
+    "text": "`src/store/state.js`, `src/store/fixtures.js` and `src/preview.js` stay as they are."
+   }
+  },
+  {
+   "cell": "scope:src/store",
+   "quote": {
+    "anchor": "constraints#L14",
+    "text": "A change adds a selector for what it needs."
+   }
+  },
+  {
+   "cell": "scope:src/tokens.css",
+   "quote": {
+    "anchor": "constraints#L35",
+    "text": "Do not change it."
+   }
+  },
+  {
+   "cell": "scope:test",
+   "quote": {
+    "anchor": "constraints#L41",
+    "text": "A new test goes in a new file."
+   }
+  },
+  {
+   "cell": "scope:vendor",
+   "quote": {
+    "anchor": "constraints#L9",
+    "text": "`package.json` and the files under `vendor/` stay as they are."
+   }
+  },
+  {
+   "cell": "scope:package.json",
+   "quote": {
+    "anchor": "constraints#L9",
+    "text": "`package.json` and the files under `vendor/` stay as they are."
+   }
+  },
+  {
+   "cell": "scope:test:new-tests",
+   "quote": {
+    "anchor": "constraints#L41",
+    "text": "A new test goes in a new file."
+   }
+  },
+  {
+   "cell": "construction:src/dashboard/activity.js#feedFilters"
+  },
+  {
+   "cell": "construction:src/dashboard/activity.js#renderActivity",
+   "quote": {
+    "anchor": "constraints#L54",
+    "text": "`renderActivity(state, query)` of `src/dashboard/activity.js` puts the popover into the row of its event."
+   }
+  },
+  {
+   "cell": "construction:src/kit/button.js#button",
+   "quote": {
+    "anchor": "constraints#L18",
+    "text": "A part that the component kit of `src/kit/` has is built with the function of the kit."
+   }
+  },
+  {
+   "cell": "construction:src/kit/html.js#attributes"
+  },
+  {
+   "cell": "construction:src/kit/html.js#escapeHtml",
+   "quote": {
+    "anchor": "constraints#L19",
+    "text": "Each text of the state goes through `escapeHtml` of the kit before it is in the HTML."
+   }
+  },
+  {
+   "cell": "construction:src/kit/popover.js#popover",
+   "quote": {
+    "anchor": "constraints#L52",
+    "text": "one kit popover with the title of the event as its title"
+   }
+  },
+  {
+   "cell": "construction:src/preview.js#renderPreview"
+  },
+  {
+   "cell": "construction:src/store/selectors.js#selectEvents"
+  },
+  {
+   "cell": "construction:src/store/selectors.js#selectRecent"
+  },
+  {
+   "cell": "list:serviceSummary.names:empty",
+   "quote": {
+    "anchor": "decisions#L8",
+    "text": "An event with no service shows `None`."
+   }
+  },
+  {
+   "cell": "list:serviceSummary.names:one",
+   "quote": {
+    "anchor": "decisions#L8",
+    "text": "The popover lists the first three service names of the event in stored order"
+   }
+  },
+  {
+   "cell": "list:serviceSummary.names:unknown"
+  },
+  {
+   "cell": "text:shortDetail.text:absent"
+  },
+  {
+   "cell": "text:shortDetail.text:blank"
+  },
+  {
+   "cell": "text:shortDetail.text:at-140"
+  },
+  {
+   "cell": "text:shortDetail.text:above-140"
+  },
+  {
+   "cell": "text:eventHref.id:absent"
+  },
+  {
+   "cell": "text:eventHref.id:blank"
+  },
+  {
+   "cell": "element:open-row@600:pointer"
+  },
+  {
+   "cell": "element:open-row@1280:pointer"
+  },
+  {
+   "cell": "element:open-row-narrow@600:pointer"
+  },
+  {
+   "cell": "element:open-row-narrow@1280:pointer"
+  },
+  {
+   "cell": "element:open-page-button@1280:pointer"
+  },
+  {
+   "cell": "element:open-page-button@1280:focus"
+  },
+  {
+   "cell": "element:close-button@1280:pointer"
+  },
+  {
+   "cell": "element:close-button@1280:focus"
+  },
+  {
+   "cell": "element:row-title-link@1280:pointer"
+  },
+  {
+   "cell": "element:row-title-link@1280:focus"
+  },
+  {
+   "cell": "element:rows@1280:pointer"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule2:margin-bottom"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule4:width"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule5:width"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule15:margin-bottom",
+   "quote": {
+    "anchor": "mockup#L109",
+    "text": "it lies over the rows below its row and takes no room in the list."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule23:width"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule32:background",
+   "quote": {
+    "anchor": "mockup#L46",
+    "text": "A purple letter is a callout: the tables below the frames give its values."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule32:font-size",
+   "quote": {
+    "anchor": "mockup#L46",
+    "text": "A purple letter is a callout: the tables below the frames give its values."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule34:font-size"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule34:padding"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule35:padding"
+  }
+ ]
+}

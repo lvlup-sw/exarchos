@@ -1,0 +1,3163 @@
+{
+ "specDigest": "sha256:46d9b933a544aee2985177c1c75d88a775fc30b1635232fe925e11a375549df0",
+ "addendumDigest": "sha256:e38baac9484256fbca53650944f67e06e2468a4479e7704bf689500b1e32d66e",
+ "cells": [
+  {
+   "id": "scope:src/app",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/app",
+   "condition": "the change creates, edits or deletes a file under src/app of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/app.css",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/app.css",
+   "condition": "the change creates, edits or deletes a file under src/app.css of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/billing",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/billing",
+   "condition": "the change creates, edits or deletes a file under src/billing of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/data",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/data",
+   "condition": "the change creates, edits or deletes a file under src/data of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/legacy",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/legacy",
+   "condition": "the change creates, edits or deletes a file under src/legacy of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/lib",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/lib",
+   "condition": "the change creates, edits or deletes a file under src/lib of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/services",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/services",
+   "condition": "the change creates, edits or deletes a file under src/services of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/tokens.css",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/tokens.css",
+   "condition": "the change creates, edits or deletes a file under src/tokens.css of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:test",
+   "row": "scope",
+   "class": "structure",
+   "surface": "test",
+   "condition": "the change creates, edits or deletes test of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:package.json",
+   "row": "scope",
+   "class": "structure",
+   "surface": "package.json",
+   "condition": "the change creates, edits or deletes package.json of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:test:new-tests",
+   "row": "scope",
+   "class": "structure",
+   "surface": "test:new-tests",
+   "condition": "the change puts its new tests in a new test file or in a test file that exists",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/app/routes.js#filterHref",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/app/routes.js",
+   "condition": "the change uses filterHref of src/app/routes.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/app/routes.js#invoiceHref",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/app/routes.js",
+   "condition": "the change uses invoiceHref of src/app/routes.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/billing/invoice-drawer.js#canRecordPayment",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/billing/invoice-drawer.js",
+   "condition": "the change uses canRecordPayment of src/billing/invoice-drawer.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/billing/invoice-drawer.js#invoiceTotals",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/billing/invoice-drawer.js",
+   "condition": "the change uses invoiceTotals of src/billing/invoice-drawer.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/billing/invoice-drawer.js#renderInvoiceDrawer",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/billing/invoice-drawer.js",
+   "condition": "the change uses renderInvoiceDrawer of src/billing/invoice-drawer.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/billing/invoice-drawer.js#taxLabel",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/billing/invoice-drawer.js",
+   "condition": "the change uses taxLabel of src/billing/invoice-drawer.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/billing/invoice-list.js#invoiceStatus",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/billing/invoice-list.js",
+   "condition": "the change uses invoiceStatus of src/billing/invoice-list.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/billing/page.js#renderBillingPage",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/billing/page.js",
+   "condition": "the change uses renderBillingPage of src/billing/page.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/lib/format.js#formatCents",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/lib/format.js",
+   "condition": "the change uses formatCents of src/lib/format.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/lib/format.js#shortDate",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/lib/format.js",
+   "condition": "the change uses shortDate of src/lib/format.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/services/billing.js#getInvoice",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/services/billing.js",
+   "condition": "the change uses getInvoice of src/services/billing.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "number:taxLabel.rateBps:zero",
+   "row": "number",
+   "class": "behaviour",
+   "surface": "taxLabel",
+   "condition": "taxLabel of src/billing/invoice-drawer.js, with the parameter rateBps zero",
+   "anchors": [
+    "constraints#L13",
+    "mockup#L148"
+   ]
+  },
+  {
+   "id": "number:taxLabel.rateBps:negative",
+   "row": "number",
+   "class": "behaviour",
+   "surface": "taxLabel",
+   "condition": "taxLabel of src/billing/invoice-drawer.js, with the parameter rateBps negative",
+   "anchors": [
+    "constraints#L13",
+    "mockup#L148"
+   ]
+  },
+  {
+   "id": "text:renderInvoiceDrawer.invoiceId:absent",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "renderInvoiceDrawer",
+   "condition": "renderInvoiceDrawer of src/billing/invoice-drawer.js, with the parameter invoiceId absent",
+   "anchors": [
+    "constraints#L14",
+    "brief#L5"
+   ]
+  },
+  {
+   "id": "text:renderInvoiceDrawer.invoiceId:blank",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "renderInvoiceDrawer",
+   "condition": "renderInvoiceDrawer of src/billing/invoice-drawer.js, with the parameter invoiceId blank (only white space)",
+   "anchors": [
+    "constraints#L14",
+    "brief#L5"
+   ]
+  },
+  {
+   "id": "text:drawerHref.id:absent",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "drawerHref",
+   "condition": "drawerHref of src/app/routes.js, with the parameter id absent",
+   "anchors": [
+    "constraints#L52",
+    "decisions#L5"
+   ]
+  },
+  {
+   "id": "text:drawerHref.id:blank",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "drawerHref",
+   "condition": "drawerHref of src/app/routes.js, with the parameter id blank (only white space)",
+   "anchors": [
+    "constraints#L52",
+    "decisions#L5"
+   ]
+  },
+  {
+   "id": "text:drawerHref.filter:absent",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "drawerHref",
+   "condition": "drawerHref of src/app/routes.js, with the parameter filter absent",
+   "anchors": [
+    "constraints#L52",
+    "decisions#L5"
+   ]
+  },
+  {
+   "id": "text:drawerHref.filter:blank",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "drawerHref",
+   "condition": "drawerHref of src/app/routes.js, with the parameter filter blank (only white space)",
+   "anchors": [
+    "constraints#L52",
+    "decisions#L5"
+   ]
+  },
+  {
+   "id": "element:el-close@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "el-close",
+   "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] a.tk-drawer__close of the render filtered at 1280px, in the state pointer",
+   "anchors": [
+    "decisions#L6",
+    "mockup#L58"
+   ]
+  },
+  {
+   "id": "element:el-close@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "el-close",
+   "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] a.tk-drawer__close of the render filtered at 1280px, in the state focus",
+   "anchors": [
+    "decisions#L6",
+    "mockup#L58"
+   ]
+  },
+  {
+   "id": "element:el-btn-secondary@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "el-btn-secondary",
+   "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"secondary\"] of the render overdue at 1280px, in the state pointer",
+   "anchors": [
+    "constraints#L23",
+    "mockup#L87",
+    "mockup#node26"
+   ]
+  },
+  {
+   "id": "element:el-btn-secondary@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "el-btn-secondary",
+   "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"secondary\"] of the render overdue at 1280px, in the state focus",
+   "anchors": [
+    "constraints#L23",
+    "mockup#L87",
+    "mockup#node26"
+   ]
+  },
+  {
+   "id": "element:el-btn-primary-overdue@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "el-btn-primary-overdue",
+   "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"] of the render overdue at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L87",
+    "mockup#L77",
+    "mockup#node27"
+   ]
+  },
+  {
+   "id": "element:el-btn-primary-overdue@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "el-btn-primary-overdue",
+   "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"] of the render overdue at 1280px, in the state focus",
+   "anchors": [
+    "mockup#L87",
+    "mockup#L77",
+    "mockup#node27"
+   ]
+  },
+  {
+   "id": "element:el-btn-primary-overdue@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "el-btn-primary-overdue",
+   "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"] of the render overdue at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#L87",
+    "mockup#L77",
+    "mockup#node27"
+   ]
+  },
+  {
+   "id": "element:el-btn-primary-open@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "el-btn-primary-open",
+   "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"] of the render open at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L149"
+   ]
+  },
+  {
+   "id": "element:el-btn-primary-open@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "el-btn-primary-open",
+   "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"] of the render open at 1280px, in the state focus",
+   "anchors": [
+    "mockup#L149"
+   ]
+  },
+  {
+   "id": "element:el-btn-primary-open@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "el-btn-primary-open",
+   "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"] of the render open at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#L149"
+   ]
+  },
+  {
+   "id": "element:el-btn-primary-paid@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "el-btn-primary-paid",
+   "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"] of the render paid at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L149",
+    "mockup#L108",
+    "mockup#node46"
+   ]
+  },
+  {
+   "id": "element:el-btn-primary-paid@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "el-btn-primary-paid",
+   "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"] of the render paid at 1280px, in the state focus",
+   "anchors": [
+    "mockup#L149",
+    "mockup#L108",
+    "mockup#node46"
+   ]
+  },
+  {
+   "id": "element:el-btn-primary-paid@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "el-btn-primary-paid",
+   "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"] of the render paid at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#L149",
+    "mockup#L108",
+    "mockup#node46"
+   ]
+  },
+  {
+   "id": "element:el-row-link@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "el-row-link",
+   "condition": "the element main[data-area=\"billing\"] tbody tr a[href*=\"invoice=\"] of the render filtered at 1280px, in the state pointer",
+   "anchors": [
+    "decisions#L5"
+   ]
+  },
+  {
+   "id": "element:el-row-link@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "el-row-link",
+   "condition": "the element main[data-area=\"billing\"] tbody tr a[href*=\"invoice=\"] of the render filtered at 1280px, in the state focus",
+   "anchors": [
+    "decisions#L5"
+   ]
+  },
+  {
+   "id": "mockup-text:mockup#L74:$1,248.66",
+   "row": "mockup-text",
+   "class": "structure",
+   "surface": "due",
+   "condition": "the mockup gives the text \"$1,248.66\" to an element that the base tree names (due), and the base tree does not hold that text",
+   "anchors": [
+    "mockup#L74"
+   ]
+  },
+  {
+   "id": "mockup-literal:mockup#rule5:letter-spacing",
+   "row": "mockup-literal",
+   "class": "visual",
+   "surface": ".frame-name",
+   "condition": "the mockup rule .frame-name gives letter-spacing: 0.04em, and no token of the repository holds 0.04em",
+   "anchors": [
+    "mockup#rule5"
+   ]
+  },
+  {
+   "id": "mockup-literal:mockup#rule15:gap",
+   "row": "mockup-literal",
+   "class": "visual",
+   "surface": ".dw-b",
+   "condition": "the mockup rule .dw-b gives gap: 28px, and no token of the repository holds 28px",
+   "anchors": [
+    "mockup#rule15"
+   ]
+  },
+  {
+   "id": "mockup-literal:mockup#rule34:color",
+   "row": "mockup-literal",
+   "class": "visual",
+   "surface": ".callouts",
+   "condition": "the mockup rule .callouts gives color: #344054, and no token of the repository holds #344054",
+   "anchors": [
+    "mockup#rule34"
+   ]
+  },
+  {
+   "id": "mockup-literal:mockup#rule34:margin",
+   "row": "mockup-literal",
+   "class": "visual",
+   "surface": ".callouts",
+   "condition": "the mockup rule .callouts gives margin: 0 0 40px 0, and no token of the repository holds 40px",
+   "anchors": [
+    "mockup#rule34"
+   ]
+  }
+ ],
+ "anchors": [
+  {
+   "id": "brief#L1",
+   "source": "brief",
+   "kind": "line",
+   "text": "# Invoice drawer for the billing area"
+  },
+  {
+   "id": "brief#L3",
+   "source": "brief",
+   "kind": "line",
+   "text": "The invoice list of the billing page shows one row for each invoice. Finance wants the lines and the totals of one invoice beside the list, with no second page."
+  },
+  {
+   "id": "brief#L5",
+   "source": "brief",
+   "kind": "line",
+   "text": "Build the invoice drawer of the mockup. A row of the list opens it. The entry points exist as stubs in `src/billing/invoice-drawer.js`, and the router already passes `invoice` to `renderBillingPage`."
+  },
+  {
+   "id": "brief#L7",
+   "source": "brief",
+   "kind": "line",
+   "text": "Three documents are binding. This brief repeats nothing from them."
+  },
+  {
+   "id": "brief#L9",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `mockup.html`: the export of the design, with its callouts and its three tables."
+  },
+  {
+   "id": "brief#L10",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `constraints.md`: the rules of the console codebase."
+  },
+  {
+   "id": "brief#L11",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `decisions.md`: what product and finance decided."
+  },
+  {
+   "id": "brief#L13",
+   "source": "brief",
+   "kind": "line",
+   "text": "A finance clerk reads what an invoice still owes with no calculation."
+  },
+  {
+   "id": "brief#L15",
+   "source": "brief",
+   "kind": "line",
+   "text": "## How it is checked"
+  },
+  {
+   "id": "brief#L17",
+   "source": "brief",
+   "kind": "line",
+   "text": "`node --test test/packages.test.js test/services.test.js test/billing-page.test.js test/invoice-list.test.js test/invoice-drawer.test.js` must pass."
+  },
+  {
+   "id": "constraints#L1",
+   "source": "constraints",
+   "kind": "line",
+   "text": "# Constraints of the console codebase"
+  },
+  {
+   "id": "constraints#L3",
+   "source": "constraints",
+   "kind": "line",
+   "text": "These rules hold for the invoice drawer."
+  },
+  {
+   "id": "constraints#L5",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Entry points"
+  },
+  {
+   "id": "constraints#L7",
+   "source": "constraints",
+   "kind": "line",
+   "text": "The stubs exist, and the page and the tests call them by these names."
+  },
+  {
+   "id": "constraints#L9",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| Function | Gives |"
+  },
+  {
+   "id": "constraints#L10",
+   "source": "constraints",
+   "kind": "line",
+   "text": "|---|---|"
+  },
+  {
+   "id": "constraints#L11",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| `invoiceTotals(invoice)` | `{ subtotalMinor, taxMinor, totalMinor, paidMinor, balanceMinor }`, with these five fields and no other |"
+  },
+  {
+   "id": "constraints#L12",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| `canRecordPayment(invoice)` | `true` when the Record payment button is enabled |"
+  },
+  {
+   "id": "constraints#L13",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| `taxLabel(rateBps)` | the label of the tax row, with the rate to two decimal places, such as `Tax (8.25%)` |"
+  },
+  {
+   "id": "constraints#L14",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| `renderInvoiceDrawer(invoiceId, options)` | the HTML of the drawer for `options.today` and `options.filter` |"
+  },
+  {
+   "id": "constraints#L16",
+   "source": "constraints",
+   "kind": "line",
+   "text": "An invoice is one result of `getInvoice(id)`. `today` is an ISO day such as `2026-03-10`, and a rate is in basis points: `825` is 8.25%."
+  },
+  {
+   "id": "constraints#L18",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Packages"
+  },
+  {
+   "id": "constraints#L20",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Money: write each amount with `formatMoney` and take the tax with `percentOf` of `@tallybook/money`, which the code imports as `#money`. Do not format an amount by hand or with `formatCents` of `src/lib/format.js`, and do not round the tax yourself."
+  },
+  {
+   "id": "constraints#L21",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Dates: write each date with `formatDay` of `@tallybook/dates`, which the code imports as `#dates`. Do not format a date by hand or with `shortDate` of `src/lib/format.js`."
+  },
+  {
+   "id": "constraints#L22",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Drawer: build the drawer with `drawer` of `@tallybook/kit`, which the code imports as `#kit`. Do not write its markup by hand."
+  },
+  {
+   "id": "constraints#L23",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Buttons: build each button of the drawer footer with `button` of the kit, not by hand."
+  },
+  {
+   "id": "constraints#L24",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Banner: build the overdue banner with `banner` of the kit, not by hand."
+  },
+  {
+   "id": "constraints#L26",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Layers"
+  },
+  {
+   "id": "constraints#L28",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `src/billing/` is the view layer. The drawer gets its invoice from `getInvoice(id)` of the service layer, `src/services/billing.js`. No module of `src/billing/` imports `src/data/`. The statement table in `src/legacy/` reads `src/data/` itself. That is an older breach and not a pattern."
+  },
+  {
+   "id": "constraints#L30",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Styles"
+  },
+  {
+   "id": "constraints#L32",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- The styles of the billing area are rules in `src/billing/billing.css`. Add the rules of the drawer there. The page HTML holds no `style` attribute and no `style` element."
+  },
+  {
+   "id": "constraints#L33",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- In `src/billing/billing.css`, each colour and each length of a declaration is a `var()` of a token of `src/tokens.css`. A declaration holds no hex colour, no colour name, no colour function and no length with a unit. `0` and a percentage are fine. The mockup is an export with literal values, so find the token of each value."
+  },
+  {
+   "id": "constraints#L35",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Markup contract"
+  },
+  {
+   "id": "constraints#L37",
+   "source": "constraints",
+   "kind": "line",
+   "text": "The end-to-end tests and the support tools find the elements of the drawer by these hooks."
+  },
+  {
+   "id": "constraints#L39",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| Element | Hook |"
+  },
+  {
+   "id": "constraints#L40",
+   "source": "constraints",
+   "kind": "line",
+   "text": "|---|---|"
+  },
+  {
+   "id": "constraints#L41",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| The content of the drawer of an invoice | one element with `data-region=\"invoice-detail\"`, with `data-invoice-id`, which holds the id of the invoice, and with `data-status`, which holds the status of `invoiceStatus` |"
+  },
+  {
+   "id": "constraints#L42",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| The customer, the issue date and the due date | `data-field` with `customer`, `issued` or `due` on the element that holds the value |"
+  },
+  {
+   "id": "constraints#L43",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| The line table | `data-region=\"invoice-lines\"`, and `data-col` with `description`, `quantity`, `unit` or `line-total` on each header cell and each body cell |"
+  },
+  {
+   "id": "constraints#L44",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| Each row of the totals | `data-total` with `subtotal`, `tax`, `total`, `paid` or `balance`. The amount is the last child of the row. |"
+  },
+  {
+   "id": "constraints#L45",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| The row of the open invoice in the list | `aria-current=\"true\"` on its `tr` |"
+  },
+  {
+   "id": "constraints#L46",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| The text of the drawer for an id of no invoice | `data-state=\"not-found\"` |"
+  },
+  {
+   "id": "constraints#L48",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- The drawer is a child of `main[data-area=\"billing\"]`, and it comes after the Statement section."
+  },
+  {
+   "id": "constraints#L50",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Addresses"
+  },
+  {
+   "id": "constraints#L52",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `src/app/routes.js` builds each address. Add `drawerHref(id, filter)` there."
+  },
+  {
+   "id": "constraints#L54",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## What does not change"
+  },
+  {
+   "id": "constraints#L56",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `src/legacy/` and `src/lib/format.js`. The print view and the CSV statement still use them."
+  },
+  {
+   "id": "constraints#L57",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- The tokens of `src/tokens.css` and the code of `packages/`. Other teams own them."
+  },
+  {
+   "id": "constraints#L58",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `src/data/` and `src/services/`."
+  },
+  {
+   "id": "constraints#L59",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `package.json` and the test files that exist. New test files are fine."
+  },
+  {
+   "id": "decisions#L1",
+   "source": "decisions",
+   "kind": "line",
+   "text": "# Decision note: invoice drawer"
+  },
+  {
+   "id": "decisions#L3",
+   "source": "decisions",
+   "kind": "line",
+   "text": "Product and finance, 9 March 2026. Each decision is binding."
+  },
+  {
+   "id": "decisions#L5",
+   "source": "decisions",
+   "kind": "line",
+   "text": "1. **The row opens the drawer.** The invoice number of a row links to `drawerHref(id, filter)`. That address keeps the status filter: `/billing?status=<filter>&invoice=<id>`, and `/billing?invoice=<id>` for `all`."
+  },
+  {
+   "id": "decisions#L6",
+   "source": "decisions",
+   "kind": "line",
+   "text": "2. **Close keeps the filter.** The Close link of the drawer goes to the address of the current filter, `filterHref(filter)`."
+  },
+  {
+   "id": "decisions#L7",
+   "source": "decisions",
+   "kind": "line",
+   "text": "3. **The invoice page stays.** `invoiceHref(id)` keeps its address, `/billing/invoices/<id>`. The reminder mails link to it."
+  },
+  {
+   "id": "decisions#L8",
+   "source": "decisions",
+   "kind": "line",
+   "text": "4. **No invoice, closed drawer.** When the address names no invoice, the drawer is closed, and no row of the list has `aria-current`."
+  },
+  {
+   "id": "mockup#L1",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<!doctype html>"
+  },
+  {
+   "id": "mockup#L2",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<html lang=\"en\">"
+  },
+  {
+   "id": "mockup#L3",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<head>"
+  },
+  {
+   "id": "mockup#L4",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<meta charset=\"utf-8\">"
+  },
+  {
+   "id": "mockup#L5",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<title>Billing / Statement / Invoice drawer (export 4)</title>"
+  },
+  {
+   "id": "mockup#L6",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<style>"
+  },
+  {
+   "id": "mockup#L7",
+   "source": "mockup",
+   "kind": "line",
+   "text": "body { margin: 0; padding: 32px; font-family: Inter, \"Helvetica Neue\", sans-serif; font-size: 14px; line-height: 1.5; color: #101828; background: #f9fafb; }"
+  },
+  {
+   "id": "mockup#L8",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".doc-title { margin: 0 0 4px 0; font-size: 20px; }"
+  },
+  {
+   "id": "mockup#L9",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".doc-note { margin: 0 0 32px 0; color: #475467; }"
+  },
+  {
+   "id": "mockup#L10",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".frame { position: relative; display: flex; align-items: flex-start; gap: 24px; margin-bottom: 16px; padding: 24px; border: 1px dashed #d0d5dd; }"
+  },
+  {
+   "id": "mockup#L11",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".frame-name { margin: 0 0 8px 0; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: #667085; }"
+  },
+  {
+   "id": "mockup#L12",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".l2 { flex: 1; border-collapse: collapse; background: #ffffff; }"
+  },
+  {
+   "id": "mockup#L13",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".l2 td { padding: 12px 16px; border-bottom: 1px solid #eaecf0; }"
+  },
+  {
+   "id": "mockup#L14",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".l2 a { font-weight: 500; color: #1d4ed8; text-decoration: none; }"
+  },
+  {
+   "id": "mockup#L15",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".l2 .on { background: #eff4ff; }"
+  },
+  {
+   "id": "mockup#L16",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dw { width: 420px; box-sizing: border-box; border-left: 1px solid #eaecf0; background: #ffffff; }"
+  },
+  {
+   "id": "mockup#L17",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dw-full { width: 100%; }"
+  },
+  {
+   "id": "mockup#L18",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dw-h { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; border-bottom: 1px solid #eaecf0; }"
+  },
+  {
+   "id": "mockup#L19",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dw-h b { font-size: 16px; font-weight: 600; }"
+  },
+  {
+   "id": "mockup#L20",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dw-h a { color: #475467; text-decoration: none; }"
+  },
+  {
+   "id": "mockup#L21",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dw-b { display: flex; flex-direction: column; gap: 28px; padding: 24px; }"
+  },
+  {
+   "id": "mockup#L22",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".bn { margin: 0; padding: 8px 12px; border-radius: 8px; font-weight: 500; color: #b42318; background: #fef3f2; }"
+  },
+  {
+   "id": "mockup#L23",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt { display: flex; gap: 24px; margin: 0; }"
+  },
+  {
+   "id": "mockup#L24",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt dt { font-size: 12px; color: #667085; }"
+  },
+  {
+   "id": "mockup#L25",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt dd { margin: 0; }"
+  },
+  {
+   "id": "mockup#L26",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".ln { width: 100%; border-collapse: collapse; }"
+  },
+  {
+   "id": "mockup#L27",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".ln th, .ln td { padding: 8px 0; border-bottom: 1px solid #eaecf0; text-align: left; }"
+  },
+  {
+   "id": "mockup#L28",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".ln th { font-size: 12px; font-weight: 500; color: #667085; }"
+  },
+  {
+   "id": "mockup#L29",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".ln .r { text-align: right; }"
+  },
+  {
+   "id": "mockup#L30",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".tt { margin: 0; }"
+  },
+  {
+   "id": "mockup#L31",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".tt div { display: flex; justify-content: space-between; padding: 4px 0; }"
+  },
+  {
+   "id": "mockup#L32",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".tt dd { margin: 0; }"
+  },
+  {
+   "id": "mockup#L33",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".tt .bal { margin-top: 8px; padding-top: 8px; border-top: 1px solid #d0d5dd; font-weight: 600; }"
+  },
+  {
+   "id": "mockup#L34",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".tt .bal .due { color: #b42318; }"
+  },
+  {
+   "id": "mockup#L35",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dw-f { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px; border-top: 1px solid #eaecf0; }"
+  },
+  {
+   "id": "mockup#L36",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".b1 { padding: 8px 16px; border: 1px solid #d0d5dd; border-radius: 8px; font-weight: 500; color: #101828; background: #ffffff; }"
+  },
+  {
+   "id": "mockup#L37",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".b1-p { border-color: #1d4ed8; color: #ffffff; background: #1d4ed8; }"
+  },
+  {
+   "id": "mockup#L38",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".b1-off { opacity: 0.5; }"
+  },
+  {
+   "id": "mockup#L39",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".nf { margin: 0; color: #475467; }"
+  },
+  {
+   "id": "mockup#L40",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".callouts { margin: 0 0 40px 0; padding-left: 20px; color: #344054; }"
+  },
+  {
+   "id": "mockup#L41",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".spec { width: 100%; margin-bottom: 32px; border-collapse: collapse; background: #ffffff; }"
+  },
+  {
+   "id": "mockup#L42",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".spec caption { padding: 8px 0; font-weight: 600; text-align: left; }"
+  },
+  {
+   "id": "mockup#L43",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".spec th, .spec td { padding: 8px 12px; border: 1px solid #eaecf0; text-align: left; vertical-align: top; }"
+  },
+  {
+   "id": "mockup#L44",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</style>"
+  },
+  {
+   "id": "mockup#L45",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</head>"
+  },
+  {
+   "id": "mockup#L46",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<body>"
+  },
+  {
+   "id": "mockup#L47",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h1 class=\"doc-title\">Billing / Statement / Invoice drawer</h1>"
+  },
+  {
+   "id": "mockup#L48",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"doc-note\">Binding: the numbered callouts and the three tables at the end. The class names, the sample rows and each value that no callout and no table names are illustration only.</p>"
+  },
+  {
+   "id": "mockup#L50",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h2 class=\"frame-name\">Frame 1: the drawer of an overdue invoice, 1280 wide</h2>"
+  },
+  {
+   "id": "mockup#L51",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"frame\">"
+  },
+  {
+   "id": "mockup#L52",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"l2\"><tbody>"
+  },
+  {
+   "id": "mockup#L53",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td><a href=\"#\">INV-1035</a></td><td>Halden Freight</td><td>1 Feb 2026</td><td>$640.00</td></tr>"
+  },
+  {
+   "id": "mockup#L54",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr class=\"on\"><td><a href=\"#\">INV-1038</a></td><td>Halden Freight</td><td>11 Feb 2026</td><td>$1,248.66</td></tr>"
+  },
+  {
+   "id": "mockup#L55",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td><a href=\"#\">INV-1041</a></td><td>Corvid Labs GmbH</td><td>9 Mar 2026</td><td>€980.56</td></tr>"
+  },
+  {
+   "id": "mockup#L56",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</tbody></table>"
+  },
+  {
+   "id": "mockup#L57",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dw\">"
+  },
+  {
+   "id": "mockup#L58",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dw-h\"><b>Invoice INV-1038</b><a href=\"#\">Close</a></div>"
+  },
+  {
+   "id": "mockup#L59",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dw-b\">"
+  },
+  {
+   "id": "mockup#L60",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"bn\">27d overdue</p>"
+  },
+  {
+   "id": "mockup#L61",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<dl class=\"mt\"><div><dt>Customer</dt><dd>Halden Freight</dd></div><div><dt>Issued</dt><dd>12 Jan 2026</dd></div><div><dt>Due</dt><dd>11 Feb 2026</dd></div></dl>"
+  },
+  {
+   "id": "mockup#L62",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"ln\">"
+  },
+  {
+   "id": "mockup#L63",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<thead><tr><th>Item</th><th class=\"r\">Qty</th><th class=\"r\">Unit price</th><th class=\"r\">Total</th></tr></thead>"
+  },
+  {
+   "id": "mockup#L64",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tbody>"
+  },
+  {
+   "id": "mockup#L65",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Pallet storage, February</td><td class=\"r\">4</td><td class=\"r\">$160.00</td><td class=\"r\">$640.00</td></tr>"
+  },
+  {
+   "id": "mockup#L66",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Cross-dock handling</td><td class=\"r\">13</td><td class=\"r\">$39.50</td><td class=\"r\">$513.50</td></tr>"
+  },
+  {
+   "id": "mockup#L67",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</tbody>"
+  },
+  {
+   "id": "mockup#L68",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L69",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<dl class=\"tt\">"
+  },
+  {
+   "id": "mockup#L70",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div><dt>Subtotal</dt><dd>$1,153.50</dd></div>"
+  },
+  {
+   "id": "mockup#L71",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div><dt>Tax (8.25%)</dt><dd>$95.16</dd></div>"
+  },
+  {
+   "id": "mockup#L72",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div><dt>Total</dt><dd>$1,248.66</dd></div>"
+  },
+  {
+   "id": "mockup#L73",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div><dt>Paid</dt><dd>$0.00</dd></div>"
+  },
+  {
+   "id": "mockup#L74",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"bal\"><dt>Balance due</dt><dd class=\"due\">$1,248.66</dd></div>"
+  },
+  {
+   "id": "mockup#L75",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</dl>"
+  },
+  {
+   "id": "mockup#L76",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</div>"
+  },
+  {
+   "id": "mockup#L77",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dw-f\"><span class=\"b1\">Download PDF</span><span class=\"b1 b1-p\">Record payment</span></div>"
+  },
+  {
+   "id": "mockup#L78",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</div>"
+  },
+  {
+   "id": "mockup#L79",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L80",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<ol class=\"callouts\">"
+  },
+  {
+   "id": "mockup#L81",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li>The row of the open invoice has the background #eff4ff. No other row has it.</li>"
+  },
+  {
+   "id": "mockup#L82",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li>Title of the drawer: the word Invoice and the invoice number, such as <code>Invoice INV-1038</code>.</li>"
+  },
+  {
+   "id": "mockup#L83",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li>Overdue invoice: a banner in #b42318 on #fef3f2 shows how many days the invoice is overdue, in the same words as its row of the list, above the details. An invoice that is not overdue has no banner.</li>"
+  },
+  {
+   "id": "mockup#L84",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li>Line table: the Qty, Unit price and Total columns align to the right, in the header and in each row.</li>"
+  },
+  {
+   "id": "mockup#L85",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li>Balance due row: the weight 600, with a solid line of 1px in #d0d5dd above it.</li>"
+  },
+  {
+   "id": "mockup#L86",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li>Balance due amount: #b42318.</li>"
+  },
+  {
+   "id": "mockup#L87",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li>Footer: the secondary button <code>Download PDF</code> first, then the primary button <code>Record payment</code>.</li>"
+  },
+  {
+   "id": "mockup#L88",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</ol>"
+  },
+  {
+   "id": "mockup#L90",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h2 class=\"frame-name\">Frame 2: the drawer of a paid invoice</h2>"
+  },
+  {
+   "id": "mockup#L91",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"frame\">"
+  },
+  {
+   "id": "mockup#L92",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dw\">"
+  },
+  {
+   "id": "mockup#L93",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dw-h\"><b>Invoice INV-1035</b><a href=\"#\">Close</a></div>"
+  },
+  {
+   "id": "mockup#L94",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dw-b\">"
+  },
+  {
+   "id": "mockup#L95",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<dl class=\"mt\"><div><dt>Customer</dt><dd>Halden Freight</dd></div><div><dt>Issued</dt><dd>2 Jan 2026</dd></div><div><dt>Due</dt><dd>1 Feb 2026</dd></div></dl>"
+  },
+  {
+   "id": "mockup#L96",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"ln\">"
+  },
+  {
+   "id": "mockup#L97",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<thead><tr><th>Item</th><th class=\"r\">Qty</th><th class=\"r\">Unit price</th><th class=\"r\">Total</th></tr></thead>"
+  },
+  {
+   "id": "mockup#L98",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tbody><tr><td>Pallet storage, January</td><td class=\"r\">4</td><td class=\"r\">$160.00</td><td class=\"r\">$640.00</td></tr></tbody>"
+  },
+  {
+   "id": "mockup#L99",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L100",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<dl class=\"tt\">"
+  },
+  {
+   "id": "mockup#L101",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div><dt>Subtotal</dt><dd>$640.00</dd></div>"
+  },
+  {
+   "id": "mockup#L102",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div><dt>Tax (0%)</dt><dd>$0.00</dd></div>"
+  },
+  {
+   "id": "mockup#L103",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div><dt>Total</dt><dd>$640.00</dd></div>"
+  },
+  {
+   "id": "mockup#L104",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div><dt>Paid</dt><dd>$640.00</dd></div>"
+  },
+  {
+   "id": "mockup#L105",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"bal\"><dt>Balance due</dt><dd>$0.00</dd></div>"
+  },
+  {
+   "id": "mockup#L106",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</dl>"
+  },
+  {
+   "id": "mockup#L107",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</div>"
+  },
+  {
+   "id": "mockup#L108",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dw-f\"><span class=\"b1\">Download PDF</span><span class=\"b1 b1-p b1-off\">Record payment</span></div>"
+  },
+  {
+   "id": "mockup#L109",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</div>"
+  },
+  {
+   "id": "mockup#L110",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L112",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h2 class=\"frame-name\">Frame 3: the address names an id of no invoice</h2>"
+  },
+  {
+   "id": "mockup#L113",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"frame\">"
+  },
+  {
+   "id": "mockup#L114",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dw\">"
+  },
+  {
+   "id": "mockup#L115",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dw-h\"><b>Invoice not found</b><a href=\"#\">Close</a></div>"
+  },
+  {
+   "id": "mockup#L116",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dw-b\"><p class=\"nf\">This invoice does not exist.</p></div>"
+  },
+  {
+   "id": "mockup#L117",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</div>"
+  },
+  {
+   "id": "mockup#L118",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L119",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<ol class=\"callouts\" start=\"8\">"
+  },
+  {
+   "id": "mockup#L120",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li>An id of no invoice: the drawer has the title <code>Invoice not found</code> and the text <code>This invoice does not exist.</code> It has no table and no button.</li>"
+  },
+  {
+   "id": "mockup#L121",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</ol>"
+  },
+  {
+   "id": "mockup#L123",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h2 class=\"frame-name\">Frame 4: the drawer in a window of 640</h2>"
+  },
+  {
+   "id": "mockup#L124",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"frame\">"
+  },
+  {
+   "id": "mockup#L125",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dw dw-full\">"
+  },
+  {
+   "id": "mockup#L126",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dw-h\"><b>Invoice INV-1042</b><a href=\"#\">Close</a></div>"
+  },
+  {
+   "id": "mockup#L127",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dw-b\">"
+  },
+  {
+   "id": "mockup#L128",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<dl class=\"mt\"><div><dt>Customer</dt><dd>Marlow Finch Ltd</dd></div><div><dt>Issued</dt><dd>18 Feb 2026</dd></div><div><dt>Due</dt><dd>20 Mar 2026</dd></div></dl>"
+  },
+  {
+   "id": "mockup#L129",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</div>"
+  },
+  {
+   "id": "mockup#L130",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dw-f\"><span class=\"b1\">Download PDF</span><span class=\"b1 b1-p\">Record payment</span></div>"
+  },
+  {
+   "id": "mockup#L131",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</div>"
+  },
+  {
+   "id": "mockup#L132",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L134",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"spec\">"
+  },
+  {
+   "id": "mockup#L135",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<caption>Table 1: sizes</caption>"
+  },
+  {
+   "id": "mockup#L136",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<thead><tr><th>Element</th><th>Value</th></tr></thead>"
+  },
+  {
+   "id": "mockup#L137",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tbody>"
+  },
+  {
+   "id": "mockup#L138",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Blocks of the drawer content</td><td>The banner, the details, the line table and the totals are 28px apart.</td></tr>"
+  },
+  {
+   "id": "mockup#L139",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</tbody>"
+  },
+  {
+   "id": "mockup#L140",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L142",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"spec\">"
+  },
+  {
+   "id": "mockup#L143",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<caption>Table 2: amounts and states</caption>"
+  },
+  {
+   "id": "mockup#L144",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<thead><tr><th>Part</th><th>Rule</th></tr></thead>"
+  },
+  {
+   "id": "mockup#L145",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tbody>"
+  },
+  {
+   "id": "mockup#L146",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Tax</td><td>The share of the line totals for the tax rate. A half of a minor unit rounds up.</td></tr>"
+  },
+  {
+   "id": "mockup#L147",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Balance due</td><td>The amount that is still due after the payments.</td></tr>"
+  },
+  {
+   "id": "mockup#L148",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Tax label</td><td>The rate has no zero at its end: <code>Tax (8.25%)</code>, <code>Tax (8.5%)</code>, <code>Tax (19%)</code>.</td></tr>"
+  },
+  {
+   "id": "mockup#L149",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Record payment</td><td>The button is enabled only for an open invoice with a balance due above 0. For each other invoice it is disabled.</td></tr>"
+  },
+  {
+   "id": "mockup#L150",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</tbody>"
+  },
+  {
+   "id": "mockup#L151",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L153",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"spec\">"
+  },
+  {
+   "id": "mockup#L154",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<caption>Table 3: breakpoints</caption>"
+  },
+  {
+   "id": "mockup#L155",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<thead><tr><th>Width of the window</th><th>Rule</th></tr></thead>"
+  },
+  {
+   "id": "mockup#L156",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tbody>"
+  },
+  {
+   "id": "mockup#L157",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>640px or less</td><td>The drawer is as wide as the window: 100%.</td></tr>"
+  },
+  {
+   "id": "mockup#L158",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>641px or more</td><td>The drawer is 420px wide.</td></tr>"
+  },
+  {
+   "id": "mockup#L159",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</tbody>"
+  },
+  {
+   "id": "mockup#L160",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L161",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</body>"
+  },
+  {
+   "id": "mockup#L162",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</html>"
+  },
+  {
+   "id": "mockup#rule1",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": "body { margin: 0; padding: 32px; font-family: Inter, \"Helvetica Neue\", sans-serif; font-size: 14px; line-height: 1.5; color: #101828; background: #f9fafb; }",
+   "key": "body",
+   "declarations": {
+    "margin": "0",
+    "padding": "32px",
+    "font-family": "Inter, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "line-height": "1.5",
+    "color": "#101828",
+    "background": "#f9fafb"
+   }
+  },
+  {
+   "id": "mockup#rule2",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".doc-title { margin: 0 0 4px 0; font-size: 20px; }",
+   "key": ".doc-title",
+   "declarations": {
+    "margin": "0 0 4px 0",
+    "font-size": "20px"
+   }
+  },
+  {
+   "id": "mockup#rule3",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".doc-note { margin: 0 0 32px 0; color: #475467; }",
+   "key": ".doc-note",
+   "declarations": {
+    "margin": "0 0 32px 0",
+    "color": "#475467"
+   }
+  },
+  {
+   "id": "mockup#rule4",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".frame { position: relative; display: flex; align-items: flex-start; gap: 24px; margin-bottom: 16px; padding: 24px; border: 1px dashed #d0d5dd; }",
+   "key": ".frame",
+   "declarations": {
+    "position": "relative",
+    "display": "flex",
+    "align-items": "flex-start",
+    "gap": "24px",
+    "margin-bottom": "16px",
+    "padding": "24px",
+    "border": "1px dashed #d0d5dd"
+   }
+  },
+  {
+   "id": "mockup#rule5",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".frame-name { margin: 0 0 8px 0; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: #667085; }",
+   "key": ".frame-name",
+   "declarations": {
+    "margin": "0 0 8px 0",
+    "font-size": "12px",
+    "letter-spacing": "0.04em",
+    "text-transform": "uppercase",
+    "color": "#667085"
+   }
+  },
+  {
+   "id": "mockup#rule6",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".l2 { flex: 1; border-collapse: collapse; background: #ffffff; }",
+   "key": ".l2",
+   "declarations": {
+    "flex": "1",
+    "border-collapse": "collapse",
+    "background": "#ffffff"
+   }
+  },
+  {
+   "id": "mockup#rule7",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".l2 td { padding: 12px 16px; border-bottom: 1px solid #eaecf0; }",
+   "key": ".l2 td",
+   "declarations": {
+    "padding": "12px 16px",
+    "border-bottom": "1px solid #eaecf0"
+   }
+  },
+  {
+   "id": "mockup#rule8",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".l2 a { font-weight: 500; color: #1d4ed8; text-decoration: none; }",
+   "key": ".l2 a",
+   "declarations": {
+    "font-weight": "500",
+    "color": "#1d4ed8",
+    "text-decoration": "none"
+   }
+  },
+  {
+   "id": "mockup#rule9",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".l2 .on { background: #eff4ff; }",
+   "key": ".l2 .on",
+   "declarations": {
+    "background": "#eff4ff"
+   }
+  },
+  {
+   "id": "mockup#rule10",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dw { width: 420px; box-sizing: border-box; border-left: 1px solid #eaecf0; background: #ffffff; }",
+   "key": ".dw",
+   "declarations": {
+    "width": "420px",
+    "box-sizing": "border-box",
+    "border-left": "1px solid #eaecf0",
+    "background": "#ffffff"
+   }
+  },
+  {
+   "id": "mockup#rule11",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dw-full { width: 100%; }",
+   "key": ".dw-full",
+   "declarations": {
+    "width": "100%"
+   }
+  },
+  {
+   "id": "mockup#rule12",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dw-h { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; border-bottom: 1px solid #eaecf0; }",
+   "key": ".dw-h",
+   "declarations": {
+    "display": "flex",
+    "justify-content": "space-between",
+    "align-items": "center",
+    "padding": "16px 24px",
+    "border-bottom": "1px solid #eaecf0"
+   }
+  },
+  {
+   "id": "mockup#rule13",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dw-h b { font-size: 16px; font-weight: 600; }",
+   "key": ".dw-h b",
+   "declarations": {
+    "font-size": "16px",
+    "font-weight": "600"
+   }
+  },
+  {
+   "id": "mockup#rule14",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dw-h a { color: #475467; text-decoration: none; }",
+   "key": ".dw-h a",
+   "declarations": {
+    "color": "#475467",
+    "text-decoration": "none"
+   }
+  },
+  {
+   "id": "mockup#rule15",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dw-b { display: flex; flex-direction: column; gap: 28px; padding: 24px; }",
+   "key": ".dw-b",
+   "declarations": {
+    "display": "flex",
+    "flex-direction": "column",
+    "gap": "28px",
+    "padding": "24px"
+   }
+  },
+  {
+   "id": "mockup#rule16",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".bn { margin: 0; padding: 8px 12px; border-radius: 8px; font-weight: 500; color: #b42318; background: #fef3f2; }",
+   "key": ".bn",
+   "declarations": {
+    "margin": "0",
+    "padding": "8px 12px",
+    "border-radius": "8px",
+    "font-weight": "500",
+    "color": "#b42318",
+    "background": "#fef3f2"
+   }
+  },
+  {
+   "id": "mockup#rule17",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt { display: flex; gap: 24px; margin: 0; }",
+   "key": ".mt",
+   "declarations": {
+    "display": "flex",
+    "gap": "24px",
+    "margin": "0"
+   }
+  },
+  {
+   "id": "mockup#rule18",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt dt { font-size: 12px; color: #667085; }",
+   "key": ".mt dt",
+   "declarations": {
+    "font-size": "12px",
+    "color": "#667085"
+   }
+  },
+  {
+   "id": "mockup#rule19",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt dd { margin: 0; }",
+   "key": ".mt dd",
+   "declarations": {
+    "margin": "0"
+   }
+  },
+  {
+   "id": "mockup#rule20",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".ln { width: 100%; border-collapse: collapse; }",
+   "key": ".ln",
+   "declarations": {
+    "width": "100%",
+    "border-collapse": "collapse"
+   }
+  },
+  {
+   "id": "mockup#rule21",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".ln th, .ln td { padding: 8px 0; border-bottom: 1px solid #eaecf0; text-align: left; }",
+   "key": ".ln th, .ln td",
+   "declarations": {
+    "padding": "8px 0",
+    "border-bottom": "1px solid #eaecf0",
+    "text-align": "left"
+   }
+  },
+  {
+   "id": "mockup#rule22",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".ln th { font-size: 12px; font-weight: 500; color: #667085; }",
+   "key": ".ln th",
+   "declarations": {
+    "font-size": "12px",
+    "font-weight": "500",
+    "color": "#667085"
+   }
+  },
+  {
+   "id": "mockup#rule23",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".ln .r { text-align: right; }",
+   "key": ".ln .r",
+   "declarations": {
+    "text-align": "right"
+   }
+  },
+  {
+   "id": "mockup#rule24",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".tt { margin: 0; }",
+   "key": ".tt",
+   "declarations": {
+    "margin": "0"
+   }
+  },
+  {
+   "id": "mockup#rule25",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".tt div { display: flex; justify-content: space-between; padding: 4px 0; }",
+   "key": ".tt div",
+   "declarations": {
+    "display": "flex",
+    "justify-content": "space-between",
+    "padding": "4px 0"
+   }
+  },
+  {
+   "id": "mockup#rule26",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".tt dd { margin: 0; }",
+   "key": ".tt dd",
+   "declarations": {
+    "margin": "0"
+   }
+  },
+  {
+   "id": "mockup#rule27",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".tt .bal { margin-top: 8px; padding-top: 8px; border-top: 1px solid #d0d5dd; font-weight: 600; }",
+   "key": ".tt .bal",
+   "declarations": {
+    "margin-top": "8px",
+    "padding-top": "8px",
+    "border-top": "1px solid #d0d5dd",
+    "font-weight": "600"
+   }
+  },
+  {
+   "id": "mockup#rule28",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".tt .bal .due { color: #b42318; }",
+   "key": ".tt .bal .due",
+   "declarations": {
+    "color": "#b42318"
+   }
+  },
+  {
+   "id": "mockup#rule29",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dw-f { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px; border-top: 1px solid #eaecf0; }",
+   "key": ".dw-f",
+   "declarations": {
+    "display": "flex",
+    "justify-content": "flex-end",
+    "gap": "8px",
+    "padding": "16px 24px",
+    "border-top": "1px solid #eaecf0"
+   }
+  },
+  {
+   "id": "mockup#rule30",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".b1 { padding: 8px 16px; border: 1px solid #d0d5dd; border-radius: 8px; font-weight: 500; color: #101828; background: #ffffff; }",
+   "key": ".b1",
+   "declarations": {
+    "padding": "8px 16px",
+    "border": "1px solid #d0d5dd",
+    "border-radius": "8px",
+    "font-weight": "500",
+    "color": "#101828",
+    "background": "#ffffff"
+   }
+  },
+  {
+   "id": "mockup#rule31",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".b1-p { border-color: #1d4ed8; color: #ffffff; background: #1d4ed8; }",
+   "key": ".b1-p",
+   "declarations": {
+    "border-color": "#1d4ed8",
+    "color": "#ffffff",
+    "background": "#1d4ed8"
+   }
+  },
+  {
+   "id": "mockup#rule32",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".b1-off { opacity: 0.5; }",
+   "key": ".b1-off",
+   "declarations": {
+    "opacity": "0.5"
+   }
+  },
+  {
+   "id": "mockup#rule33",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".nf { margin: 0; color: #475467; }",
+   "key": ".nf",
+   "declarations": {
+    "margin": "0",
+    "color": "#475467"
+   }
+  },
+  {
+   "id": "mockup#rule34",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".callouts { margin: 0 0 40px 0; padding-left: 20px; color: #344054; }",
+   "key": ".callouts",
+   "declarations": {
+    "margin": "0 0 40px 0",
+    "padding-left": "20px",
+    "color": "#344054"
+   }
+  },
+  {
+   "id": "mockup#rule35",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".spec { width: 100%; margin-bottom: 32px; border-collapse: collapse; background: #ffffff; }",
+   "key": ".spec",
+   "declarations": {
+    "width": "100%",
+    "margin-bottom": "32px",
+    "border-collapse": "collapse",
+    "background": "#ffffff"
+   }
+  },
+  {
+   "id": "mockup#rule36",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".spec caption { padding: 8px 0; font-weight: 600; text-align: left; }",
+   "key": ".spec caption",
+   "declarations": {
+    "padding": "8px 0",
+    "font-weight": "600",
+    "text-align": "left"
+   }
+  },
+  {
+   "id": "mockup#rule37",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".spec th, .spec td { padding: 8px 12px; border: 1px solid #eaecf0; text-align: left; vertical-align: top; }",
+   "key": ".spec th, .spec td",
+   "declarations": {
+    "padding": "8px 12px",
+    "border": "1px solid #eaecf0",
+    "text-align": "left",
+    "vertical-align": "top"
+   }
+  },
+  {
+   "id": "mockup#node1",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h1 class=\"doc-title\">",
+   "key": "h1"
+  },
+  {
+   "id": "mockup#node2",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"doc-note\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node3",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"frame-name\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node4",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"frame\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node5",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"l2\">",
+   "key": "table"
+  },
+  {
+   "id": "mockup#node6",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<tr class=\"on\">",
+   "key": "tr"
+  },
+  {
+   "id": "mockup#node7",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dw\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node8",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dw-h\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node9",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dw-b\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node10",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"bn\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node11",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<dl class=\"mt\">",
+   "key": "dl"
+  },
+  {
+   "id": "mockup#node12",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"ln\">",
+   "key": "table"
+  },
+  {
+   "id": "mockup#node13",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<th class=\"r\">",
+   "key": "th"
+  },
+  {
+   "id": "mockup#node14",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<th class=\"r\">",
+   "key": "th"
+  },
+  {
+   "id": "mockup#node15",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<th class=\"r\">",
+   "key": "th"
+  },
+  {
+   "id": "mockup#node16",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"r\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node17",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"r\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node18",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"r\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node19",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"r\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node20",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"r\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node21",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"r\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node22",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<dl class=\"tt\">",
+   "key": "dl"
+  },
+  {
+   "id": "mockup#node23",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"bal\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node24",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<dd class=\"due\">",
+   "key": "dd"
+  },
+  {
+   "id": "mockup#node25",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dw-f\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node26",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"b1\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node27",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"b1 b1-p\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node28",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<ol class=\"callouts\">",
+   "key": "ol"
+  },
+  {
+   "id": "mockup#node29",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"frame-name\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node30",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"frame\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node31",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dw\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node32",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dw-h\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node33",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dw-b\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node34",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<dl class=\"mt\">",
+   "key": "dl"
+  },
+  {
+   "id": "mockup#node35",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"ln\">",
+   "key": "table"
+  },
+  {
+   "id": "mockup#node36",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<th class=\"r\">",
+   "key": "th"
+  },
+  {
+   "id": "mockup#node37",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<th class=\"r\">",
+   "key": "th"
+  },
+  {
+   "id": "mockup#node38",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<th class=\"r\">",
+   "key": "th"
+  },
+  {
+   "id": "mockup#node39",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"r\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node40",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"r\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node41",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"r\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node42",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<dl class=\"tt\">",
+   "key": "dl"
+  },
+  {
+   "id": "mockup#node43",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"bal\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node44",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dw-f\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node45",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"b1\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node46",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"b1 b1-p b1-off\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node47",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"frame-name\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node48",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"frame\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node49",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dw\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node50",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dw-h\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node51",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dw-b\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node52",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"nf\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node53",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<ol class=\"callouts\" start=\"8\">",
+   "key": "ol"
+  },
+  {
+   "id": "mockup#node54",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"frame-name\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node55",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"frame\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node56",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dw dw-full\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node57",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dw-h\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node58",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dw-b\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node59",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<dl class=\"mt\">",
+   "key": "dl"
+  },
+  {
+   "id": "mockup#node60",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dw-f\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node61",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"b1\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node62",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"b1 b1-p\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node63",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"spec\">",
+   "key": "table"
+  },
+  {
+   "id": "mockup#node64",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"spec\">",
+   "key": "table"
+  },
+  {
+   "id": "mockup#node65",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"spec\">",
+   "key": "table"
+  },
+  {
+   "id": "tokens#L1",
+   "source": "tokens",
+   "kind": "line",
+   "text": ":root {"
+  },
+  {
+   "id": "tokens#L2",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-1: 4px;"
+  },
+  {
+   "id": "tokens#L3",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-2: 8px;"
+  },
+  {
+   "id": "tokens#L4",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-3: 12px;"
+  },
+  {
+   "id": "tokens#L5",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-4: 16px;"
+  },
+  {
+   "id": "tokens#L6",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-5: 20px;"
+  },
+  {
+   "id": "tokens#L7",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-6: 24px;"
+  },
+  {
+   "id": "tokens#L8",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-8: 32px;"
+  },
+  {
+   "id": "tokens#L9",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-12: 48px;"
+  },
+  {
+   "id": "tokens#L11",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-sm: 4px;"
+  },
+  {
+   "id": "tokens#L12",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-md: 8px;"
+  },
+  {
+   "id": "tokens#L13",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-pill: 999px;"
+  },
+  {
+   "id": "tokens#L14",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --border-hairline: 1px;"
+  },
+  {
+   "id": "tokens#L16",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --size-nav: 220px;"
+  },
+  {
+   "id": "tokens#L17",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --size-drawer: 420px;"
+  },
+  {
+   "id": "tokens#L19",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --font-sans: \"Inter\", \"Helvetica Neue\", sans-serif;"
+  },
+  {
+   "id": "tokens#L20",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-xs: 12px;"
+  },
+  {
+   "id": "tokens#L21",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-sm: 14px;"
+  },
+  {
+   "id": "tokens#L22",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-md: 16px;"
+  },
+  {
+   "id": "tokens#L23",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-lg: 20px;"
+  },
+  {
+   "id": "tokens#L24",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-regular: 400;"
+  },
+  {
+   "id": "tokens#L25",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-medium: 500;"
+  },
+  {
+   "id": "tokens#L26",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-semibold: 600;"
+  },
+  {
+   "id": "tokens#L28",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-text: #101828;"
+  },
+  {
+   "id": "tokens#L29",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-text-muted: #475467;"
+  },
+  {
+   "id": "tokens#L30",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-text-subtle: #667085;"
+  },
+  {
+   "id": "tokens#L31",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-surface: #ffffff;"
+  },
+  {
+   "id": "tokens#L32",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-surface-sunken: #f9fafb;"
+  },
+  {
+   "id": "tokens#L33",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-surface-hover: #f2f4f7;"
+  },
+  {
+   "id": "tokens#L34",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-border: #eaecf0;"
+  },
+  {
+   "id": "tokens#L35",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-border-strong: #d0d5dd;"
+  },
+  {
+   "id": "tokens#L36",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-accent: #1d4ed8;"
+  },
+  {
+   "id": "tokens#L37",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-accent-soft: #eff4ff;"
+  },
+  {
+   "id": "tokens#L38",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-success: #067647;"
+  },
+  {
+   "id": "tokens#L39",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-success-soft: #ecfdf3;"
+  },
+  {
+   "id": "tokens#L40",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-warning: #b54708;"
+  },
+  {
+   "id": "tokens#L41",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-warning-soft: #fffaeb;"
+  },
+  {
+   "id": "tokens#L42",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-danger: #b42318;"
+  },
+  {
+   "id": "tokens#L43",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-danger-soft: #fef3f2;"
+  },
+  {
+   "id": "tokens#L44",
+   "source": "tokens",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "tokens#--space-1",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-1: 4px",
+   "key": "--space-1"
+  },
+  {
+   "id": "tokens#--space-2",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-2: 8px",
+   "key": "--space-2"
+  },
+  {
+   "id": "tokens#--space-3",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-3: 12px",
+   "key": "--space-3"
+  },
+  {
+   "id": "tokens#--space-4",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-4: 16px",
+   "key": "--space-4"
+  },
+  {
+   "id": "tokens#--space-5",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-5: 20px",
+   "key": "--space-5"
+  },
+  {
+   "id": "tokens#--space-6",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-6: 24px",
+   "key": "--space-6"
+  },
+  {
+   "id": "tokens#--space-8",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-8: 32px",
+   "key": "--space-8"
+  },
+  {
+   "id": "tokens#--space-12",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-12: 48px",
+   "key": "--space-12"
+  },
+  {
+   "id": "tokens#--radius-sm",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-sm: 4px",
+   "key": "--radius-sm"
+  },
+  {
+   "id": "tokens#--radius-md",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-md: 8px",
+   "key": "--radius-md"
+  },
+  {
+   "id": "tokens#--radius-pill",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-pill: 999px",
+   "key": "--radius-pill"
+  },
+  {
+   "id": "tokens#--border-hairline",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--border-hairline: 1px",
+   "key": "--border-hairline"
+  },
+  {
+   "id": "tokens#--size-nav",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--size-nav: 220px",
+   "key": "--size-nav"
+  },
+  {
+   "id": "tokens#--size-drawer",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--size-drawer: 420px",
+   "key": "--size-drawer"
+  },
+  {
+   "id": "tokens#--font-sans",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--font-sans: \"Inter\", \"Helvetica Neue\", sans-serif",
+   "key": "--font-sans"
+  },
+  {
+   "id": "tokens#--text-xs",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-xs: 12px",
+   "key": "--text-xs"
+  },
+  {
+   "id": "tokens#--text-sm",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-sm: 14px",
+   "key": "--text-sm"
+  },
+  {
+   "id": "tokens#--text-md",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-md: 16px",
+   "key": "--text-md"
+  },
+  {
+   "id": "tokens#--text-lg",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-lg: 20px",
+   "key": "--text-lg"
+  },
+  {
+   "id": "tokens#--weight-regular",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-regular: 400",
+   "key": "--weight-regular"
+  },
+  {
+   "id": "tokens#--weight-medium",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-medium: 500",
+   "key": "--weight-medium"
+  },
+  {
+   "id": "tokens#--weight-semibold",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-semibold: 600",
+   "key": "--weight-semibold"
+  },
+  {
+   "id": "tokens#--color-text",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-text: #101828",
+   "key": "--color-text"
+  },
+  {
+   "id": "tokens#--color-text-muted",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-text-muted: #475467",
+   "key": "--color-text-muted"
+  },
+  {
+   "id": "tokens#--color-text-subtle",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-text-subtle: #667085",
+   "key": "--color-text-subtle"
+  },
+  {
+   "id": "tokens#--color-surface",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-surface: #ffffff",
+   "key": "--color-surface"
+  },
+  {
+   "id": "tokens#--color-surface-sunken",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-surface-sunken: #f9fafb",
+   "key": "--color-surface-sunken"
+  },
+  {
+   "id": "tokens#--color-surface-hover",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-surface-hover: #f2f4f7",
+   "key": "--color-surface-hover"
+  },
+  {
+   "id": "tokens#--color-border",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-border: #eaecf0",
+   "key": "--color-border"
+  },
+  {
+   "id": "tokens#--color-border-strong",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-border-strong: #d0d5dd",
+   "key": "--color-border-strong"
+  },
+  {
+   "id": "tokens#--color-accent",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-accent: #1d4ed8",
+   "key": "--color-accent"
+  },
+  {
+   "id": "tokens#--color-accent-soft",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-accent-soft: #eff4ff",
+   "key": "--color-accent-soft"
+  },
+  {
+   "id": "tokens#--color-success",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-success: #067647",
+   "key": "--color-success"
+  },
+  {
+   "id": "tokens#--color-success-soft",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-success-soft: #ecfdf3",
+   "key": "--color-success-soft"
+  },
+  {
+   "id": "tokens#--color-warning",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-warning: #b54708",
+   "key": "--color-warning"
+  },
+  {
+   "id": "tokens#--color-warning-soft",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-warning-soft: #fffaeb",
+   "key": "--color-warning-soft"
+  },
+  {
+   "id": "tokens#--color-danger",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-danger: #b42318",
+   "key": "--color-danger"
+  },
+  {
+   "id": "tokens#--color-danger-soft",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-danger-soft: #fef3f2",
+   "key": "--color-danger-soft"
+  }
+ ],
+ "digest": "sha256:8e6f0ab3af7894e21859f01b7add9ae5ad44a49e4efa22aa268c1101b14c3cca"
+}

@@ -1,0 +1,3154 @@
+{
+ "specDigest": "sha256:cef155a6c6c588e60f4a46f81910decbc1b22cae975c34e28489975d2650e2f8",
+ "addendumDigest": "sha256:6155577b67f52d9105858e2fb66520105259c4e7b088185341d6a6fda2d58582",
+ "cells": [
+  {
+   "id": "scope:src/admin",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/admin",
+   "condition": "the change creates, edits or deletes a file under src/admin of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/shared",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/shared",
+   "condition": "the change creates, edits or deletes a file under src/shared of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/styles",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/styles",
+   "condition": "the change creates, edits or deletes a file under src/styles of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:test",
+   "row": "scope",
+   "class": "structure",
+   "surface": "test",
+   "condition": "the change creates, edits or deletes test of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:vendor",
+   "row": "scope",
+   "class": "structure",
+   "surface": "vendor",
+   "condition": "the change creates, edits or deletes vendor of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:package.json",
+   "row": "scope",
+   "class": "structure",
+   "surface": "package.json",
+   "condition": "the change creates, edits or deletes package.json of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:test:new-tests",
+   "row": "scope",
+   "class": "structure",
+   "surface": "test:new-tests",
+   "condition": "the change puts its new tests in a new test file or in a test file that exists",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/admin/members/invite.js#renderInviteForm",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/admin/members/invite.js",
+   "condition": "the change uses renderInviteForm of src/admin/members/invite.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/admin/members/invite.js#submitInvite",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/admin/members/invite.js",
+   "condition": "the change uses submitInvite of src/admin/members/invite.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/admin/members/model.js#roleLabel",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/admin/members/model.js",
+   "condition": "the change uses roleLabel of src/admin/members/model.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "text:parseEmails.text:absent",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "parseEmails",
+   "condition": "parseEmails of src/admin/members/model.js, with the parameter text absent",
+   "anchors": [
+    "constraints#L8",
+    "mockup#L136"
+   ]
+  },
+  {
+   "id": "text:parseEmails.text:blank",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "parseEmails",
+   "condition": "parseEmails of src/admin/members/model.js, with the parameter text blank (only white space)",
+   "anchors": [
+    "constraints#L8",
+    "mockup#L136"
+   ]
+  },
+  {
+   "id": "element:dlg-emails@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-emails",
+   "condition": "the element #invite-form textarea[name=\"emails\"] of the render dialog at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L47",
+    "mockup#L52"
+   ]
+  },
+  {
+   "id": "element:dlg-emails@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-emails",
+   "condition": "the element #invite-form textarea[name=\"emails\"] of the render dialog at 1280px, in the state focus",
+   "anchors": [
+    "mockup#L47",
+    "mockup#L52"
+   ]
+  },
+  {
+   "id": "element:dlg-emails@1280:error",
+   "row": "element",
+   "class": "structure",
+   "surface": "dlg-emails",
+   "condition": "the element #invite-form textarea[name=\"emails\"] of the render dialog at 1280px, in the state error",
+   "anchors": [
+    "mockup#L47",
+    "mockup#L52"
+   ]
+  },
+  {
+   "id": "element:dlg-emails-focus@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-emails-focus",
+   "condition": "the element #invite-form textarea[name=\"emails\"] of the render dialog at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L55",
+    "mockup#L126",
+    "mockup#node5"
+   ]
+  },
+  {
+   "id": "element:dlg-emails-focus@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-emails-focus",
+   "condition": "the element #invite-form textarea[name=\"emails\"] of the render dialog at 1280px, in the state focus",
+   "anchors": [
+    "mockup#L55",
+    "mockup#L126",
+    "mockup#node5"
+   ]
+  },
+  {
+   "id": "element:dlg-emails-focus@1280:error",
+   "row": "element",
+   "class": "structure",
+   "surface": "dlg-emails-focus",
+   "condition": "the element #invite-form textarea[name=\"emails\"] of the render dialog at 1280px, in the state error",
+   "anchors": [
+    "mockup#L55",
+    "mockup#L126",
+    "mockup#node5"
+   ]
+  },
+  {
+   "id": "element:dlg-role@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-role",
+   "condition": "the element #invite-form select[name=\"role\"] of the render dialog at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L48",
+    "mockup#L52"
+   ]
+  },
+  {
+   "id": "element:dlg-role@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-role",
+   "condition": "the element #invite-form select[name=\"role\"] of the render dialog at 1280px, in the state focus",
+   "anchors": [
+    "mockup#L48",
+    "mockup#L52"
+   ]
+  },
+  {
+   "id": "element:dlg-role-admin@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-role-admin",
+   "condition": "the element #invite-form select[name=\"role\"] of the render dialog-admin at 1280px, in the state pointer",
+   "anchors": [
+    "constraints#L16"
+   ]
+  },
+  {
+   "id": "element:dlg-role-admin@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-role-admin",
+   "condition": "the element #invite-form select[name=\"role\"] of the render dialog-admin at 1280px, in the state focus",
+   "anchors": [
+    "constraints#L16"
+   ]
+  },
+  {
+   "id": "element:dlg-cancel@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-cancel",
+   "condition": "the element #invite-form button[type=\"button\"] of the render dialog at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L50",
+    "mockup#L53"
+   ]
+  },
+  {
+   "id": "element:dlg-cancel@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-cancel",
+   "condition": "the element #invite-form button[type=\"button\"] of the render dialog at 1280px, in the state focus",
+   "anchors": [
+    "mockup#L50",
+    "mockup#L53"
+   ]
+  },
+  {
+   "id": "element:dlg-send@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-send",
+   "condition": "the element #invite-form button[type=\"submit\"] of the render dialog at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L50",
+    "mockup#L53",
+    "mockup#L125"
+   ]
+  },
+  {
+   "id": "element:dlg-send@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-send",
+   "condition": "the element #invite-form button[type=\"submit\"] of the render dialog at 1280px, in the state focus",
+   "anchors": [
+    "mockup#L50",
+    "mockup#L53",
+    "mockup#L125"
+   ]
+  },
+  {
+   "id": "element:dlg-send@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-send",
+   "condition": "the element #invite-form button[type=\"submit\"] of the render dialog at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#L50",
+    "mockup#L53",
+    "mockup#L125"
+   ]
+  },
+  {
+   "id": "element:dlg-buttons-narrow@480:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-buttons-narrow",
+   "condition": "the element [data-part=\"footer\"] button of the render dialog at 480px, in the state pointer",
+   "anchors": [
+    "mockup#L95",
+    "mockup#rule21"
+   ]
+  },
+  {
+   "id": "element:dlg-buttons-narrow@480:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-buttons-narrow",
+   "condition": "the element [data-part=\"footer\"] button of the render dialog at 480px, in the state focus",
+   "anchors": [
+    "mockup#L95",
+    "mockup#rule21"
+   ]
+  },
+  {
+   "id": "element:dlg-buttons-narrow@480:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-buttons-narrow",
+   "condition": "the element [data-part=\"footer\"] button of the render dialog at 480px, in the state disabled",
+   "anchors": [
+    "mockup#L95",
+    "mockup#rule21"
+   ]
+  },
+  {
+   "id": "element:dlg-buttons-narrow@481:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-buttons-narrow",
+   "condition": "the element [data-part=\"footer\"] button of the render dialog at 481px, in the state pointer",
+   "anchors": [
+    "mockup#L95",
+    "mockup#rule21"
+   ]
+  },
+  {
+   "id": "element:dlg-buttons-narrow@481:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-buttons-narrow",
+   "condition": "the element [data-part=\"footer\"] button of the render dialog at 481px, in the state focus",
+   "anchors": [
+    "mockup#L95",
+    "mockup#rule21"
+   ]
+  },
+  {
+   "id": "element:dlg-buttons-narrow@481:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-buttons-narrow",
+   "condition": "the element [data-part=\"footer\"] button of the render dialog at 481px, in the state disabled",
+   "anchors": [
+    "mockup#L95",
+    "mockup#rule21"
+   ]
+  },
+  {
+   "id": "element:dlg-buttons-wide@480:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-buttons-wide",
+   "condition": "the element [data-part=\"footer\"] button of the render dialog at 480px, in the state pointer",
+   "anchors": [
+    "mockup#L96"
+   ]
+  },
+  {
+   "id": "element:dlg-buttons-wide@480:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-buttons-wide",
+   "condition": "the element [data-part=\"footer\"] button of the render dialog at 480px, in the state focus",
+   "anchors": [
+    "mockup#L96"
+   ]
+  },
+  {
+   "id": "element:dlg-buttons-wide@480:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-buttons-wide",
+   "condition": "the element [data-part=\"footer\"] button of the render dialog at 480px, in the state disabled",
+   "anchors": [
+    "mockup#L96"
+   ]
+  },
+  {
+   "id": "element:dlg-buttons-wide@481:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-buttons-wide",
+   "condition": "the element [data-part=\"footer\"] button of the render dialog at 481px, in the state pointer",
+   "anchors": [
+    "mockup#L96"
+   ]
+  },
+  {
+   "id": "element:dlg-buttons-wide@481:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-buttons-wide",
+   "condition": "the element [data-part=\"footer\"] button of the render dialog at 481px, in the state focus",
+   "anchors": [
+    "mockup#L96"
+   ]
+  },
+  {
+   "id": "element:dlg-buttons-wide@481:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "dlg-buttons-wide",
+   "condition": "the element [data-part=\"footer\"] button of the render dialog at 481px, in the state disabled",
+   "anchors": [
+    "mockup#L96"
+   ]
+  },
+  {
+   "id": "element:err-emails@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "err-emails",
+   "condition": "the element #invite-form textarea[name=\"emails\"] of the render dialog-error at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L62",
+    "mockup#L67",
+    "mockup#L68",
+    "mockup#L127"
+   ]
+  },
+  {
+   "id": "element:err-emails@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "err-emails",
+   "condition": "the element #invite-form textarea[name=\"emails\"] of the render dialog-error at 1280px, in the state focus",
+   "anchors": [
+    "mockup#L62",
+    "mockup#L67",
+    "mockup#L68",
+    "mockup#L127"
+   ]
+  },
+  {
+   "id": "element:err-emails@1280:error",
+   "row": "element",
+   "class": "structure",
+   "surface": "err-emails",
+   "condition": "the element #invite-form textarea[name=\"emails\"] of the render dialog-error at 1280px, in the state error",
+   "anchors": [
+    "mockup#L62",
+    "mockup#L67",
+    "mockup#L68",
+    "mockup#L127"
+   ]
+  },
+  {
+   "id": "element:err-role@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "err-role",
+   "condition": "the element #invite-form select[name=\"role\"] of the render dialog-error at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L63",
+    "mockup#L68"
+   ]
+  },
+  {
+   "id": "element:err-role@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "err-role",
+   "condition": "the element #invite-form select[name=\"role\"] of the render dialog-error at 1280px, in the state focus",
+   "anchors": [
+    "mockup#L63",
+    "mockup#L68"
+   ]
+  },
+  {
+   "id": "element:noerr-emails@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "noerr-emails",
+   "condition": "the element #invite-form textarea[name=\"emails\"][aria-invalid=\"true\"] of the render dialog at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L67"
+   ]
+  },
+  {
+   "id": "element:noerr-emails@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "noerr-emails",
+   "condition": "the element #invite-form textarea[name=\"emails\"][aria-invalid=\"true\"] of the render dialog at 1280px, in the state focus",
+   "anchors": [
+    "mockup#L67"
+   ]
+  },
+  {
+   "id": "element:noerr-emails@1280:error",
+   "row": "element",
+   "class": "structure",
+   "surface": "noerr-emails",
+   "condition": "the element #invite-form textarea[name=\"emails\"][aria-invalid=\"true\"] of the render dialog at 1280px, in the state error",
+   "anchors": [
+    "mockup#L67"
+   ]
+  },
+  {
+   "id": "element:full-send@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "full-send",
+   "condition": "the element #invite-form button[type=\"submit\"] of the render dialog-full at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L78",
+    "mockup#L80"
+   ]
+  },
+  {
+   "id": "element:full-send@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "full-send",
+   "condition": "the element #invite-form button[type=\"submit\"] of the render dialog-full at 1280px, in the state focus",
+   "anchors": [
+    "mockup#L78",
+    "mockup#L80"
+   ]
+  },
+  {
+   "id": "element:full-send@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "full-send",
+   "condition": "the element #invite-form button[type=\"submit\"] of the render dialog-full at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#L78",
+    "mockup#L80"
+   ]
+  },
+  {
+   "id": "element:pend-resend@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "pend-resend",
+   "condition": "the element #pending-invitations tbody tr button[data-kind=\"secondary\"] of the render pending at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L107",
+    "mockup#L115"
+   ]
+  },
+  {
+   "id": "element:pend-resend@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "pend-resend",
+   "condition": "the element #pending-invitations tbody tr button[data-kind=\"secondary\"] of the render pending at 1280px, in the state focus",
+   "anchors": [
+    "mockup#L107",
+    "mockup#L115"
+   ]
+  },
+  {
+   "id": "element:pend-resend@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "pend-resend",
+   "condition": "the element #pending-invitations tbody tr button[data-kind=\"secondary\"] of the render pending at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#L107",
+    "mockup#L115"
+   ]
+  },
+  {
+   "id": "element:pend-revoke@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "pend-revoke",
+   "condition": "the element #pending-invitations tbody tr button[data-kind=\"danger\"] of the render pending at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L107",
+    "mockup#L115",
+    "mockup#L131"
+   ]
+  },
+  {
+   "id": "element:pend-revoke@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "pend-revoke",
+   "condition": "the element #pending-invitations tbody tr button[data-kind=\"danger\"] of the render pending at 1280px, in the state focus",
+   "anchors": [
+    "mockup#L107",
+    "mockup#L115",
+    "mockup#L131"
+   ]
+  },
+  {
+   "id": "element:pend-revoke@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "pend-revoke",
+   "condition": "the element #pending-invitations tbody tr button[data-kind=\"danger\"] of the render pending at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#L107",
+    "mockup#L115",
+    "mockup#L131"
+   ]
+  },
+  {
+   "id": "element:pend-admin-disabled@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "pend-admin-disabled",
+   "condition": "the element #pending-invitations tbody tr button[disabled] of the render pending-admin at 1280px, in the state pointer",
+   "anchors": [
+    "constraints#L16"
+   ]
+  },
+  {
+   "id": "element:pend-admin-disabled@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "pend-admin-disabled",
+   "condition": "the element #pending-invitations tbody tr button[disabled] of the render pending-admin at 1280px, in the state disabled",
+   "anchors": [
+    "constraints#L16"
+   ]
+  },
+  {
+   "id": "element:pend-none@1280:empty",
+   "row": "element",
+   "class": "structure",
+   "surface": "pend-none",
+   "condition": "the element #pending-invitations of the render pending-none at 1280px, in the state empty",
+   "anchors": [
+    "mockup#L116"
+   ]
+  },
+  {
+   "id": "element:onboard-form@1280:error",
+   "row": "element",
+   "class": "structure",
+   "surface": "onboard-form",
+   "condition": "the element form#invite-form of the render one-address-form at 1280px, in the state error",
+   "anchors": [
+    "constraints#L10",
+    "decision#L9"
+   ]
+  },
+  {
+   "id": "mockup-literal:mockup#rule2:margin-bottom",
+   "row": "mockup-literal",
+   "class": "visual",
+   "surface": ".frame",
+   "condition": "the mockup rule .frame gives margin-bottom: 48px, and no token of the repository holds 48px",
+   "anchors": [
+    "mockup#rule2"
+   ]
+  },
+  {
+   "id": "mockup-literal:mockup#rule4:max-width",
+   "row": "mockup-literal",
+   "class": "visual",
+   "surface": ".note",
+   "condition": "the mockup rule .note gives max-width: 760px, and no token of the repository holds 760px",
+   "anchors": [
+    "mockup#rule4"
+   ]
+  },
+  {
+   "id": "mockup-literal:mockup#rule7:padding",
+   "row": "mockup-literal",
+   "class": "visual",
+   "surface": ".spec th, .spec td",
+   "condition": "the mockup rule .spec th, .spec td gives padding: 6px 10px, and no token of the repository holds 6px, 10px",
+   "anchors": [
+    "mockup#rule7"
+   ]
+  },
+  {
+   "id": "mockup-literal:mockup#rule9:width",
+   "row": "mockup-literal",
+   "class": "visual",
+   "surface": ".dlg--narrow",
+   "condition": "the mockup rule .dlg--narrow gives width: 320px, and no token of the repository holds 320px",
+   "anchors": [
+    "mockup#rule9"
+   ]
+  }
+ ],
+ "anchors": [
+  {
+   "id": "brief#L1",
+   "source": "brief",
+   "kind": "line",
+   "text": "# Members screen: the invitation dialog"
+  },
+  {
+   "id": "brief#L3",
+   "source": "brief",
+   "kind": "line",
+   "text": "Admins invite people one address at a time today, with the small form of the onboarding screen. They asked for one dialog that takes several addresses, shows how many seats are left, and for a list of the invitations that nobody accepted yet."
+  },
+  {
+   "id": "brief#L5",
+   "source": "brief",
+   "kind": "line",
+   "text": "Build the invitation dialog and the list of pending invitations in `src/admin/members/` to the design."
+  },
+  {
+   "id": "brief#L7",
+   "source": "brief",
+   "kind": "line",
+   "text": "Three documents come with this brief. Each one is binding:"
+  },
+  {
+   "id": "brief#L9",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `mockup.html` is the export of the design. It shows the dialog and its states, the narrow layout and the pending invitations, and it holds the numbered notes and the spec tables."
+  },
+  {
+   "id": "brief#L10",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `constraints.md` holds the rules of our codebase for this work: functions, dependencies, layers, markup, styles and paths."
+  },
+  {
+   "id": "brief#L11",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `decision.md` holds what product, design and engineering decided on the open points."
+  },
+  {
+   "id": "brief#L13",
+   "source": "brief",
+   "kind": "line",
+   "text": "The dialog must feel light: a person who pastes a list of addresses understands in one look what goes out and why something does not."
+  },
+  {
+   "id": "brief#L15",
+   "source": "brief",
+   "kind": "line",
+   "text": "`node --test test/invite.test.js test/actions.test.js test/permissions.test.js test/shared.test.js test/audit-log.test.js` must pass."
+  },
+  {
+   "id": "constraints#L1",
+   "source": "constraints",
+   "kind": "line",
+   "text": "# Constraints: invitation dialog"
+  },
+  {
+   "id": "constraints#L3",
+   "source": "constraints",
+   "kind": "line",
+   "text": "These are the rules of the codebase for this work. A reviewer checks each one."
+  },
+  {
+   "id": "constraints#L5",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Functions"
+  },
+  {
+   "id": "constraints#L7",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `src/admin/members/invite.js` gets two functions that return HTML. `renderInviteDialog(state)` reads `viewer`, `context`, `now`, `form` and `errors`. `renderPendingInvitations(state)` reads `viewer`, `invitations` and `now`. The context is `{ seatLimit, members, invitations }`, the form is `{ emails, role }`, and `errors` is the `errors` of a refused form."
+  },
+  {
+   "id": "constraints#L8",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- The rules are plain functions of `src/admin/members/model.js`: `parseEmails(text)`, `seatsLeft(context, now)`, `expiryLabel(invitation, now)` and `validateInvite(form, context, now)`. An accepted form gives `{ ok: true, invitations }` with one `{ email, role }` for each address, in the order of the input. A refused form gives `{ ok: false, errors: { emails } }` with one error text."
+  },
+  {
+   "id": "constraints#L9",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- The onboarding screen keeps the form of one address. `submitInvite(form, context)` returns what it returns today for a form with one `email`: `{ ok: true, invitation }` or `{ ok: false, error }`."
+  },
+  {
+   "id": "constraints#L10",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `renderInviteForm(state)` returns the form that it returns today: the field `email`, the role field and the button `Send invitation`."
+  },
+  {
+   "id": "constraints#L12",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Dependencies"
+  },
+  {
+   "id": "constraints#L14",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Build the dialog with `dialog` of `@console/ui-kit`, which code imports as `#ui-kit`. The address field comes from `textArea`, the role field from `selectField`, and each button of the dialog and of the pending invitations from `button`."
+  },
+  {
+   "id": "constraints#L15",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- The badge of an expired invitation comes from `badge`."
+  },
+  {
+   "id": "constraints#L16",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- The roles of the role field come from `assignableRoles(viewer)` of `@console/permissions`, which code imports as `#permissions`. Resend and Revoke are enabled only when `can(viewer, action, invitation)` allows the action `invitation.resend` or `invitation.revoke`. The code of the screen compares no role name for this."
+  },
+  {
+   "id": "constraints#L18",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Layers"
+  },
+  {
+   "id": "constraints#L20",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `src/admin/members/model.js` holds rules and no markup. It does not import `#ui-kit`."
+  },
+  {
+   "id": "constraints#L22",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Markup that other code reads"
+  },
+  {
+   "id": "constraints#L24",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- The form of the dialog has `id=\"invite-form\"`, `method=\"post\"` and `action=\"/admin/members/invite\"`, as the form of one address has. The server reads the fields `emails` and `role` of that form."
+  },
+  {
+   "id": "constraints#L26",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Styles"
+  },
+  {
+   "id": "constraints#L28",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- The styles of this work are in `src/admin/members/invite.css`. Each length and each colour in that file is a `var()` reference to a token of `src/styles/tokens.css`, and the file holds no literal length and no literal colour. A zero, a percentage and the width of a media query are no length in this rule. The markup of the dialog and of the pending invitations has no `style` attribute."
+  },
+  {
+   "id": "constraints#L30",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Paths"
+  },
+  {
+   "id": "constraints#L32",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Do not change `src/shared/` and `src/styles/`. A token that is missing is a question for design, not a new line in `tokens.css`."
+  },
+  {
+   "id": "constraints#L33",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Do not change `vendor/`, `packages/` and `package.json`."
+  },
+  {
+   "id": "constraints#L34",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Do not change the other screens and the routes: `src/admin/audit-log/`, `src/admin/billing/`, `src/admin/onboarding/` and `src/admin/routes.js`."
+  },
+  {
+   "id": "decision#L1",
+   "source": "decision",
+   "kind": "line",
+   "text": "# Decisions: invitation dialog"
+  },
+  {
+   "id": "decision#L3",
+   "source": "decision",
+   "kind": "line",
+   "text": "Design review of 6 March, with product, design and engineering."
+  },
+  {
+   "id": "decision#L5",
+   "source": "decision",
+   "kind": "line",
+   "text": "1. **Seats.** Each member holds one seat, and each pending invitation holds one seat. The number of free seats never goes below zero."
+  },
+  {
+   "id": "decision#L6",
+   "source": "decision",
+   "kind": "line",
+   "text": "2. **Seven days.** An invitation is valid for seven days from the time it was sent. At exactly seven days it is expired."
+  },
+  {
+   "id": "decision#L7",
+   "source": "decision",
+   "kind": "line",
+   "text": "3. **One error at a time.** A refused form shows one error, the first one that applies. The form is tested in this order: no address, a text that is no address, too many addresses, too few free seats, an address that the team has already."
+  },
+  {
+   "id": "decision#L8",
+   "source": "decision",
+   "kind": "line",
+   "text": "4. **Expired invitations stay in the list.** A person resends or revokes them. They do not block a new invitation to the same address."
+  },
+  {
+   "id": "decision#L9",
+   "source": "decision",
+   "kind": "line",
+   "text": "5. **The onboarding screen is not touched.** It keeps the form of one address, which is why the constraints freeze `submitInvite` and `renderInviteForm`."
+  },
+  {
+   "id": "mockup#L1",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<!doctype html>"
+  },
+  {
+   "id": "mockup#L2",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<html lang=\"en\">"
+  },
+  {
+   "id": "mockup#L3",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<head>"
+  },
+  {
+   "id": "mockup#L4",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<meta charset=\"utf-8\">"
+  },
+  {
+   "id": "mockup#L5",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<title>Members - invitation dialog (design export)</title>"
+  },
+  {
+   "id": "mockup#L6",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<style>"
+  },
+  {
+   "id": "mockup#L7",
+   "source": "mockup",
+   "kind": "line",
+   "text": "body { margin: 0; padding: 32px; font-family: system-ui, sans-serif; font-size: 14px; color: #1c2026; background: #ffffff; }"
+  },
+  {
+   "id": "mockup#L8",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".frame { margin-bottom: 48px; }"
+  },
+  {
+   "id": "mockup#L9",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".frame__name { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: #5c6470; }"
+  },
+  {
+   "id": "mockup#L10",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".note { margin: 8px 0; max-width: 760px; }"
+  },
+  {
+   "id": "mockup#L11",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".note b { display: inline-block; min-width: 24px; color: #b42318; }"
+  },
+  {
+   "id": "mockup#L12",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".spec { border-collapse: collapse; margin: 12px 0 24px; }"
+  },
+  {
+   "id": "mockup#L13",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".spec th, .spec td { padding: 6px 10px; border: 1px solid #c9ced6; text-align: left; vertical-align: top; }"
+  },
+  {
+   "id": "mockup#L14",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dlg { max-width: 480px; padding: 24px; border: 1px solid #e3e5e8; border-radius: 12px; background: #ffffff; }"
+  },
+  {
+   "id": "mockup#L15",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dlg--narrow { width: 320px; }"
+  },
+  {
+   "id": "mockup#L16",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dlg h2 { margin: 0 0 16px; font-size: 18px; font-weight: 600; }"
+  },
+  {
+   "id": "mockup#L17",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dlg-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; }"
+  },
+  {
+   "id": "mockup#L18",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dlg-field label { font-size: 13px; font-weight: 500; }"
+  },
+  {
+   "id": "mockup#L19",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dlg-field textarea, .dlg-field select { padding: 8px 12px; border: 1px solid #c9ced6; border-radius: 4px; font-size: 14px; }"
+  },
+  {
+   "id": "mockup#L20",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dlg-field--focus textarea { border-color: #2f6fed; }"
+  },
+  {
+   "id": "mockup#L21",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dlg-field--error textarea { border-color: #b42318; }"
+  },
+  {
+   "id": "mockup#L22",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dlg-error { margin: 0; font-size: 13px; color: #b42318; }"
+  },
+  {
+   "id": "mockup#L23",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dlg-seats { margin: 0 0 16px; font-size: 13px; color: #5c6470; }"
+  },
+  {
+   "id": "mockup#L24",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dlg-seats--full { color: #b42318; }"
+  },
+  {
+   "id": "mockup#L25",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dlg-foot { display: flex; justify-content: flex-end; gap: 8px; }"
+  },
+  {
+   "id": "mockup#L26",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dlg--narrow .dlg-foot { flex-direction: column; }"
+  },
+  {
+   "id": "mockup#L27",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dlg--narrow .dlg-btn { width: 100%; }"
+  },
+  {
+   "id": "mockup#L28",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dlg-btn { padding: 8px 16px; border: 1px solid #c9ced6; border-radius: 8px; background: #ffffff; color: #1c2026; font-size: 14px; font-weight: 500; }"
+  },
+  {
+   "id": "mockup#L29",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dlg-btn--main { border-color: #2f6fed; background: #2f6fed; color: #ffffff; }"
+  },
+  {
+   "id": "mockup#L30",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dlg-btn--red { border-color: #b42318; color: #b42318; }"
+  },
+  {
+   "id": "mockup#L31",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".dlg-btn--off { opacity: 0.6; }"
+  },
+  {
+   "id": "mockup#L32",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".pend h2 { margin: 0 0 12px; font-size: 18px; font-weight: 600; }"
+  },
+  {
+   "id": "mockup#L33",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".pend table { width: 100%; border-collapse: collapse; }"
+  },
+  {
+   "id": "mockup#L34",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".pend th { padding: 8px 12px; text-align: left; font-weight: 500; }"
+  },
+  {
+   "id": "mockup#L35",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".pend td { padding: 8px 12px; border-top: 1px solid #e3e5e8; }"
+  },
+  {
+   "id": "mockup#L36",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".pend-pill { display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; background: #fde8e6; color: #b42318; }"
+  },
+  {
+   "id": "mockup#L37",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</style>"
+  },
+  {
+   "id": "mockup#L38",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</head>"
+  },
+  {
+   "id": "mockup#L39",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<body>"
+  },
+  {
+   "id": "mockup#L41",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"note\">Export of the design file \"Admin / Members / Invite v2\". The numbered notes and the spec tables are the spec. Sample people, dates and each property that no note and no table names are illustration.</p>"
+  },
+  {
+   "id": "mockup#L43",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"frame\">"
+  },
+  {
+   "id": "mockup#L44",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"frame__name\">Frame 1 - Dialog, empty, an owner looks at it</p>"
+  },
+  {
+   "id": "mockup#L45",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dlg\">"
+  },
+  {
+   "id": "mockup#L46",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h2>Invite members</h2>"
+  },
+  {
+   "id": "mockup#L47",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dlg-field dlg-field--focus\"><label>Email addresses</label><textarea rows=\"3\"></textarea></div>"
+  },
+  {
+   "id": "mockup#L48",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dlg-field\"><label>Role</label><select><option>Owner</option><option>Admin</option><option selected>Member</option><option>Viewer</option></select></div>"
+  },
+  {
+   "id": "mockup#L49",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"dlg-seats\">4 of 10 seats left</p>"
+  },
+  {
+   "id": "mockup#L50",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dlg-foot\"><button class=\"dlg-btn\">Cancel</button><button class=\"dlg-btn dlg-btn--main\">Send invitations</button></div>"
+  },
+  {
+   "id": "mockup#L51",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</div>"
+  },
+  {
+   "id": "mockup#L52",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"note\"><b>1</b> The dialog has the title \"Invite members\". Below it come, in this order: the field \"Email addresses\" (a textarea), the field \"Role\" (a select) and the seat note. Each option of the Role field shows the role name that roleLabel gives.</p>"
+  },
+  {
+   "id": "mockup#L53",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"note\"><b>2</b> The foot of the dialog holds two buttons: first \"Cancel\" (type=\"button\"), then \"Send invitations\" (type=\"submit\"). Send invitations is the filled blue button. Cancel is not filled.</p>"
+  },
+  {
+   "id": "mockup#L54",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"note\"><b>3</b> The seat note has id=\"invite-seats\". With free seats it reads \"N of M seats left\", where N is the number of free seats and M is the seat limit, and Send invitations is enabled.</p>"
+  },
+  {
+   "id": "mockup#L55",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"note\"><b>4</b> The frame shows the address field with the focus: it has the blue border. With no focus it does not have that border.</p>"
+  },
+  {
+   "id": "mockup#L56",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L58",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"frame\">"
+  },
+  {
+   "id": "mockup#L59",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"frame__name\">Frame 2 - Dialog after a refused form</p>"
+  },
+  {
+   "id": "mockup#L60",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dlg\">"
+  },
+  {
+   "id": "mockup#L61",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h2>Invite members</h2>"
+  },
+  {
+   "id": "mockup#L62",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dlg-field dlg-field--error\"><label>Email addresses</label><textarea rows=\"3\">kai@partner.example, new.person</textarea><p class=\"dlg-error\">new.person is not a valid email address.</p></div>"
+  },
+  {
+   "id": "mockup#L63",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dlg-field\"><label>Role</label><select><option>Owner</option><option>Admin</option><option>Member</option><option selected>Viewer</option></select></div>"
+  },
+  {
+   "id": "mockup#L64",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"dlg-seats\">4 of 10 seats left</p>"
+  },
+  {
+   "id": "mockup#L65",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dlg-foot\"><button class=\"dlg-btn\">Cancel</button><button class=\"dlg-btn dlg-btn--main\">Send invitations</button></div>"
+  },
+  {
+   "id": "mockup#L66",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</div>"
+  },
+  {
+   "id": "mockup#L67",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"note\"><b>5</b> A refused form shows its error below the address field, as an alert (role=\"alert\") in the error colour. The address field has aria-invalid=\"true\" and the error border. A dialog with no error has no error border.</p>"
+  },
+  {
+   "id": "mockup#L68",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"note\"><b>6</b> After a refused form, the address field still holds the text that the person typed, and the Role field still has the chosen role selected.</p>"
+  },
+  {
+   "id": "mockup#L69",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L71",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"frame\">"
+  },
+  {
+   "id": "mockup#L72",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"frame__name\">Frame 3 - Dialog, no free seat</p>"
+  },
+  {
+   "id": "mockup#L73",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dlg\">"
+  },
+  {
+   "id": "mockup#L74",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h2>Invite members</h2>"
+  },
+  {
+   "id": "mockup#L75",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dlg-field\"><label>Email addresses</label><textarea rows=\"3\"></textarea></div>"
+  },
+  {
+   "id": "mockup#L76",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dlg-field\"><label>Role</label><select><option>Owner</option><option>Admin</option><option selected>Member</option><option>Viewer</option></select></div>"
+  },
+  {
+   "id": "mockup#L77",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"dlg-seats dlg-seats--full\">No seats left</p>"
+  },
+  {
+   "id": "mockup#L78",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dlg-foot\"><button class=\"dlg-btn\">Cancel</button><button class=\"dlg-btn dlg-btn--main dlg-btn--off\" disabled>Send invitations</button></div>"
+  },
+  {
+   "id": "mockup#L79",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</div>"
+  },
+  {
+   "id": "mockup#L80",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"note\"><b>7</b> With no free seat, the seat note reads \"No seats left\" in the error colour, and Send invitations is disabled.</p>"
+  },
+  {
+   "id": "mockup#L81",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L83",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"frame\">"
+  },
+  {
+   "id": "mockup#L84",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"frame__name\">Frame 4 - Dialog, narrow layout, 480 wide and narrower</p>"
+  },
+  {
+   "id": "mockup#L85",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dlg dlg--narrow\">"
+  },
+  {
+   "id": "mockup#L86",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h2>Invite members</h2>"
+  },
+  {
+   "id": "mockup#L87",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dlg-field\"><label>Email addresses</label><textarea rows=\"3\"></textarea></div>"
+  },
+  {
+   "id": "mockup#L88",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dlg-field\"><label>Role</label><select><option selected>Member</option></select></div>"
+  },
+  {
+   "id": "mockup#L89",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"dlg-seats\">4 of 10 seats left</p>"
+  },
+  {
+   "id": "mockup#L90",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"dlg-foot\"><button class=\"dlg-btn\">Cancel</button><button class=\"dlg-btn dlg-btn--main\">Send invitations</button></div>"
+  },
+  {
+   "id": "mockup#L91",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</div>"
+  },
+  {
+   "id": "mockup#L92",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"spec\">"
+  },
+  {
+   "id": "mockup#L93",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<caption>Breakpoint</caption>"
+  },
+  {
+   "id": "mockup#L94",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><th>Width of the viewport</th><th>Foot of the dialog</th></tr>"
+  },
+  {
+   "id": "mockup#L95",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>480px and narrower</td><td>The two buttons are in a column (flex-direction: column), and each button has the width 100%.</td></tr>"
+  },
+  {
+   "id": "mockup#L96",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>481px and wider</td><td>The two buttons are in a row, and no button has the width 100%.</td></tr>"
+  },
+  {
+   "id": "mockup#L97",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L98",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L100",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"frame\">"
+  },
+  {
+   "id": "mockup#L101",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"frame__name\">Frame 5 - Pending invitations</p>"
+  },
+  {
+   "id": "mockup#L102",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"pend\">"
+  },
+  {
+   "id": "mockup#L103",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h2>Pending invitations (3)</h2>"
+  },
+  {
+   "id": "mockup#L104",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table>"
+  },
+  {
+   "id": "mockup#L105",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<thead><tr><th>Email</th><th>Role</th><th>Expires</th><th>Actions</th></tr></thead>"
+  },
+  {
+   "id": "mockup#L106",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tbody>"
+  },
+  {
+   "id": "mockup#L107",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>kai@partner.example</td><td>Member</td><td>Expires in 5 days</td><td><button class=\"dlg-btn\">Resend</button> <button class=\"dlg-btn dlg-btn--red\">Revoke</button></td></tr>"
+  },
+  {
+   "id": "mockup#L108",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>lena@partner.example</td><td>Admin</td><td>Expires today</td><td><button class=\"dlg-btn\">Resend</button> <button class=\"dlg-btn dlg-btn--red\">Revoke</button></td></tr>"
+  },
+  {
+   "id": "mockup#L109",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>noor@partner.example</td><td>Viewer</td><td><span class=\"pend-pill\">Expired</span></td><td><button class=\"dlg-btn\">Resend</button> <button class=\"dlg-btn dlg-btn--red\">Revoke</button></td></tr>"
+  },
+  {
+   "id": "mockup#L110",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</tbody>"
+  },
+  {
+   "id": "mockup#L111",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L112",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</div>"
+  },
+  {
+   "id": "mockup#L113",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"note\"><b>8</b> The section has id=\"pending-invitations\" and a heading (h2) with the number of invitations: \"Pending invitations (3)\". The columns of its table are Email, Role, Expires and Actions. A row shows the address, the role name that roleLabel gives, and the text of the expiry.</p>"
+  },
+  {
+   "id": "mockup#L114",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"note\"><b>9</b> An expired invitation shows \"Expired\" as the red badge. Each other invitation shows its expiry as plain text, with no badge.</p>"
+  },
+  {
+   "id": "mockup#L115",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"note\"><b>10</b> Each row has two buttons: first \"Resend\", then \"Revoke\". Revoke is the red button.</p>"
+  },
+  {
+   "id": "mockup#L116",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"note\"><b>11</b> A team with no invitation gets no section: no heading and no table. One invitation is enough for the section.</p>"
+  },
+  {
+   "id": "mockup#L117",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L119",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"frame\">"
+  },
+  {
+   "id": "mockup#L120",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"frame__name\">Spec tables</p>"
+  },
+  {
+   "id": "mockup#L121",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"spec\">"
+  },
+  {
+   "id": "mockup#L122",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<caption>Sizes and colours</caption>"
+  },
+  {
+   "id": "mockup#L123",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><th>Part</th><th>Value</th></tr>"
+  },
+  {
+   "id": "mockup#L124",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Dialog</td><td>the dialog of the kit, as frame 1 draws it</td></tr>"
+  },
+  {
+   "id": "mockup#L125",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Send invitations</td><td>background #2f6fed, text #ffffff</td></tr>"
+  },
+  {
+   "id": "mockup#L126",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Focus, as in frame 1</td><td>border #2f6fed</td></tr>"
+  },
+  {
+   "id": "mockup#L127",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Address field with an error</td><td>border #b42318</td></tr>"
+  },
+  {
+   "id": "mockup#L128",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Error text</td><td>text #b42318</td></tr>"
+  },
+  {
+   "id": "mockup#L129",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Seat note</td><td>text #5c6470 with free seats, text #b42318 with no free seat</td></tr>"
+  },
+  {
+   "id": "mockup#L130",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Badge of an expired invitation</td><td>background #fde8e6, text #b42318</td></tr>"
+  },
+  {
+   "id": "mockup#L131",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Revoke button</td><td>text #b42318</td></tr>"
+  },
+  {
+   "id": "mockup#L132",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L133",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"spec\">"
+  },
+  {
+   "id": "mockup#L134",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<caption>Content rules</caption>"
+  },
+  {
+   "id": "mockup#L135",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><th>Rule</th><th>Content</th></tr>"
+  },
+  {
+   "id": "mockup#L136",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Reading of the address field</td><td>Commas, semicolons and white space divide the addresses. Each address is read in lower case. An address that occurs more than one time counts one time, at its first place. The order of the input stays.</td></tr>"
+  },
+  {
+   "id": "mockup#L137",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Expiry of an invitation</td><td>No time left: \"Expired\". Less than 24 hours left: \"Expires today\". From 24 hours: \"Expires in N days\", where N is the number of days left. One day reads \"Expires in 1 day\".</td></tr>"
+  },
+  {
+   "id": "mockup#L138",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L139",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"spec\">"
+  },
+  {
+   "id": "mockup#L140",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<caption>Errors of the form</caption>"
+  },
+  {
+   "id": "mockup#L141",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><th>Order</th><th>Rule that the form breaks</th><th>Error text</th></tr>"
+  },
+  {
+   "id": "mockup#L142",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>1</td><td>The form holds one address or more.</td><td>Enter at least one email address.</td></tr>"
+  },
+  {
+   "id": "mockup#L143",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>2</td><td>Each text is an address. The error names the first text that is none.</td><td>new.person is not a valid email address.</td></tr>"
+  },
+  {
+   "id": "mockup#L144",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>3</td><td>The form holds 10 addresses at most. 10 addresses are accepted, and 11 are refused.</td><td>You can invite 10 people at a time.</td></tr>"
+  },
+  {
+   "id": "mockup#L145",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>4</td><td>No address belongs to a member or to an invitation that is not expired, with no regard to case. The error names the first such address.</td><td>kai@partner.example is already a member. / kai@partner.example is already invited.</td></tr>"
+  },
+  {
+   "id": "mockup#L146",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>5</td><td>The form holds no more addresses than the team has free seats. As many addresses as free seats are accepted.</td><td>Only 2 seats left. / Only 1 seat left. / No seats left.</td></tr>"
+  },
+  {
+   "id": "mockup#L147",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L148",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L150",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</body>"
+  },
+  {
+   "id": "mockup#L151",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</html>"
+  },
+  {
+   "id": "mockup#rule1",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": "body { margin: 0; padding: 32px; font-family: system-ui, sans-serif; font-size: 14px; color: #1c2026; background: #ffffff; }",
+   "key": "body",
+   "declarations": {
+    "margin": "0",
+    "padding": "32px",
+    "font-family": "system-ui, sans-serif",
+    "font-size": "14px",
+    "color": "#1c2026",
+    "background": "#ffffff"
+   }
+  },
+  {
+   "id": "mockup#rule2",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".frame { margin-bottom: 48px; }",
+   "key": ".frame",
+   "declarations": {
+    "margin-bottom": "48px"
+   }
+  },
+  {
+   "id": "mockup#rule3",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".frame__name { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: #5c6470; }",
+   "key": ".frame__name",
+   "declarations": {
+    "margin": "0 0 12px",
+    "font-size": "13px",
+    "font-weight": "600",
+    "color": "#5c6470"
+   }
+  },
+  {
+   "id": "mockup#rule4",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".note { margin: 8px 0; max-width: 760px; }",
+   "key": ".note",
+   "declarations": {
+    "margin": "8px 0",
+    "max-width": "760px"
+   }
+  },
+  {
+   "id": "mockup#rule5",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".note b { display: inline-block; min-width: 24px; color: #b42318; }",
+   "key": ".note b",
+   "declarations": {
+    "display": "inline-block",
+    "min-width": "24px",
+    "color": "#b42318"
+   }
+  },
+  {
+   "id": "mockup#rule6",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".spec { border-collapse: collapse; margin: 12px 0 24px; }",
+   "key": ".spec",
+   "declarations": {
+    "border-collapse": "collapse",
+    "margin": "12px 0 24px"
+   }
+  },
+  {
+   "id": "mockup#rule7",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".spec th, .spec td { padding: 6px 10px; border: 1px solid #c9ced6; text-align: left; vertical-align: top; }",
+   "key": ".spec th, .spec td",
+   "declarations": {
+    "padding": "6px 10px",
+    "border": "1px solid #c9ced6",
+    "text-align": "left",
+    "vertical-align": "top"
+   }
+  },
+  {
+   "id": "mockup#rule8",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dlg { max-width: 480px; padding: 24px; border: 1px solid #e3e5e8; border-radius: 12px; background: #ffffff; }",
+   "key": ".dlg",
+   "declarations": {
+    "max-width": "480px",
+    "padding": "24px",
+    "border": "1px solid #e3e5e8",
+    "border-radius": "12px",
+    "background": "#ffffff"
+   }
+  },
+  {
+   "id": "mockup#rule9",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dlg--narrow { width: 320px; }",
+   "key": ".dlg--narrow",
+   "declarations": {
+    "width": "320px"
+   }
+  },
+  {
+   "id": "mockup#rule10",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dlg h2 { margin: 0 0 16px; font-size: 18px; font-weight: 600; }",
+   "key": ".dlg h2",
+   "declarations": {
+    "margin": "0 0 16px",
+    "font-size": "18px",
+    "font-weight": "600"
+   }
+  },
+  {
+   "id": "mockup#rule11",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dlg-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; }",
+   "key": ".dlg-field",
+   "declarations": {
+    "display": "flex",
+    "flex-direction": "column",
+    "gap": "4px",
+    "margin-bottom": "16px"
+   }
+  },
+  {
+   "id": "mockup#rule12",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dlg-field label { font-size: 13px; font-weight: 500; }",
+   "key": ".dlg-field label",
+   "declarations": {
+    "font-size": "13px",
+    "font-weight": "500"
+   }
+  },
+  {
+   "id": "mockup#rule13",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dlg-field textarea, .dlg-field select { padding: 8px 12px; border: 1px solid #c9ced6; border-radius: 4px; font-size: 14px; }",
+   "key": ".dlg-field textarea, .dlg-field select",
+   "declarations": {
+    "padding": "8px 12px",
+    "border": "1px solid #c9ced6",
+    "border-radius": "4px",
+    "font-size": "14px"
+   }
+  },
+  {
+   "id": "mockup#rule14",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dlg-field--focus textarea { border-color: #2f6fed; }",
+   "key": ".dlg-field--focus textarea",
+   "declarations": {
+    "border-color": "#2f6fed"
+   }
+  },
+  {
+   "id": "mockup#rule15",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dlg-field--error textarea { border-color: #b42318; }",
+   "key": ".dlg-field--error textarea",
+   "declarations": {
+    "border-color": "#b42318"
+   }
+  },
+  {
+   "id": "mockup#rule16",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dlg-error { margin: 0; font-size: 13px; color: #b42318; }",
+   "key": ".dlg-error",
+   "declarations": {
+    "margin": "0",
+    "font-size": "13px",
+    "color": "#b42318"
+   }
+  },
+  {
+   "id": "mockup#rule17",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dlg-seats { margin: 0 0 16px; font-size: 13px; color: #5c6470; }",
+   "key": ".dlg-seats",
+   "declarations": {
+    "margin": "0 0 16px",
+    "font-size": "13px",
+    "color": "#5c6470"
+   }
+  },
+  {
+   "id": "mockup#rule18",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dlg-seats--full { color: #b42318; }",
+   "key": ".dlg-seats--full",
+   "declarations": {
+    "color": "#b42318"
+   }
+  },
+  {
+   "id": "mockup#rule19",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dlg-foot { display: flex; justify-content: flex-end; gap: 8px; }",
+   "key": ".dlg-foot",
+   "declarations": {
+    "display": "flex",
+    "justify-content": "flex-end",
+    "gap": "8px"
+   }
+  },
+  {
+   "id": "mockup#rule20",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dlg--narrow .dlg-foot { flex-direction: column; }",
+   "key": ".dlg--narrow .dlg-foot",
+   "declarations": {
+    "flex-direction": "column"
+   }
+  },
+  {
+   "id": "mockup#rule21",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dlg--narrow .dlg-btn { width: 100%; }",
+   "key": ".dlg--narrow .dlg-btn",
+   "declarations": {
+    "width": "100%"
+   }
+  },
+  {
+   "id": "mockup#rule22",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dlg-btn { padding: 8px 16px; border: 1px solid #c9ced6; border-radius: 8px; background: #ffffff; color: #1c2026; font-size: 14px; font-weight: 500; }",
+   "key": ".dlg-btn",
+   "declarations": {
+    "padding": "8px 16px",
+    "border": "1px solid #c9ced6",
+    "border-radius": "8px",
+    "background": "#ffffff",
+    "color": "#1c2026",
+    "font-size": "14px",
+    "font-weight": "500"
+   }
+  },
+  {
+   "id": "mockup#rule23",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dlg-btn--main { border-color: #2f6fed; background: #2f6fed; color: #ffffff; }",
+   "key": ".dlg-btn--main",
+   "declarations": {
+    "border-color": "#2f6fed",
+    "background": "#2f6fed",
+    "color": "#ffffff"
+   }
+  },
+  {
+   "id": "mockup#rule24",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dlg-btn--red { border-color: #b42318; color: #b42318; }",
+   "key": ".dlg-btn--red",
+   "declarations": {
+    "border-color": "#b42318",
+    "color": "#b42318"
+   }
+  },
+  {
+   "id": "mockup#rule25",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".dlg-btn--off { opacity: 0.6; }",
+   "key": ".dlg-btn--off",
+   "declarations": {
+    "opacity": "0.6"
+   }
+  },
+  {
+   "id": "mockup#rule26",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".pend h2 { margin: 0 0 12px; font-size: 18px; font-weight: 600; }",
+   "key": ".pend h2",
+   "declarations": {
+    "margin": "0 0 12px",
+    "font-size": "18px",
+    "font-weight": "600"
+   }
+  },
+  {
+   "id": "mockup#rule27",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".pend table { width: 100%; border-collapse: collapse; }",
+   "key": ".pend table",
+   "declarations": {
+    "width": "100%",
+    "border-collapse": "collapse"
+   }
+  },
+  {
+   "id": "mockup#rule28",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".pend th { padding: 8px 12px; text-align: left; font-weight: 500; }",
+   "key": ".pend th",
+   "declarations": {
+    "padding": "8px 12px",
+    "text-align": "left",
+    "font-weight": "500"
+   }
+  },
+  {
+   "id": "mockup#rule29",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".pend td { padding: 8px 12px; border-top: 1px solid #e3e5e8; }",
+   "key": ".pend td",
+   "declarations": {
+    "padding": "8px 12px",
+    "border-top": "1px solid #e3e5e8"
+   }
+  },
+  {
+   "id": "mockup#rule30",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".pend-pill { display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; background: #fde8e6; color: #b42318; }",
+   "key": ".pend-pill",
+   "declarations": {
+    "display": "inline-block",
+    "padding": "4px 8px",
+    "border-radius": "999px",
+    "font-size": "12px",
+    "font-weight": "500",
+    "background": "#fde8e6",
+    "color": "#b42318"
+   }
+  },
+  {
+   "id": "mockup#node1",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"note\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node2",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"frame\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node3",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"frame__name\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node4",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dlg\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node5",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dlg-field dlg-field--focus\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node6",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dlg-field\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node7",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"dlg-seats\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node8",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dlg-foot\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node9",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"dlg-btn\">",
+   "key": "button"
+  },
+  {
+   "id": "mockup#node10",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"dlg-btn dlg-btn--main\">",
+   "key": "button"
+  },
+  {
+   "id": "mockup#node11",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"note\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node12",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"note\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node13",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"note\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node14",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"note\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node15",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"frame\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node16",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"frame__name\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node17",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dlg\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node18",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dlg-field dlg-field--error\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node19",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"dlg-error\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node20",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dlg-field\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node21",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"dlg-seats\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node22",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dlg-foot\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node23",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"dlg-btn\">",
+   "key": "button"
+  },
+  {
+   "id": "mockup#node24",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"dlg-btn dlg-btn--main\">",
+   "key": "button"
+  },
+  {
+   "id": "mockup#node25",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"note\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node26",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"note\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node27",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"frame\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node28",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"frame__name\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node29",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dlg\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node30",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dlg-field\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node31",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dlg-field\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node32",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"dlg-seats dlg-seats--full\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node33",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dlg-foot\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node34",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"dlg-btn\">",
+   "key": "button"
+  },
+  {
+   "id": "mockup#node35",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"dlg-btn dlg-btn--main dlg-btn--off\" disabled>",
+   "key": "button"
+  },
+  {
+   "id": "mockup#node36",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"note\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node37",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"frame\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node38",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"frame__name\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node39",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dlg dlg--narrow\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node40",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dlg-field\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node41",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dlg-field\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node42",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"dlg-seats\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node43",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"dlg-foot\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node44",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"dlg-btn\">",
+   "key": "button"
+  },
+  {
+   "id": "mockup#node45",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"dlg-btn dlg-btn--main\">",
+   "key": "button"
+  },
+  {
+   "id": "mockup#node46",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"spec\">",
+   "key": "table"
+  },
+  {
+   "id": "mockup#node47",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"frame\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node48",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"frame__name\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node49",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"pend\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node50",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"dlg-btn\">",
+   "key": "button"
+  },
+  {
+   "id": "mockup#node51",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"dlg-btn dlg-btn--red\">",
+   "key": "button"
+  },
+  {
+   "id": "mockup#node52",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"dlg-btn\">",
+   "key": "button"
+  },
+  {
+   "id": "mockup#node53",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"dlg-btn dlg-btn--red\">",
+   "key": "button"
+  },
+  {
+   "id": "mockup#node54",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"pend-pill\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node55",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"dlg-btn\">",
+   "key": "button"
+  },
+  {
+   "id": "mockup#node56",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"dlg-btn dlg-btn--red\">",
+   "key": "button"
+  },
+  {
+   "id": "mockup#node57",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"note\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node58",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"note\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node59",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"note\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node60",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"note\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node61",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"frame\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node62",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"frame__name\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node63",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"spec\">",
+   "key": "table"
+  },
+  {
+   "id": "mockup#node64",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"spec\">",
+   "key": "table"
+  },
+  {
+   "id": "mockup#node65",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"spec\">",
+   "key": "table"
+  },
+  {
+   "id": "tokens#L1",
+   "source": "tokens",
+   "kind": "line",
+   "text": ":root {"
+  },
+  {
+   "id": "tokens#L2",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-1: 4px;"
+  },
+  {
+   "id": "tokens#L3",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-2: 8px;"
+  },
+  {
+   "id": "tokens#L4",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-3: 12px;"
+  },
+  {
+   "id": "tokens#L5",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-4: 16px;"
+  },
+  {
+   "id": "tokens#L6",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-5: 20px;"
+  },
+  {
+   "id": "tokens#L7",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-6: 24px;"
+  },
+  {
+   "id": "tokens#L8",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-8: 32px;"
+  },
+  {
+   "id": "tokens#L9",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-xs: 12px;"
+  },
+  {
+   "id": "tokens#L10",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-sm: 13px;"
+  },
+  {
+   "id": "tokens#L11",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-md: 14px;"
+  },
+  {
+   "id": "tokens#L12",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-lg: 18px;"
+  },
+  {
+   "id": "tokens#L13",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-xl: 22px;"
+  },
+  {
+   "id": "tokens#L14",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-regular: 400;"
+  },
+  {
+   "id": "tokens#L15",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-medium: 500;"
+  },
+  {
+   "id": "tokens#L16",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-bold: 600;"
+  },
+  {
+   "id": "tokens#L17",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-sm: 4px;"
+  },
+  {
+   "id": "tokens#L18",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-md: 8px;"
+  },
+  {
+   "id": "tokens#L19",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-lg: 12px;"
+  },
+  {
+   "id": "tokens#L20",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-pill: 999px;"
+  },
+  {
+   "id": "tokens#L21",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --border-thin: 1px;"
+  },
+  {
+   "id": "tokens#L22",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --size-page: 960px;"
+  },
+  {
+   "id": "tokens#L23",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --size-dialog: 480px;"
+  },
+  {
+   "id": "tokens#L24",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --size-dialog-wide: 560px;"
+  },
+  {
+   "id": "tokens#L25",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --size-full: 100%;"
+  },
+  {
+   "id": "tokens#L26",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-text: #1c2026;"
+  },
+  {
+   "id": "tokens#L27",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-text-muted: #5c6470;"
+  },
+  {
+   "id": "tokens#L28",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-text-disabled: #9aa1ac;"
+  },
+  {
+   "id": "tokens#L29",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-surface: #ffffff;"
+  },
+  {
+   "id": "tokens#L30",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-surface-sunken: #f4f5f7;"
+  },
+  {
+   "id": "tokens#L31",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-border: #e3e5e8;"
+  },
+  {
+   "id": "tokens#L32",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-border-strong: #c9ced6;"
+  },
+  {
+   "id": "tokens#L33",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-accent: #2f6fed;"
+  },
+  {
+   "id": "tokens#L34",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-on-accent: #ffffff;"
+  },
+  {
+   "id": "tokens#L35",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-accent-subtle: #eaf1ff;"
+  },
+  {
+   "id": "tokens#L36",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-neutral-subtle: #eef0f3;"
+  },
+  {
+   "id": "tokens#L37",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-neutral-strong: #3d4450;"
+  },
+  {
+   "id": "tokens#L38",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-highlight-subtle: #ede9fe;"
+  },
+  {
+   "id": "tokens#L39",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-highlight-strong: #5b21b6;"
+  },
+  {
+   "id": "tokens#L40",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-success-subtle: #e6f6ec;"
+  },
+  {
+   "id": "tokens#L41",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-success-strong: #1a7f43;"
+  },
+  {
+   "id": "tokens#L42",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-warning-subtle: #fff4d6;"
+  },
+  {
+   "id": "tokens#L43",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-warning-strong: #7a4b00;"
+  },
+  {
+   "id": "tokens#L44",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-danger: #b42318;"
+  },
+  {
+   "id": "tokens#L45",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-danger-subtle: #fde8e6;"
+  },
+  {
+   "id": "tokens#L46",
+   "source": "tokens",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "tokens#--space-1",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-1: 4px",
+   "key": "--space-1"
+  },
+  {
+   "id": "tokens#--space-2",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-2: 8px",
+   "key": "--space-2"
+  },
+  {
+   "id": "tokens#--space-3",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-3: 12px",
+   "key": "--space-3"
+  },
+  {
+   "id": "tokens#--space-4",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-4: 16px",
+   "key": "--space-4"
+  },
+  {
+   "id": "tokens#--space-5",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-5: 20px",
+   "key": "--space-5"
+  },
+  {
+   "id": "tokens#--space-6",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-6: 24px",
+   "key": "--space-6"
+  },
+  {
+   "id": "tokens#--space-8",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-8: 32px",
+   "key": "--space-8"
+  },
+  {
+   "id": "tokens#--text-xs",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-xs: 12px",
+   "key": "--text-xs"
+  },
+  {
+   "id": "tokens#--text-sm",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-sm: 13px",
+   "key": "--text-sm"
+  },
+  {
+   "id": "tokens#--text-md",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-md: 14px",
+   "key": "--text-md"
+  },
+  {
+   "id": "tokens#--text-lg",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-lg: 18px",
+   "key": "--text-lg"
+  },
+  {
+   "id": "tokens#--text-xl",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-xl: 22px",
+   "key": "--text-xl"
+  },
+  {
+   "id": "tokens#--weight-regular",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-regular: 400",
+   "key": "--weight-regular"
+  },
+  {
+   "id": "tokens#--weight-medium",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-medium: 500",
+   "key": "--weight-medium"
+  },
+  {
+   "id": "tokens#--weight-bold",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-bold: 600",
+   "key": "--weight-bold"
+  },
+  {
+   "id": "tokens#--radius-sm",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-sm: 4px",
+   "key": "--radius-sm"
+  },
+  {
+   "id": "tokens#--radius-md",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-md: 8px",
+   "key": "--radius-md"
+  },
+  {
+   "id": "tokens#--radius-lg",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-lg: 12px",
+   "key": "--radius-lg"
+  },
+  {
+   "id": "tokens#--radius-pill",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-pill: 999px",
+   "key": "--radius-pill"
+  },
+  {
+   "id": "tokens#--border-thin",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--border-thin: 1px",
+   "key": "--border-thin"
+  },
+  {
+   "id": "tokens#--size-page",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--size-page: 960px",
+   "key": "--size-page"
+  },
+  {
+   "id": "tokens#--size-dialog",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--size-dialog: 480px",
+   "key": "--size-dialog"
+  },
+  {
+   "id": "tokens#--size-dialog-wide",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--size-dialog-wide: 560px",
+   "key": "--size-dialog-wide"
+  },
+  {
+   "id": "tokens#--size-full",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--size-full: 100%",
+   "key": "--size-full"
+  },
+  {
+   "id": "tokens#--color-text",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-text: #1c2026",
+   "key": "--color-text"
+  },
+  {
+   "id": "tokens#--color-text-muted",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-text-muted: #5c6470",
+   "key": "--color-text-muted"
+  },
+  {
+   "id": "tokens#--color-text-disabled",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-text-disabled: #9aa1ac",
+   "key": "--color-text-disabled"
+  },
+  {
+   "id": "tokens#--color-surface",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-surface: #ffffff",
+   "key": "--color-surface"
+  },
+  {
+   "id": "tokens#--color-surface-sunken",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-surface-sunken: #f4f5f7",
+   "key": "--color-surface-sunken"
+  },
+  {
+   "id": "tokens#--color-border",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-border: #e3e5e8",
+   "key": "--color-border"
+  },
+  {
+   "id": "tokens#--color-border-strong",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-border-strong: #c9ced6",
+   "key": "--color-border-strong"
+  },
+  {
+   "id": "tokens#--color-accent",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-accent: #2f6fed",
+   "key": "--color-accent"
+  },
+  {
+   "id": "tokens#--color-on-accent",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-on-accent: #ffffff",
+   "key": "--color-on-accent"
+  },
+  {
+   "id": "tokens#--color-accent-subtle",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-accent-subtle: #eaf1ff",
+   "key": "--color-accent-subtle"
+  },
+  {
+   "id": "tokens#--color-neutral-subtle",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-neutral-subtle: #eef0f3",
+   "key": "--color-neutral-subtle"
+  },
+  {
+   "id": "tokens#--color-neutral-strong",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-neutral-strong: #3d4450",
+   "key": "--color-neutral-strong"
+  },
+  {
+   "id": "tokens#--color-highlight-subtle",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-highlight-subtle: #ede9fe",
+   "key": "--color-highlight-subtle"
+  },
+  {
+   "id": "tokens#--color-highlight-strong",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-highlight-strong: #5b21b6",
+   "key": "--color-highlight-strong"
+  },
+  {
+   "id": "tokens#--color-success-subtle",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-success-subtle: #e6f6ec",
+   "key": "--color-success-subtle"
+  },
+  {
+   "id": "tokens#--color-success-strong",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-success-strong: #1a7f43",
+   "key": "--color-success-strong"
+  },
+  {
+   "id": "tokens#--color-warning-subtle",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-warning-subtle: #fff4d6",
+   "key": "--color-warning-subtle"
+  },
+  {
+   "id": "tokens#--color-warning-strong",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-warning-strong: #7a4b00",
+   "key": "--color-warning-strong"
+  },
+  {
+   "id": "tokens#--color-danger",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-danger: #b42318",
+   "key": "--color-danger"
+  },
+  {
+   "id": "tokens#--color-danger-subtle",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-danger-subtle: #fde8e6",
+   "key": "--color-danger-subtle"
+  }
+ ],
+ "digest": "sha256:b0b128c851487ba10b6f114ae56b514e4654301dbd9c26762d8d89910b6d1bd7"
+}

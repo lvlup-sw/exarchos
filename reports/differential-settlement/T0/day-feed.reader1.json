@@ -1,0 +1,1098 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/dashboard",
+   "quote": {
+    "anchor": "constraints#L50",
+    "text": "The module `src/dashboard/activity.js` exports four functions."
+   }
+  },
+  {
+   "cell": "scope:src/kit",
+   "quote": {
+    "anchor": "constraints#L41",
+    "text": "`src/tokens.css` and the files under `src/kit/` belong to the design system team. Do not change them."
+   }
+  },
+  {
+   "cell": "scope:src/legacy",
+   "quote": {
+    "anchor": "constraints#L45",
+    "text": "`src/legacy/` is frozen. Do not change, move or delete a file there."
+   }
+  },
+  {
+   "cell": "scope:src/preview.js",
+   "quote": {
+    "anchor": "constraints#L46",
+    "text": "`src/store/state.js`, `src/store/fixtures.js` and `src/preview.js` stay as they are."
+   }
+  },
+  {
+   "cell": "scope:src/store",
+   "quote": {
+    "anchor": "constraints#L15",
+    "text": "HRB-388 adds two selectors."
+   }
+  },
+  {
+   "cell": "scope:src/tokens.css",
+   "quote": {
+    "anchor": "constraints#L41",
+    "text": "`src/tokens.css` and the files under `src/kit/` belong to the design system team. Do not change them."
+   }
+  },
+  {
+   "cell": "scope:test",
+   "readings": [
+    {
+     "text": "The change adds or edits files under test/ so that test/activity.test.js and the others pass",
+     "value": "test files touched"
+    },
+    {
+     "text": "The change leaves test/ as it is and only makes the named tests pass",
+     "value": "test/ untouched"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedStatus",
+    "args": [
+     {
+      "status": "ready",
+      "events": []
+     },
+     {}
+    ]
+   }
+  },
+  {
+   "cell": "scope:vendor",
+   "quote": {
+    "anchor": "constraints#L9",
+    "text": "`package.json` and the files under `vendor/` stay as they are."
+   }
+  },
+  {
+   "cell": "scope:package.json",
+   "quote": {
+    "anchor": "constraints#L9",
+    "text": "`package.json` and the files under `vendor/` stay as they are."
+   }
+  },
+  {
+   "cell": "scope:test:new-tests",
+   "readings": [
+    {
+     "text": "New tests go in a new file, test/activity.test.js",
+     "value": "new file"
+    },
+    {
+     "text": "New tests are added to an existing test file such as test/dashboard.test.js",
+     "value": "existing file"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedStatus",
+    "args": [
+     {
+      "status": "ready",
+      "events": []
+     },
+     {}
+    ]
+   }
+  },
+  {
+   "cell": "construction:src/dashboard/page.js#renderDashboard",
+   "quote": {
+    "anchor": "constraints#L57",
+    "text": "`renderDashboard(state, query)` gives its state and its query to the panel."
+   }
+  },
+  {
+   "cell": "construction:src/kit/card.js#card",
+   "quote": {
+    "anchor": "mockup#L113",
+    "text": "<code>card</code>, with the title Activity"
+   }
+  },
+  {
+   "cell": "construction:src/kit/chip.js#chip",
+   "quote": {
+    "anchor": "mockup#L114",
+    "text": "<code>chip</code>, with the label and the count of the filter."
+   }
+  },
+  {
+   "cell": "construction:src/kit/html.js#attributes",
+   "readings": [
+    {
+     "text": "The data attributes are built with attributes() of the kit html helper",
+     "value": "attributes() output, escaped"
+    },
+    {
+     "text": "The data attributes are written into template strings by hand",
+     "value": "hand-built string"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "renderActivity",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<one event whose id holds a double quote>"
+     },
+     {}
+    ]
+   }
+  },
+  {
+   "cell": "construction:src/kit/html.js#escapeHtml",
+   "quote": {
+    "anchor": "constraints#L20",
+    "text": "Each text of the state goes through `escapeHtml` of the kit before it is in the HTML."
+   }
+  },
+  {
+   "cell": "construction:src/kit/skeleton.js#skeleton",
+   "quote": {
+    "anchor": "mockup#L115",
+    "text": "<code>skeleton</code>, with 3 lines"
+   }
+  },
+  {
+   "cell": "construction:src/preview.js#renderPreview",
+   "quote": {
+    "anchor": "constraints#L57",
+    "text": "`renderPreview(name, query)` of `src/preview.js` shows a fixture state"
+   }
+  },
+  {
+   "cell": "construction:src/store/selectors.js#selectRecent",
+   "readings": [
+    {
+     "text": "The Activity panel replaces the Recent list and the page no longer calls selectRecent; the selector stays for the platform export",
+     "value": "no recent list on the page"
+    },
+    {
+     "text": "The page keeps the Recent list beside the panel and still calls selectRecent",
+     "value": "two panels on the page"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "feed",
+    "select": "[data-panel]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "cell": "element:panel@1280:loading",
+   "quote": {
+    "anchor": "mockup#L135",
+    "text": "The skeleton, in a container with <code>aria-busy=\"true\"</code>. No filter and no day group."
+   }
+  },
+  {
+   "cell": "element:panel@1280:empty",
+   "quote": {
+    "anchor": "mockup#L136",
+    "text": "The text <code>No activity yet.</code> No filter and no day group."
+   }
+  },
+  {
+   "cell": "element:panel-wallboard@1280:loading",
+   "readings": [
+    {
+     "text": "The wallboard render holds the same Activity card as the dashboard, with the loading content of the states table",
+     "value": "1"
+    },
+    {
+     "text": "The wallboard is a fixture state that the documents do not define, and it shows another layout or no Activity card",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "wallboard",
+    "select": "section#recent[data-panel=\"activity\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "cell": "element:panel-wallboard@1280:empty",
+   "readings": [
+    {
+     "text": "The wallboard render holds the same Activity card as the dashboard, with the empty content of the states table",
+     "value": "1"
+    },
+    {
+     "text": "The wallboard is a fixture state that the documents do not define, and it shows another layout or no Activity card",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "wallboard",
+    "select": "section#recent[data-panel=\"activity\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "cell": "element:filter@1280:pointer",
+   "readings": [
+    {
+     "text": "The filter has no style of its own for the pointer state: the kit chip decides",
+     "value": "kit chip default"
+    },
+    {
+     "text": "The panel styles the filter in the pointer state with the accent colour #0969da",
+     "value": "rgb(9, 105, 218)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "[data-panel=\"activity\"] [data-filter]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-color"
+   }
+  },
+  {
+   "cell": "element:filter@1280:focus",
+   "readings": [
+    {
+     "text": "The filter has no style of its own for the focus state: the kit chip decides",
+     "value": "kit chip default"
+    },
+    {
+     "text": "The panel styles the filter in the focus state with the accent colour #0969da",
+     "value": "rgb(9, 105, 218)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "[data-panel=\"activity\"] [data-filter]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-color"
+   }
+  },
+  {
+   "cell": "element:filter-selected@1280:pointer",
+   "readings": [
+    {
+     "text": "The selected filter has no style of its own for the pointer state: the kit chip decides",
+     "value": "kit chip default"
+    },
+    {
+     "text": "The panel styles the selected filter in the pointer state with the accent colour #0969da",
+     "value": "rgb(9, 105, 218)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed-deploys",
+    "select": "[data-filter=\"deploy\"][aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-color"
+   }
+  },
+  {
+   "cell": "element:filter-selected@1280:focus",
+   "readings": [
+    {
+     "text": "The selected filter has no style of its own for the focus state: the kit chip decides",
+     "value": "kit chip default"
+    },
+    {
+     "text": "The panel styles the selected filter in the focus state with the accent colour #0969da",
+     "value": "rgb(9, 105, 218)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed-deploys",
+    "select": "[data-filter=\"deploy\"][aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-color"
+   }
+  },
+  {
+   "cell": "element:event-title@1280:pointer",
+   "quote": {
+    "anchor": "mockup#L134",
+    "text": "<td>Event title, with the pointer over it</td><td>#0969da</td>"
+   }
+  },
+  {
+   "cell": "element:event-title@1280:focus",
+   "readings": [
+    {
+     "text": "Focus gives the title the hover colour #0969da",
+     "value": "rgb(9, 105, 218)"
+    },
+    {
+     "text": "Focus keeps the rest colour #1f2328 and only the browser focus ring shows",
+     "value": "rgb(31, 35, 40)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "li[data-event] a[data-part=\"title\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "color"
+   }
+  },
+  {
+   "cell": "element:event-title-hover@1280:pointer",
+   "quote": {
+    "anchor": "mockup#L134",
+    "text": "<td>Event title, with the pointer over it</td><td>#0969da</td>"
+   }
+  },
+  {
+   "cell": "element:event-title-hover@1280:focus",
+   "readings": [
+    {
+     "text": "Focus gives the title the hover colour #0969da",
+     "value": "rgb(9, 105, 218)"
+    },
+    {
+     "text": "Focus keeps the rest colour #1f2328 and only the browser focus ring shows",
+     "value": "rgb(31, 35, 40)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "li[data-event] a[data-part=\"title\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "color"
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule2:margin-bottom",
+   "readings": [
+    {
+     "text": "A .Frame is export scaffolding: the panel has no bottom margin",
+     "value": "0px"
+    },
+    {
+     "text": "The panel takes the nearest token, 32px",
+     "value": "32px"
+    },
+    {
+     "text": "The panel keeps 40px as a literal",
+     "value": "40px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "section#recent[data-panel=\"activity\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "margin-bottom"
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule4:width",
+   "readings": [
+    {
+     "text": "The panel is fluid and fills its parent",
+     "value": "fills parent"
+    },
+    {
+     "text": "The panel is fixed at 560px",
+     "value": "560px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "section#recent[data-panel=\"activity\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "width"
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule5:width",
+   "readings": [
+    {
+     "text": "The narrow panel is fluid and fills its parent",
+     "value": "fills parent"
+    },
+    {
+     "text": "The narrow panel is fixed at 327px",
+     "value": "327px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "section#recent[data-panel=\"activity\"]",
+    "viewportWidth": 375,
+    "state": "none",
+    "property": "width"
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule13:padding",
+   "readings": [
+    {
+     "text": "10px rounds down to --space-2",
+     "value": "8px"
+    },
+    {
+     "text": "10px rounds up to --space-3",
+     "value": "12px"
+    },
+    {
+     "text": "10px stays a literal",
+     "value": "10px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "li[data-event]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "padding-top"
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule15:padding",
+   "readings": [
+    {
+     "text": "10px rounds down to --space-2",
+     "value": "8px"
+    },
+    {
+     "text": "10px rounds up to --space-3",
+     "value": "12px"
+    },
+    {
+     "text": "10px stays a literal",
+     "value": "10px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "li[data-event]",
+    "viewportWidth": 400,
+    "state": "none",
+    "property": "padding-top"
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule26:background",
+   "quote": {
+    "anchor": "mockup#L40",
+    "text": "A purple letter is a callout: the tables below the frames give its values."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule26:font-size",
+   "quote": {
+    "anchor": "mockup#L40",
+    "text": "A purple letter is a callout: the tables below the frames give its values."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule28:font-size",
+   "quote": {
+    "anchor": "brief#L7",
+    "text": "It holds the frames of the panel and four tables: components, sizes, states and breakpoints."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule28:padding",
+   "quote": {
+    "anchor": "brief#L7",
+    "text": "It holds the frames of the panel and four tables: components, sizes, states and breakpoints."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule29:padding",
+   "quote": {
+    "anchor": "brief#L7",
+    "text": "It holds the frames of the panel and four tables: components, sizes, states and breakpoints."
+   }
+  }
+ ],
+ "flags": [
+  {
+   "id": "range-param",
+   "condition": "The query holds a range such as 7d, but no document says what range does to the feed.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "constraints#L50",
+     "text": "`query` is the query of the page as an object, such as `{ range: '7d', kind: 'deploy' }`."
+    },
+    {
+     "anchor": "decisions#L9",
+     "text": "The filter is the `kind` parameter of the query."
+    }
+   ],
+   "readings": [
+    {
+     "text": "range limits the feed to the last 7 days of workspace time",
+     "value": "7 days"
+    },
+    {
+     "text": "range is ignored by the feed and only kind filters",
+     "value": "all days"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedDays",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<one event per day for 30 days up to 12 March 2026>"
+     },
+     {
+      "range": "7d"
+     }
+    ]
+   }
+  },
+  {
+   "id": "count-shortening",
+   "condition": "A large count is shortened, but the rule and the threshold are not given.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "decisions#L10",
+     "text": "A large count is shortened, so a chip stays small."
+    },
+    {
+     "anchor": "constraints#L53",
+     "text": "`count` is a text, and `selected` is true for the active filter only."
+    }
+   ],
+   "readings": [
+    {
+     "text": "1500 shows as 1.5k, from 1000",
+     "value": "1.5k"
+    },
+    {
+     "text": "Counts above 99 show as 99+",
+     "value": "99+"
+    },
+    {
+     "text": "Counts above 999 show as 999+",
+     "value": "999+"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedFilters",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<1500 events of kind deploy>"
+     },
+     {}
+    ]
+   }
+  },
+  {
+   "id": "unknown-kind-query",
+   "condition": "The kind of the query is not one of all, deploy, alert, note, or is the text all.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "decisions#L9",
+     "text": "With no `kind` in the query, the filter is All."
+    },
+    {
+     "anchor": "constraints#L27",
+     "text": "`data-filter` with the id of the filter: `all`, `deploy`, `alert` or `note`"
+    }
+   ],
+   "readings": [
+    {
+     "text": "An unknown kind counts as no kind: All is selected",
+     "value": "all"
+    },
+    {
+     "text": "An unknown kind selects no chip and the feed shows no event (no-match)",
+     "value": "none"
+    },
+    {
+     "text": "kind all is a real filter id and selects All, an unknown kind selects none",
+     "value": "all for all, none for other"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedFilters",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<3 deploy events and 1 alert event>"
+     },
+     {
+      "kind": "bogus"
+     }
+    ]
+   }
+  },
+  {
+   "id": "loading-with-events",
+   "condition": "The store loads again while it already holds events, or it loads and the filter shows none of the held events.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "decisions#L11",
+     "text": "While the store loads and holds no event, the status is `loading`."
+    },
+    {
+     "anchor": "constraints#L15",
+     "text": "`selectActivityStatus(state)` returns `loading` or `ready`."
+    }
+   ],
+   "readings": [
+    {
+     "text": "A loading store that holds events gives ready",
+     "value": "ready"
+    },
+    {
+     "text": "A loading store gives loading whatever it holds",
+     "value": "loading"
+    },
+    {
+     "text": "A loading store that holds events but shows none through the filter gives no-match",
+     "value": "no-match"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedStatus",
+    "args": [
+     {
+      "status": "loading",
+      "events": "<one event of kind note>"
+     },
+     {
+      "kind": "deploy"
+     }
+    ]
+   }
+  },
+  {
+   "id": "selected-attribute",
+   "condition": "The attribute that marks the selected filter is not named in the documents.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "mockup#L114",
+     "text": "The active filter is the selected chip, and no other chip is selected."
+    },
+    {
+     "anchor": "constraints#L27",
+     "text": "`data-filter` with the id of the filter: `all`, `deploy`, `alert` or `note`"
+    }
+   ],
+   "readings": [
+    {
+     "text": "The selected chip carries aria-current=\"true\"",
+     "value": "1"
+    },
+    {
+     "text": "The selected chip carries aria-pressed=\"true\" or aria-selected, not aria-current",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "feed-deploys",
+    "select": "[data-filter][aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "selected-chip-look",
+   "condition": "The selected chip look (blue fill, white text) is in the mockup, but the chip is a kit component that the change cannot edit.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#rule9",
+     "text": ".Chip--on { border-color: #0969da; background: #0969da; color: #ffffff; }"
+    },
+    {
+     "anchor": "constraints#L41",
+     "text": "`src/tokens.css` and the files under `src/kit/` belong to the design system team. Do not change them."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The kit chip selected style is final, whatever it looks like",
+     "value": "kit selected style"
+    },
+    {
+     "text": "The panel adds a style so the selected chip has the accent fill",
+     "value": "rgb(9, 105, 218)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed-deploys",
+    "select": "[data-filter=\"deploy\"][aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   }
+  },
+  {
+   "id": "today-reference",
+   "condition": "The day that Today and Yesterday mean is not tied to a clock in the documents.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L40",
+     "text": "The frames show the demo workspace on 12 March 2026, in workspace time (UTC+2)."
+    },
+    {
+     "anchor": "constraints#L7",
+     "text": "Each day key, each day title and each time of day comes from the package `@harbor/time-kit`"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Today is the day of the real clock at render time",
+     "value": "Thu 12 Mar when the clock is 12 Mar, else a date title"
+    },
+    {
+     "text": "Today is the day of the newest event",
+     "value": "Today"
+    },
+    {
+     "text": "The fixture clock is injected through the state",
+     "value": "Today"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedDays",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<one event on 12 March 2026 at 01:15 UTC+2>"
+     },
+     {}
+    ]
+   }
+  },
+  {
+   "id": "day-title-case",
+   "condition": "The day title is upper case in the sizes table, but dayTitle gives the words and the case rule is not stated.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#L121",
+     "text": "12px, weight 600, upper case, #57606a"
+    },
+    {
+     "anchor": "constraints#L7",
+     "text": "Each day key, each day title and each time of day comes from the package `@harbor/time-kit`"
+    }
+   ],
+   "readings": [
+    {
+     "text": "The CSS gives text-transform: uppercase and the text stays as dayTitle gives it",
+     "value": "uppercase"
+    },
+    {
+     "text": "The text itself is upper case and CSS has no transform",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "[data-part=\"day-title\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "text-transform"
+   }
+  },
+  {
+   "id": "filter-href",
+   "condition": "The href of a filter is not specified: its path, its hash, and whether range is kept.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "constraints#L53",
+     "text": "`feedFilters(state, query)` returns the four filters in the order All, Deploys, Alerts, Notes, as `{ id, label, count, selected, href }`."
+    },
+    {
+     "anchor": "decisions#L6",
+     "text": "The support macros link to `/dashboard#recent`."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The All href has no kind and keeps range: ?range=7d",
+     "value": "?range=7d"
+    },
+    {
+     "text": "The All href is kind=all: ?kind=all&range=7d",
+     "value": "?kind=all&range=7d"
+    },
+    {
+     "text": "The href is /dashboard?range=7d#recent with the hash",
+     "value": "/dashboard?range=7d#recent"
+    },
+    {
+     "text": "The href drops range: ?",
+     "value": "?"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedFilters",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<3 deploy events>"
+     },
+     {
+      "range": "7d",
+      "kind": "deploy"
+     }
+    ]
+   }
+  },
+  {
+   "id": "event-meta-format",
+   "condition": "The meta holds the actor and the time, but the order and the separator are only shown in the mockup.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "constraints#L33",
+     "text": "`data-part=\"meta\"`. It holds the actor and the time."
+    },
+    {
+     "anchor": "mockup#L49",
+     "text": "Ana Lima · 10:30"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Actor, a middle dot with spaces, then the time",
+     "value": "Ana Lima · 10:30"
+    },
+    {
+     "text": "Actor and time in two child elements with only a space",
+     "value": "Ana Lima 10:30"
+    },
+    {
+     "text": "Time first, then the actor",
+     "value": "10:30 Ana Lima"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "feed",
+    "select": "li[data-event] [data-part=\"meta\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "title-underline",
+   "condition": "The event title is a link, and no document states its text decoration at rest, on hover or on focus.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#L133",
+     "text": "<td>Event title, at rest</td><td>#1f2328</td>"
+    },
+    {
+     "anchor": "mockup#rule16",
+     "text": ".Row-title { font-size: 14px; font-weight: 600; color: #1f2328; }"
+    }
+   ],
+   "readings": [
+    {
+     "text": "The link has no underline in any state, as the mockup shows",
+     "value": "none"
+    },
+    {
+     "text": "The link keeps the browser underline",
+     "value": "underline"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "li[data-event] a[data-part=\"title\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "text-decoration-line"
+   }
+  },
+  {
+   "id": "unknown-event-kind",
+   "condition": "An event whose kind is not deploy, alert or note has no icon or colour in the documents.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L126",
+     "text": "Deploy: icon <code>rocket</code>, #1a7f37. Alert: icon <code>alert</code>, #cf222e. Note: icon <code>comment</code>, #57606a."
+    },
+    {
+     "anchor": "decisions#L10",
+     "text": "All counts each event."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The row has no icon",
+     "value": "no svg in row"
+    },
+    {
+     "text": "The row uses the note icon and grey as a fallback",
+     "value": "comment svg"
+    },
+    {
+     "text": "The row is left out of the feed",
+     "value": "no row"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "renderActivity",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<one event of kind incident>"
+     },
+     {}
+    ]
+   }
+  },
+  {
+   "id": "narrow-chips",
+   "condition": "At 327px the four chips do not fit in one line, and the mockup truncates them without a rule.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#rule7",
+     "text": ".Chips { display: flex; gap: 8px; margin-bottom: 16px; }"
+    },
+    {
+     "anchor": "mockup#L143",
+     "text": "Below 720px (frame 5)"
+    }
+   ],
+   "readings": [
+    {
+     "text": "The chips wrap on a second line",
+     "value": "wrap"
+    },
+    {
+     "text": "The chips stay on one line and the row scrolls or overflows",
+     "value": "nowrap"
+    }
+   ]
+  },
+  {
+   "id": "wallboard-fixture",
+   "condition": "The render wallboard uses a fixture name that the interface does not list.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "constraints#L57",
+     "text": "`renderPreview(name, query)` of `src/preview.js` shows a fixture state: `demo`, `calm`, `empty` or `loading`."
+    }
+   ],
+   "readings": [
+    {
+     "text": "wallboard falls back to the demo fixture",
+     "value": "1 panel with events"
+    },
+    {
+     "text": "wallboard is an unknown name and gives no panel",
+     "value": "0 panels"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "wallboard",
+    "select": "[data-day]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "workspace-offset-source",
+   "condition": "The documents say a day uses the UTC offset of the workspace but not where the state holds that offset or what happens with none.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "decisions#L7",
+     "text": "A day is a day of the workspace, at the UTC offset of the workspace. It is not a UTC day."
+    },
+    {
+     "anchor": "constraints#L7",
+     "text": "Do not compute or format a date by hand."
+    }
+   ],
+   "readings": [
+    {
+     "text": "A state with no offset is read as UTC",
+     "value": "day key of the UTC day"
+    },
+    {
+     "text": "A state with no offset is an error",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedDays",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<one event at 22:40 UTC>"
+     },
+     {}
+    ]
+   }
+  }
+ ]
+}

@@ -127,6 +127,24 @@ D3r, the scripted operator, the arm `A0q` and phased transcripts, all under `too
   reopened an issue, and nothing under `src/` changed.
 - No person validated a label, a clause, a row or a report of this section.
 
+## The short list experiments (2026-12-02)
+
+After the stop of revision 2 the maintainer approved a new record, `reports/differential-settlement/T-design-time-record.md`
+(commit `aa6a706f3`). It tests a short list of 6 open points for each handoff, chosen by expected loss, and acceptance
+criteria that the build can run. The proposal page (`index.html`, revision 15 of the Charter document) describes that design.
+
+| Stage | Report | Result | Label |
+|---|---|---|---|
+| Stage 0, fit the triage on the six development handoffs | `reports/differential-settlement/T-stage0.md` | best triage 44.6% of the confirmed violations with one handoff held out, 58.7% in sample; the gate is 60% | none: **the gate fails, and the experiments stop** |
+| T1 to T4 | none | not run, by the gate | not shown |
+
+- The sensor of revision 2 gives 264 points on the six handoffs. 21 of them carry a confirmed violation.
+- The triage covers 3 times what a random choice covers, and with 6 points what the fixed order covers with 12.
+- No run started on the 8 new handoffs, so they stay held out. No code of the tool changed.
+- From 2026-12-02 the agent on `claude-fable-5-2` is the coordinator only. Each subagent runs on Opus, Sonnet or Haiku.
+- The next step is a decision of the maintainer. `T-stage0.md` lists four options.
+- No person validated a point, a label, a match or the report.
+
 ## Where each record is
 
 | Subject | File |

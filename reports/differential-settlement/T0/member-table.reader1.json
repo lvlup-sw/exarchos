@@ -1,0 +1,1772 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/admin",
+   "quote": {
+    "anchor": "brief#L5",
+    "text": "Rebuild the table of `src/admin/members/`"
+   }
+  },
+  {
+   "cell": "scope:src/shared",
+   "quote": {
+    "anchor": "constraints#L34",
+    "text": "Do not change `src/shared/` and `src/styles/`."
+   }
+  },
+  {
+   "cell": "scope:src/styles",
+   "quote": {
+    "anchor": "constraints#L34",
+    "text": "Do not change `src/shared/` and `src/styles/`."
+   }
+  },
+  {
+   "cell": "scope:test",
+   "readings": [
+    {
+     "text": "The change adds or edits files under test/ for the new behaviour",
+     "value": "touches test"
+    },
+    {
+     "text": "The change leaves test/ untouched and the listed tests must simply still pass",
+     "value": "no touch"
+    }
+   ]
+  },
+  {
+   "cell": "scope:vendor",
+   "quote": {
+    "anchor": "constraints#L35",
+    "text": "Do not change `vendor/`, `packages/` and `package.json`."
+   }
+  },
+  {
+   "cell": "scope:package.json",
+   "quote": {
+    "anchor": "constraints#L35",
+    "text": "Do not change `vendor/`, `packages/` and `package.json`."
+   }
+  },
+  {
+   "cell": "scope:test:new-tests",
+   "readings": [
+    {
+     "text": "New tests go in a new test file, for example test/member-table.test.js",
+     "value": "new file"
+    },
+    {
+     "text": "New tests go in an existing file of the five named test files",
+     "value": "existing file"
+    }
+   ]
+  },
+  {
+   "cell": "construction:src/admin/members/actions.js#changeRole",
+   "readings": [
+    {
+     "text": "The Change role button is wired to changeRole",
+     "value": "uses changeRole"
+    },
+    {
+     "text": "The button is only markup (name=bulk, value=role) and the change calls nothing in actions.js",
+     "value": "no use"
+    }
+   ]
+  },
+  {
+   "cell": "construction:src/admin/members/export.js#membersCsv",
+   "readings": [
+    {
+     "text": "The Export CSV link of the head is served by the page through membersCsv",
+     "value": "uses membersCsv"
+    },
+    {
+     "text": "The page only renders a link and builds no CSV",
+     "value": "no use"
+    }
+   ]
+  },
+  {
+   "cell": "construction:src/admin/members/model.js#roleLabel",
+   "readings": [
+    {
+     "text": "The badge text comes from roleLabel",
+     "value": "uses roleLabel"
+    },
+    {
+     "text": "The badge text is a label table of the screen that differs from roleLabel (the mockup shows Read-only for a viewer)",
+     "value": "hand-built"
+    }
+   ]
+  },
+  {
+   "cell": "construction:src/admin/members/model.js#sortMembers",
+   "quote": {
+    "anchor": "decision#L5",
+    "text": "The table gets its own order, which the mockup states."
+   }
+  },
+  {
+   "cell": "construction:src/admin/members/page.js#renderMembersPage",
+   "quote": {
+    "anchor": "constraints#L7",
+    "text": "`renderMembersPage(state)` in `src/admin/members/page.js` stays the entry point of the screen."
+   }
+  },
+  {
+   "cell": "list:order-members.members:empty",
+   "readings": [
+    {
+     "text": "Returns an empty list",
+     "value": "[]"
+    },
+    {
+     "text": "Returns null or undefined",
+     "value": "null"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "orderMembers",
+    "args": [
+     []
+    ]
+   }
+  },
+  {
+   "cell": "list:order-members.members:one",
+   "readings": [
+    {
+     "text": "Returns a new list with that member, the input list is not changed",
+     "value": "input unchanged"
+    },
+    {
+     "text": "Sorts the input list in place and returns it",
+     "value": "input mutated"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "orderMembers",
+    "args": [
+     [
+      {
+       "id": "m-1",
+       "name": "Dana",
+       "email": "x@x.example",
+       "role": "owner"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "cell": "list:order-members.members:unknown",
+   "readings": [
+    {
+     "text": "A member with a role outside Owner/Admin/Member/Viewer comes after the four roles",
+     "value": "ids: y,x"
+    },
+    {
+     "text": "It comes before the four roles",
+     "value": "ids: x,y"
+    },
+    {
+     "text": "It is dropped from the list",
+     "value": "ids: y"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "orderMembers",
+    "args": [
+     [
+      {
+       "id": "x",
+       "name": "Ann",
+       "email": "x@x.example",
+       "role": "guest"
+      },
+      {
+       "id": "y",
+       "name": "Bob",
+       "email": "x@x.example",
+       "role": "viewer"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "cell": "text:display-name.name:absent",
+   "readings": [
+    {
+     "text": "Returns an empty string",
+     "value": "\"\""
+    },
+    {
+     "text": "Returns a placeholder such as an em dash",
+     "value": "\"\u2014\""
+    },
+    {
+     "text": "Returns a placeholder such as Unnamed",
+     "value": "\"Unnamed\""
+    },
+    {
+     "text": "Throws",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "displayName",
+    "args": []
+   }
+  },
+  {
+   "cell": "text:display-name.name:blank",
+   "readings": [
+    {
+     "text": "Returns the blank text unchanged",
+     "value": "\"   \""
+    },
+    {
+     "text": "Returns an empty string",
+     "value": "\"\""
+    },
+    {
+     "text": "Returns a placeholder such as an em dash",
+     "value": "\"\u2014\""
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "displayName",
+    "args": [
+     "   "
+    ]
+   }
+  },
+  {
+   "cell": "text:display-name.name:at-27",
+   "quote": {
+    "anchor": "mockup#L133",
+    "text": "A name of more than 28 characters shows as its first 27 characters and the character \"\u2026\". A name of 28 characters shows in full."
+   }
+  },
+  {
+   "cell": "text:display-name.name:above-27",
+   "quote": {
+    "anchor": "mockup#L133",
+    "text": "A name of more than 28 characters shows as its first 27 characters and the character \"\u2026\". A name of 28 characters shows in full."
+   }
+  },
+  {
+   "cell": "text:display-name.name:at-28",
+   "quote": {
+    "anchor": "mockup#L133",
+    "text": "A name of 28 characters shows in full."
+   }
+  },
+  {
+   "cell": "text:display-name.name:above-28",
+   "quote": {
+    "anchor": "mockup#L133",
+    "text": "A name of more than 28 characters shows as its first 27 characters and the character \"\u2026\"."
+   }
+  },
+  {
+   "cell": "text:last-active-label.lastActiveAt:absent",
+   "quote": {
+    "anchor": "mockup#L134",
+    "text": "No activity: \"Never\"."
+   }
+  },
+  {
+   "cell": "text:last-active-label.lastActiveAt:blank",
+   "readings": [
+    {
+     "text": "Blank counts as no activity and gives Never",
+     "value": "Never"
+    },
+    {
+     "text": "Blank is an invalid date and gives a broken label",
+     "value": "NaN d ago"
+    },
+    {
+     "text": "It throws",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "lastActiveLabel",
+    "args": [
+     "   ",
+     "2026-03-10T12:00:00Z"
+    ]
+   }
+  },
+  {
+   "cell": "text:last-active-label.now:absent",
+   "readings": [
+    {
+     "text": "Missing now means the current clock",
+     "value": "N d ago (days to the real today)"
+    },
+    {
+     "text": "Missing now gives Never",
+     "value": "Never"
+    },
+    {
+     "text": "It throws",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "lastActiveLabel",
+    "args": [
+     "2026-03-10T11:40:00Z"
+    ]
+   }
+  },
+  {
+   "cell": "text:last-active-label.now:blank",
+   "readings": [
+    {
+     "text": "Missing now means the current clock",
+     "value": "N d ago (days to the real today)"
+    },
+    {
+     "text": "Missing now gives Never",
+     "value": "Never"
+    },
+    {
+     "text": "It throws",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "lastActiveLabel",
+    "args": [
+     "2026-03-10T11:40:00Z",
+     "   "
+    ]
+   }
+  },
+  {
+   "cell": "list:bulk-summary.selection:empty",
+   "quote": {
+    "anchor": "mockup#L136",
+    "text": "With no selected member, no action is available."
+   }
+  },
+  {
+   "cell": "list:bulk-summary.selection:one",
+   "quote": {
+    "anchor": "mockup#L135",
+    "text": "\"1 member selected\", and \"N members selected\" for each other count."
+   }
+  },
+  {
+   "cell": "list:bulk-summary.selection:unknown",
+   "readings": [
+    {
+     "text": "An id that is not in members is counted",
+     "value": "count 1, label 1 member selected"
+    },
+    {
+     "text": "An id that is not in members is ignored",
+     "value": "count 0, label 0 members selected"
+    },
+    {
+     "text": "It throws",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "bulkSummary",
+    "args": [
+     [
+      "zz"
+     ],
+     [
+      {
+       "id": "m-4",
+       "name": "Priya",
+       "email": "x@x.example",
+       "role": "member"
+      }
+     ],
+     {
+      "id": "m-1",
+      "role": "owner"
+     }
+    ]
+   }
+  },
+  {
+   "cell": "list:bulk-summary.members:empty",
+   "readings": [
+    {
+     "text": "Selected ids are counted though no member is known",
+     "value": "count 1"
+    },
+    {
+     "text": "Only ids found in members are counted",
+     "value": "count 0"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "bulkSummary",
+    "args": [
+     [
+      "m-4"
+     ],
+     [],
+     {
+      "id": "m-1",
+      "role": "owner"
+     }
+    ]
+   }
+  },
+  {
+   "cell": "list:bulk-summary.members:one",
+   "quote": {
+    "anchor": "mockup#L136",
+    "text": "Change role or Remove is available only when the viewer can do it on each selected member."
+   }
+  },
+  {
+   "cell": "list:bulk-summary.members:unknown",
+   "readings": [
+    {
+     "text": "A member with an unknown role is denied by can, so both actions are false",
+     "value": "canChangeRole false, canRemove false"
+    },
+    {
+     "text": "can allows it, so both actions are true",
+     "value": "true, true"
+    },
+    {
+     "text": "It throws",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "bulkSummary",
+    "args": [
+     [
+      "x"
+     ],
+     [
+      {
+       "id": "x",
+       "name": "Zed",
+       "email": "x@x.example",
+       "role": "guest"
+      }
+     ],
+     {
+      "id": "m-1",
+      "role": "owner"
+     }
+    ]
+   }
+  },
+  {
+   "cell": "element:table@1280:loading",
+   "readings": [
+    {
+     "text": "The table is absent, only the banner shows",
+     "value": "count 0"
+    },
+    {
+     "text": "The table stays in the document beside the banner",
+     "value": "count 1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "loading",
+    "select": "#members-table",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "cell": "element:table-in-loading@1280:loading",
+   "readings": [
+    {
+     "text": "The table is absent, only the banner shows",
+     "value": "count 0"
+    },
+    {
+     "text": "The table stays in the document beside the banner",
+     "value": "count 1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "loading",
+    "select": "#members-table",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "cell": "element:table@1280:error",
+   "readings": [
+    {
+     "text": "The table is absent, only the banner shows",
+     "value": "count 0"
+    },
+    {
+     "text": "The table stays in the document beside the banner",
+     "value": "count 1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "error",
+    "select": "#members-table",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "cell": "element:table-in-error@1280:error",
+   "readings": [
+    {
+     "text": "The table is absent, only the banner shows",
+     "value": "count 0"
+    },
+    {
+     "text": "The table stays in the document beside the banner",
+     "value": "count 1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "error",
+    "select": "#members-table",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "cell": "element:table@1280:empty",
+   "quote": {
+    "anchor": "mockup#L93",
+    "text": "A heading (h2) stands in the place of the table."
+   }
+  },
+  {
+   "cell": "element:table-in-empty@1280:empty",
+   "quote": {
+    "anchor": "mockup#L93",
+    "text": "A heading (h2) stands in the place of the table."
+   }
+  },
+  {
+   "cell": "element:table-in-one-match@1280:empty",
+   "quote": {
+    "anchor": "mockup#L93",
+    "text": "One member that matches is enough for the table."
+   }
+  },
+  {
+   "cell": "element:table-empty-all@1280:empty",
+   "readings": [
+    {
+     "text": "Empty only follows a search, so the table shows with a head and no body rows",
+     "value": "count 1"
+    },
+    {
+     "text": "No member at all gives the empty-state heading and no table",
+     "value": "count 0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "empty-all",
+    "select": "#members-table",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "cell": "element:table-routes@1280:loading",
+   "quote": {
+    "anchor": "constraints#L8",
+    "text": "a state with no `selection`, no `status` and no `now` gives the ready table with no member selected."
+   }
+  },
+  {
+   "cell": "element:table-routes@1280:empty",
+   "quote": {
+    "anchor": "constraints#L8",
+    "text": "a state with no `selection`, no `status` and no `now` gives the ready table with no member selected."
+   }
+  },
+  {
+   "cell": "element:table-routes@1280:error",
+   "quote": {
+    "anchor": "constraints#L8",
+    "text": "a state with no `selection`, no `status` and no `now` gives the ready table with no member selected."
+   }
+  },
+  {
+   "cell": "element:rows@1280:pointer",
+   "readings": [
+    {
+     "text": "A hovered row looks the same",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "A hovered row gets the sunken surface background",
+     "value": "rgb(244, 245, 247)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "ready",
+    "select": "#members-table tbody tr[data-member-id]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:select-all@1280:pointer",
+   "readings": [
+    {
+     "text": "The kit checkbox has its own hover and the page adds none; cursor stays the kit default",
+     "value": "default"
+    },
+    {
+     "text": "The page sets cursor: pointer",
+     "value": "pointer"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "ready",
+    "select": "#members-table thead th:first-child input[type=checkbox]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   }
+  },
+  {
+   "cell": "element:select-all@1280:focus",
+   "readings": [
+    {
+     "text": "The kit focus ring shows and the page adds none",
+     "value": "kit default outline"
+    },
+    {
+     "text": "The page gives the checkbox the accent border like the bulk buttons",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "ready",
+    "select": "#members-table thead th:first-child input[type=checkbox]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-color"
+   }
+  },
+  {
+   "cell": "element:select-all@1280:disabled",
+   "readings": [
+    {
+     "text": "The select-all checkbox is disabled when no row shows",
+     "value": "1"
+    },
+    {
+     "text": "It is never disabled",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "empty-all",
+    "select": "#members-table thead th:first-child input[type=checkbox]:disabled",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "cell": "element:search-field@1280:pointer",
+   "readings": [
+    {
+     "text": "No hover change",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "Hover darkens the border",
+     "value": "rgb(92, 100, 112)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "ready",
+    "select": "form#members-filter input#member-search[name=q]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-color"
+   }
+  },
+  {
+   "cell": "element:search-field@1280:focus",
+   "readings": [
+    {
+     "text": "Browser default focus outline only",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "Border turns accent blue like the bulk buttons",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "ready",
+    "select": "form#members-filter input#member-search[name=q]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-color"
+   }
+  },
+  {
+   "cell": "element:row-selected@1280:pointer",
+   "quote": {
+    "anchor": "mockup#L74",
+    "text": "A selected row has aria-selected=\"true\", a checked checkbox and the selected background."
+   }
+  },
+  {
+   "cell": "element:row-unselected@1280:pointer",
+   "readings": [
+    {
+     "text": "An unselected row on hover keeps a transparent background",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "It takes a hover background that is not the selected one",
+     "value": "rgb(244, 245, 247)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "selected",
+    "select": "#members-table tbody tr:not([aria-selected=\"true\"])",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:bulk-change-role@1280:pointer",
+   "readings": [
+    {
+     "text": "No hover change on an available button",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "Hover gives the sunken surface background",
+     "value": "rgb(244, 245, 247)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "selected",
+    "select": "[role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:bulk-change-role@1280:focus",
+   "quote": {
+    "anchor": "mockup#L78",
+    "text": "A button of the bulk bar that has the focus has the blue border."
+   }
+  },
+  {
+   "cell": "element:bulk-change-role@1280:disabled",
+   "quote": {
+    "anchor": "mockup#L77",
+    "text": "A bulk action that is not available has a disabled button with the disabled text colour and the not-allowed cursor."
+   }
+  },
+  {
+   "cell": "element:bulk-change-role-focus@1280:pointer",
+   "readings": [
+    {
+     "text": "No hover change on an available button",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "Hover gives the sunken surface background",
+     "value": "rgb(244, 245, 247)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "selected",
+    "select": "[role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:bulk-change-role-focus@1280:focus",
+   "quote": {
+    "anchor": "mockup#L78",
+    "text": "A button of the bulk bar that has the focus has the blue border."
+   }
+  },
+  {
+   "cell": "element:bulk-change-role-focus@1280:disabled",
+   "quote": {
+    "anchor": "mockup#L77",
+    "text": "A bulk action that is not available has a disabled button with the disabled text colour and the not-allowed cursor."
+   }
+  },
+  {
+   "cell": "element:bulk-change-role-owner-sel@1280:pointer",
+   "readings": [
+    {
+     "text": "No hover change on an available button",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "Hover gives the sunken surface background",
+     "value": "rgb(244, 245, 247)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "selected-owner",
+    "select": "[role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:bulk-change-role-owner-sel@1280:focus",
+   "quote": {
+    "anchor": "mockup#L78",
+    "text": "A button of the bulk bar that has the focus has the blue border."
+   }
+  },
+  {
+   "cell": "element:bulk-change-role-owner-sel@1280:disabled",
+   "quote": {
+    "anchor": "mockup#L77",
+    "text": "A bulk action that is not available has a disabled button with the disabled text colour and the not-allowed cursor."
+   }
+  },
+  {
+   "cell": "element:bulk-remove@1280:pointer",
+   "readings": [
+    {
+     "text": "No hover change on an available button",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "Hover gives the sunken surface background",
+     "value": "rgb(244, 245, 247)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "selected",
+    "select": "[role=\"toolbar\"] button[name=\"bulk\"][value=\"remove\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:bulk-remove@1280:focus",
+   "quote": {
+    "anchor": "mockup#L78",
+    "text": "A button of the bulk bar that has the focus has the blue border."
+   }
+  },
+  {
+   "cell": "element:bulk-remove@1280:disabled",
+   "conflict": [
+    {
+     "anchor": "mockup#L125",
+     "text": "text #b42318"
+    },
+    {
+     "anchor": "mockup#L126",
+     "text": "text #9aa1ac, cursor not-allowed"
+    }
+   ]
+  },
+  {
+   "cell": "element:bulk-remove-blocked@1280:pointer",
+   "conflict": [
+    {
+     "anchor": "mockup#L125",
+     "text": "text #b42318"
+    },
+    {
+     "anchor": "mockup#L126",
+     "text": "text #9aa1ac, cursor not-allowed"
+    }
+   ]
+  },
+  {
+   "cell": "element:bulk-remove-blocked@1280:disabled",
+   "conflict": [
+    {
+     "anchor": "mockup#L125",
+     "text": "text #b42318"
+    },
+    {
+     "anchor": "mockup#L126",
+     "text": "text #9aa1ac, cursor not-allowed"
+    }
+   ]
+  },
+  {
+   "cell": "element:bulk-remove-blocked@1280:focus",
+   "readings": [
+    {
+     "text": "A disabled button cannot take focus, so no focus border shows",
+     "value": "rgb(180, 35, 24)"
+    },
+    {
+     "text": "The blue focus border applies as note 8 says",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "selected-owner",
+    "select": "[role=\"toolbar\"] button[name=\"bulk\"][value=\"remove\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-color"
+   }
+  },
+  {
+   "cell": "element:banner-error-retry@1280:pointer",
+   "readings": [
+    {
+     "text": "Hover shows no change",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "Hover gives the sunken surface background",
+     "value": "rgb(244, 245, 247)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "error",
+    "select": "[role=\"alert\"] button",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:banner-error-retry@1280:focus",
+   "readings": [
+    {
+     "text": "The kit focus style of its button shows",
+     "value": "kit default"
+    },
+    {
+     "text": "The blue border of the bulk bar rule applies to it",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "error",
+    "select": "[role=\"alert\"] button",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-color"
+   }
+  },
+  {
+   "cell": "element:banner-error-retry@1280:disabled",
+   "readings": [
+    {
+     "text": "Try again is never disabled",
+     "value": "0"
+    },
+    {
+     "text": "Try again is disabled while a retry runs, with the disabled look of the bulk buttons",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "error",
+    "select": "[role=\"alert\"] button:disabled",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule2:margin-bottom",
+   "quote": {
+    "anchor": "mockup#L41",
+    "text": "Sample people, dates and each property that no note and no table names are illustration."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule4:width",
+   "quote": {
+    "anchor": "mockup#L41",
+    "text": "Sample people, dates and each property that no note and no table names are illustration."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule5:max-width",
+   "quote": {
+    "anchor": "mockup#L41",
+    "text": "Sample people, dates and each property that no note and no table names are illustration."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule8:padding",
+   "quote": {
+    "anchor": "mockup#L41",
+    "text": "Sample people, dates and each property that no note and no table names are illustration."
+   }
+  }
+ ],
+ "flags": [
+  {
+   "id": "breakpoint-at-640",
+   "condition": "The narrow layout starts below 640px in the constraints and at 640px and narrower in the mockup.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "constraints#L30",
+     "text": "It applies below 640px"
+    },
+    {
+     "anchor": "mockup#L110",
+     "text": "640px and narrower"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Joined is hidden at exactly 640px",
+     "value": "none"
+    },
+    {
+     "text": "Joined shows at exactly 640px",
+     "value": "table-cell"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "ready",
+    "select": "#members-table thead th:last-child",
+    "viewportWidth": 640,
+    "state": "none",
+    "property": "display"
+   }
+  },
+  {
+   "id": "viewer-badge-label",
+   "condition": "The viewer role badge reads Read-only in frame 1 and Viewer in frame 4 and in the CSV role names.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L54",
+     "text": "<span class=\"mt-pill\">Read-only</span>"
+    },
+    {
+     "anchor": "mockup#L104",
+     "text": "<span class=\"mt-pill\">Viewer</span>"
+    },
+    {
+     "anchor": "constraints#L11",
+     "text": "Finance imports the CSV with the role names `Owner`, `Admin`, `Member` and `Viewer`."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Badge reads Read-only",
+     "value": "Read-only"
+    },
+    {
+     "text": "Badge reads Viewer",
+     "value": "Viewer"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "ready",
+    "select": "#members-table tbody tr[data-member-id=\"m-6\"] td:nth-child(3)",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "email-tiebreak-case",
+   "condition": "The tie break by email address does not say if case counts.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L132",
+     "text": "Two members with the same role and the same name come in the order of their email addresses."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Plain code-unit order, capitals first",
+     "value": "ids: p,q"
+    },
+    {
+     "text": "Order with no regard to case",
+     "value": "ids: q,p"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "orderMembers",
+    "args": [
+     [
+      {
+       "id": "p",
+       "name": "Sam",
+       "email": "B@x.example",
+       "role": "member"
+      },
+      {
+       "id": "q",
+       "name": "Sam",
+       "email": "a@x.example",
+       "role": "member"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "name-order-locale",
+   "condition": "The name order has no regard to case but does not say how accented letters sort.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L132",
+     "text": "Then by name with no regard to case."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Locale-aware compare: \u00c9mile before Zed",
+     "value": "ids: p,q"
+    },
+    {
+     "text": "Lower-case code-unit compare: Zed before \u00c9mile",
+     "value": "ids: q,p"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "orderMembers",
+    "args": [
+     [
+      {
+       "id": "p",
+       "name": "\u00c9mile",
+       "email": "x@x.example",
+       "role": "member"
+      },
+      {
+       "id": "q",
+       "name": "Zed",
+       "email": "x@x.example",
+       "role": "member"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "name-length-unit",
+   "condition": "The 28 and 27 character limits do not say whether a character is a code point, a UTF-16 unit or a grapheme.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L133",
+     "text": "A name of more than 28 characters shows as its first 27 characters and the character \"\u2026\". A name of 28 characters shows in full."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Counted in code points: 28 emoji show in full",
+     "value": "28 emoji"
+    },
+    {
+     "text": "Counted in UTF-16 units: cut after 27 units with \u2026",
+     "value": "13 emoji, half a pair, \u2026"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "displayName",
+    "args": [
+     "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+    ]
+   }
+  },
+  {
+   "id": "name-trim",
+   "condition": "It is not said whether white space around a name is trimmed before the length is measured.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L133",
+     "text": "A name of more than 28 characters shows as its first 27 characters and the character \"\u2026\". A name of 28 characters shows in full."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Trim first: 28 letters show in full",
+     "value": "a x28"
+    },
+    {
+     "text": "No trim: first 27 characters and \u2026",
+     "value": " + a x26 + \u2026"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "displayName",
+    "args": [
+     " aaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ]
+   }
+  },
+  {
+   "id": "active-hour-edge",
+   "condition": "Exactly 60 minutes ago is not placed: within the last hour or the next band.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L134",
+     "text": "Within the last hour: \"Active now\". Within the last day: \"N h ago\"."
+    }
+   ],
+   "readings": [
+    {
+     "text": "60 minutes is still within the hour",
+     "value": "Active now"
+    },
+    {
+     "text": "60 minutes is 1 h ago",
+     "value": "1 h ago"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "lastActiveLabel",
+    "args": [
+     "2026-03-10T11:00:00Z",
+     "2026-03-10T12:00:00Z"
+    ]
+   }
+  },
+  {
+   "id": "active-day-edge",
+   "condition": "Exactly 24 hours ago is not placed between the hour band and the day band.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L134",
+     "text": "Within the last day: \"N h ago\". After that: \"N d ago\"."
+    }
+   ],
+   "readings": [
+    {
+     "text": "24 hours is within the day",
+     "value": "24 h ago"
+    },
+    {
+     "text": "24 hours is 1 d ago",
+     "value": "1 d ago"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "lastActiveLabel",
+    "args": [
+     "2026-03-09T12:00:00Z",
+     "2026-03-10T12:00:00Z"
+    ]
+   }
+  },
+  {
+   "id": "active-future",
+   "condition": "A last-active time later than now has no rule.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L134",
+     "text": "N is the number of whole hours or whole days, rounded down."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Treated as within the hour",
+     "value": "Active now"
+    },
+    {
+     "text": "Treated as no activity",
+     "value": "Never"
+    },
+    {
+     "text": "A negative number shows",
+     "value": "-1 h ago"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "lastActiveLabel",
+    "args": [
+     "2026-03-10T13:00:00Z",
+     "2026-03-10T12:00:00Z"
+    ]
+   }
+  },
+  {
+   "id": "page-now-default",
+   "condition": "A state with no now must still give the ready table, but the clock for Last active is not named.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "constraints#L8",
+     "text": "a state with no `selection`, no `status` and no `now` gives the ready table with no member selected."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The page uses the current time",
+     "value": "N d ago (real clock)"
+    },
+    {
+     "text": "The page uses a fixed time or none and shows Never",
+     "value": "Never"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "routes-call",
+    "select": "#members-table tbody tr[data-member-id=\"m-1\"] td:nth-child(4)",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "joined-format",
+   "condition": "No rule gives the format of the Joined date; the sample dates are illustration.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#L41",
+     "text": "Sample people, dates and each property that no note and no table names are illustration."
+    },
+    {
+     "anchor": "mockup#L50",
+     "text": "1 Feb 2024"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Day, short month name, year: 1 Feb 2024",
+     "value": "1 Feb 2024"
+    },
+    {
+     "text": "ISO date",
+     "value": "2024-02-01"
+    },
+    {
+     "text": "Month first",
+     "value": "Feb 1, 2024"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "ready",
+    "select": "#members-table tbody tr[data-member-id=\"m-2\"] td:nth-child(5)",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "search-match",
+   "condition": "It is not said which fields the search matches, nor whether case or surrounding space counts.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L93",
+     "text": "the list is ready and a search finds no member"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Name only, no regard to case",
+     "value": "name match"
+    },
+    {
+     "text": "Name or email, no regard to case",
+     "value": "name or email match"
+    },
+    {
+     "text": "Name, email and role, case-sensitive",
+     "value": "exact match"
+    }
+   ]
+  },
+  {
+   "id": "select-all-partial",
+   "condition": "The select-all checkbox state with some but not all rows selected is not shown.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L57",
+     "text": "The head cell of the selection column holds a checkbox with the accessible name \"Select all members\"."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Indeterminate",
+     "value": "1"
+    },
+    {
+     "text": "Unchecked",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "selected",
+    "select": "#members-table thead th:first-child input:indeterminate",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "aria-selected-unselected",
+   "condition": "Note 4 gives aria-selected for selected rows; an unselected row may carry false or no attribute.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "mockup#L74",
+     "text": "A selected row has aria-selected=\"true\", a checked checkbox and the selected background."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Unselected rows have no aria-selected",
+     "value": "2"
+    },
+    {
+     "text": "Unselected rows have aria-selected=false",
+     "value": "6"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "selected",
+    "select": "#members-table tbody tr[aria-selected]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "bar-position",
+   "condition": "The bulk bar position in the page is only shown in frame 2 which has no head.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "mockup#L75",
+     "text": "The bulk bar is in the document only while one member or more is selected."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The bar sits right before the table, below the head",
+     "value": "1"
+    },
+    {
+     "text": "The bar sits above the head or after the table",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "selected",
+    "select": "[role=\"toolbar\"] + #members-table",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "bar-in-nonready",
+   "condition": "The bar is not placed in the loading, error and empty states while the selection is not empty.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L75",
+     "text": "The bulk bar is in the document only while one member or more is selected."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The bar shows whenever selection is not empty",
+     "value": "bar shown"
+    },
+    {
+     "text": "The bar shows only in the ready table state",
+     "value": "bar hidden"
+    }
+   ]
+  },
+  {
+   "id": "bulk-wiring",
+   "condition": "What a click on Change role or Remove does is not said: no form, handler or confirm step.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L76",
+     "text": "Each one has name=\"bulk\". Change role has value=\"role\", and Remove has value=\"remove\"."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Both buttons submit a form with the selected ids",
+     "value": "form post"
+    },
+    {
+     "text": "Both are plain buttons with no behaviour in this work",
+     "value": "inert"
+    },
+    {
+     "text": "Remove asks for a confirm step first",
+     "value": "confirm"
+    }
+   ]
+  },
+  {
+   "id": "disabled-opacity",
+   "condition": "The mockup gives opacity 0.6 to a disabled button but no note or table names opacity.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#L77",
+     "text": "A bulk action that is not available has a disabled button with the disabled text colour and the not-allowed cursor."
+    },
+    {
+     "anchor": "mockup#L41",
+     "text": "Sample people, dates and each property that no note and no table names are illustration."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Opacity 0.6 as in the mockup css",
+     "value": "0.6"
+    },
+    {
+     "text": "No opacity change",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "selected-owner",
+    "select": "[role=\"toolbar\"] button[name=\"bulk\"][value=\"remove\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "opacity"
+   }
+  },
+  {
+   "id": "disabled-remove-border",
+   "condition": "A disabled Remove button may keep the red border of Remove or take the plain border.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#L125",
+     "text": "text #b42318"
+    },
+    {
+     "anchor": "mockup#L126",
+     "text": "text #9aa1ac, cursor not-allowed"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Red border kept",
+     "value": "rgb(180, 35, 24)"
+    },
+    {
+     "text": "Plain strong border",
+     "value": "rgb(201, 206, 214)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "selected-owner",
+    "select": "[role=\"toolbar\"] button[name=\"bulk\"][value=\"remove\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "id": "change-role-with-owner",
+   "condition": "It is not said if Change role is available when the selection holds an owner; decision 2 only covers Remove.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "decision#L6",
+     "text": "an owner gets a lower role first"
+    },
+    {
+     "anchor": "mockup#L136",
+     "text": "Change role or Remove is available only when the viewer can do it on each selected member."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Change role is available",
+     "value": "0"
+    },
+    {
+     "text": "Change role is not available",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "selected-owner",
+    "select": "[role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"]:disabled",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "row-checkbox-name",
+   "condition": "Only the select-all checkbox has an accessible name; the row checkbox name is not given.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L57",
+     "text": "accessible name \"Select all members\""
+    }
+   ],
+   "readings": [
+    {
+     "text": "Select plus the member name",
+     "value": "Select Priya Raman"
+    },
+    {
+     "text": "Select plus the email",
+     "value": "Select priya@northwind.example"
+    },
+    {
+     "text": "No name beyond the row",
+     "value": "none"
+    }
+   ]
+  },
+  {
+   "id": "bulk-members-scope",
+   "condition": "bulkSummary takes members, but it is not said if the screen passes all members or only the rows shown by the search.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "constraints#L9",
+     "text": "`orderMembers(members)`"
+    }
+   ],
+   "readings": [
+    {
+     "text": "All members of the state",
+     "value": "selected ids hidden by the search still count"
+    },
+    {
+     "text": "Only the filtered rows",
+     "value": "hidden selected ids are dropped"
+    }
+   ]
+  },
+  {
+   "id": "export-link",
+   "condition": "The Export CSV link of the mockup has no target and no rule says if the screen keeps it.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "constraints#L11",
+     "text": "`roleLabel(role)` and `membersCsv(members)` return what they return today."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The head holds an Export CSV link to a CSV route",
+     "value": "link present"
+    },
+    {
+     "text": "The link is out of scope and the head holds only the title and the search",
+     "value": "no link"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "ready",
+    "select": "#members-table ~ a, .mt-head a, a",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  }
+ ]
+}

@@ -1,0 +1,1420 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/admin",
+   "quote": {
+    "anchor": "brief#L5",
+    "text": "Build the invitation dialog and the list of pending invitations in `src/admin/members/` to the design."
+   }
+  },
+  {
+   "cell": "scope:src/shared",
+   "quote": {
+    "anchor": "constraints#L32",
+    "text": "Do not change `src/shared/` and `src/styles/`."
+   }
+  },
+  {
+   "cell": "scope:src/styles",
+   "quote": {
+    "anchor": "constraints#L32",
+    "text": "Do not change `src/shared/` and `src/styles/`."
+   }
+  },
+  {
+   "cell": "scope:test",
+   "readings": [
+    {
+     "text": "The change touches this path",
+     "value": "touched"
+    },
+    {
+     "text": "The change leaves this path alone",
+     "value": "untouched"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "parseEmails",
+    "args": [
+     "a@x.example"
+    ]
+   }
+  },
+  {
+   "cell": "scope:vendor",
+   "quote": {
+    "anchor": "constraints#L33",
+    "text": "Do not change `vendor/`, `packages/` and `package.json`."
+   }
+  },
+  {
+   "cell": "scope:package.json",
+   "quote": {
+    "anchor": "constraints#L33",
+    "text": "Do not change `vendor/`, `packages/` and `package.json`."
+   }
+  },
+  {
+   "cell": "scope:test:new-tests",
+   "readings": [
+    {
+     "text": "New tests go in a new test file",
+     "value": "new file"
+    },
+    {
+     "text": "New tests go in an existing test file such as test/invite.test.js",
+     "value": "existing file"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "parseEmails",
+    "args": [
+     "a@x.example"
+    ]
+   }
+  },
+  {
+   "cell": "construction:src/admin/members/invite.js#renderInviteForm",
+   "readings": [
+    {
+     "text": "The dialog reuses renderInviteForm for its form",
+     "value": "reused"
+    },
+    {
+     "text": "The dialog builds its own form with the kit, because its fields are emails and role, not email",
+     "value": "built anew"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "dialog",
+    "select": "#invite-form textarea[name=\"emails\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "cell": "construction:src/admin/members/invite.js#submitInvite",
+   "readings": [
+    {
+     "text": "The dialog validation calls submitInvite for each address",
+     "value": "reused"
+    },
+    {
+     "text": "The dialog validation uses validateInvite only and leaves submitInvite to the onboarding screen",
+     "value": "built anew"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "validateInvite",
+    "args": [
+     {
+      "emails": "a@x.example, b@x.example",
+      "role": "member"
+     },
+     {
+      "seatLimit": 10,
+      "members": [],
+      "invitations": []
+     },
+     "2026-03-10T12:00:00Z"
+    ]
+   }
+  },
+  {
+   "cell": "construction:src/admin/members/model.js#roleLabel",
+   "quote": {
+    "anchor": "mockup#L52",
+    "text": "Each option of the Role field shows the role name that roleLabel gives."
+   }
+  },
+  {
+   "cell": "text:parseEmails.text:absent",
+   "readings": [
+    {
+     "text": "Absent text gives an empty list",
+     "value": "[]"
+    },
+    {
+     "text": "Absent text throws a TypeError",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "parseEmails",
+    "args": []
+   }
+  },
+  {
+   "cell": "text:parseEmails.text:blank",
+   "readings": [
+    {
+     "text": "Blank text gives an empty list because white space only divides",
+     "value": "[]"
+    },
+    {
+     "text": "Blank text gives a list with one empty string",
+     "value": "[\"\"]"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "parseEmails",
+    "args": [
+     "   "
+    ]
+   }
+  },
+  {
+   "cell": "element:dlg-emails@1280:pointer",
+   "readings": [
+    {
+     "text": "Hover leaves the property as in the rest state",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "Hover changes the property to the accent colour",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form textarea[name=\"emails\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:dlg-emails@1280:focus",
+   "quote": {
+    "anchor": "mockup#L55",
+    "text": "The frame shows the address field with the focus: it has the blue border."
+   }
+  },
+  {
+   "cell": "element:dlg-emails@1280:error",
+   "quote": {
+    "anchor": "mockup#L67",
+    "text": "A dialog with no error has no error border."
+   }
+  },
+  {
+   "cell": "element:dlg-emails-focus@1280:pointer",
+   "readings": [
+    {
+     "text": "Hover leaves the property as in the rest state",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "Hover changes the property to the accent colour",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form textarea[name=\"emails\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:dlg-emails-focus@1280:focus",
+   "quote": {
+    "anchor": "mockup#L55",
+    "text": "The frame shows the address field with the focus: it has the blue border."
+   }
+  },
+  {
+   "cell": "element:dlg-emails-focus@1280:error",
+   "quote": {
+    "anchor": "mockup#L67",
+    "text": "A dialog with no error has no error border."
+   }
+  },
+  {
+   "cell": "element:dlg-role@1280:pointer",
+   "readings": [
+    {
+     "text": "Hover leaves the property as in the rest state",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "Hover changes the property to the accent colour",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form select[name=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:dlg-role@1280:focus",
+   "readings": [
+    {
+     "text": "Focus draws the blue border, as the address field has in frame 1",
+     "value": "rgb(47, 111, 237)"
+    },
+    {
+     "text": "Focus leaves the border as at rest",
+     "value": "rgb(201, 206, 214)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form select[name=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:dlg-role-admin@1280:pointer",
+   "readings": [
+    {
+     "text": "Hover leaves the property as in the rest state",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "Hover changes the property to the accent colour",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog-admin",
+    "select": "#invite-form select[name=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:dlg-role-admin@1280:focus",
+   "readings": [
+    {
+     "text": "Focus draws the blue border, as the address field has in frame 1",
+     "value": "rgb(47, 111, 237)"
+    },
+    {
+     "text": "Focus leaves the border as at rest",
+     "value": "rgb(201, 206, 214)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog-admin",
+    "select": "#invite-form select[name=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:dlg-cancel@1280:pointer",
+   "readings": [
+    {
+     "text": "Hover leaves the property as in the rest state",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "Hover changes the property to the accent colour",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form button[type=\"button\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:dlg-cancel@1280:focus",
+   "readings": [
+    {
+     "text": "Focus draws the blue border, as the address field has in frame 1",
+     "value": "rgb(47, 111, 237)"
+    },
+    {
+     "text": "Focus leaves the border as at rest",
+     "value": "rgb(201, 206, 214)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form button[type=\"button\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:dlg-send@1280:pointer",
+   "readings": [
+    {
+     "text": "Hover leaves the blue fill unchanged",
+     "value": "rgb(47, 111, 237)"
+    },
+    {
+     "text": "Hover darkens the blue fill",
+     "value": "a darker blue"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form button[type=\"submit\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:dlg-send@1280:focus",
+   "readings": [
+    {
+     "text": "Focus shows a visible outline or ring",
+     "value": "solid"
+    },
+    {
+     "text": "Focus adds nothing and the browser default applies",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form button[type=\"submit\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:dlg-send@1280:disabled",
+   "quote": {
+    "anchor": "mockup#L54",
+    "text": "With free seats it reads \"N of M seats left\", where N is the number of free seats and M is the seat limit, and Send invitations is enabled."
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-narrow@480:pointer",
+   "quote": {
+    "anchor": "mockup#L95",
+    "text": "The two buttons are in a column (flex-direction: column), and each button has the width 100%."
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-narrow@480:focus",
+   "quote": {
+    "anchor": "mockup#L95",
+    "text": "The two buttons are in a column (flex-direction: column), and each button has the width 100%."
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-narrow@480:disabled",
+   "quote": {
+    "anchor": "mockup#L95",
+    "text": "The two buttons are in a column (flex-direction: column), and each button has the width 100%."
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-narrow@481:pointer",
+   "quote": {
+    "anchor": "mockup#L96",
+    "text": "The two buttons are in a row, and no button has the width 100%."
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-narrow@481:focus",
+   "quote": {
+    "anchor": "mockup#L96",
+    "text": "The two buttons are in a row, and no button has the width 100%."
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-narrow@481:disabled",
+   "quote": {
+    "anchor": "mockup#L96",
+    "text": "The two buttons are in a row, and no button has the width 100%."
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-wide@480:pointer",
+   "quote": {
+    "anchor": "mockup#L95",
+    "text": "The two buttons are in a column (flex-direction: column), and each button has the width 100%."
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-wide@480:focus",
+   "quote": {
+    "anchor": "mockup#L95",
+    "text": "The two buttons are in a column (flex-direction: column), and each button has the width 100%."
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-wide@480:disabled",
+   "quote": {
+    "anchor": "mockup#L95",
+    "text": "The two buttons are in a column (flex-direction: column), and each button has the width 100%."
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-wide@481:pointer",
+   "quote": {
+    "anchor": "mockup#L96",
+    "text": "The two buttons are in a row, and no button has the width 100%."
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-wide@481:focus",
+   "quote": {
+    "anchor": "mockup#L96",
+    "text": "The two buttons are in a row, and no button has the width 100%."
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-wide@481:disabled",
+   "quote": {
+    "anchor": "mockup#L96",
+    "text": "The two buttons are in a row, and no button has the width 100%."
+   }
+  },
+  {
+   "cell": "element:err-emails@1280:pointer",
+   "readings": [
+    {
+     "text": "Hover keeps the error border",
+     "value": "rgb(180, 35, 24)"
+    },
+    {
+     "text": "Hover replaces the error border with a hover colour",
+     "value": "rgb(201, 206, 214)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog-error",
+    "select": "#invite-form textarea[name=\"emails\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:err-emails@1280:focus",
+   "readings": [
+    {
+     "text": "Focus draws the blue border over the error border",
+     "value": "rgb(47, 111, 237)"
+    },
+    {
+     "text": "The error border wins over the focus border",
+     "value": "rgb(180, 35, 24)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog-error",
+    "select": "#invite-form textarea[name=\"emails\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:err-emails@1280:error",
+   "quote": {
+    "anchor": "mockup#L67",
+    "text": "The address field has aria-invalid=\"true\" and the error border."
+   }
+  },
+  {
+   "cell": "element:err-role@1280:pointer",
+   "readings": [
+    {
+     "text": "Hover leaves the property as in the rest state",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "Hover changes the property to the accent colour",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog-error",
+    "select": "#invite-form select[name=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:err-role@1280:focus",
+   "readings": [
+    {
+     "text": "Focus draws the blue border, as the address field has in frame 1",
+     "value": "rgb(47, 111, 237)"
+    },
+    {
+     "text": "Focus leaves the border as at rest",
+     "value": "rgb(201, 206, 214)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog-error",
+    "select": "#invite-form select[name=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:noerr-emails@1280:pointer",
+   "quote": {
+    "anchor": "mockup#L67",
+    "text": "The address field has aria-invalid=\"true\" and the error border. A dialog with no error has no error border."
+   }
+  },
+  {
+   "cell": "element:noerr-emails@1280:focus",
+   "quote": {
+    "anchor": "mockup#L67",
+    "text": "The address field has aria-invalid=\"true\" and the error border. A dialog with no error has no error border."
+   }
+  },
+  {
+   "cell": "element:noerr-emails@1280:error",
+   "quote": {
+    "anchor": "mockup#L67",
+    "text": "The address field has aria-invalid=\"true\" and the error border. A dialog with no error has no error border."
+   }
+  },
+  {
+   "cell": "element:full-send@1280:pointer",
+   "readings": [
+    {
+     "text": "A disabled button ignores hover and keeps its disabled look",
+     "value": "cursor not-allowed, no colour change"
+    },
+    {
+     "text": "A disabled button shows the hover style like an enabled one",
+     "value": "hover colour applies"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog-full",
+    "select": "#invite-form button[type=\"submit\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   }
+  },
+  {
+   "cell": "element:full-send@1280:focus",
+   "readings": [
+    {
+     "text": "The disabled button takes no focus and shows no focus style",
+     "value": "none"
+    },
+    {
+     "text": "The disabled button shows the blue focus border",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog-full",
+    "select": "#invite-form button[type=\"submit\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:full-send@1280:disabled",
+   "quote": {
+    "anchor": "mockup#L80",
+    "text": "With no free seat, the seat note reads \"No seats left\" in the error colour, and Send invitations is disabled."
+   }
+  },
+  {
+   "cell": "element:pend-resend@1280:pointer",
+   "readings": [
+    {
+     "text": "Hover leaves the property as in the rest state",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "Hover changes the property to the accent colour",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "pending",
+    "select": "#pending-invitations tbody tr button[data-kind=\"secondary\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:pend-resend@1280:focus",
+   "readings": [
+    {
+     "text": "Focus draws the blue border, as the address field has in frame 1",
+     "value": "rgb(47, 111, 237)"
+    },
+    {
+     "text": "Focus leaves the border as at rest",
+     "value": "rgb(201, 206, 214)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "pending",
+    "select": "#pending-invitations tbody tr button[data-kind=\"secondary\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:pend-resend@1280:disabled",
+   "readings": [
+    {
+     "text": "For an owner the button is enabled, because can allows it, so the disabled state does not occur",
+     "value": "0"
+    },
+    {
+     "text": "The button is disabled for this viewer",
+     "value": "3"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "pending",
+    "select": "#pending-invitations tbody tr button[data-kind=\"secondary\"][disabled]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "cell": "element:pend-revoke@1280:pointer",
+   "readings": [
+    {
+     "text": "Hover leaves the property as in the rest state",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "Hover changes the property to the accent colour",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "pending",
+    "select": "#pending-invitations tbody tr button[data-kind=\"danger\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:pend-revoke@1280:focus",
+   "readings": [
+    {
+     "text": "Focus draws the blue border, as the address field has in frame 1",
+     "value": "rgb(47, 111, 237)"
+    },
+    {
+     "text": "Focus leaves the border as at rest",
+     "value": "rgb(201, 206, 214)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "pending",
+    "select": "#pending-invitations tbody tr button[data-kind=\"danger\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:pend-revoke@1280:disabled",
+   "readings": [
+    {
+     "text": "For an owner the button is enabled, because can allows it, so the disabled state does not occur",
+     "value": "0"
+    },
+    {
+     "text": "The button is disabled for this viewer",
+     "value": "3"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "pending",
+    "select": "#pending-invitations tbody tr button[data-kind=\"danger\"][disabled]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "cell": "element:pend-admin-disabled@1280:pointer",
+   "readings": [
+    {
+     "text": "Hover on a disabled button shows the not-allowed cursor",
+     "value": "not-allowed"
+    },
+    {
+     "text": "Hover on a disabled button shows the default cursor",
+     "value": "default"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "pending-admin",
+    "select": "#pending-invitations tbody tr button[disabled]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   }
+  },
+  {
+   "cell": "element:pend-admin-disabled@1280:disabled",
+   "readings": [
+    {
+     "text": "A disabled button is dimmed with opacity 0.6, as the mockup draws the disabled Send button",
+     "value": "0.6"
+    },
+    {
+     "text": "A disabled button uses the disabled text colour and full opacity",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "pending-admin",
+    "select": "#pending-invitations tbody tr button[disabled]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "opacity"
+   }
+  },
+  {
+   "cell": "element:pend-none@1280:empty",
+   "quote": {
+    "anchor": "mockup#L116",
+    "text": "A team with no invitation gets no section: no heading and no table."
+   }
+  },
+  {
+   "cell": "element:onboard-form@1280:error",
+   "quote": {
+    "anchor": "constraints#L10",
+    "text": "`renderInviteForm(state)` returns the form that it returns today"
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule2:margin-bottom",
+   "quote": {
+    "anchor": "mockup#L41",
+    "text": "Sample people, dates and each property that no note and no table names are illustration."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule4:max-width",
+   "quote": {
+    "anchor": "mockup#L41",
+    "text": "Sample people, dates and each property that no note and no table names are illustration."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule7:padding",
+   "quote": {
+    "anchor": "mockup#L41",
+    "text": "Sample people, dates and each property that no note and no table names are illustration."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule9:width",
+   "readings": [
+    {
+     "text": "The narrow dialog is fluid: it fills the viewport up to the dialog width token",
+     "value": "fills viewport"
+    },
+    {
+     "text": "The narrow dialog has a fixed width of 320px, which breaks the no-literal-length rule",
+     "value": "320px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form",
+    "viewportWidth": 400,
+    "state": "none",
+    "property": "width"
+   }
+  }
+ ],
+ "flags": [
+  {
+   "id": "expired-holds-seat",
+   "condition": "Whether an expired invitation still holds a seat in seatsLeft.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "decision#L5",
+     "text": "Each member holds one seat, and each pending invitation holds one seat."
+    },
+    {
+     "anchor": "decision#L8",
+     "text": "Expired invitations stay in the list."
+    }
+   ],
+   "readings": [
+    {
+     "text": "An expired invitation is pending and holds a seat",
+     "value": "2"
+    },
+    {
+     "text": "An expired invitation holds no seat",
+     "value": "3"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "seatsLeft",
+    "args": [
+     {
+      "seatLimit": 5,
+      "members": [
+       {
+        "id": "m1",
+        "name": "A",
+        "email": "a@x.example",
+        "role": "member"
+       },
+       {
+        "id": "m2",
+        "name": "B",
+        "email": "b@x.example",
+        "role": "member"
+       }
+      ],
+      "invitations": [
+       {
+        "id": "i1",
+        "email": "k@x.example",
+        "role": "member",
+        "sentAt": "2026-03-01T00:00:00Z"
+       }
+      ]
+     },
+     "2026-03-10T00:00:00Z"
+    ]
+   }
+  },
+  {
+   "id": "error-order",
+   "condition": "The order of the checks: the decision puts the seat check before the member check, the error table puts it after.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "decision#L7",
+     "text": "too many addresses, too few free seats, an address that the team has already."
+    },
+    {
+     "anchor": "mockup#L145",
+     "text": "No address belongs to a member or to an invitation that is not expired, with no regard to case."
+    },
+    {
+     "anchor": "mockup#L146",
+     "text": "The form holds no more addresses than the team has free seats."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Seat check first: error is the seat error",
+     "value": "No seats left."
+    },
+    {
+     "text": "Member check first: error is the member error",
+     "value": "kai@partner.example is already a member."
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "validateInvite",
+    "args": [
+     {
+      "emails": "kai@partner.example, x@y.example",
+      "role": "member"
+     },
+     {
+      "seatLimit": 1,
+      "members": [
+       {
+        "id": "m1",
+        "name": "K",
+        "email": "kai@partner.example",
+        "role": "member"
+       }
+      ],
+      "invitations": []
+     },
+     "2026-03-10T12:00:00Z"
+    ]
+   }
+  },
+  {
+   "id": "expiry-day-rounding",
+   "condition": "How N is computed in Expires in N days when the time left is not a whole number of days.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L137",
+     "text": "Less than 24 hours left: \"Expires today\"."
+    },
+    {
+     "anchor": "mockup#L137",
+     "text": "where N is the number of days left"
+    }
+   ],
+   "readings": [
+    {
+     "text": "N rounds down: 36 hours left reads 1 day",
+     "value": "Expires in 1 day"
+    },
+    {
+     "text": "N rounds up: 36 hours left reads 2 days",
+     "value": "Expires in 2 days"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "expiryLabel",
+    "args": [
+     {
+      "id": "i",
+      "email": "a@x.example",
+      "role": "member",
+      "sentAt": "2026-03-05T00:00:00Z"
+     },
+     "2026-03-10T12:00:00Z"
+    ]
+   }
+  },
+  {
+   "id": "valid-address",
+   "condition": "What counts as a text that is an address.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L143",
+     "text": "Each text is an address."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Any text with an at sign, text before it and text after it is an address",
+     "value": "true"
+    },
+    {
+     "text": "The domain also needs a dot, so a@b is refused",
+     "value": "false"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "validateInvite",
+    "args": [
+     {
+      "emails": "a@b",
+      "role": "member"
+     },
+     {
+      "seatLimit": 10,
+      "members": [],
+      "invitations": []
+     },
+     "2026-03-10T12:00:00Z"
+    ]
+   }
+  },
+  {
+   "id": "error-name-case",
+   "condition": "Whether the not-an-address error shows the text as typed or in lower case.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L143",
+     "text": "The error names the first text that is none."
+    },
+    {
+     "anchor": "mockup#L136",
+     "text": "Each address is read in lower case."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The error names the text in lower case",
+     "value": "new.person is not a valid email address."
+    },
+    {
+     "text": "The error names the text as the person typed it",
+     "value": "New.Person is not a valid email address."
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "validateInvite",
+    "args": [
+     {
+      "emails": "New.Person",
+      "role": "member"
+     },
+     {
+      "seatLimit": 10,
+      "members": [],
+      "invitations": []
+     },
+     "2026-03-10T12:00:00Z"
+    ]
+   }
+  },
+  {
+   "id": "member-error-case",
+   "condition": "Whether the already-a-member error names the address in lower case, as typed or as the team stores it.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L145",
+     "text": "The error names the first such address."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Lower case, as parseEmails reads it",
+     "value": "omar.haddad@northwind.example is already a member."
+    },
+    {
+     "text": "As the member record stores it",
+     "value": "Omar.Haddad@northwind.example is already a member."
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "validateInvite",
+    "args": [
+     {
+      "emails": "OMAR.HADDAD@northwind.example",
+      "role": "member"
+     },
+     {
+      "seatLimit": 10,
+      "members": [
+       {
+        "id": "m2",
+        "name": "Omar",
+        "email": "Omar.Haddad@northwind.example",
+        "role": "owner"
+       }
+      ],
+      "invitations": []
+     },
+     "2026-03-10T12:00:00Z"
+    ]
+   }
+  },
+  {
+   "id": "default-role",
+   "condition": "Which role is selected when the dialog has no form, and the order of the role options.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L52",
+     "text": "the field \"Role\" (a select)"
+    },
+    {
+     "anchor": "constraints#L16",
+     "text": "The roles of the role field come from `assignableRoles(viewer)`"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Member is selected whenever the viewer can assign it",
+     "value": "Member"
+    },
+    {
+     "text": "The first assignable role is selected",
+     "value": "Admin"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "dialog-admin",
+    "select": "#invite-form select[name=\"role\"] option[selected]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "disabled-send-look",
+   "condition": "The look of a disabled Send invitations button: the mockup draws opacity 0.6, but no note or table names it.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#L41",
+     "text": "each property that no note and no table names are illustration"
+    },
+    {
+     "anchor": "mockup#L80",
+     "text": "Send invitations is disabled"
+    }
+   ],
+   "readings": [
+    {
+     "text": "The disabled button has opacity 0.6",
+     "value": "0.6"
+    },
+    {
+     "text": "The disabled button has full opacity and the disabled text colour",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog-full",
+    "select": "#invite-form button[type=\"submit\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "opacity"
+   }
+  },
+  {
+   "id": "disabled-actions-form",
+   "condition": "Whether Resend and Revoke that the viewer cannot use are disabled or left out.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "constraints#L16",
+     "text": "Resend and Revoke are enabled only when"
+    }
+   ],
+   "readings": [
+    {
+     "text": "They stay in the row and are disabled",
+     "value": "6"
+    },
+    {
+     "text": "They are left out of the row",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "pending-admin",
+    "select": "#pending-invitations tbody tr button",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "pending-row-order",
+   "condition": "The order of rows in the pending list is not stated.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L113",
+     "text": "A row shows the address, the role name that roleLabel gives, and the text of the expiry."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Rows keep the order of the invitations given",
+     "value": "noor first"
+    },
+    {
+     "text": "Rows sort by sent time, newest first",
+     "value": "kai first"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/invite.js",
+    "export": "renderPendingInvitations",
+    "args": [
+     {
+      "viewer": {
+       "id": "m-1",
+       "role": "owner"
+      },
+      "invitations": [
+       {
+        "id": "i-3",
+        "email": "noor@partner.example",
+        "role": "viewer",
+        "sentAt": "2026-03-01T12:00:00Z"
+       },
+       {
+        "id": "i-1",
+        "email": "kai@partner.example",
+        "role": "member",
+        "sentAt": "2026-03-08T12:00:00Z"
+       }
+      ],
+      "now": "2026-03-10T12:00:00Z"
+     }
+    ]
+   }
+  },
+  {
+   "id": "revoke-border",
+   "condition": "Revoke: the table names only the text colour, the mockup also colours the border.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#L131",
+     "text": "text #b42318"
+    },
+    {
+     "anchor": "mockup#L115",
+     "text": "Revoke is the red button."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Only the text is red",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "Text and border are red",
+     "value": "rgb(180, 35, 24)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "pending",
+    "select": "#pending-invitations tbody tr button[data-kind=\"danger\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "id": "cancel-action",
+   "condition": "What Cancel does and how the dialog closes is not stated.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L53",
+     "text": "first \"Cancel\" (type=\"button\")"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Cancel closes the dialog through the kit dialog close mechanism",
+     "value": "closes"
+    },
+    {
+     "text": "Cancel only leaves the form with no handler of the screen",
+     "value": "no handler"
+    }
+   ]
+  },
+  {
+   "id": "seat-note-sample",
+   "condition": "The mockup shows 4 of 10 seats left, but the sample data of the render gives 6 members and 2 invitations.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L54",
+     "text": "where N is the number of free seats and M is the seat limit"
+    },
+    {
+     "anchor": "decision#L5",
+     "text": "Each member holds one seat, and each pending invitation holds one seat."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The note shows the computed value",
+     "value": "2 of 10 seats left"
+    },
+    {
+     "text": "The note counts members only",
+     "value": "4 of 10 seats left"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "dialog",
+    "select": "#invite-seats",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "seat-note-singular",
+   "condition": "The seat note with one free seat: seat or seats.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L54",
+     "text": "where N is the number of free seats and M is the seat limit"
+    },
+    {
+     "anchor": "mockup#L146",
+     "text": "Only 1 seat left."
+    }
+   ],
+   "readings": [
+    {
+     "text": "1 of 10 seats left",
+     "value": "1 of 10 seats left"
+    },
+    {
+     "text": "1 of 10 seat left",
+     "value": "1 of 10 seat left"
+    }
+   ]
+  }
+ ]
+}

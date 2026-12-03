@@ -1,0 +1,1316 @@
+[
+ {
+  "covered": 40,
+  "features": [
+   "row",
+   "status",
+   "label"
+  ],
+  "alpha": 1,
+  "decay": 1.0,
+  "binary": true
+ },
+ {
+  "covered": 40,
+  "features": [
+   "row",
+   "status",
+   "label"
+  ],
+  "alpha": 3,
+  "decay": 1.0,
+  "binary": true
+ },
+ {
+  "covered": 38,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "label",
+   "readings"
+  ],
+  "alpha": 1,
+  "decay": 0.7,
+  "binary": false
+ },
+ {
+  "covered": 38,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "label"
+  ],
+  "alpha": 1,
+  "decay": 1.0,
+  "binary": true
+ },
+ {
+  "covered": 38,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "label"
+  ],
+  "alpha": 1,
+  "decay": 0.7,
+  "binary": false
+ },
+ {
+  "covered": 38,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "label"
+  ],
+  "alpha": 1,
+  "decay": 0.5,
+  "binary": false
+ },
+ {
+  "covered": 38,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "label"
+  ],
+  "alpha": 3,
+  "decay": 1.0,
+  "binary": false
+ },
+ {
+  "covered": 38,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "label"
+  ],
+  "alpha": 3,
+  "decay": 1.0,
+  "binary": true
+ },
+ {
+  "covered": 37,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "label"
+  ],
+  "alpha": 10,
+  "decay": 0.7,
+  "binary": true
+ },
+ {
+  "covered": 37,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "label"
+  ],
+  "alpha": 10,
+  "decay": 0.5,
+  "binary": true
+ },
+ {
+  "covered": 36,
+  "features": [
+   "row",
+   "status",
+   "label"
+  ],
+  "alpha": 1,
+  "decay": 1.0,
+  "binary": false
+ },
+ {
+  "covered": 36,
+  "features": [
+   "row",
+   "status",
+   "label"
+  ],
+  "alpha": 3,
+  "decay": 1.0,
+  "binary": false
+ },
+ {
+  "covered": 36,
+  "features": [
+   "row",
+   "status",
+   "label"
+  ],
+  "alpha": 10,
+  "decay": 1.0,
+  "binary": false
+ },
+ {
+  "covered": 36,
+  "features": [
+   "row",
+   "status",
+   "label"
+  ],
+  "alpha": 10,
+  "decay": 1.0,
+  "binary": true
+ },
+ {
+  "covered": 36,
+  "features": [
+   "row",
+   "status",
+   "example",
+   "label"
+  ],
+  "alpha": 3,
+  "decay": 1.0,
+  "binary": false
+ },
+ {
+  "covered": 36,
+  "features": [
+   "row",
+   "status",
+   "example",
+   "label"
+  ],
+  "alpha": 10,
+  "decay": 1.0,
+  "binary": false
+ },
+ {
+  "covered": 36,
+  "features": [
+   "row",
+   "status",
+   "example",
+   "label"
+  ],
+  "alpha": 10,
+  "decay": 1.0,
+  "binary": true
+ },
+ {
+  "covered": 35,
+  "features": [
+   "row",
+   "status",
+   "label"
+  ],
+  "alpha": 10,
+  "decay": 0.7,
+  "binary": true
+ },
+ {
+  "covered": 35,
+  "features": [
+   "row",
+   "class",
+   "status"
+  ],
+  "alpha": 1,
+  "decay": 0.5,
+  "binary": true
+ },
+ {
+  "covered": 34,
+  "features": [
+   "row",
+   "class",
+   "status"
+  ],
+  "alpha": 1,
+  "decay": 0.7,
+  "binary": false
+ },
+ {
+  "covered": 34,
+  "features": [
+   "row",
+   "class",
+   "status"
+  ],
+  "alpha": 3,
+  "decay": 1.0,
+  "binary": false
+ },
+ {
+  "covered": 34,
+  "features": [
+   "row",
+   "class",
+   "status"
+  ],
+  "alpha": 3,
+  "decay": 1.0,
+  "binary": true
+ },
+ {
+  "covered": 33,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "label",
+   "readings"
+  ],
+  "alpha": 1,
+  "decay": 1.0,
+  "binary": false
+ },
+ {
+  "covered": 33,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "label",
+   "readings"
+  ],
+  "alpha": 3,
+  "decay": 1.0,
+  "binary": false
+ },
+ {
+  "covered": 33,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "label",
+   "readings"
+  ],
+  "alpha": 10,
+  "decay": 1.0,
+  "binary": false
+ },
+ {
+  "covered": 33,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "label",
+   "readings"
+  ],
+  "alpha": 10,
+  "decay": 1.0,
+  "binary": true
+ },
+ {
+  "covered": 33,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "label"
+  ],
+  "alpha": 1,
+  "decay": 1.0,
+  "binary": false
+ },
+ {
+  "covered": 33,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "label"
+  ],
+  "alpha": 3,
+  "decay": 0.7,
+  "binary": false
+ },
+ {
+  "covered": 33,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "label"
+  ],
+  "alpha": 3,
+  "decay": 0.5,
+  "binary": false
+ },
+ {
+  "covered": 33,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "label"
+  ],
+  "alpha": 10,
+  "decay": 1.0,
+  "binary": false
+ },
+ {
+  "covered": 33,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "label"
+  ],
+  "alpha": 10,
+  "decay": 1.0,
+  "binary": true
+ },
+ {
+  "covered": 33,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "label"
+  ],
+  "alpha": 10,
+  "decay": 0.7,
+  "binary": false
+ },
+ {
+  "covered": 33,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "label"
+  ],
+  "alpha": 10,
+  "decay": 0.5,
+  "binary": false
+ },
+ {
+  "covered": 33,
+  "features": [
+   "row",
+   "status",
+   "example",
+   "label"
+  ],
+  "alpha": 1,
+  "decay": 1.0,
+  "binary": false
+ },
+ {
+  "covered": 33,
+  "features": [
+   "row",
+   "class",
+   "status"
+  ],
+  "alpha": 10,
+  "decay": 1.0,
+  "binary": false
+ },
+ {
+  "covered": 33,
+  "features": [
+   "row",
+   "class",
+   "status"
+  ],
+  "alpha": 10,
+  "decay": 1.0,
+  "binary": true
+ },
+ {
+  "covered": 32,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "label",
+   "readings"
+  ],
+  "alpha": 1,
+  "decay": 0.5,
+  "binary": false
+ },
+ {
+  "covered": 32,
+  "features": [
+   "row",
+   "status",
+   "label"
+  ],
+  "alpha": 10,
+  "decay": 0.5,
+  "binary": false
+ },
+ {
+  "covered": 32,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "label"
+  ],
+  "alpha": 1,
+  "decay": 0.7,
+  "binary": true
+ },
+ {
+  "covered": 32,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "label"
+  ],
+  "alpha": 1,
+  "decay": 0.5,
+  "binary": true
+ },
+ {
+  "covered": 32,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "label"
+  ],
+  "alpha": 3,
+  "decay": 0.7,
+  "binary": true
+ },
+ {
+  "covered": 32,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "label"
+  ],
+  "alpha": 3,
+  "decay": 0.5,
+  "binary": true
+ },
+ {
+  "covered": 32,
+  "features": [
+   "row",
+   "status",
+   "example",
+   "label"
+  ],
+  "alpha": 1,
+  "decay": 0.7,
+  "binary": true
+ },
+ {
+  "covered": 32,
+  "features": [
+   "row",
+   "status",
+   "example",
+   "label"
+  ],
+  "alpha": 1,
+  "decay": 0.5,
+  "binary": true
+ },
+ {
+  "covered": 32,
+  "features": [
+   "row",
+   "status",
+   "example",
+   "label"
+  ],
+  "alpha": 3,
+  "decay": 0.7,
+  "binary": true
+ },
+ {
+  "covered": 32,
+  "features": [
+   "row",
+   "status",
+   "example",
+   "label"
+  ],
+  "alpha": 3,
+  "decay": 0.5,
+  "binary": true
+ },
+ {
+  "covered": 32,
+  "features": [
+   "row",
+   "class",
+   "status"
+  ],
+  "alpha": 10,
+  "decay": 0.5,
+  "binary": true
+ },
+ {
+  "covered": 31,
+  "features": [
+   "row",
+   "status",
+   "label"
+  ],
+  "alpha": 1,
+  "decay": 0.7,
+  "binary": false
+ },
+ {
+  "covered": 31,
+  "features": [
+   "row",
+   "status",
+   "label"
+  ],
+  "alpha": 3,
+  "decay": 0.7,
+  "binary": false
+ },
+ {
+  "covered": 31,
+  "features": [
+   "row",
+   "status",
+   "label"
+  ],
+  "alpha": 10,
+  "decay": 0.7,
+  "binary": false
+ },
+ {
+  "covered": 31,
+  "features": [
+   "row",
+   "status",
+   "example",
+   "label"
+  ],
+  "alpha": 3,
+  "decay": 0.7,
+  "binary": false
+ },
+ {
+  "covered": 31,
+  "features": [
+   "row",
+   "status",
+   "example",
+   "label"
+  ],
+  "alpha": 10,
+  "decay": 0.7,
+  "binary": false
+ },
+ {
+  "covered": 31,
+  "features": [
+   "row",
+   "class",
+   "status"
+  ],
+  "alpha": 1,
+  "decay": 0.5,
+  "binary": false
+ },
+ {
+  "covered": 30,
+  "features": [
+   "row",
+   "status",
+   "label"
+  ],
+  "alpha": 1,
+  "decay": 0.7,
+  "binary": true
+ },
+ {
+  "covered": 30,
+  "features": [
+   "row",
+   "status",
+   "label"
+  ],
+  "alpha": 3,
+  "decay": 0.7,
+  "binary": true
+ },
+ {
+  "covered": 30,
+  "features": [
+   "row",
+   "status",
+   "example",
+   "label"
+  ],
+  "alpha": 10,
+  "decay": 0.7,
+  "binary": true
+ },
+ {
+  "covered": 30,
+  "features": [
+   "row",
+   "class",
+   "status"
+  ],
+  "alpha": 1,
+  "decay": 0.7,
+  "binary": true
+ },
+ {
+  "covered": 30,
+  "features": [
+   "row",
+   "class",
+   "status"
+  ],
+  "alpha": 3,
+  "decay": 0.7,
+  "binary": false
+ },
+ {
+  "covered": 30,
+  "features": [
+   "row",
+   "class",
+   "status"
+  ],
+  "alpha": 3,
+  "decay": 0.7,
+  "binary": true
+ },
+ {
+  "covered": 30,
+  "features": [
+   "row",
+   "class",
+   "status"
+  ],
+  "alpha": 3,
+  "decay": 0.5,
+  "binary": false
+ },
+ {
+  "covered": 30,
+  "features": [
+   "row",
+   "class",
+   "status"
+  ],
+  "alpha": 10,
+  "decay": 0.7,
+  "binary": false
+ },
+ {
+  "covered": 30,
+  "features": [
+   "row",
+   "class",
+   "status"
+  ],
+  "alpha": 10,
+  "decay": 0.5,
+  "binary": false
+ },
+ {
+  "covered": 29,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "readings"
+  ],
+  "alpha": 1,
+  "decay": 1.0,
+  "binary": false
+ },
+ {
+  "covered": 29,
+  "features": [
+   "row",
+   "class",
+   "status"
+  ],
+  "alpha": 1,
+  "decay": 1.0,
+  "binary": false
+ },
+ {
+  "covered": 29,
+  "features": [
+   "row",
+   "class",
+   "status"
+  ],
+  "alpha": 1,
+  "decay": 1.0,
+  "binary": true
+ },
+ {
+  "covered": 29,
+  "features": [
+   "row",
+   "class",
+   "status"
+  ],
+  "alpha": 3,
+  "decay": 0.5,
+  "binary": true
+ },
+ {
+  "covered": 28,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "label",
+   "readings"
+  ],
+  "alpha": 3,
+  "decay": 0.7,
+  "binary": false
+ },
+ {
+  "covered": 28,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "label",
+   "readings"
+  ],
+  "alpha": 3,
+  "decay": 0.5,
+  "binary": false
+ },
+ {
+  "covered": 28,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "label",
+   "readings"
+  ],
+  "alpha": 10,
+  "decay": 0.7,
+  "binary": false
+ },
+ {
+  "covered": 28,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "label",
+   "readings"
+  ],
+  "alpha": 10,
+  "decay": 0.5,
+  "binary": false
+ },
+ {
+  "covered": 28,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "readings"
+  ],
+  "alpha": 1,
+  "decay": 1.0,
+  "binary": true
+ },
+ {
+  "covered": 28,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "readings"
+  ],
+  "alpha": 3,
+  "decay": 1.0,
+  "binary": false
+ },
+ {
+  "covered": 28,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "readings"
+  ],
+  "alpha": 3,
+  "decay": 1.0,
+  "binary": true
+ },
+ {
+  "covered": 28,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "readings"
+  ],
+  "alpha": 10,
+  "decay": 1.0,
+  "binary": false
+ },
+ {
+  "covered": 28,
+  "features": [
+   "row",
+   "status",
+   "label"
+  ],
+  "alpha": 1,
+  "decay": 0.5,
+  "binary": false
+ },
+ {
+  "covered": 28,
+  "features": [
+   "row",
+   "status",
+   "label"
+  ],
+  "alpha": 3,
+  "decay": 0.5,
+  "binary": false
+ },
+ {
+  "covered": 28,
+  "features": [
+   "row",
+   "status",
+   "example",
+   "label"
+  ],
+  "alpha": 1,
+  "decay": 0.7,
+  "binary": false
+ },
+ {
+  "covered": 28,
+  "features": [
+   "row",
+   "status",
+   "example",
+   "label"
+  ],
+  "alpha": 10,
+  "decay": 0.5,
+  "binary": false
+ },
+ {
+  "covered": 27,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "label",
+   "readings"
+  ],
+  "alpha": 1,
+  "decay": 0.7,
+  "binary": true
+ },
+ {
+  "covered": 27,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "label",
+   "readings"
+  ],
+  "alpha": 1,
+  "decay": 0.5,
+  "binary": true
+ },
+ {
+  "covered": 27,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "label",
+   "readings"
+  ],
+  "alpha": 3,
+  "decay": 1.0,
+  "binary": true
+ },
+ {
+  "covered": 27,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "label",
+   "readings"
+  ],
+  "alpha": 3,
+  "decay": 0.7,
+  "binary": true
+ },
+ {
+  "covered": 27,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "label",
+   "readings"
+  ],
+  "alpha": 3,
+  "decay": 0.5,
+  "binary": true
+ },
+ {
+  "covered": 27,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "label",
+   "readings"
+  ],
+  "alpha": 10,
+  "decay": 0.7,
+  "binary": true
+ },
+ {
+  "covered": 27,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "label",
+   "readings"
+  ],
+  "alpha": 10,
+  "decay": 0.5,
+  "binary": true
+ },
+ {
+  "covered": 27,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "readings"
+  ],
+  "alpha": 3,
+  "decay": 0.7,
+  "binary": true
+ },
+ {
+  "covered": 27,
+  "features": [
+   "row",
+   "status",
+   "label"
+  ],
+  "alpha": 1,
+  "decay": 0.5,
+  "binary": true
+ },
+ {
+  "covered": 27,
+  "features": [
+   "row",
+   "status",
+   "label"
+  ],
+  "alpha": 3,
+  "decay": 0.5,
+  "binary": true
+ },
+ {
+  "covered": 27,
+  "features": [
+   "row",
+   "status",
+   "label"
+  ],
+  "alpha": 10,
+  "decay": 0.5,
+  "binary": true
+ },
+ {
+  "covered": 27,
+  "features": [
+   "row",
+   "status",
+   "example",
+   "label"
+  ],
+  "alpha": 1,
+  "decay": 0.5,
+  "binary": false
+ },
+ {
+  "covered": 27,
+  "features": [
+   "row",
+   "status",
+   "example",
+   "label"
+  ],
+  "alpha": 3,
+  "decay": 0.5,
+  "binary": false
+ },
+ {
+  "covered": 27,
+  "features": [
+   "row",
+   "status",
+   "example",
+   "label"
+  ],
+  "alpha": 10,
+  "decay": 0.5,
+  "binary": true
+ },
+ {
+  "covered": 25,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "readings"
+  ],
+  "alpha": 1,
+  "decay": 0.7,
+  "binary": false
+ },
+ {
+  "covered": 25,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "readings"
+  ],
+  "alpha": 1,
+  "decay": 0.7,
+  "binary": true
+ },
+ {
+  "covered": 25,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "readings"
+  ],
+  "alpha": 1,
+  "decay": 0.5,
+  "binary": false
+ },
+ {
+  "covered": 25,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "readings"
+  ],
+  "alpha": 3,
+  "decay": 0.7,
+  "binary": false
+ },
+ {
+  "covered": 25,
+  "features": [
+   "row",
+   "status",
+   "example",
+   "label"
+  ],
+  "alpha": 3,
+  "decay": 1.0,
+  "binary": true
+ },
+ {
+  "covered": 25,
+  "features": [
+   "row",
+   "class",
+   "status"
+  ],
+  "alpha": 10,
+  "decay": 0.7,
+  "binary": true
+ },
+ {
+  "covered": 23,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "readings"
+  ],
+  "alpha": 10,
+  "decay": 1.0,
+  "binary": true
+ },
+ {
+  "covered": 22,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "label",
+   "readings"
+  ],
+  "alpha": 1,
+  "decay": 1.0,
+  "binary": true
+ },
+ {
+  "covered": 22,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "readings"
+  ],
+  "alpha": 10,
+  "decay": 0.7,
+  "binary": true
+ },
+ {
+  "covered": 20,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "readings"
+  ],
+  "alpha": 3,
+  "decay": 0.5,
+  "binary": false
+ },
+ {
+  "covered": 20,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "readings"
+  ],
+  "alpha": 10,
+  "decay": 0.7,
+  "binary": false
+ },
+ {
+  "covered": 20,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "readings"
+  ],
+  "alpha": 10,
+  "decay": 0.5,
+  "binary": false
+ },
+ {
+  "covered": 20,
+  "features": [
+   "row",
+   "status",
+   "example",
+   "label"
+  ],
+  "alpha": 1,
+  "decay": 1.0,
+  "binary": true
+ },
+ {
+  "covered": 19,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "readings"
+  ],
+  "alpha": 1,
+  "decay": 0.5,
+  "binary": true
+ },
+ {
+  "covered": 19,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "readings"
+  ],
+  "alpha": 3,
+  "decay": 0.5,
+  "binary": true
+ },
+ {
+  "covered": 19,
+  "features": [
+   "row",
+   "class",
+   "status",
+   "example",
+   "readings"
+  ],
+  "alpha": 10,
+  "decay": 0.5,
+  "binary": true
+ }
+]

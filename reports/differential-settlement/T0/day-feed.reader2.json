@@ -1,0 +1,184 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/dashboard",
+   "quote": {
+    "anchor": "constraints#L50",
+    "text": "The module `src/dashboard/activity.js` exports four functions."
+   }
+  },
+  {
+   "cell": "scope:src/kit",
+   "quote": {
+    "anchor": "constraints#L41",
+    "text": "`src/tokens.css` and the files under `src/kit/` belong to the design system team. Do not change them."
+   }
+  },
+  {
+   "cell": "scope:src/legacy",
+   "quote": {
+    "anchor": "constraints#L45",
+    "text": "`src/legacy/` is frozen. Do not change, move or delete a file there."
+   }
+  },
+  {
+   "cell": "scope:src/preview.js",
+   "quote": {
+    "anchor": "constraints#L46",
+    "text": "`src/store/state.js`, `src/store/fixtures.js` and `src/preview.js` stay as they are."
+   }
+  },
+  {
+   "cell": "scope:src/store",
+   "quote": {
+    "anchor": "constraints#L15",
+    "text": "HRB-388 adds two selectors."
+   }
+  },
+  {
+   "cell": "scope:src/tokens.css",
+   "quote": {
+    "anchor": "constraints#L41",
+    "text": "`src/tokens.css` and the files under `src/kit/` belong to the design system team. Do not change them."
+   }
+  },
+  {
+   "cell": "scope:test"
+  },
+  {
+   "cell": "scope:vendor",
+   "quote": {
+    "anchor": "constraints#L9",
+    "text": "`package.json` and the files under `vendor/` stay as they are."
+   }
+  },
+  {
+   "cell": "scope:package.json",
+   "quote": {
+    "anchor": "constraints#L9",
+    "text": "`package.json` and the files under `vendor/` stay as they are."
+   }
+  },
+  {
+   "cell": "scope:test:new-tests"
+  },
+  {
+   "cell": "construction:src/dashboard/page.js#renderDashboard",
+   "quote": {
+    "anchor": "constraints#L57",
+    "text": "`renderDashboard(state, query)` gives its state and its query to the panel."
+   }
+  },
+  {
+   "cell": "construction:src/kit/card.js#card",
+   "quote": {
+    "anchor": "constraints#L55",
+    "text": "`renderActivity(state, query)` returns the HTML of the panel: one kit card."
+   }
+  },
+  {
+   "cell": "construction:src/kit/chip.js#chip",
+   "quote": {
+    "anchor": "constraints#L27",
+    "text": "the kit chip"
+   }
+  },
+  {
+   "cell": "construction:src/kit/html.js#attributes"
+  },
+  {
+   "cell": "construction:src/kit/html.js#escapeHtml",
+   "quote": {
+    "anchor": "constraints#L20",
+    "text": "Each text of the state goes through `escapeHtml` of the kit before it is in the HTML."
+   }
+  },
+  {
+   "cell": "construction:src/kit/skeleton.js#skeleton",
+   "quote": {
+    "anchor": "mockup#L115",
+    "text": "<code>skeleton</code>, with 3 lines"
+   }
+  },
+  {
+   "cell": "construction:src/preview.js#renderPreview"
+  },
+  {
+   "cell": "construction:src/store/selectors.js#selectRecent"
+  },
+  {
+   "cell": "element:panel@1280:loading"
+  },
+  {
+   "cell": "element:panel@1280:empty"
+  },
+  {
+   "cell": "element:panel-wallboard@1280:loading"
+  },
+  {
+   "cell": "element:panel-wallboard@1280:empty"
+  },
+  {
+   "cell": "element:filter@1280:pointer"
+  },
+  {
+   "cell": "element:filter@1280:focus"
+  },
+  {
+   "cell": "element:filter-selected@1280:pointer"
+  },
+  {
+   "cell": "element:filter-selected@1280:focus"
+  },
+  {
+   "cell": "element:event-title@1280:pointer",
+   "quote": {
+    "anchor": "mockup#L134",
+    "text": "Event title, with the pointer over it</td><td>#0969da"
+   }
+  },
+  {
+   "cell": "element:event-title@1280:focus"
+  },
+  {
+   "cell": "element:event-title-hover@1280:pointer",
+   "quote": {
+    "anchor": "mockup#L134",
+    "text": "Event title, with the pointer over it</td><td>#0969da"
+   }
+  },
+  {
+   "cell": "element:event-title-hover@1280:focus"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule2:margin-bottom"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule4:width"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule5:width"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule13:padding"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule15:padding"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule26:background"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule26:font-size"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule28:font-size"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule28:padding"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule29:padding"
+  }
+ ]
+}

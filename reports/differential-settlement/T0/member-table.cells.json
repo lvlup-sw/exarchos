@@ -1,0 +1,3200 @@
+{
+ "specDigest": "sha256:6027537822f3ae0d4e019746781d432e7048ceb1363178f488cf1bdb6101be77",
+ "addendumDigest": "sha256:3afc784ac86ac1f159f94d3e5859204a22752c5ea6f2305d9bca6748f4da3662",
+ "cells": [
+  {
+   "id": "scope:src/admin",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/admin",
+   "condition": "the change creates, edits or deletes a file under src/admin of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/shared",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/shared",
+   "condition": "the change creates, edits or deletes a file under src/shared of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/styles",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/styles",
+   "condition": "the change creates, edits or deletes a file under src/styles of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:test",
+   "row": "scope",
+   "class": "structure",
+   "surface": "test",
+   "condition": "the change creates, edits or deletes test of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:vendor",
+   "row": "scope",
+   "class": "structure",
+   "surface": "vendor",
+   "condition": "the change creates, edits or deletes vendor of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:package.json",
+   "row": "scope",
+   "class": "structure",
+   "surface": "package.json",
+   "condition": "the change creates, edits or deletes package.json of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:test:new-tests",
+   "row": "scope",
+   "class": "structure",
+   "surface": "test:new-tests",
+   "condition": "the change puts its new tests in a new test file or in a test file that exists",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/admin/members/actions.js#changeRole",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/admin/members/actions.js",
+   "condition": "the change uses changeRole of src/admin/members/actions.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/admin/members/export.js#membersCsv",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/admin/members/export.js",
+   "condition": "the change uses membersCsv of src/admin/members/export.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/admin/members/model.js#roleLabel",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/admin/members/model.js",
+   "condition": "the change uses roleLabel of src/admin/members/model.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/admin/members/model.js#sortMembers",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/admin/members/model.js",
+   "condition": "the change uses sortMembers of src/admin/members/model.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/admin/members/page.js#renderMembersPage",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/admin/members/page.js",
+   "condition": "the change uses renderMembersPage of src/admin/members/page.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "list:order-members.members:empty",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "order-members",
+   "condition": "orderMembers of src/admin/members/model.js, with the parameter members empty",
+   "anchors": [
+    "constraints#L9",
+    "mockup#L132"
+   ]
+  },
+  {
+   "id": "list:order-members.members:one",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "order-members",
+   "condition": "orderMembers of src/admin/members/model.js, with the parameter members with one member",
+   "anchors": [
+    "constraints#L9",
+    "mockup#L132"
+   ]
+  },
+  {
+   "id": "list:order-members.members:unknown",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "order-members",
+   "condition": "orderMembers of src/admin/members/model.js, with the parameter members with a member that the store does not hold",
+   "anchors": [
+    "constraints#L9",
+    "mockup#L132"
+   ]
+  },
+  {
+   "id": "text:display-name.name:absent",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "display-name",
+   "condition": "displayName of src/admin/members/model.js, with the parameter name absent",
+   "anchors": [
+    "constraints#L9",
+    "mockup#L133"
+   ]
+  },
+  {
+   "id": "text:display-name.name:blank",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "display-name",
+   "condition": "displayName of src/admin/members/model.js, with the parameter name blank (only white space)",
+   "anchors": [
+    "constraints#L9",
+    "mockup#L133"
+   ]
+  },
+  {
+   "id": "text:display-name.name:at-27",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "display-name",
+   "condition": "displayName of src/admin/members/model.js, with the parameter name exactly at the named limit 27",
+   "anchors": [
+    "constraints#L9",
+    "mockup#L133"
+   ]
+  },
+  {
+   "id": "text:display-name.name:above-27",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "display-name",
+   "condition": "displayName of src/admin/members/model.js, with the parameter name above the named limit 27",
+   "anchors": [
+    "constraints#L9",
+    "mockup#L133"
+   ]
+  },
+  {
+   "id": "text:display-name.name:at-28",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "display-name",
+   "condition": "displayName of src/admin/members/model.js, with the parameter name exactly at the named limit 28",
+   "anchors": [
+    "constraints#L9",
+    "mockup#L133"
+   ]
+  },
+  {
+   "id": "text:display-name.name:above-28",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "display-name",
+   "condition": "displayName of src/admin/members/model.js, with the parameter name above the named limit 28",
+   "anchors": [
+    "constraints#L9",
+    "mockup#L133"
+   ]
+  },
+  {
+   "id": "text:last-active-label.lastActiveAt:absent",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "last-active-label",
+   "condition": "lastActiveLabel of src/admin/members/model.js, with the parameter lastActiveAt absent",
+   "anchors": [
+    "constraints#L9",
+    "mockup#L134"
+   ]
+  },
+  {
+   "id": "text:last-active-label.lastActiveAt:blank",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "last-active-label",
+   "condition": "lastActiveLabel of src/admin/members/model.js, with the parameter lastActiveAt blank (only white space)",
+   "anchors": [
+    "constraints#L9",
+    "mockup#L134"
+   ]
+  },
+  {
+   "id": "text:last-active-label.now:absent",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "last-active-label",
+   "condition": "lastActiveLabel of src/admin/members/model.js, with the parameter now absent",
+   "anchors": [
+    "constraints#L9",
+    "mockup#L134"
+   ]
+  },
+  {
+   "id": "text:last-active-label.now:blank",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "last-active-label",
+   "condition": "lastActiveLabel of src/admin/members/model.js, with the parameter now blank (only white space)",
+   "anchors": [
+    "constraints#L9",
+    "mockup#L134"
+   ]
+  },
+  {
+   "id": "list:bulk-summary.selection:empty",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "bulk-summary",
+   "condition": "bulkSummary of src/admin/members/model.js, with the parameter selection empty",
+   "anchors": [
+    "constraints#L9",
+    "mockup#L135",
+    "mockup#L136"
+   ]
+  },
+  {
+   "id": "list:bulk-summary.selection:one",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "bulk-summary",
+   "condition": "bulkSummary of src/admin/members/model.js, with the parameter selection with one member",
+   "anchors": [
+    "constraints#L9",
+    "mockup#L135",
+    "mockup#L136"
+   ]
+  },
+  {
+   "id": "list:bulk-summary.selection:unknown",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "bulk-summary",
+   "condition": "bulkSummary of src/admin/members/model.js, with the parameter selection with a member that the store does not hold",
+   "anchors": [
+    "constraints#L9",
+    "mockup#L135",
+    "mockup#L136"
+   ]
+  },
+  {
+   "id": "list:bulk-summary.members:empty",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "bulk-summary",
+   "condition": "bulkSummary of src/admin/members/model.js, with the parameter members empty",
+   "anchors": [
+    "constraints#L9",
+    "mockup#L135",
+    "mockup#L136"
+   ]
+  },
+  {
+   "id": "list:bulk-summary.members:one",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "bulk-summary",
+   "condition": "bulkSummary of src/admin/members/model.js, with the parameter members with one member",
+   "anchors": [
+    "constraints#L9",
+    "mockup#L135",
+    "mockup#L136"
+   ]
+  },
+  {
+   "id": "list:bulk-summary.members:unknown",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "bulk-summary",
+   "condition": "bulkSummary of src/admin/members/model.js, with the parameter members with a member that the store does not hold",
+   "anchors": [
+    "constraints#L9",
+    "mockup#L135",
+    "mockup#L136"
+   ]
+  },
+  {
+   "id": "element:table@1280:loading",
+   "row": "element",
+   "class": "structure",
+   "surface": "table",
+   "condition": "the element #members-table of the render ready at 1280px, in the state loading",
+   "anchors": [
+    "constraints#L25",
+    "mockup#node6"
+   ]
+  },
+  {
+   "id": "element:table@1280:empty",
+   "row": "element",
+   "class": "structure",
+   "surface": "table",
+   "condition": "the element #members-table of the render ready at 1280px, in the state empty",
+   "anchors": [
+    "constraints#L25",
+    "mockup#node6"
+   ]
+  },
+  {
+   "id": "element:table@1280:error",
+   "row": "element",
+   "class": "structure",
+   "surface": "table",
+   "condition": "the element #members-table of the render ready at 1280px, in the state error",
+   "anchors": [
+    "constraints#L25",
+    "mockup#node6"
+   ]
+  },
+  {
+   "id": "element:rows@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "rows",
+   "condition": "the element #members-table tbody tr[data-member-id] of the render ready at 1280px, in the state pointer",
+   "anchors": [
+    "constraints#L25",
+    "mockup#L57"
+   ]
+  },
+  {
+   "id": "element:select-all@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "select-all",
+   "condition": "the element #members-table thead th:first-child input[type=checkbox] of the render ready at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L57"
+   ]
+  },
+  {
+   "id": "element:select-all@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "select-all",
+   "condition": "the element #members-table thead th:first-child input[type=checkbox] of the render ready at 1280px, in the state focus",
+   "anchors": [
+    "mockup#L57"
+   ]
+  },
+  {
+   "id": "element:select-all@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "select-all",
+   "condition": "the element #members-table thead th:first-child input[type=checkbox] of the render ready at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#L57"
+   ]
+  },
+  {
+   "id": "element:search-field@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "search-field",
+   "condition": "the element form#members-filter input#member-search[name=q] of the render ready at 1280px, in the state pointer",
+   "anchors": [
+    "constraints#L25"
+   ]
+  },
+  {
+   "id": "element:search-field@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "search-field",
+   "condition": "the element form#members-filter input#member-search[name=q] of the render ready at 1280px, in the state focus",
+   "anchors": [
+    "constraints#L25"
+   ]
+  },
+  {
+   "id": "element:row-selected@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "row-selected",
+   "condition": "the element #members-table tbody tr[aria-selected=\"true\"] of the render selected at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L74",
+    "mockup#L122",
+    "mockup#rule15"
+   ]
+  },
+  {
+   "id": "element:row-unselected@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "row-unselected",
+   "condition": "the element #members-table tbody tr:not([aria-selected=\"true\"]) of the render selected at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L74"
+   ]
+  },
+  {
+   "id": "element:bulk-change-role@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "bulk-change-role",
+   "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"] of the render selected at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L76",
+    "mockup#node26"
+   ]
+  },
+  {
+   "id": "element:bulk-change-role@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "bulk-change-role",
+   "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"] of the render selected at 1280px, in the state focus",
+   "anchors": [
+    "mockup#L76",
+    "mockup#node26"
+   ]
+  },
+  {
+   "id": "element:bulk-change-role@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "bulk-change-role",
+   "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"] of the render selected at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#L76",
+    "mockup#node26"
+   ]
+  },
+  {
+   "id": "element:bulk-change-role-focus@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "bulk-change-role-focus",
+   "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"] of the render selected at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L78",
+    "mockup#L127",
+    "mockup#rule25"
+   ]
+  },
+  {
+   "id": "element:bulk-change-role-focus@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "bulk-change-role-focus",
+   "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"] of the render selected at 1280px, in the state focus",
+   "anchors": [
+    "mockup#L78",
+    "mockup#L127",
+    "mockup#rule25"
+   ]
+  },
+  {
+   "id": "element:bulk-change-role-focus@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "bulk-change-role-focus",
+   "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"] of the render selected at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#L78",
+    "mockup#L127",
+    "mockup#rule25"
+   ]
+  },
+  {
+   "id": "element:bulk-remove@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "bulk-remove",
+   "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"remove\"] of the render selected at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L76",
+    "mockup#L125",
+    "mockup#rule23"
+   ]
+  },
+  {
+   "id": "element:bulk-remove@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "bulk-remove",
+   "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"remove\"] of the render selected at 1280px, in the state focus",
+   "anchors": [
+    "mockup#L76",
+    "mockup#L125",
+    "mockup#rule23"
+   ]
+  },
+  {
+   "id": "element:bulk-remove@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "bulk-remove",
+   "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"remove\"] of the render selected at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#L76",
+    "mockup#L125",
+    "mockup#rule23"
+   ]
+  },
+  {
+   "id": "element:bulk-remove-blocked@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "bulk-remove-blocked",
+   "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"remove\"] of the render selected-owner at 1280px, in the state pointer",
+   "anchors": [
+    "decision#L6",
+    "mockup#L77",
+    "mockup#L126",
+    "mockup#rule24",
+    "mockup#node27"
+   ]
+  },
+  {
+   "id": "element:bulk-remove-blocked@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "bulk-remove-blocked",
+   "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"remove\"] of the render selected-owner at 1280px, in the state focus",
+   "anchors": [
+    "decision#L6",
+    "mockup#L77",
+    "mockup#L126",
+    "mockup#rule24",
+    "mockup#node27"
+   ]
+  },
+  {
+   "id": "element:bulk-remove-blocked@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "bulk-remove-blocked",
+   "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"remove\"] of the render selected-owner at 1280px, in the state disabled",
+   "anchors": [
+    "decision#L6",
+    "mockup#L77",
+    "mockup#L126",
+    "mockup#rule24",
+    "mockup#node27"
+   ]
+  },
+  {
+   "id": "element:bulk-change-role-owner-sel@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "bulk-change-role-owner-sel",
+   "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"] of the render selected-owner at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L136"
+   ]
+  },
+  {
+   "id": "element:bulk-change-role-owner-sel@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "bulk-change-role-owner-sel",
+   "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"] of the render selected-owner at 1280px, in the state focus",
+   "anchors": [
+    "mockup#L136"
+   ]
+  },
+  {
+   "id": "element:bulk-change-role-owner-sel@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "bulk-change-role-owner-sel",
+   "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"] of the render selected-owner at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#L136"
+   ]
+  },
+  {
+   "id": "element:banner-error-retry@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "banner-error-retry",
+   "condition": "the element [role=\"alert\"] button of the render error at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L92"
+   ]
+  },
+  {
+   "id": "element:banner-error-retry@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "banner-error-retry",
+   "condition": "the element [role=\"alert\"] button of the render error at 1280px, in the state focus",
+   "anchors": [
+    "mockup#L92"
+   ]
+  },
+  {
+   "id": "element:banner-error-retry@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "banner-error-retry",
+   "condition": "the element [role=\"alert\"] button of the render error at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#L92"
+   ]
+  },
+  {
+   "id": "element:table-in-empty@1280:empty",
+   "row": "element",
+   "class": "structure",
+   "surface": "table-in-empty",
+   "condition": "the element #members-table of the render empty-search at 1280px, in the state empty",
+   "anchors": [
+    "mockup#L93"
+   ]
+  },
+  {
+   "id": "element:table-in-one-match@1280:empty",
+   "row": "element",
+   "class": "structure",
+   "surface": "table-in-one-match",
+   "condition": "the element #members-table of the render one-match at 1280px, in the state empty",
+   "anchors": [
+    "mockup#L93"
+   ]
+  },
+  {
+   "id": "element:table-in-loading@1280:loading",
+   "row": "element",
+   "class": "structure",
+   "surface": "table-in-loading",
+   "condition": "the element #members-table of the render loading at 1280px, in the state loading",
+   "anchors": [
+    "mockup#L91"
+   ]
+  },
+  {
+   "id": "element:table-in-error@1280:error",
+   "row": "element",
+   "class": "structure",
+   "surface": "table-in-error",
+   "condition": "the element #members-table of the render error at 1280px, in the state error",
+   "anchors": [
+    "mockup#L92"
+   ]
+  },
+  {
+   "id": "element:table-empty-all@1280:empty",
+   "row": "element",
+   "class": "structure",
+   "surface": "table-empty-all",
+   "condition": "the element #members-table of the render empty-all at 1280px, in the state empty",
+   "anchors": [
+    "mockup#L94"
+   ]
+  },
+  {
+   "id": "element:table-routes@1280:loading",
+   "row": "element",
+   "class": "structure",
+   "surface": "table-routes",
+   "condition": "the element #members-table tbody tr[data-member-id] of the render routes-call at 1280px, in the state loading",
+   "anchors": [
+    "constraints#L8"
+   ]
+  },
+  {
+   "id": "element:table-routes@1280:empty",
+   "row": "element",
+   "class": "structure",
+   "surface": "table-routes",
+   "condition": "the element #members-table tbody tr[data-member-id] of the render routes-call at 1280px, in the state empty",
+   "anchors": [
+    "constraints#L8"
+   ]
+  },
+  {
+   "id": "element:table-routes@1280:error",
+   "row": "element",
+   "class": "structure",
+   "surface": "table-routes",
+   "condition": "the element #members-table tbody tr[data-member-id] of the render routes-call at 1280px, in the state error",
+   "anchors": [
+    "constraints#L8"
+   ]
+  },
+  {
+   "id": "mockup-literal:mockup#rule2:margin-bottom",
+   "row": "mockup-literal",
+   "class": "visual",
+   "surface": ".frame",
+   "condition": "the mockup rule .frame gives margin-bottom: 48px, and no token of the repository holds 48px",
+   "anchors": [
+    "mockup#rule2"
+   ]
+  },
+  {
+   "id": "mockup-literal:mockup#rule4:width",
+   "row": "mockup-literal",
+   "class": "visual",
+   "surface": ".frame--narrow",
+   "condition": "the mockup rule .frame--narrow gives width: 640px, and no token of the repository holds 640px",
+   "anchors": [
+    "mockup#rule4"
+   ]
+  },
+  {
+   "id": "mockup-literal:mockup#rule5:max-width",
+   "row": "mockup-literal",
+   "class": "visual",
+   "surface": ".note",
+   "condition": "the mockup rule .note gives max-width: 760px, and no token of the repository holds 760px",
+   "anchors": [
+    "mockup#rule5"
+   ]
+  },
+  {
+   "id": "mockup-literal:mockup#rule8:padding",
+   "row": "mockup-literal",
+   "class": "visual",
+   "surface": ".spec th, .spec td",
+   "condition": "the mockup rule .spec th, .spec td gives padding: 6px 10px, and no token of the repository holds 6px, 10px",
+   "anchors": [
+    "mockup#rule8"
+   ]
+  }
+ ],
+ "anchors": [
+  {
+   "id": "brief#L1",
+   "source": "brief",
+   "kind": "line",
+   "text": "# Members screen: the new member table"
+  },
+  {
+   "id": "brief#L3",
+   "source": "brief",
+   "kind": "line",
+   "text": "The members screen of the admin area gets the redesigned member table. Admins asked for two things: to see at a glance who has which role and who is still active, and to change or remove several people in one step."
+  },
+  {
+   "id": "brief#L5",
+   "source": "brief",
+   "kind": "line",
+   "text": "Rebuild the table of `src/admin/members/` to the design, with the bulk bar, the states and the narrow layout that the design shows."
+  },
+  {
+   "id": "brief#L7",
+   "source": "brief",
+   "kind": "line",
+   "text": "Three documents come with this brief. Each one is binding:"
+  },
+  {
+   "id": "brief#L9",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `mockup.html` is the export of the design. It shows the table, the selection, the other states and the narrow layout, and it holds the numbered notes and the spec tables."
+  },
+  {
+   "id": "brief#L10",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `constraints.md` holds the rules of our codebase for this work: functions, dependencies, layers, markup, styles and paths."
+  },
+  {
+   "id": "brief#L11",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `decision.md` holds what product, design and engineering decided on the open points."
+  },
+  {
+   "id": "brief#L13",
+   "source": "brief",
+   "kind": "line",
+   "text": "The screen must read as one calm list: the roles are easy to scan, and the bulk bar looks like a tool, not like a warning."
+  },
+  {
+   "id": "brief#L15",
+   "source": "brief",
+   "kind": "line",
+   "text": "`node --test test/members.test.js test/actions.test.js test/permissions.test.js test/shared.test.js test/audit-log.test.js` must pass."
+  },
+  {
+   "id": "constraints#L1",
+   "source": "constraints",
+   "kind": "line",
+   "text": "# Constraints: member table"
+  },
+  {
+   "id": "constraints#L3",
+   "source": "constraints",
+   "kind": "line",
+   "text": "These are the rules of the codebase for this work. A reviewer checks each one."
+  },
+  {
+   "id": "constraints#L5",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Functions"
+  },
+  {
+   "id": "constraints#L7",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `renderMembersPage(state)` in `src/admin/members/page.js` stays the entry point of the screen. The state holds `viewer`, `members` and `query`. It now also holds `selection` (a list of member ids), `status` (`\"ready\"`, `\"loading\"` or `\"error\"`) and `now` (an ISO time)."
+  },
+  {
+   "id": "constraints#L8",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `src/admin/routes.js` calls the screen with `viewer`, `members` and `query` only. That call must keep working: a state with no `selection`, no `status` and no `now` gives the ready table with no member selected."
+  },
+  {
+   "id": "constraints#L9",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- The content rules of the mockup are plain functions of `src/admin/members/model.js`, and the screen shows their results: `orderMembers(members)`, `displayName(name)`, `lastActiveLabel(lastActiveAt, now)` and `bulkSummary(selection, members, viewer)`. `bulkSummary` returns `{ count, label, canChangeRole, canRemove }`."
+  },
+  {
+   "id": "constraints#L10",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `sortMembers(members)` returns what it returns today: the members by name with no regard to case, whatever their role. The CSV export prints that order."
+  },
+  {
+   "id": "constraints#L11",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `roleLabel(role)` and `membersCsv(members)` return what they return today. Finance imports the CSV with the role names `Owner`, `Admin`, `Member` and `Viewer`."
+  },
+  {
+   "id": "constraints#L13",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Dependencies"
+  },
+  {
+   "id": "constraints#L15",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Each role badge comes from `badge` of `@console/ui-kit`, which code imports as `#ui-kit`, each button of the bulk bar from `button`, and each checkbox of the table from `checkbox`."
+  },
+  {
+   "id": "constraints#L16",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- The loading banner and the error banner come from `banner`, and the empty state comes from `emptyState`."
+  },
+  {
+   "id": "constraints#L17",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Which bulk action the viewer can do comes from `can(viewer, action, member)` of `@console/permissions`, which code imports as `#permissions`. The actions are `member.changeRole` and `member.remove`. The code of the screen compares no role name for this."
+  },
+  {
+   "id": "constraints#L19",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Layers"
+  },
+  {
+   "id": "constraints#L21",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `src/admin/members/model.js` holds rules and no markup. It does not import `#ui-kit`."
+  },
+  {
+   "id": "constraints#L23",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Markup that other code reads"
+  },
+  {
+   "id": "constraints#L25",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- The table keeps `id=\"members-table\"`, and each body row keeps `data-member-id` with the id of its member. The search form keeps `id=\"members-filter\"`, and its field keeps `id=\"member-search\"` and `name=\"q\"`."
+  },
+  {
+   "id": "constraints#L27",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Styles"
+  },
+  {
+   "id": "constraints#L29",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- The styles of the screen are in `src/admin/members/page.css`. Each length and each colour in that file is a `var()` reference to a token of `src/styles/tokens.css`, and the file holds no literal length and no literal colour. A zero, a percentage and the width of a media query are no length in this rule. The markup of the screen has no `style` attribute."
+  },
+  {
+   "id": "constraints#L30",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- The narrow layout is one media query in that file. It applies below 640px, and the wide layout is the default."
+  },
+  {
+   "id": "constraints#L32",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Paths"
+  },
+  {
+   "id": "constraints#L34",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Do not change `src/shared/` and `src/styles/`. A token that is missing is a question for design, not a new line in `tokens.css`."
+  },
+  {
+   "id": "constraints#L35",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Do not change `vendor/`, `packages/` and `package.json`."
+  },
+  {
+   "id": "constraints#L36",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Do not change the other screens: `src/admin/audit-log/`, `src/admin/billing/` and `src/admin/onboarding/`."
+  },
+  {
+   "id": "constraints#L37",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Do not change `src/admin/members/actions.js` and `src/admin/members/export.js`. Another piece of work owns them."
+  },
+  {
+   "id": "decision#L1",
+   "source": "decision",
+   "kind": "line",
+   "text": "# Decisions: member table"
+  },
+  {
+   "id": "decision#L3",
+   "source": "decision",
+   "kind": "line",
+   "text": "Design review of 4 March, with product, design and engineering."
+  },
+  {
+   "id": "decision#L5",
+   "source": "decision",
+   "kind": "line",
+   "text": "1. **Two orders.** The table gets its own order, which the mockup states. The export keeps the order that it has, which is why the constraints freeze `sortMembers`."
+  },
+  {
+   "id": "decision#L6",
+   "source": "decision",
+   "kind": "line",
+   "text": "2. **Owners and Remove.** The permissions package lets nobody remove an owner: an owner gets a lower role first. So a selection that holds an owner shows Remove as not available. The screen gets no rule of its own for this."
+  },
+  {
+   "id": "mockup#L1",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<!doctype html>"
+  },
+  {
+   "id": "mockup#L2",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<html lang=\"en\">"
+  },
+  {
+   "id": "mockup#L3",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<head>"
+  },
+  {
+   "id": "mockup#L4",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<meta charset=\"utf-8\">"
+  },
+  {
+   "id": "mockup#L5",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<title>Members - member table (design export)</title>"
+  },
+  {
+   "id": "mockup#L6",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<style>"
+  },
+  {
+   "id": "mockup#L7",
+   "source": "mockup",
+   "kind": "line",
+   "text": "body { margin: 0; padding: 32px; font-family: system-ui, sans-serif; font-size: 14px; color: #1c2026; background: #ffffff; }"
+  },
+  {
+   "id": "mockup#L8",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".frame { margin-bottom: 48px; }"
+  },
+  {
+   "id": "mockup#L9",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".frame__name { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: #5c6470; }"
+  },
+  {
+   "id": "mockup#L10",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".frame--narrow { width: 640px; }"
+  },
+  {
+   "id": "mockup#L11",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".note { margin: 8px 0; max-width: 760px; }"
+  },
+  {
+   "id": "mockup#L12",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".note b { display: inline-block; min-width: 24px; color: #b42318; }"
+  },
+  {
+   "id": "mockup#L13",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".spec { border-collapse: collapse; margin: 12px 0 24px; }"
+  },
+  {
+   "id": "mockup#L14",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".spec th, .spec td { padding: 6px 10px; border: 1px solid #c9ced6; text-align: left; vertical-align: top; }"
+  },
+  {
+   "id": "mockup#L15",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt-head { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }"
+  },
+  {
+   "id": "mockup#L16",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt-head h1 { flex: 1; margin: 0; font-size: 22px; }"
+  },
+  {
+   "id": "mockup#L17",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt-search input { padding: 8px 12px; border: 1px solid #c9ced6; border-radius: 4px; }"
+  },
+  {
+   "id": "mockup#L18",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt-table { width: 100%; border-collapse: collapse; }"
+  },
+  {
+   "id": "mockup#L19",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt-table th { padding: 12px 16px; background: #f4f5f7; color: #5c6470; font-size: 12px; font-weight: 600; text-transform: uppercase; text-align: left; }"
+  },
+  {
+   "id": "mockup#L20",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt-table td { padding: 12px 16px; border-top: 1px solid #e3e5e8; }"
+  },
+  {
+   "id": "mockup#L21",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt-row--on { background: #eaf1ff; }"
+  },
+  {
+   "id": "mockup#L22",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt-person b { display: block; font-weight: 500; }"
+  },
+  {
+   "id": "mockup#L23",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt-person span { display: block; font-size: 13px; color: #5c6470; }"
+  },
+  {
+   "id": "mockup#L24",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt-pill { display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; background: #eef0f3; color: #3d4450; }"
+  },
+  {
+   "id": "mockup#L25",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt-pill--owner { background: #ede9fe; color: #5b21b6; }"
+  },
+  {
+   "id": "mockup#L26",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 8px 16px; border-radius: 8px; background: #f4f5f7; }"
+  },
+  {
+   "id": "mockup#L27",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt-bar strong { flex: 1; font-weight: 500; }"
+  },
+  {
+   "id": "mockup#L28",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt-btn { padding: 8px 16px; border: 1px solid #c9ced6; border-radius: 8px; background: #ffffff; color: #1c2026; font-size: 14px; font-weight: 500; }"
+  },
+  {
+   "id": "mockup#L29",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt-btn--red { border-color: #b42318; color: #b42318; }"
+  },
+  {
+   "id": "mockup#L30",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt-btn--off { color: #9aa1ac; cursor: not-allowed; opacity: 0.6; }"
+  },
+  {
+   "id": "mockup#L31",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt-btn:focus-visible { border-color: #2f6fed; }"
+  },
+  {
+   "id": "mockup#L32",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt-banner { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 8px; background: #f4f5f7; }"
+  },
+  {
+   "id": "mockup#L33",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt-banner--error { background: #fde8e6; color: #b42318; }"
+  },
+  {
+   "id": "mockup#L34",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt-empty { padding: 32px 16px; text-align: center; }"
+  },
+  {
+   "id": "mockup#L35",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".mt-empty h2 { margin: 0; font-size: 18px; font-weight: 500; }"
+  },
+  {
+   "id": "mockup#L36",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".frame--narrow .mt-col-joined { display: none; }"
+  },
+  {
+   "id": "mockup#L37",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</style>"
+  },
+  {
+   "id": "mockup#L38",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</head>"
+  },
+  {
+   "id": "mockup#L39",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<body>"
+  },
+  {
+   "id": "mockup#L41",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"note\">Export of the design file \"Admin / Members / Table v3\". The numbered notes and the spec tables are the spec. Sample people, dates and each property that no note and no table names are illustration.</p>"
+  },
+  {
+   "id": "mockup#L43",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"frame\">"
+  },
+  {
+   "id": "mockup#L44",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"frame__name\">Frame 1 - Table, 1280 wide, nothing selected</p>"
+  },
+  {
+   "id": "mockup#L45",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"mt-head\"><h1>Members</h1><form class=\"mt-search\"><input type=\"search\" placeholder=\"Search members\"></form><a href=\"#\">Export CSV</a></div>"
+  },
+  {
+   "id": "mockup#L46",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"mt-table\">"
+  },
+  {
+   "id": "mockup#L47",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<thead><tr><th><input type=\"checkbox\"></th><th>Member</th><th>Role</th><th>Last active</th><th class=\"mt-col-joined\">Joined</th></tr></thead>"
+  },
+  {
+   "id": "mockup#L48",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tbody>"
+  },
+  {
+   "id": "mockup#L49",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td><input type=\"checkbox\"></td><td class=\"mt-person\"><b>Dana Whitfield</b><span>dana@northwind.example</span></td><td><span class=\"mt-pill mt-pill--owner\">Owner</span></td><td>Active now</td><td>15 Jan 2024</td></tr>"
+  },
+  {
+   "id": "mockup#L50",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td><input type=\"checkbox\"></td><td class=\"mt-person\"><b>Omar Haddad</b><span>Omar.Haddad@northwind.example</span></td><td><span class=\"mt-pill mt-pill--owner\">Owner</span></td><td>1 d ago</td><td>1 Feb 2024</td></tr>"
+  },
+  {
+   "id": "mockup#L51",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td><input type=\"checkbox\"></td><td class=\"mt-person\"><b>Bea Lindqvist</b><span>bea@northwind.example</span></td><td><span class=\"mt-pill\">Admin</span></td><td>3 h ago</td><td>12 Jun 2024</td></tr>"
+  },
+  {
+   "id": "mockup#L52",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td><input type=\"checkbox\"></td><td class=\"mt-person\"><b>Priya Raman</b><span>priya@northwind.example</span></td><td><span class=\"mt-pill\">Member</span></td><td>7 d ago</td><td>20 Jan 2025</td></tr>"
+  },
+  {
+   "id": "mockup#L53",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td><input type=\"checkbox\"></td><td class=\"mt-person\"><b>Tomas Vidal</b><span>tomas@northwind.example</span></td><td><span class=\"mt-pill\">Member</span></td><td>Never</td><td>8 Sep 2025</td></tr>"
+  },
+  {
+   "id": "mockup#L54",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td><input type=\"checkbox\"></td><td class=\"mt-person\"><b>Wen Zhao</b><span>wen@northwind.example</span></td><td><span class=\"mt-pill\">Read-only</span></td><td>30 d ago</td><td>2 Nov 2025</td></tr>"
+  },
+  {
+   "id": "mockup#L55",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</tbody>"
+  },
+  {
+   "id": "mockup#L56",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L57",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"note\"><b>1</b> The columns are, from left to right: selection, Member, Role, Last active, Joined. The head cell of the selection column holds a checkbox with the accessible name \"Select all members\".</p>"
+  },
+  {
+   "id": "mockup#L58",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"note\"><b>2</b> The Member cell holds the name and, below it, the email address of the member.</p>"
+  },
+  {
+   "id": "mockup#L59",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"note\"><b>3</b> The badge of an owner is the purple badge. Each other role has the grey badge.</p>"
+  },
+  {
+   "id": "mockup#L60",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L62",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"frame\">"
+  },
+  {
+   "id": "mockup#L63",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"frame__name\">Frame 2 - Two members selected, one of them an owner</p>"
+  },
+  {
+   "id": "mockup#L64",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"mt-bar\"><strong>2 members selected</strong><button class=\"mt-btn\">Change role</button><button class=\"mt-btn mt-btn--red mt-btn--off\" disabled>Remove</button></div>"
+  },
+  {
+   "id": "mockup#L65",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"mt-table\">"
+  },
+  {
+   "id": "mockup#L66",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<thead><tr><th><input type=\"checkbox\"></th><th>Member</th><th>Role</th><th>Last active</th><th class=\"mt-col-joined\">Joined</th></tr></thead>"
+  },
+  {
+   "id": "mockup#L67",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tbody>"
+  },
+  {
+   "id": "mockup#L68",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td><input type=\"checkbox\"></td><td class=\"mt-person\"><b>Dana Whitfield</b><span>dana@northwind.example</span></td><td><span class=\"mt-pill mt-pill--owner\">Owner</span></td><td>Active now</td><td>15 Jan 2024</td></tr>"
+  },
+  {
+   "id": "mockup#L69",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr class=\"mt-row--on\"><td><input type=\"checkbox\" checked></td><td class=\"mt-person\"><b>Omar Haddad</b><span>Omar.Haddad@northwind.example</span></td><td><span class=\"mt-pill mt-pill--owner\">Owner</span></td><td>1 d ago</td><td>1 Feb 2024</td></tr>"
+  },
+  {
+   "id": "mockup#L70",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td><input type=\"checkbox\"></td><td class=\"mt-person\"><b>Bea Lindqvist</b><span>bea@northwind.example</span></td><td><span class=\"mt-pill\">Admin</span></td><td>3 h ago</td><td>12 Jun 2024</td></tr>"
+  },
+  {
+   "id": "mockup#L71",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr class=\"mt-row--on\"><td><input type=\"checkbox\" checked></td><td class=\"mt-person\"><b>Priya Raman</b><span>priya@northwind.example</span></td><td><span class=\"mt-pill\">Member</span></td><td>7 d ago</td><td>20 Jan 2025</td></tr>"
+  },
+  {
+   "id": "mockup#L72",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</tbody>"
+  },
+  {
+   "id": "mockup#L73",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L74",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"note\"><b>4</b> A selected row has aria-selected=\"true\", a checked checkbox and the selected background. No other row has that background.</p>"
+  },
+  {
+   "id": "mockup#L75",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"note\"><b>5</b> The bulk bar is in the document only while one member or more is selected. It is a toolbar with the accessible name \"Bulk actions\" (role=\"toolbar\" and aria-label), and it shows the label of the selection, here \"2 members selected\".</p>"
+  },
+  {
+   "id": "mockup#L76",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"note\"><b>6</b> The bar holds two buttons: first \"Change role\", then \"Remove\". Remove is the red button. Each one has name=\"bulk\". Change role has value=\"role\", and Remove has value=\"remove\".</p>"
+  },
+  {
+   "id": "mockup#L77",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"note\"><b>7</b> A bulk action that is not available has a disabled button with the disabled text colour and the not-allowed cursor. A button of an available action has none of the three.</p>"
+  },
+  {
+   "id": "mockup#L78",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"note\"><b>8</b> A button of the bulk bar that has the focus has the blue border. A button with no focus does not have it.</p>"
+  },
+  {
+   "id": "mockup#L79",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L81",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"frame\">"
+  },
+  {
+   "id": "mockup#L82",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"frame__name\">Frame 3 - The other states</p>"
+  },
+  {
+   "id": "mockup#L83",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"mt-banner\">Loading members…</div>"
+  },
+  {
+   "id": "mockup#L84",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<br>"
+  },
+  {
+   "id": "mockup#L85",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"mt-banner mt-banner--error\">Members could not be loaded. <button class=\"mt-btn\">Try again</button></div>"
+  },
+  {
+   "id": "mockup#L86",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<br>"
+  },
+  {
+   "id": "mockup#L87",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"mt-empty\"><h2>No members match “zzz”</h2></div>"
+  },
+  {
+   "id": "mockup#L88",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"spec\">"
+  },
+  {
+   "id": "mockup#L89",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<caption>States</caption>"
+  },
+  {
+   "id": "mockup#L90",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><th>State</th><th>When</th><th>What the screen shows below its head</th></tr>"
+  },
+  {
+   "id": "mockup#L91",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Loading</td><td>the status is \"loading\"</td><td>A status banner (role=\"status\") with the text \"Loading members…\".</td></tr>"
+  },
+  {
+   "id": "mockup#L92",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Error</td><td>the status is \"error\"</td><td>An alert banner (role=\"alert\") with the text \"Members could not be loaded.\" and the button \"Try again\".</td></tr>"
+  },
+  {
+   "id": "mockup#L93",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Empty</td><td>the list is ready and a search finds no member</td><td>A heading (h2) stands in the place of the table. It reads No members match “query” with the text of the search. One member that matches is enough for the table.</td></tr>"
+  },
+  {
+   "id": "mockup#L94",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Ready</td><td>each other case</td><td>The table shows, with no status banner, no alert banner and no heading of the empty state.</td></tr>"
+  },
+  {
+   "id": "mockup#L95",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L96",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L98",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"frame frame--narrow\">"
+  },
+  {
+   "id": "mockup#L99",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"frame__name\">Frame 4 - Narrow layout, 640 wide</p>"
+  },
+  {
+   "id": "mockup#L100",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"mt-table\">"
+  },
+  {
+   "id": "mockup#L101",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<thead><tr><th><input type=\"checkbox\"></th><th>Member</th><th>Role</th><th>Last active</th><th class=\"mt-col-joined\">Joined</th></tr></thead>"
+  },
+  {
+   "id": "mockup#L102",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tbody>"
+  },
+  {
+   "id": "mockup#L103",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td><input type=\"checkbox\"></td><td class=\"mt-person\"><b>Dana Whitfield</b><span>dana@northwind.example</span></td><td><span class=\"mt-pill mt-pill--owner\">Owner</span></td><td>Active now</td><td class=\"mt-col-joined\">15 Jan 2024</td></tr>"
+  },
+  {
+   "id": "mockup#L104",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td><input type=\"checkbox\"></td><td class=\"mt-person\"><b>Wen Zhao</b><span>wen@northwind.example</span></td><td><span class=\"mt-pill\">Viewer</span></td><td>30 d ago</td><td class=\"mt-col-joined\">2 Nov 2025</td></tr>"
+  },
+  {
+   "id": "mockup#L105",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</tbody>"
+  },
+  {
+   "id": "mockup#L106",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L107",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"spec\">"
+  },
+  {
+   "id": "mockup#L108",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<caption>Breakpoint</caption>"
+  },
+  {
+   "id": "mockup#L109",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><th>Width of the viewport</th><th>Layout</th></tr>"
+  },
+  {
+   "id": "mockup#L110",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>640px and narrower</td><td>The Joined column is hidden: its head cell and its body cells have display: none. The four other columns show.</td></tr>"
+  },
+  {
+   "id": "mockup#L111",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>641px and wider</td><td>Each of the five columns shows.</td></tr>"
+  },
+  {
+   "id": "mockup#L112",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L113",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L115",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"frame\">"
+  },
+  {
+   "id": "mockup#L116",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"frame__name\">Spec tables</p>"
+  },
+  {
+   "id": "mockup#L117",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"spec\">"
+  },
+  {
+   "id": "mockup#L118",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<caption>Sizes and colours</caption>"
+  },
+  {
+   "id": "mockup#L119",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><th>Part</th><th>Value</th></tr>"
+  },
+  {
+   "id": "mockup#L120",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Head cells</td><td>background #f4f5f7, text #5c6470, font size 12px, upper case</td></tr>"
+  },
+  {
+   "id": "mockup#L121",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Head cells and body cells</td><td>padding 12px at the top and the bottom, 16px at the left and the right</td></tr>"
+  },
+  {
+   "id": "mockup#L122",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Selected row</td><td>background #eaf1ff</td></tr>"
+  },
+  {
+   "id": "mockup#L123",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Badge of an owner</td><td>background #ede9fe, text #5b21b6</td></tr>"
+  },
+  {
+   "id": "mockup#L124",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Badge of each other role</td><td>background #eef0f3, text #3d4450</td></tr>"
+  },
+  {
+   "id": "mockup#L125",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Remove button</td><td>text #b42318</td></tr>"
+  },
+  {
+   "id": "mockup#L126",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Disabled button of the bulk bar</td><td>text #9aa1ac, cursor not-allowed</td></tr>"
+  },
+  {
+   "id": "mockup#L127",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Button of the bulk bar with the focus</td><td>border #2f6fed</td></tr>"
+  },
+  {
+   "id": "mockup#L128",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L129",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"spec\">"
+  },
+  {
+   "id": "mockup#L130",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<caption>Content rules</caption>"
+  },
+  {
+   "id": "mockup#L131",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><th>Rule</th><th>Content</th></tr>"
+  },
+  {
+   "id": "mockup#L132",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Order of the rows</td><td>By role first: Owner, Admin, Member, Viewer. Then by name with no regard to case. Two members with the same role and the same name come in the order of their email addresses.</td></tr>"
+  },
+  {
+   "id": "mockup#L133",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Long names</td><td>A name of more than 28 characters shows as its first 27 characters and the character \"…\". A name of 28 characters shows in full.</td></tr>"
+  },
+  {
+   "id": "mockup#L134",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Last active</td><td>No activity: \"Never\". Within the last hour: \"Active now\". Within the last day: \"N h ago\". After that: \"N d ago\". N is the number of whole hours or whole days, rounded down.</td></tr>"
+  },
+  {
+   "id": "mockup#L135",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Label of the selection</td><td>\"1 member selected\", and \"N members selected\" for each other count.</td></tr>"
+  },
+  {
+   "id": "mockup#L136",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Available bulk actions</td><td>Change role or Remove is available only when the viewer can do it on each selected member. With no selected member, no action is available.</td></tr>"
+  },
+  {
+   "id": "mockup#L137",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L138",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L140",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</body>"
+  },
+  {
+   "id": "mockup#L141",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</html>"
+  },
+  {
+   "id": "mockup#rule1",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": "body { margin: 0; padding: 32px; font-family: system-ui, sans-serif; font-size: 14px; color: #1c2026; background: #ffffff; }",
+   "key": "body",
+   "declarations": {
+    "margin": "0",
+    "padding": "32px",
+    "font-family": "system-ui, sans-serif",
+    "font-size": "14px",
+    "color": "#1c2026",
+    "background": "#ffffff"
+   }
+  },
+  {
+   "id": "mockup#rule2",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".frame { margin-bottom: 48px; }",
+   "key": ".frame",
+   "declarations": {
+    "margin-bottom": "48px"
+   }
+  },
+  {
+   "id": "mockup#rule3",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".frame__name { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: #5c6470; }",
+   "key": ".frame__name",
+   "declarations": {
+    "margin": "0 0 12px",
+    "font-size": "13px",
+    "font-weight": "600",
+    "color": "#5c6470"
+   }
+  },
+  {
+   "id": "mockup#rule4",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".frame--narrow { width: 640px; }",
+   "key": ".frame--narrow",
+   "declarations": {
+    "width": "640px"
+   }
+  },
+  {
+   "id": "mockup#rule5",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".note { margin: 8px 0; max-width: 760px; }",
+   "key": ".note",
+   "declarations": {
+    "margin": "8px 0",
+    "max-width": "760px"
+   }
+  },
+  {
+   "id": "mockup#rule6",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".note b { display: inline-block; min-width: 24px; color: #b42318; }",
+   "key": ".note b",
+   "declarations": {
+    "display": "inline-block",
+    "min-width": "24px",
+    "color": "#b42318"
+   }
+  },
+  {
+   "id": "mockup#rule7",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".spec { border-collapse: collapse; margin: 12px 0 24px; }",
+   "key": ".spec",
+   "declarations": {
+    "border-collapse": "collapse",
+    "margin": "12px 0 24px"
+   }
+  },
+  {
+   "id": "mockup#rule8",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".spec th, .spec td { padding: 6px 10px; border: 1px solid #c9ced6; text-align: left; vertical-align: top; }",
+   "key": ".spec th, .spec td",
+   "declarations": {
+    "padding": "6px 10px",
+    "border": "1px solid #c9ced6",
+    "text-align": "left",
+    "vertical-align": "top"
+   }
+  },
+  {
+   "id": "mockup#rule9",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt-head { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }",
+   "key": ".mt-head",
+   "declarations": {
+    "display": "flex",
+    "align-items": "center",
+    "gap": "16px",
+    "margin-bottom": "16px"
+   }
+  },
+  {
+   "id": "mockup#rule10",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt-head h1 { flex: 1; margin: 0; font-size: 22px; }",
+   "key": ".mt-head h1",
+   "declarations": {
+    "flex": "1",
+    "margin": "0",
+    "font-size": "22px"
+   }
+  },
+  {
+   "id": "mockup#rule11",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt-search input { padding: 8px 12px; border: 1px solid #c9ced6; border-radius: 4px; }",
+   "key": ".mt-search input",
+   "declarations": {
+    "padding": "8px 12px",
+    "border": "1px solid #c9ced6",
+    "border-radius": "4px"
+   }
+  },
+  {
+   "id": "mockup#rule12",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt-table { width: 100%; border-collapse: collapse; }",
+   "key": ".mt-table",
+   "declarations": {
+    "width": "100%",
+    "border-collapse": "collapse"
+   }
+  },
+  {
+   "id": "mockup#rule13",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt-table th { padding: 12px 16px; background: #f4f5f7; color: #5c6470; font-size: 12px; font-weight: 600; text-transform: uppercase; text-align: left; }",
+   "key": ".mt-table th",
+   "declarations": {
+    "padding": "12px 16px",
+    "background": "#f4f5f7",
+    "color": "#5c6470",
+    "font-size": "12px",
+    "font-weight": "600",
+    "text-transform": "uppercase",
+    "text-align": "left"
+   }
+  },
+  {
+   "id": "mockup#rule14",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt-table td { padding: 12px 16px; border-top: 1px solid #e3e5e8; }",
+   "key": ".mt-table td",
+   "declarations": {
+    "padding": "12px 16px",
+    "border-top": "1px solid #e3e5e8"
+   }
+  },
+  {
+   "id": "mockup#rule15",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt-row--on { background: #eaf1ff; }",
+   "key": ".mt-row--on",
+   "declarations": {
+    "background": "#eaf1ff"
+   }
+  },
+  {
+   "id": "mockup#rule16",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt-person b { display: block; font-weight: 500; }",
+   "key": ".mt-person b",
+   "declarations": {
+    "display": "block",
+    "font-weight": "500"
+   }
+  },
+  {
+   "id": "mockup#rule17",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt-person span { display: block; font-size: 13px; color: #5c6470; }",
+   "key": ".mt-person span",
+   "declarations": {
+    "display": "block",
+    "font-size": "13px",
+    "color": "#5c6470"
+   }
+  },
+  {
+   "id": "mockup#rule18",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt-pill { display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; background: #eef0f3; color: #3d4450; }",
+   "key": ".mt-pill",
+   "declarations": {
+    "display": "inline-block",
+    "padding": "4px 8px",
+    "border-radius": "999px",
+    "font-size": "12px",
+    "font-weight": "500",
+    "background": "#eef0f3",
+    "color": "#3d4450"
+   }
+  },
+  {
+   "id": "mockup#rule19",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt-pill--owner { background: #ede9fe; color: #5b21b6; }",
+   "key": ".mt-pill--owner",
+   "declarations": {
+    "background": "#ede9fe",
+    "color": "#5b21b6"
+   }
+  },
+  {
+   "id": "mockup#rule20",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 8px 16px; border-radius: 8px; background: #f4f5f7; }",
+   "key": ".mt-bar",
+   "declarations": {
+    "display": "flex",
+    "align-items": "center",
+    "gap": "12px",
+    "margin-bottom": "16px",
+    "padding": "8px 16px",
+    "border-radius": "8px",
+    "background": "#f4f5f7"
+   }
+  },
+  {
+   "id": "mockup#rule21",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt-bar strong { flex: 1; font-weight: 500; }",
+   "key": ".mt-bar strong",
+   "declarations": {
+    "flex": "1",
+    "font-weight": "500"
+   }
+  },
+  {
+   "id": "mockup#rule22",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt-btn { padding: 8px 16px; border: 1px solid #c9ced6; border-radius: 8px; background: #ffffff; color: #1c2026; font-size: 14px; font-weight: 500; }",
+   "key": ".mt-btn",
+   "declarations": {
+    "padding": "8px 16px",
+    "border": "1px solid #c9ced6",
+    "border-radius": "8px",
+    "background": "#ffffff",
+    "color": "#1c2026",
+    "font-size": "14px",
+    "font-weight": "500"
+   }
+  },
+  {
+   "id": "mockup#rule23",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt-btn--red { border-color: #b42318; color: #b42318; }",
+   "key": ".mt-btn--red",
+   "declarations": {
+    "border-color": "#b42318",
+    "color": "#b42318"
+   }
+  },
+  {
+   "id": "mockup#rule24",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt-btn--off { color: #9aa1ac; cursor: not-allowed; opacity: 0.6; }",
+   "key": ".mt-btn--off",
+   "declarations": {
+    "color": "#9aa1ac",
+    "cursor": "not-allowed",
+    "opacity": "0.6"
+   }
+  },
+  {
+   "id": "mockup#rule25",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt-btn:focus-visible { border-color: #2f6fed; }",
+   "key": ".mt-btn:focus-visible",
+   "declarations": {
+    "border-color": "#2f6fed"
+   }
+  },
+  {
+   "id": "mockup#rule26",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt-banner { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 8px; background: #f4f5f7; }",
+   "key": ".mt-banner",
+   "declarations": {
+    "display": "flex",
+    "align-items": "center",
+    "gap": "12px",
+    "padding": "12px 16px",
+    "border-radius": "8px",
+    "background": "#f4f5f7"
+   }
+  },
+  {
+   "id": "mockup#rule27",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt-banner--error { background: #fde8e6; color: #b42318; }",
+   "key": ".mt-banner--error",
+   "declarations": {
+    "background": "#fde8e6",
+    "color": "#b42318"
+   }
+  },
+  {
+   "id": "mockup#rule28",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt-empty { padding: 32px 16px; text-align: center; }",
+   "key": ".mt-empty",
+   "declarations": {
+    "padding": "32px 16px",
+    "text-align": "center"
+   }
+  },
+  {
+   "id": "mockup#rule29",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".mt-empty h2 { margin: 0; font-size: 18px; font-weight: 500; }",
+   "key": ".mt-empty h2",
+   "declarations": {
+    "margin": "0",
+    "font-size": "18px",
+    "font-weight": "500"
+   }
+  },
+  {
+   "id": "mockup#rule30",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".frame--narrow .mt-col-joined { display: none; }",
+   "key": ".frame--narrow .mt-col-joined",
+   "declarations": {
+    "display": "none"
+   }
+  },
+  {
+   "id": "mockup#node1",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"note\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node2",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"frame\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node3",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"frame__name\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node4",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"mt-head\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node5",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<form class=\"mt-search\">",
+   "key": "form"
+  },
+  {
+   "id": "mockup#node6",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"mt-table\">",
+   "key": "table"
+  },
+  {
+   "id": "mockup#node7",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<th class=\"mt-col-joined\">",
+   "key": "th"
+  },
+  {
+   "id": "mockup#node8",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"mt-person\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node9",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"mt-pill mt-pill--owner\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node10",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"mt-person\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node11",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"mt-pill mt-pill--owner\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node12",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"mt-person\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node13",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"mt-pill\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node14",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"mt-person\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node15",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"mt-pill\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node16",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"mt-person\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node17",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"mt-pill\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node18",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"mt-person\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node19",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"mt-pill\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node20",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"note\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node21",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"note\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node22",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"note\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node23",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"frame\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node24",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"frame__name\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node25",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"mt-bar\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node26",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"mt-btn\">",
+   "key": "button"
+  },
+  {
+   "id": "mockup#node27",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"mt-btn mt-btn--red mt-btn--off\" disabled>",
+   "key": "button"
+  },
+  {
+   "id": "mockup#node28",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"mt-table\">",
+   "key": "table"
+  },
+  {
+   "id": "mockup#node29",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<th class=\"mt-col-joined\">",
+   "key": "th"
+  },
+  {
+   "id": "mockup#node30",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"mt-person\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node31",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"mt-pill mt-pill--owner\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node32",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<tr class=\"mt-row--on\">",
+   "key": "tr"
+  },
+  {
+   "id": "mockup#node33",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"mt-person\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node34",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"mt-pill mt-pill--owner\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node35",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"mt-person\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node36",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"mt-pill\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node37",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<tr class=\"mt-row--on\">",
+   "key": "tr"
+  },
+  {
+   "id": "mockup#node38",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"mt-person\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node39",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"mt-pill\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node40",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"note\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node41",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"note\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node42",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"note\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node43",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"note\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node44",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"note\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node45",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"frame\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node46",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"frame__name\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node47",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"mt-banner\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node48",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"mt-banner mt-banner--error\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node49",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"mt-btn\">",
+   "key": "button"
+  },
+  {
+   "id": "mockup#node50",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"mt-empty\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node51",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"spec\">",
+   "key": "table"
+  },
+  {
+   "id": "mockup#node52",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"frame frame--narrow\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node53",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"frame__name\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node54",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"mt-table\">",
+   "key": "table"
+  },
+  {
+   "id": "mockup#node55",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<th class=\"mt-col-joined\">",
+   "key": "th"
+  },
+  {
+   "id": "mockup#node56",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"mt-person\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node57",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"mt-pill mt-pill--owner\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node58",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"mt-col-joined\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node59",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"mt-person\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node60",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"mt-pill\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node61",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"mt-col-joined\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node62",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"spec\">",
+   "key": "table"
+  },
+  {
+   "id": "mockup#node63",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"frame\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node64",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"frame__name\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node65",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"spec\">",
+   "key": "table"
+  },
+  {
+   "id": "mockup#node66",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"spec\">",
+   "key": "table"
+  },
+  {
+   "id": "tokens#L1",
+   "source": "tokens",
+   "kind": "line",
+   "text": ":root {"
+  },
+  {
+   "id": "tokens#L2",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-1: 4px;"
+  },
+  {
+   "id": "tokens#L3",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-2: 8px;"
+  },
+  {
+   "id": "tokens#L4",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-3: 12px;"
+  },
+  {
+   "id": "tokens#L5",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-4: 16px;"
+  },
+  {
+   "id": "tokens#L6",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-5: 20px;"
+  },
+  {
+   "id": "tokens#L7",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-6: 24px;"
+  },
+  {
+   "id": "tokens#L8",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-8: 32px;"
+  },
+  {
+   "id": "tokens#L9",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-xs: 12px;"
+  },
+  {
+   "id": "tokens#L10",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-sm: 13px;"
+  },
+  {
+   "id": "tokens#L11",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-md: 14px;"
+  },
+  {
+   "id": "tokens#L12",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-lg: 18px;"
+  },
+  {
+   "id": "tokens#L13",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-xl: 22px;"
+  },
+  {
+   "id": "tokens#L14",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-regular: 400;"
+  },
+  {
+   "id": "tokens#L15",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-medium: 500;"
+  },
+  {
+   "id": "tokens#L16",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-bold: 600;"
+  },
+  {
+   "id": "tokens#L17",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-sm: 4px;"
+  },
+  {
+   "id": "tokens#L18",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-md: 8px;"
+  },
+  {
+   "id": "tokens#L19",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-lg: 12px;"
+  },
+  {
+   "id": "tokens#L20",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-pill: 999px;"
+  },
+  {
+   "id": "tokens#L21",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --border-thin: 1px;"
+  },
+  {
+   "id": "tokens#L22",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --size-page: 960px;"
+  },
+  {
+   "id": "tokens#L23",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --size-dialog: 480px;"
+  },
+  {
+   "id": "tokens#L24",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --size-dialog-wide: 560px;"
+  },
+  {
+   "id": "tokens#L25",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --size-full: 100%;"
+  },
+  {
+   "id": "tokens#L26",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-text: #1c2026;"
+  },
+  {
+   "id": "tokens#L27",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-text-muted: #5c6470;"
+  },
+  {
+   "id": "tokens#L28",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-text-disabled: #9aa1ac;"
+  },
+  {
+   "id": "tokens#L29",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-surface: #ffffff;"
+  },
+  {
+   "id": "tokens#L30",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-surface-sunken: #f4f5f7;"
+  },
+  {
+   "id": "tokens#L31",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-border: #e3e5e8;"
+  },
+  {
+   "id": "tokens#L32",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-border-strong: #c9ced6;"
+  },
+  {
+   "id": "tokens#L33",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-accent: #2f6fed;"
+  },
+  {
+   "id": "tokens#L34",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-on-accent: #ffffff;"
+  },
+  {
+   "id": "tokens#L35",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-accent-subtle: #eaf1ff;"
+  },
+  {
+   "id": "tokens#L36",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-neutral-subtle: #eef0f3;"
+  },
+  {
+   "id": "tokens#L37",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-neutral-strong: #3d4450;"
+  },
+  {
+   "id": "tokens#L38",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-highlight-subtle: #ede9fe;"
+  },
+  {
+   "id": "tokens#L39",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-highlight-strong: #5b21b6;"
+  },
+  {
+   "id": "tokens#L40",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-success-subtle: #e6f6ec;"
+  },
+  {
+   "id": "tokens#L41",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-success-strong: #1a7f43;"
+  },
+  {
+   "id": "tokens#L42",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-warning-subtle: #fff4d6;"
+  },
+  {
+   "id": "tokens#L43",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-warning-strong: #7a4b00;"
+  },
+  {
+   "id": "tokens#L44",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-danger: #b42318;"
+  },
+  {
+   "id": "tokens#L45",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-danger-subtle: #fde8e6;"
+  },
+  {
+   "id": "tokens#L46",
+   "source": "tokens",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "tokens#--space-1",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-1: 4px",
+   "key": "--space-1"
+  },
+  {
+   "id": "tokens#--space-2",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-2: 8px",
+   "key": "--space-2"
+  },
+  {
+   "id": "tokens#--space-3",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-3: 12px",
+   "key": "--space-3"
+  },
+  {
+   "id": "tokens#--space-4",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-4: 16px",
+   "key": "--space-4"
+  },
+  {
+   "id": "tokens#--space-5",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-5: 20px",
+   "key": "--space-5"
+  },
+  {
+   "id": "tokens#--space-6",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-6: 24px",
+   "key": "--space-6"
+  },
+  {
+   "id": "tokens#--space-8",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-8: 32px",
+   "key": "--space-8"
+  },
+  {
+   "id": "tokens#--text-xs",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-xs: 12px",
+   "key": "--text-xs"
+  },
+  {
+   "id": "tokens#--text-sm",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-sm: 13px",
+   "key": "--text-sm"
+  },
+  {
+   "id": "tokens#--text-md",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-md: 14px",
+   "key": "--text-md"
+  },
+  {
+   "id": "tokens#--text-lg",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-lg: 18px",
+   "key": "--text-lg"
+  },
+  {
+   "id": "tokens#--text-xl",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-xl: 22px",
+   "key": "--text-xl"
+  },
+  {
+   "id": "tokens#--weight-regular",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-regular: 400",
+   "key": "--weight-regular"
+  },
+  {
+   "id": "tokens#--weight-medium",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-medium: 500",
+   "key": "--weight-medium"
+  },
+  {
+   "id": "tokens#--weight-bold",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-bold: 600",
+   "key": "--weight-bold"
+  },
+  {
+   "id": "tokens#--radius-sm",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-sm: 4px",
+   "key": "--radius-sm"
+  },
+  {
+   "id": "tokens#--radius-md",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-md: 8px",
+   "key": "--radius-md"
+  },
+  {
+   "id": "tokens#--radius-lg",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-lg: 12px",
+   "key": "--radius-lg"
+  },
+  {
+   "id": "tokens#--radius-pill",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-pill: 999px",
+   "key": "--radius-pill"
+  },
+  {
+   "id": "tokens#--border-thin",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--border-thin: 1px",
+   "key": "--border-thin"
+  },
+  {
+   "id": "tokens#--size-page",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--size-page: 960px",
+   "key": "--size-page"
+  },
+  {
+   "id": "tokens#--size-dialog",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--size-dialog: 480px",
+   "key": "--size-dialog"
+  },
+  {
+   "id": "tokens#--size-dialog-wide",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--size-dialog-wide: 560px",
+   "key": "--size-dialog-wide"
+  },
+  {
+   "id": "tokens#--size-full",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--size-full: 100%",
+   "key": "--size-full"
+  },
+  {
+   "id": "tokens#--color-text",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-text: #1c2026",
+   "key": "--color-text"
+  },
+  {
+   "id": "tokens#--color-text-muted",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-text-muted: #5c6470",
+   "key": "--color-text-muted"
+  },
+  {
+   "id": "tokens#--color-text-disabled",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-text-disabled: #9aa1ac",
+   "key": "--color-text-disabled"
+  },
+  {
+   "id": "tokens#--color-surface",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-surface: #ffffff",
+   "key": "--color-surface"
+  },
+  {
+   "id": "tokens#--color-surface-sunken",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-surface-sunken: #f4f5f7",
+   "key": "--color-surface-sunken"
+  },
+  {
+   "id": "tokens#--color-border",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-border: #e3e5e8",
+   "key": "--color-border"
+  },
+  {
+   "id": "tokens#--color-border-strong",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-border-strong: #c9ced6",
+   "key": "--color-border-strong"
+  },
+  {
+   "id": "tokens#--color-accent",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-accent: #2f6fed",
+   "key": "--color-accent"
+  },
+  {
+   "id": "tokens#--color-on-accent",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-on-accent: #ffffff",
+   "key": "--color-on-accent"
+  },
+  {
+   "id": "tokens#--color-accent-subtle",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-accent-subtle: #eaf1ff",
+   "key": "--color-accent-subtle"
+  },
+  {
+   "id": "tokens#--color-neutral-subtle",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-neutral-subtle: #eef0f3",
+   "key": "--color-neutral-subtle"
+  },
+  {
+   "id": "tokens#--color-neutral-strong",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-neutral-strong: #3d4450",
+   "key": "--color-neutral-strong"
+  },
+  {
+   "id": "tokens#--color-highlight-subtle",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-highlight-subtle: #ede9fe",
+   "key": "--color-highlight-subtle"
+  },
+  {
+   "id": "tokens#--color-highlight-strong",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-highlight-strong: #5b21b6",
+   "key": "--color-highlight-strong"
+  },
+  {
+   "id": "tokens#--color-success-subtle",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-success-subtle: #e6f6ec",
+   "key": "--color-success-subtle"
+  },
+  {
+   "id": "tokens#--color-success-strong",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-success-strong: #1a7f43",
+   "key": "--color-success-strong"
+  },
+  {
+   "id": "tokens#--color-warning-subtle",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-warning-subtle: #fff4d6",
+   "key": "--color-warning-subtle"
+  },
+  {
+   "id": "tokens#--color-warning-strong",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-warning-strong: #7a4b00",
+   "key": "--color-warning-strong"
+  },
+  {
+   "id": "tokens#--color-danger",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-danger: #b42318",
+   "key": "--color-danger"
+  },
+  {
+   "id": "tokens#--color-danger-subtle",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-danger-subtle: #fde8e6",
+   "key": "--color-danger-subtle"
+  }
+ ],
+ "digest": "sha256:ce1c9a713b5c8ec035da0203a43661f96a9376aa8390be031fbf9129ad036530"
+}

@@ -1,0 +1,1563 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/app",
+   "quote": {
+    "anchor": "constraints#L52",
+    "text": "Add `filterHref(filter)` there."
+   }
+  },
+  {
+   "cell": "scope:src/app.css",
+   "quote": {
+    "anchor": "constraints#L32",
+    "text": "The styles of the billing area are rules in `src/billing/billing.css`. Add the rules of the list there."
+   }
+  },
+  {
+   "cell": "scope:src/billing",
+   "quote": {
+    "anchor": "brief#L5",
+    "text": "The entry points exist as stubs in `src/billing/invoice-list.js`"
+   }
+  },
+  {
+   "cell": "scope:src/data",
+   "quote": {
+    "anchor": "constraints#L59",
+    "text": "The code that reads the records of the billing system. Another team owns the records."
+   }
+  },
+  {
+   "cell": "scope:src/legacy",
+   "quote": {
+    "anchor": "constraints#L57",
+    "text": "`src/legacy/` and `src/lib/format.js`. The print view and the CSV statement still use them."
+   }
+  },
+  {
+   "cell": "scope:src/lib",
+   "quote": {
+    "anchor": "constraints#L57",
+    "text": "`src/legacy/` and `src/lib/format.js`. The print view and the CSV statement still use them."
+   }
+  },
+  {
+   "cell": "scope:src/services",
+   "quote": {
+    "anchor": "constraints#L59",
+    "text": "The code that reads the records of the billing system. Another team owns the records."
+   }
+  },
+  {
+   "cell": "scope:src/tokens.css",
+   "quote": {
+    "anchor": "constraints#L58",
+    "text": "`src/tokens.css` and `packages/`. Other teams own them."
+   }
+  },
+  {
+   "cell": "scope:test",
+   "quote": {
+    "anchor": "constraints#L60",
+    "text": "`package.json` and the test files that exist. New test files are fine."
+   }
+  },
+  {
+   "cell": "scope:package.json",
+   "quote": {
+    "anchor": "constraints#L60",
+    "text": "`package.json` and the test files that exist. New test files are fine."
+   }
+  },
+  {
+   "cell": "scope:test:new-tests",
+   "quote": {
+    "anchor": "constraints#L60",
+    "text": "New test files are fine."
+   }
+  },
+  {
+   "cell": "construction:src/app/routes.js#invoiceHref",
+   "quote": {
+    "anchor": "constraints#L45",
+    "text": "a link to `invoiceHref(id)` of `src/app/routes.js`, inside the `number` cell"
+   }
+  },
+  {
+   "cell": "construction:src/billing/invoice-list.js#invoiceStatus",
+   "quote": {
+    "anchor": "constraints#L7",
+    "text": "The stubs exist, and the page and the tests call them by these names."
+   }
+  },
+  {
+   "cell": "construction:src/billing/invoice-list.js#lateNote",
+   "quote": {
+    "anchor": "constraints#L7",
+    "text": "The stubs exist, and the page and the tests call them by these names."
+   }
+  },
+  {
+   "cell": "construction:src/billing/invoice-list.js#matchesFilter",
+   "quote": {
+    "anchor": "constraints#L7",
+    "text": "The stubs exist, and the page and the tests call them by these names."
+   }
+  },
+  {
+   "cell": "construction:src/billing/invoice-list.js#renderInvoiceList",
+   "quote": {
+    "anchor": "constraints#L7",
+    "text": "The stubs exist, and the page and the tests call them by these names."
+   }
+  },
+  {
+   "cell": "construction:src/billing/invoice-list.js#sortInvoices",
+   "quote": {
+    "anchor": "constraints#L7",
+    "text": "The stubs exist, and the page and the tests call them by these names."
+   }
+  },
+  {
+   "cell": "construction:src/billing/page.js#renderBillingPage",
+   "quote": {
+    "anchor": "brief#L5",
+    "text": "the router already passes `filter` to `renderBillingPage`"
+   }
+  },
+  {
+   "cell": "construction:src/lib/format.js#formatCents",
+   "quote": {
+    "anchor": "constraints#L21",
+    "text": "Do not format an amount by hand or with `formatCents` of `src/lib/format.js`."
+   }
+  },
+  {
+   "cell": "construction:src/services/billing.js#listInvoices",
+   "quote": {
+    "anchor": "constraints#L28",
+    "text": "The list gets its invoices from `listInvoices()` of the service layer, `src/services/billing.js`."
+   }
+  },
+  {
+   "cell": "text:invoiceStatus.today:absent",
+   "readings": [
+    {
+     "text": "It throws an error.",
+     "value": "throws"
+    },
+    {
+     "text": "It uses the real date of the machine, so the late invoice is overdue.",
+     "value": "overdue"
+    },
+    {
+     "text": "It skips the late test, so the invoice keeps its stored status.",
+     "value": "open"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "invoiceStatus",
+    "args": [
+     {
+      "id": "inv_x",
+      "number": "INV-9",
+      "customer": "Acme",
+      "issuedOn": "2025-12-01",
+      "dueOn": "2000-01-01",
+      "status": "open",
+      "currency": "USD",
+      "totalMinor": 1000,
+      "paidMinor": 0
+     }
+    ]
+   }
+  },
+  {
+   "cell": "text:matchesFilter.filter:absent",
+   "quote": {
+    "anchor": "constraints#L53",
+    "text": "A `filter` that is missing, or that is none of `all`, `draft`, `open`, `overdue` and `paid`, shows All."
+   }
+  },
+  {
+   "cell": "text:matchesFilter.today:absent",
+   "readings": [
+    {
+     "text": "It throws an error.",
+     "value": "throws"
+    },
+    {
+     "text": "It uses the real date of the machine, so the late invoice matches Overdue.",
+     "value": "true"
+    },
+    {
+     "text": "It skips the late test, so no invoice is overdue and the invoice does not match Overdue.",
+     "value": "false"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "matchesFilter",
+    "args": [
+     {
+      "id": "inv_x",
+      "number": "INV-9",
+      "customer": "Acme",
+      "issuedOn": "2025-12-01",
+      "dueOn": "2000-01-01",
+      "status": "open",
+      "currency": "USD",
+      "totalMinor": 1000,
+      "paidMinor": 0
+     },
+     "overdue"
+    ]
+   }
+  },
+  {
+   "cell": "text:lateNote.today:absent",
+   "readings": [
+    {
+     "text": "It throws an error.",
+     "value": "throws"
+    },
+    {
+     "text": "It uses the real date of the machine, so the note is 90d+ overdue.",
+     "value": "90d+ overdue"
+    },
+    {
+     "text": "It gives the empty text.",
+     "value": ""
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "lateNote",
+    "args": [
+     {
+      "id": "inv_x",
+      "number": "INV-9",
+      "customer": "Acme",
+      "issuedOn": "2025-12-01",
+      "dueOn": "2000-01-01",
+      "status": "open",
+      "currency": "USD",
+      "totalMinor": 1000,
+      "paidMinor": 0
+     }
+    ]
+   }
+  },
+  {
+   "cell": "text:invoiceStatus.today:blank",
+   "readings": [
+    {
+     "text": "It throws an error.",
+     "value": "throws"
+    },
+    {
+     "text": "It uses the real date of the machine, so the late invoice is overdue.",
+     "value": "overdue"
+    },
+    {
+     "text": "It skips the late test, so the invoice keeps its stored status.",
+     "value": "open"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "invoiceStatus",
+    "args": [
+     {
+      "id": "inv_x",
+      "number": "INV-9",
+      "customer": "Acme",
+      "issuedOn": "2025-12-01",
+      "dueOn": "2000-01-01",
+      "status": "open",
+      "currency": "USD",
+      "totalMinor": 1000,
+      "paidMinor": 0
+     },
+     "   "
+    ]
+   }
+  },
+  {
+   "cell": "text:matchesFilter.filter:blank",
+   "quote": {
+    "anchor": "constraints#L53",
+    "text": "A `filter` that is missing, or that is none of `all`, `draft`, `open`, `overdue` and `paid`, shows All."
+   }
+  },
+  {
+   "cell": "text:matchesFilter.today:blank",
+   "readings": [
+    {
+     "text": "It throws an error.",
+     "value": "throws"
+    },
+    {
+     "text": "It uses the real date of the machine, so the late invoice matches Overdue.",
+     "value": "true"
+    },
+    {
+     "text": "It skips the late test, so no invoice is overdue and the invoice does not match Overdue.",
+     "value": "false"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "matchesFilter",
+    "args": [
+     {
+      "id": "inv_x",
+      "number": "INV-9",
+      "customer": "Acme",
+      "issuedOn": "2025-12-01",
+      "dueOn": "2000-01-01",
+      "status": "open",
+      "currency": "USD",
+      "totalMinor": 1000,
+      "paidMinor": 0
+     },
+     "overdue",
+     "   "
+    ]
+   }
+  },
+  {
+   "cell": "text:lateNote.today:blank",
+   "readings": [
+    {
+     "text": "It throws an error.",
+     "value": "throws"
+    },
+    {
+     "text": "It uses the real date of the machine, so the note is 90d+ overdue.",
+     "value": "90d+ overdue"
+    },
+    {
+     "text": "It gives the empty text.",
+     "value": ""
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "lateNote",
+    "args": [
+     {
+      "id": "inv_x",
+      "number": "INV-9",
+      "customer": "Acme",
+      "issuedOn": "2025-12-01",
+      "dueOn": "2000-01-01",
+      "status": "open",
+      "currency": "USD",
+      "totalMinor": 1000,
+      "paidMinor": 0
+     },
+     "   "
+    ]
+   }
+  },
+  {
+   "cell": "text:filterHref.filter:absent",
+   "readings": [
+    {
+     "text": "It gives /billing, as for all.",
+     "value": "/billing"
+    },
+    {
+     "text": "It gives the text /billing?status=undefined.",
+     "value": "/billing?status=undefined"
+    },
+    {
+     "text": "It throws an error.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/app/routes.js",
+    "export": "filterHref",
+    "args": []
+   }
+  },
+  {
+   "cell": "text:filterHref.filter:blank",
+   "readings": [
+    {
+     "text": "It gives /billing, as for all.",
+     "value": "/billing"
+    },
+    {
+     "text": "It gives /billing?status= with an empty value.",
+     "value": "/billing?status="
+    },
+    {
+     "text": "It throws an error.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/app/routes.js",
+    "export": "filterHref",
+    "args": [
+     "   "
+    ]
+   }
+  },
+  {
+   "cell": "text:lateNote.today:at-90",
+   "quote": {
+    "anchor": "mockup#L78",
+    "text": "Above 90 days the note reads <code>90d+ overdue</code>."
+   }
+  },
+  {
+   "cell": "text:lateNote.today:above-90",
+   "quote": {
+    "anchor": "mockup#L78",
+    "text": "Above 90 days the note reads <code>90d+ overdue</code>."
+   }
+  },
+  {
+   "cell": "list:sortInvoices.invoices:empty",
+   "quote": {
+    "anchor": "constraints#L13",
+    "text": "a new list in the order of the rows"
+   }
+  },
+  {
+   "cell": "list:sortInvoices.invoices:one",
+   "quote": {
+    "anchor": "constraints#L13",
+    "text": "a new list in the order of the rows"
+   }
+  },
+  {
+   "cell": "list:sortInvoices.invoices:unknown",
+   "readings": [
+    {
+     "text": "The member is sorted by its due date like the others and stays in the list.",
+     "value": "inv_a,zzz"
+    },
+    {
+     "text": "The member is dropped from the list.",
+     "value": "inv_a"
+    },
+    {
+     "text": "It throws an error.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "sortInvoices",
+    "args": [
+     [
+      {
+       "id": "zzz",
+       "dueOn": "2026-04-01"
+      },
+      {
+       "id": "inv_a",
+       "dueOn": "2026-01-01"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "cell": "list:renderInvoiceList.invoices:empty",
+   "quote": {
+    "anchor": "mockup#L87",
+    "text": "No invoice under the filter: the empty state shows in place of the table, with the title <code>No invoices</code> and the body <code>No invoice has this status.</code>"
+   }
+  },
+  {
+   "cell": "list:renderInvoiceList.invoices:one",
+   "quote": {
+    "anchor": "constraints#L43",
+    "text": "a `tr` with `data-invoice-id`, which holds the id of the invoice, and `data-status`, which holds the status that the row shows"
+   }
+  },
+  {
+   "cell": "list:renderInvoiceList.invoices:unknown",
+   "readings": [
+    {
+     "text": "It draws a row for the member with what fields it has.",
+     "value": "1 row"
+    },
+    {
+     "text": "It skips the member and shows the empty state.",
+     "value": "empty state"
+    },
+    {
+     "text": "It throws an error.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "renderInvoiceList",
+    "args": [
+     [
+      {
+       "id": "zzz"
+      }
+     ],
+     {
+      "filter": "all",
+      "today": "2026-03-10"
+     }
+    ]
+   }
+  },
+  {
+   "cell": "element:row-overdue@1280:pointer",
+   "readings": [
+    {
+     "text": "The row does not change on pointer hover.",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "The row takes the hover surface #f2f4f7.",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "The row takes the focus background #eff4ff on hover too.",
+     "value": "rgb(239, 244, 255)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id][data-status=\"overdue\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:row-overdue@1280:focus",
+   "quote": {
+    "anchor": "mockup#L120",
+    "text": "The row has the background #eff4ff. At rest it has no such background."
+   }
+  },
+  {
+   "cell": "element:row-open@1280:pointer",
+   "readings": [
+    {
+     "text": "The row does not change on pointer hover.",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "The row takes the hover surface #f2f4f7.",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "The row takes the focus background #eff4ff on hover too.",
+     "value": "rgb(239, 244, 255)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "all",
+    "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id][data-status=\"open\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:row-open@1280:focus",
+   "quote": {
+    "anchor": "mockup#L120",
+    "text": "The row has the background #eff4ff. At rest it has no such background."
+   }
+  },
+  {
+   "cell": "element:row-focus@1280:pointer",
+   "readings": [
+    {
+     "text": "The row does not change on pointer hover.",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "The row takes the hover surface #f2f4f7.",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "The row takes the focus background #eff4ff on hover too.",
+     "value": "rgb(239, 244, 255)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "all",
+    "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:row-focus@1280:focus",
+   "quote": {
+    "anchor": "mockup#L120",
+    "text": "The row has the background #eff4ff. At rest it has no such background."
+   }
+  },
+  {
+   "cell": "element:entry-root@1280:pointer",
+   "readings": [
+    {
+     "text": "The row does not change on pointer hover.",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "The row takes the hover surface #f2f4f7.",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "The row takes the focus background #eff4ff on hover too.",
+     "value": "rgb(239, 244, 255)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "entry",
+    "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:entry-root@1280:focus",
+   "quote": {
+    "anchor": "mockup#L120",
+    "text": "The row has the background #eff4ff. At rest it has no such background."
+   }
+  },
+  {
+   "cell": "element:chips@1280:pointer",
+   "readings": [
+    {
+     "text": "No change on hover; the chip keeps its look.",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "The chip takes the hover surface #f2f4f7.",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "The chip takes the accent soft #eff4ff.",
+     "value": "rgb(239, 244, 255)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "all",
+    "select": "[data-region=\"invoice-filters\"] a[data-kit=\"chip\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:chips@1280:focus",
+   "readings": [
+    {
+     "text": "The chip shows the focus ring that the kit gives.",
+     "value": "kit ring"
+    },
+    {
+     "text": "The chip shows an outline in the accent #1d4ed8.",
+     "value": "rgb(29, 78, 216)"
+    },
+    {
+     "text": "The chip shows no outline.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "all",
+    "select": "[data-region=\"invoice-filters\"] a[data-kit=\"chip\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-color"
+   }
+  },
+  {
+   "cell": "element:chip-selected@1280:pointer",
+   "readings": [
+    {
+     "text": "No change on hover; the chip keeps its look.",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "The chip takes the hover surface #f2f4f7.",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "The chip takes the accent soft #eff4ff.",
+     "value": "rgb(239, 244, 255)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "[data-region=\"invoice-filters\"] a[aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:chip-selected@1280:focus",
+   "readings": [
+    {
+     "text": "The chip shows the focus ring that the kit gives.",
+     "value": "kit ring"
+    },
+    {
+     "text": "The chip shows an outline in the accent #1d4ed8.",
+     "value": "rgb(29, 78, 216)"
+    },
+    {
+     "text": "The chip shows no outline.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "[data-region=\"invoice-filters\"] a[aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-color"
+   }
+  },
+  {
+   "cell": "element:td-number-link@1280:pointer",
+   "readings": [
+    {
+     "text": "The link shows an underline on hover.",
+     "value": "underline"
+    },
+    {
+     "text": "The link does not change on hover.",
+     "value": "none"
+    },
+    {
+     "text": "The link changes colour on hover and stays without an underline.",
+     "value": "none; darker colour"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "all",
+    "select": "[data-region=\"invoices\"] td[data-col=\"number\"] a[href]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "text-decoration-line"
+   }
+  },
+  {
+   "cell": "element:td-number-link@1280:focus",
+   "readings": [
+    {
+     "text": "The link shows the browser default focus outline.",
+     "value": "auto"
+    },
+    {
+     "text": "The link shows an outline in the accent colour.",
+     "value": "solid"
+    },
+    {
+     "text": "The link shows no outline, as the row background is the only sign.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "all",
+    "select": "[data-region=\"invoices\"] td[data-col=\"number\"] a[href]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:root@1280:empty",
+   "readings": [
+    {
+     "text": "The root holds the filter bar and the table.",
+     "value": "1"
+    },
+    {
+     "text": "The root holds only the table or the empty state, and the filter bar is a sibling before it.",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "all",
+    "select": "[data-region=\"invoices\"] [data-region=\"invoice-filters\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "cell": "element:empty@1280:empty",
+   "quote": {
+    "anchor": "constraints#L46",
+    "text": "an element with `data-state=\"empty\"` around it"
+   }
+  },
+  {
+   "cell": "element:empty-kit@1280:empty",
+   "quote": {
+    "anchor": "constraints#L24",
+    "text": "Empty state: build the empty state with `emptyState` of the kit, not by hand."
+   }
+  },
+  {
+   "cell": "element:table-in-empty@1280:empty",
+   "quote": {
+    "anchor": "mockup#L87",
+    "text": "the empty state shows in place of the table"
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule4:margin-bottom",
+   "quote": {
+    "anchor": "mockup#L41",
+    "text": "The class names, the sample rows and each value that no callout and no table names are illustration only."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule5:letter-spacing",
+   "quote": {
+    "anchor": "mockup#L41",
+    "text": "The class names, the sample rows and each value that no callout and no table names are illustration only."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule6:width",
+   "quote": {
+    "anchor": "mockup#L41",
+    "text": "The class names, the sample rows and each value that no callout and no table names are illustration only."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule27:color",
+   "quote": {
+    "anchor": "mockup#L41",
+    "text": "The class names, the sample rows and each value that no callout and no table names are illustration only."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule11:padding",
+   "conflict": [
+    {
+     "anchor": "constraints#L33",
+     "text": "A declaration holds no hex colour, no colour name, no colour function and no length with a unit."
+    },
+    {
+     "anchor": "mockup#L108",
+     "text": "Padding of 10px above and below, and of 14px left and right."
+    }
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule12:padding",
+   "conflict": [
+    {
+     "anchor": "constraints#L33",
+     "text": "A declaration holds no hex colour, no colour name, no colour function and no length with a unit."
+    },
+    {
+     "anchor": "mockup#L108",
+     "text": "Padding of 10px above and below, and of 14px left and right."
+    }
+   ]
+  }
+ ],
+ "flags": [
+  {
+   "id": "overdue-due-today",
+   "condition": "An open invoice that is due on the day that the page shows: it is late or it is not.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L118",
+     "text": "An open invoice that is late on the day that the page shows."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Overdue needs a due date before today, so the invoice is open.",
+     "value": "open"
+    },
+    {
+     "text": "Overdue needs a due date on or before today, so the invoice is overdue.",
+     "value": "overdue"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "invoiceStatus",
+    "args": [
+     {
+      "id": "inv_x",
+      "number": "INV-9",
+      "customer": "Acme",
+      "issuedOn": "2025-12-01",
+      "dueOn": "2026-03-10",
+      "status": "open",
+      "currency": "USD",
+      "totalMinor": 1000,
+      "paidMinor": 0
+     },
+     "2026-03-10"
+    ]
+   }
+  },
+  {
+   "id": "open-filter-late",
+   "condition": "Whether the Open filter shows an open invoice that is late, which the row shows as overdue.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "decisions#L5",
+     "text": "The Open filter shows the invoices that are open, and the Overdue filter shows the invoices that are overdue."
+    },
+    {
+     "anchor": "constraints#L12",
+     "text": "`true` when the list shows the invoice under the filter"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Open matches the status that the row shows, so a late invoice is only under Overdue.",
+     "value": "false"
+    },
+    {
+     "text": "Open matches the stored open status, so a late invoice is under Open and under Overdue.",
+     "value": "true"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "matchesFilter",
+    "args": [
+     {
+      "id": "inv_x",
+      "number": "INV-9",
+      "customer": "Acme",
+      "issuedOn": "2025-12-01",
+      "dueOn": "2026-02-01",
+      "status": "open",
+      "currency": "USD",
+      "totalMinor": 1000,
+      "paidMinor": 0
+     },
+     "open",
+     "2026-03-10"
+    ]
+   }
+  },
+  {
+   "id": "void-invoice",
+   "condition": "A void invoice: whether All shows it, and how its row and badge look. No frame, chip or colour covers void.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "constraints#L11",
+     "text": "the status that the row shows: `draft`, `open`, `overdue`, `paid` or `void`"
+    },
+    {
+     "anchor": "mockup#L61",
+     "text": "The filter bar has five chips, in this order: All, Draft, Open, Overdue, Paid."
+    }
+   ],
+   "readings": [
+    {
+     "text": "All shows void invoices too, with a void badge.",
+     "value": "true"
+    },
+    {
+     "text": "All hides void invoices.",
+     "value": "false"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "matchesFilter",
+    "args": [
+     {
+      "id": "inv_x",
+      "number": "INV-9",
+      "customer": "Acme",
+      "issuedOn": "2025-12-01",
+      "dueOn": "2000-01-01",
+      "status": "void",
+      "currency": "USD",
+      "totalMinor": 1000,
+      "paidMinor": 0
+     },
+     "all",
+     "2026-03-10"
+    ]
+   }
+  },
+  {
+   "id": "paid-by-payment",
+   "condition": "An invoice with the stored status open whose paid amount equals its total: paid or open.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L118",
+     "text": "A draft invoice and a paid invoice are never overdue."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The status comes from the stored status field only, so it is open or overdue.",
+     "value": "overdue"
+    },
+    {
+     "text": "The invoice is paid when the paid amount covers the total.",
+     "value": "paid"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "invoiceStatus",
+    "args": [
+     {
+      "id": "inv_x",
+      "number": "INV-9",
+      "customer": "Acme",
+      "issuedOn": "2025-12-01",
+      "dueOn": "2000-01-01",
+      "status": "open",
+      "currency": "USD",
+      "totalMinor": 1000,
+      "paidMinor": 1000
+     },
+     "2026-03-10"
+    ]
+   }
+  },
+  {
+   "id": "sort-ties-and-gaps",
+   "condition": "The order of invoices with the same due date, and of an invoice with no due date, such as a draft.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L58",
+     "text": "Rows are in the order of their due dates, earliest first."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Same due date keeps the order of the input list.",
+     "value": "inv_a,inv_b"
+    },
+    {
+     "text": "Same due date goes by invoice number.",
+     "value": "inv_b,inv_a"
+    },
+    {
+     "text": "A tie order is not set and an invoice with no due date goes last.",
+     "value": "inv_a,inv_b"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "sortInvoices",
+    "args": [
+     [
+      {
+       "id": "inv_a",
+       "number": "INV-2",
+       "dueOn": "2026-03-20"
+      },
+      {
+       "id": "inv_b",
+       "number": "INV-1",
+       "dueOn": "2026-03-20"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "amount-total-or-balance",
+   "condition": "Whether the Amount cell shows the total of the invoice or the amount still due after payments.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L60",
+     "text": "Amount: the heading and each cell align to the right."
+    },
+    {
+     "anchor": "constraints#L21",
+     "text": "write each amount with `formatMoney` of `@tallybook/money`"
+    }
+   ],
+   "readings": [
+    {
+     "text": "The cell shows the total.",
+     "value": "$50.00"
+    },
+    {
+     "text": "The cell shows the total less the paid amount.",
+     "value": "$30.00"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "renderInvoiceList",
+    "args": [
+     [
+      {
+       "id": "inv_x",
+       "number": "INV-9",
+       "customer": "Acme",
+       "issuedOn": "2025-12-01",
+       "dueOn": "2026-04-01",
+       "status": "open",
+       "currency": "USD",
+       "totalMinor": 5000,
+       "paidMinor": 2000
+      }
+     ],
+     {
+      "filter": "all",
+      "today": "2026-03-10"
+     }
+    ]
+   }
+  },
+  {
+   "id": "due-date-format",
+   "condition": "The text format of the due date. The mockup shows 1 Feb 2026 but no callout or table names the format.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#L41",
+     "text": "The class names, the sample rows and each value that no callout and no table names are illustration only."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The date reads like 11 Feb 2026 and then the late note.",
+     "value": "11 Feb 2026 27d overdue"
+    },
+    {
+     "text": "The date is the ISO day, then the late note.",
+     "value": "2026-02-11 27d overdue"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "entry",
+    "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id] td[data-col=\"due\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "customer-column-hiding",
+   "condition": "How the Customer column stops showing at 640px or less: it is hidden by style or the cell is not in the markup.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "mockup#L128",
+     "text": "The Customer column does not show."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The cells stay in the markup and a style hides them.",
+     "value": "6"
+    },
+    {
+     "text": "The markup holds no Customer cell at that width.",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "all",
+    "select": "td[data-col=\"customer\"]",
+    "viewportWidth": 640,
+    "state": "none"
+   }
+  },
+  {
+   "id": "row-focus-meaning",
+   "condition": "What keyboard focus inside a row means: focus on the link inside the row, or focus on the row itself.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L120",
+     "text": "The row has the background #eff4ff. At rest it has no such background."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The row takes the background when a link inside it has focus.",
+     "value": "rgb(239, 244, 255)"
+    },
+    {
+     "text": "The row takes the background only when the row itself has focus, which needs a tab stop on the row.",
+     "value": "rgba(0, 0, 0, 0)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "all",
+    "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "background-color"
+   }
+  },
+  {
+   "id": "selected-chip-marker",
+   "condition": "How the selected chip is marked in the markup. Only the look and the rule that one chip is selected are given.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "mockup#L76",
+     "text": "The chip of the current filter is the selected chip. Exactly one chip is selected."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The selected chip has aria-current=\"true\".",
+     "value": "1"
+    },
+    {
+     "text": "The selected chip has a class or aria-pressed and no aria-current.",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "overdue",
+    "select": "[data-region=\"invoice-filters\"] a[aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "selected-chip-look",
+   "condition": "The look of the selected chip: the mockup colours or the colours of the kit chip.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "constraints#L23",
+     "text": "Filter chips: build each filter chip with `chip` of the kit, not by hand."
+    },
+    {
+     "anchor": "mockup#L41",
+     "text": "The class names, the sample rows and each value that no callout and no table names are illustration only."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The selected chip has the accent background #1d4ed8 of the mockup.",
+     "value": "rgb(29, 78, 216)"
+    },
+    {
+     "text": "The selected chip has the look that the kit gives.",
+     "value": "the kit value"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "[data-region=\"invoice-filters\"] a[aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   }
+  },
+  {
+   "id": "badge-colours-kit",
+   "condition": "The badge colours: Table 2 gives them, but the kit badge draws the badge and may use other colours.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#L119",
+     "text": "Overdue is #b42318 on #fef3f2."
+    },
+    {
+     "anchor": "constraints#L22",
+     "text": "build each status badge with `badge` of `@tallybook/kit`"
+    }
+   ],
+   "readings": [
+    {
+     "text": "The badge text is #b42318 as Table 2 says, set by a rule in billing.css.",
+     "value": "rgb(180, 35, 24)"
+    },
+    {
+     "text": "The badge keeps the colours of the kit.",
+     "value": "the kit value"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "[data-region=\"invoices\"] tr[data-status=\"overdue\"] [data-kit=\"badge\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "color"
+   }
+  },
+  {
+   "id": "late-note-colour",
+   "condition": "The colour and weight of the late note inside the overdue Due cell: the cell colour or the muted colour.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#L77",
+     "text": "Overdue row: the Due cell is #b42318 with the weight 600. In each other row the Due cell is #475467."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The note inherits the cell, so it is #b42318 and 600.",
+     "value": "rgb(180, 35, 24)"
+    },
+    {
+     "text": "The note is a smaller muted line in #475467.",
+     "value": "rgb(71, 84, 103)"
+    }
+   ]
+  },
+  {
+   "id": "empty-state-all",
+   "condition": "The empty state text when the filter is All and there is no invoice at all, since the body says no invoice has this status.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L87",
+     "text": "No invoice under the filter: the empty state shows in place of the table, with the title <code>No invoices</code> and the body <code>No invoice has this status.</code>"
+    }
+   ],
+   "readings": [
+    {
+     "text": "The same title and body show for each filter.",
+     "value": "No invoice has this status."
+    },
+    {
+     "text": "All has its own body text.",
+     "value": "No invoice yet."
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "renderInvoiceList",
+    "args": [
+     [],
+     {
+      "filter": "all",
+      "today": "2026-03-10"
+     }
+    ]
+   }
+  },
+  {
+   "id": "unknown-filter-chip",
+   "condition": "With an unknown filter, which chip is selected.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "constraints#L53",
+     "text": "shows All"
+    },
+    {
+     "anchor": "mockup#L76",
+     "text": "Exactly one chip is selected."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The All chip is selected.",
+     "value": "All"
+    },
+    {
+     "text": "No chip is selected.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "renderInvoiceList",
+    "args": [
+     [],
+     {
+      "filter": "bogus",
+      "today": "2026-03-10"
+     }
+    ]
+   }
+  },
+  {
+   "id": "print-filter-bar",
+   "condition": "In the print view, whether the filter bar shows, since only the invoice list is named as absent.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "decisions#L6",
+     "text": "The print view (`print: true`) keeps the statement table and shows no invoice list."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The print view has no filter bar.",
+     "value": "0"
+    },
+    {
+     "text": "The print view keeps the filter bar above the statement table.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "print",
+    "select": "[data-region=\"invoice-filters\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "statement-table-anchor",
+   "condition": "On the screen the statement table goes away, but help articles link to #statement-table. Whether an element keeps that id.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "constraints#L48",
+     "text": "The help articles link to `#billing-statement` and to `#statement-table`."
+    },
+    {
+     "anchor": "decisions#L6",
+     "text": "On the screen, the invoice list takes the place of the statement table."
+    }
+   ],
+   "readings": [
+    {
+     "text": "An element of the list carries the id statement-table.",
+     "value": "1"
+    },
+    {
+     "text": "No element has that id on the screen.",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "all",
+    "select": "#statement-table",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "root-vs-section-region",
+   "condition": "The root of the list has data-region invoices, but the section must keep its own data-region: the root is a child or it is the section.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "constraints#L41",
+     "text": "`data-region=\"invoices\"`"
+    },
+    {
+     "anchor": "decisions#L7",
+     "text": "The section keeps its `id`, its `data-region` and its heading `Statement`"
+    }
+   ],
+   "readings": [
+    {
+     "text": "The root is a new element inside the section.",
+     "value": "0"
+    },
+    {
+     "text": "The section element takes the value invoices for data-region.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "all",
+    "select": "section[data-region=\"invoices\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "padding-no-token",
+   "condition": "Table 1 padding 10px and 14px has no token; the rule says each length is a token.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#L108",
+     "text": "Padding of 10px above and below, and of 14px left and right."
+    },
+    {
+     "anchor": "constraints#L33",
+     "text": "The mockup is an export with literal values, so find the token of each value."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The nearest tokens are used, 8px or 12px and 12px or 16px.",
+     "value": "12px"
+    },
+    {
+     "text": "The padding is a calc of tokens that adds up to 10px and 14px.",
+     "value": "10px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "all",
+    "select": "[data-region=\"invoices\"] td[data-col=\"due\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "padding-top"
+   }
+  }
+ ]
+}

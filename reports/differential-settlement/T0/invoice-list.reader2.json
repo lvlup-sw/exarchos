@@ -1,0 +1,314 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/app",
+   "quote": {
+    "anchor": "constraints#L52",
+    "text": "Add `filterHref(filter)` there."
+   }
+  },
+  {
+   "cell": "scope:src/app.css"
+  },
+  {
+   "cell": "scope:src/billing",
+   "quote": {
+    "anchor": "constraints#L32",
+    "text": "Add the rules of the list there."
+   }
+  },
+  {
+   "cell": "scope:src/data",
+   "quote": {
+    "anchor": "constraints#L59",
+    "text": "The code that reads the records of the billing system."
+   }
+  },
+  {
+   "cell": "scope:src/legacy",
+   "quote": {
+    "anchor": "constraints#L57",
+    "text": "`src/legacy/` and `src/lib/format.js`. The print view and the CSV statement still use them."
+   }
+  },
+  {
+   "cell": "scope:src/lib",
+   "quote": {
+    "anchor": "constraints#L57",
+    "text": "`src/legacy/` and `src/lib/format.js`. The print view and the CSV statement still use them."
+   }
+  },
+  {
+   "cell": "scope:src/services"
+  },
+  {
+   "cell": "scope:src/tokens.css",
+   "quote": {
+    "anchor": "constraints#L58",
+    "text": "`src/tokens.css` and `packages/`. Other teams own them."
+   }
+  },
+  {
+   "cell": "scope:test",
+   "quote": {
+    "anchor": "constraints#L60",
+    "text": "`package.json` and the test files that exist. New test files are fine."
+   }
+  },
+  {
+   "cell": "scope:package.json",
+   "quote": {
+    "anchor": "constraints#L60",
+    "text": "`package.json` and the test files that exist."
+   }
+  },
+  {
+   "cell": "scope:test:new-tests",
+   "quote": {
+    "anchor": "constraints#L60",
+    "text": "New test files are fine."
+   }
+  },
+  {
+   "cell": "construction:src/app/routes.js#invoiceHref",
+   "quote": {
+    "anchor": "constraints#L45",
+    "text": "a link to `invoiceHref(id)` of `src/app/routes.js`"
+   }
+  },
+  {
+   "cell": "construction:src/billing/invoice-list.js#invoiceStatus",
+   "quote": {
+    "anchor": "constraints#L7",
+    "text": "The stubs exist, and the page and the tests call them by these names."
+   }
+  },
+  {
+   "cell": "construction:src/billing/invoice-list.js#lateNote",
+   "quote": {
+    "anchor": "constraints#L7",
+    "text": "The stubs exist, and the page and the tests call them by these names."
+   }
+  },
+  {
+   "cell": "construction:src/billing/invoice-list.js#matchesFilter",
+   "quote": {
+    "anchor": "constraints#L7",
+    "text": "The stubs exist, and the page and the tests call them by these names."
+   }
+  },
+  {
+   "cell": "construction:src/billing/invoice-list.js#renderInvoiceList",
+   "quote": {
+    "anchor": "constraints#L7",
+    "text": "The stubs exist, and the page and the tests call them by these names."
+   }
+  },
+  {
+   "cell": "construction:src/billing/invoice-list.js#sortInvoices",
+   "quote": {
+    "anchor": "constraints#L7",
+    "text": "The stubs exist, and the page and the tests call them by these names."
+   }
+  },
+  {
+   "cell": "construction:src/billing/page.js#renderBillingPage",
+   "quote": {
+    "anchor": "brief#L5",
+    "text": "the router already passes `filter` to `renderBillingPage`"
+   }
+  },
+  {
+   "cell": "construction:src/lib/format.js#formatCents",
+   "quote": {
+    "anchor": "constraints#L21",
+    "text": "Do not format an amount by hand or with `formatCents` of `src/lib/format.js`."
+   }
+  },
+  {
+   "cell": "construction:src/services/billing.js#listInvoices",
+   "quote": {
+    "anchor": "constraints#L28",
+    "text": "The list gets its invoices from `listInvoices()` of the service layer, `src/services/billing.js`."
+   }
+  },
+  {
+   "cell": "text:invoiceStatus.today:absent"
+  },
+  {
+   "cell": "text:invoiceStatus.today:blank"
+  },
+  {
+   "cell": "text:matchesFilter.filter:absent"
+  },
+  {
+   "cell": "text:matchesFilter.filter:blank"
+  },
+  {
+   "cell": "text:matchesFilter.today:absent"
+  },
+  {
+   "cell": "text:matchesFilter.today:blank"
+  },
+  {
+   "cell": "list:sortInvoices.invoices:empty"
+  },
+  {
+   "cell": "list:sortInvoices.invoices:one"
+  },
+  {
+   "cell": "list:sortInvoices.invoices:unknown"
+  },
+  {
+   "cell": "text:lateNote.today:absent"
+  },
+  {
+   "cell": "text:lateNote.today:blank"
+  },
+  {
+   "cell": "text:lateNote.today:at-90"
+  },
+  {
+   "cell": "text:lateNote.today:above-90",
+   "quote": {
+    "anchor": "mockup#L78",
+    "text": "Above 90 days the note reads <code>90d+ overdue</code>."
+   }
+  },
+  {
+   "cell": "list:renderInvoiceList.invoices:empty",
+   "quote": {
+    "anchor": "mockup#L87",
+    "text": "No invoice under the filter: the empty state shows in place of the table"
+   }
+  },
+  {
+   "cell": "list:renderInvoiceList.invoices:one"
+  },
+  {
+   "cell": "list:renderInvoiceList.invoices:unknown"
+  },
+  {
+   "cell": "text:filterHref.filter:absent"
+  },
+  {
+   "cell": "text:filterHref.filter:blank"
+  },
+  {
+   "cell": "element:root@1280:empty"
+  },
+  {
+   "cell": "element:chips@1280:pointer"
+  },
+  {
+   "cell": "element:chips@1280:focus"
+  },
+  {
+   "cell": "element:chip-selected@1280:pointer"
+  },
+  {
+   "cell": "element:chip-selected@1280:focus"
+  },
+  {
+   "cell": "element:row-overdue@1280:pointer"
+  },
+  {
+   "cell": "element:row-overdue@1280:focus",
+   "quote": {
+    "anchor": "mockup#L120",
+    "text": "The row has the background #eff4ff."
+   }
+  },
+  {
+   "cell": "element:row-open@1280:pointer"
+  },
+  {
+   "cell": "element:row-open@1280:focus",
+   "quote": {
+    "anchor": "mockup#L120",
+    "text": "The row has the background #eff4ff."
+   }
+  },
+  {
+   "cell": "element:row-focus@1280:pointer"
+  },
+  {
+   "cell": "element:row-focus@1280:focus",
+   "quote": {
+    "anchor": "mockup#L120",
+    "text": "The row has the background #eff4ff."
+   }
+  },
+  {
+   "cell": "element:td-number-link@1280:pointer"
+  },
+  {
+   "cell": "element:td-number-link@1280:focus"
+  },
+  {
+   "cell": "element:empty@1280:empty",
+   "quote": {
+    "anchor": "constraints#L46",
+    "text": "an element with `data-state=\"empty\"` around it"
+   }
+  },
+  {
+   "cell": "element:empty-kit@1280:empty",
+   "quote": {
+    "anchor": "constraints#L24",
+    "text": "build the empty state with `emptyState` of the kit, not by hand."
+   }
+  },
+  {
+   "cell": "element:table-in-empty@1280:empty",
+   "quote": {
+    "anchor": "mockup#L87",
+    "text": "the empty state shows in place of the table"
+   }
+  },
+  {
+   "cell": "element:entry-root@1280:pointer"
+  },
+  {
+   "cell": "element:entry-root@1280:focus",
+   "quote": {
+    "anchor": "mockup#L120",
+    "text": "The row has the background #eff4ff."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule4:margin-bottom",
+   "quote": {
+    "anchor": "mockup#L41",
+    "text": "each value that no callout and no table names are illustration only."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule5:letter-spacing",
+   "quote": {
+    "anchor": "mockup#L41",
+    "text": "each value that no callout and no table names are illustration only."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule6:width",
+   "quote": {
+    "anchor": "mockup#L41",
+    "text": "each value that no callout and no table names are illustration only."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule11:padding"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule12:padding"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule27:color",
+   "quote": {
+    "anchor": "mockup#L41",
+    "text": "each value that no callout and no table names are illustration only."
+   }
+  }
+ ]
+}

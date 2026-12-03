@@ -1,0 +1,316 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/admin",
+   "quote": {
+    "anchor": "brief#L5",
+    "text": "Rebuild the table of `src/admin/members/`"
+   }
+  },
+  {
+   "cell": "scope:src/shared",
+   "quote": {
+    "anchor": "constraints#L34",
+    "text": "Do not change `src/shared/` and `src/styles/`."
+   }
+  },
+  {
+   "cell": "scope:src/styles",
+   "quote": {
+    "anchor": "constraints#L34",
+    "text": "Do not change `src/shared/` and `src/styles/`."
+   }
+  },
+  {
+   "cell": "scope:test"
+  },
+  {
+   "cell": "scope:vendor",
+   "quote": {
+    "anchor": "constraints#L35",
+    "text": "Do not change `vendor/`, `packages/` and `package.json`."
+   }
+  },
+  {
+   "cell": "scope:package.json",
+   "quote": {
+    "anchor": "constraints#L35",
+    "text": "Do not change `vendor/`, `packages/` and `package.json`."
+   }
+  },
+  {
+   "cell": "scope:test:new-tests"
+  },
+  {
+   "cell": "construction:src/admin/members/actions.js#changeRole"
+  },
+  {
+   "cell": "construction:src/admin/members/export.js#membersCsv"
+  },
+  {
+   "cell": "construction:src/admin/members/model.js#roleLabel"
+  },
+  {
+   "cell": "construction:src/admin/members/model.js#sortMembers"
+  },
+  {
+   "cell": "construction:src/admin/members/page.js#renderMembersPage",
+   "quote": {
+    "anchor": "constraints#L7",
+    "text": "`renderMembersPage(state)` in `src/admin/members/page.js` stays the entry point of the screen."
+   }
+  },
+  {
+   "cell": "list:order-members.members:empty"
+  },
+  {
+   "cell": "list:order-members.members:one"
+  },
+  {
+   "cell": "list:order-members.members:unknown"
+  },
+  {
+   "cell": "text:display-name.name:absent"
+  },
+  {
+   "cell": "text:display-name.name:blank"
+  },
+  {
+   "cell": "text:display-name.name:at-27"
+  },
+  {
+   "cell": "text:display-name.name:above-27"
+  },
+  {
+   "cell": "text:display-name.name:at-28",
+   "quote": {
+    "anchor": "mockup#L133",
+    "text": "A name of 28 characters shows in full."
+   }
+  },
+  {
+   "cell": "text:display-name.name:above-28",
+   "quote": {
+    "anchor": "mockup#L133",
+    "text": "A name of more than 28 characters shows as its first 27 characters and the character"
+   }
+  },
+  {
+   "cell": "text:last-active-label.lastActiveAt:absent",
+   "quote": {
+    "anchor": "mockup#L134",
+    "text": "No activity: \"Never\"."
+   }
+  },
+  {
+   "cell": "text:last-active-label.lastActiveAt:blank"
+  },
+  {
+   "cell": "text:last-active-label.now:absent"
+  },
+  {
+   "cell": "text:last-active-label.now:blank"
+  },
+  {
+   "cell": "list:bulk-summary.selection:empty"
+  },
+  {
+   "cell": "list:bulk-summary.selection:one"
+  },
+  {
+   "cell": "list:bulk-summary.selection:unknown"
+  },
+  {
+   "cell": "list:bulk-summary.members:empty"
+  },
+  {
+   "cell": "list:bulk-summary.members:one"
+  },
+  {
+   "cell": "list:bulk-summary.members:unknown"
+  },
+  {
+   "cell": "element:table@1280:loading"
+  },
+  {
+   "cell": "element:table@1280:empty",
+   "quote": {
+    "anchor": "mockup#L93",
+    "text": "A heading (h2) stands in the place of the table."
+   }
+  },
+  {
+   "cell": "element:table@1280:error"
+  },
+  {
+   "cell": "element:rows@1280:pointer"
+  },
+  {
+   "cell": "element:select-all@1280:pointer"
+  },
+  {
+   "cell": "element:select-all@1280:focus"
+  },
+  {
+   "cell": "element:select-all@1280:disabled"
+  },
+  {
+   "cell": "element:search-field@1280:pointer"
+  },
+  {
+   "cell": "element:search-field@1280:focus"
+  },
+  {
+   "cell": "element:row-selected@1280:pointer"
+  },
+  {
+   "cell": "element:row-unselected@1280:pointer"
+  },
+  {
+   "cell": "element:bulk-change-role@1280:pointer"
+  },
+  {
+   "cell": "element:bulk-change-role@1280:focus",
+   "quote": {
+    "anchor": "mockup#L78",
+    "text": "A button of the bulk bar that has the focus has the blue border."
+   }
+  },
+  {
+   "cell": "element:bulk-change-role@1280:disabled"
+  },
+  {
+   "cell": "element:bulk-change-role-focus@1280:pointer"
+  },
+  {
+   "cell": "element:bulk-change-role-focus@1280:focus",
+   "quote": {
+    "anchor": "mockup#L78",
+    "text": "A button of the bulk bar that has the focus has the blue border."
+   }
+  },
+  {
+   "cell": "element:bulk-change-role-focus@1280:disabled"
+  },
+  {
+   "cell": "element:bulk-remove@1280:pointer"
+  },
+  {
+   "cell": "element:bulk-remove@1280:focus",
+   "quote": {
+    "anchor": "mockup#L78",
+    "text": "A button of the bulk bar that has the focus has the blue border."
+   }
+  },
+  {
+   "cell": "element:bulk-remove@1280:disabled"
+  },
+  {
+   "cell": "element:bulk-remove-blocked@1280:pointer"
+  },
+  {
+   "cell": "element:bulk-remove-blocked@1280:focus"
+  },
+  {
+   "cell": "element:bulk-remove-blocked@1280:disabled",
+   "quote": {
+    "anchor": "mockup#L77",
+    "text": "A bulk action that is not available has a disabled button with the disabled text colour and the not-allowed cursor."
+   }
+  },
+  {
+   "cell": "element:bulk-change-role-owner-sel@1280:pointer"
+  },
+  {
+   "cell": "element:bulk-change-role-owner-sel@1280:focus",
+   "quote": {
+    "anchor": "mockup#L78",
+    "text": "A button of the bulk bar that has the focus has the blue border."
+   }
+  },
+  {
+   "cell": "element:bulk-change-role-owner-sel@1280:disabled"
+  },
+  {
+   "cell": "element:banner-error-retry@1280:pointer"
+  },
+  {
+   "cell": "element:banner-error-retry@1280:focus"
+  },
+  {
+   "cell": "element:banner-error-retry@1280:disabled"
+  },
+  {
+   "cell": "element:table-in-empty@1280:empty",
+   "quote": {
+    "anchor": "mockup#L93",
+    "text": "A heading (h2) stands in the place of the table."
+   }
+  },
+  {
+   "cell": "element:table-in-one-match@1280:empty",
+   "quote": {
+    "anchor": "mockup#L93",
+    "text": "One member that matches is enough for the table."
+   }
+  },
+  {
+   "cell": "element:table-in-loading@1280:loading"
+  },
+  {
+   "cell": "element:table-in-error@1280:error"
+  },
+  {
+   "cell": "element:table-empty-all@1280:empty"
+  },
+  {
+   "cell": "element:table-routes@1280:loading",
+   "quote": {
+    "anchor": "constraints#L8",
+    "text": "a state with no `selection`, no `status` and no `now` gives the ready table with no member selected."
+   }
+  },
+  {
+   "cell": "element:table-routes@1280:empty",
+   "quote": {
+    "anchor": "constraints#L8",
+    "text": "a state with no `selection`, no `status` and no `now` gives the ready table with no member selected."
+   }
+  },
+  {
+   "cell": "element:table-routes@1280:error",
+   "quote": {
+    "anchor": "constraints#L8",
+    "text": "a state with no `selection`, no `status` and no `now` gives the ready table with no member selected."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule2:margin-bottom",
+   "quote": {
+    "anchor": "mockup#L41",
+    "text": "each property that no note and no table names are illustration"
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule4:width",
+   "quote": {
+    "anchor": "mockup#L41",
+    "text": "each property that no note and no table names are illustration"
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule5:max-width",
+   "quote": {
+    "anchor": "mockup#L41",
+    "text": "each property that no note and no table names are illustration"
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule8:padding",
+   "quote": {
+    "anchor": "mockup#L41",
+    "text": "each property that no note and no table names are illustration"
+   }
+  }
+ ]
+}

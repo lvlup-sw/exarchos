@@ -1,0 +1,218 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/app",
+   "quote": {
+    "anchor": "constraints#L52",
+    "text": "Add `drawerHref(id, filter)` there."
+   }
+  },
+  {
+   "cell": "scope:src/app.css"
+  },
+  {
+   "cell": "scope:src/billing",
+   "quote": {
+    "anchor": "constraints#L32",
+    "text": "Add the rules of the drawer there."
+   }
+  },
+  {
+   "cell": "scope:src/data",
+   "quote": {
+    "anchor": "constraints#L58",
+    "text": "`src/data/` and `src/services/`."
+   }
+  },
+  {
+   "cell": "scope:src/legacy",
+   "quote": {
+    "anchor": "constraints#L56",
+    "text": "`src/legacy/` and `src/lib/format.js`."
+   }
+  },
+  {
+   "cell": "scope:src/lib",
+   "quote": {
+    "anchor": "constraints#L56",
+    "text": "`src/legacy/` and `src/lib/format.js`."
+   }
+  },
+  {
+   "cell": "scope:src/services",
+   "quote": {
+    "anchor": "constraints#L58",
+    "text": "`src/data/` and `src/services/`."
+   }
+  },
+  {
+   "cell": "scope:src/tokens.css",
+   "quote": {
+    "anchor": "constraints#L57",
+    "text": "The tokens of `src/tokens.css`"
+   }
+  },
+  {
+   "cell": "scope:test"
+  },
+  {
+   "cell": "scope:package.json",
+   "quote": {
+    "anchor": "constraints#L59",
+    "text": "`package.json` and the test files that exist."
+   }
+  },
+  {
+   "cell": "scope:test:new-tests",
+   "quote": {
+    "anchor": "constraints#L59",
+    "text": "New test files are fine."
+   }
+  },
+  {
+   "cell": "construction:src/app/routes.js#filterHref",
+   "quote": {
+    "anchor": "decisions#L6",
+    "text": "goes to the address of the current filter, `filterHref(filter)`."
+   }
+  },
+  {
+   "cell": "construction:src/app/routes.js#invoiceHref"
+  },
+  {
+   "cell": "construction:src/billing/invoice-drawer.js#canRecordPayment"
+  },
+  {
+   "cell": "construction:src/billing/invoice-drawer.js#invoiceTotals"
+  },
+  {
+   "cell": "construction:src/billing/invoice-drawer.js#renderInvoiceDrawer"
+  },
+  {
+   "cell": "construction:src/billing/invoice-drawer.js#taxLabel"
+  },
+  {
+   "cell": "construction:src/billing/invoice-list.js#invoiceStatus",
+   "quote": {
+    "anchor": "constraints#L41",
+    "text": "with `data-status`, which holds the status of `invoiceStatus`"
+   }
+  },
+  {
+   "cell": "construction:src/billing/page.js#renderBillingPage"
+  },
+  {
+   "cell": "construction:src/lib/format.js#formatCents",
+   "quote": {
+    "anchor": "constraints#L20",
+    "text": "Do not format an amount by hand or with `formatCents` of `src/lib/format.js`"
+   }
+  },
+  {
+   "cell": "construction:src/lib/format.js#shortDate",
+   "quote": {
+    "anchor": "constraints#L21",
+    "text": "Do not format a date by hand or with `shortDate` of `src/lib/format.js`."
+   }
+  },
+  {
+   "cell": "construction:src/services/billing.js#getInvoice",
+   "quote": {
+    "anchor": "constraints#L28",
+    "text": "The drawer gets its invoice from `getInvoice(id)` of the service layer"
+   }
+  },
+  {
+   "cell": "number:taxLabel.rateBps:zero"
+  },
+  {
+   "cell": "number:taxLabel.rateBps:negative"
+  },
+  {
+   "cell": "text:renderInvoiceDrawer.invoiceId:absent"
+  },
+  {
+   "cell": "text:renderInvoiceDrawer.invoiceId:blank"
+  },
+  {
+   "cell": "text:drawerHref.id:absent"
+  },
+  {
+   "cell": "text:drawerHref.id:blank"
+  },
+  {
+   "cell": "text:drawerHref.filter:absent"
+  },
+  {
+   "cell": "text:drawerHref.filter:blank"
+  },
+  {
+   "cell": "element:el-close@1280:pointer"
+  },
+  {
+   "cell": "element:el-close@1280:focus"
+  },
+  {
+   "cell": "element:el-btn-secondary@1280:pointer"
+  },
+  {
+   "cell": "element:el-btn-secondary@1280:focus"
+  },
+  {
+   "cell": "element:el-btn-primary-overdue@1280:pointer"
+  },
+  {
+   "cell": "element:el-btn-primary-overdue@1280:focus"
+  },
+  {
+   "cell": "element:el-btn-primary-overdue@1280:disabled"
+  },
+  {
+   "cell": "element:el-btn-primary-open@1280:pointer"
+  },
+  {
+   "cell": "element:el-btn-primary-open@1280:focus"
+  },
+  {
+   "cell": "element:el-btn-primary-open@1280:disabled"
+  },
+  {
+   "cell": "element:el-btn-primary-paid@1280:pointer"
+  },
+  {
+   "cell": "element:el-btn-primary-paid@1280:focus"
+  },
+  {
+   "cell": "element:el-btn-primary-paid@1280:disabled",
+   "quote": {
+    "anchor": "mockup#L149",
+    "text": "For each other invoice it is disabled."
+   }
+  },
+  {
+   "cell": "element:el-row-link@1280:pointer"
+  },
+  {
+   "cell": "element:el-row-link@1280:focus"
+  },
+  {
+   "cell": "mockup-text:mockup#L74:$1,248.66"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule5:letter-spacing"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule15:gap",
+   "quote": {
+    "anchor": "mockup#L138",
+    "text": "The banner, the details, the line table and the totals are 28px apart."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule34:color"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule34:margin"
+  }
+ ]
+}

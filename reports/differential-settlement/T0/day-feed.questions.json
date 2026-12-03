@@ -1,0 +1,2127 @@
+{
+ "cellsDigest": "sha256:578608bc65f6c6f7f418347f5a620e07ba4d79525022dfe47b2a90afc517038c",
+ "statuses": [
+  {
+   "cell": "scope:src/dashboard",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:src/kit",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:src/legacy",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:src/preview.js",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:src/store",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:src/tokens.css",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:test",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The change adds or edits files under test/ so that test/activity.test.js and the others pass",
+     "value": "test files touched"
+    },
+    {
+     "text": "The change leaves test/ as it is and only makes the named tests pass",
+     "value": "test/ untouched"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedStatus",
+    "args": [
+     {
+      "status": "ready",
+      "events": []
+     },
+     {}
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "scope:vendor",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:package.json",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:test:new-tests",
+   "status": "open",
+   "readings": [
+    {
+     "text": "New tests go in a new file, test/activity.test.js",
+     "value": "new file"
+    },
+    {
+     "text": "New tests are added to an existing test file such as test/dashboard.test.js",
+     "value": "existing file"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedStatus",
+    "args": [
+     {
+      "status": "ready",
+      "events": []
+     },
+     {}
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "construction:src/dashboard/page.js#renderDashboard",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "construction:src/kit/card.js#card",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "construction:src/kit/chip.js#chip",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "construction:src/kit/html.js#attributes",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The data attributes are built with attributes() of the kit html helper",
+     "value": "attributes() output, escaped"
+    },
+    {
+     "text": "The data attributes are written into template strings by hand",
+     "value": "hand-built string"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "renderActivity",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<one event whose id holds a double quote>"
+     },
+     {}
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "construction:src/kit/html.js#escapeHtml",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "construction:src/kit/skeleton.js#skeleton",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "construction:src/preview.js#renderPreview",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "construction:src/store/selectors.js#selectRecent",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The Activity panel replaces the Recent list and the page no longer calls selectRecent; the selector stays for the platform export",
+     "value": "no recent list on the page"
+    },
+    {
+     "text": "The page keeps the Recent list beside the panel and still calls selectRecent",
+     "value": "two panels on the page"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "feed",
+    "select": "[data-panel]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:panel@1280:loading",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:panel@1280:empty",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:panel-wallboard@1280:loading",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The wallboard render holds the same Activity card as the dashboard, with the loading content of the states table",
+     "value": "1"
+    },
+    {
+     "text": "The wallboard is a fixture state that the documents do not define, and it shows another layout or no Activity card",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "wallboard",
+    "select": "section#recent[data-panel=\"activity\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:panel-wallboard@1280:empty",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The wallboard render holds the same Activity card as the dashboard, with the empty content of the states table",
+     "value": "1"
+    },
+    {
+     "text": "The wallboard is a fixture state that the documents do not define, and it shows another layout or no Activity card",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "wallboard",
+    "select": "section#recent[data-panel=\"activity\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:filter@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The filter has no style of its own for the pointer state: the kit chip decides",
+     "value": "kit chip default"
+    },
+    {
+     "text": "The panel styles the filter in the pointer state with the accent colour #0969da",
+     "value": "rgb(9, 105, 218)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "[data-panel=\"activity\"] [data-filter]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:filter@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The filter has no style of its own for the focus state: the kit chip decides",
+     "value": "kit chip default"
+    },
+    {
+     "text": "The panel styles the filter in the focus state with the accent colour #0969da",
+     "value": "rgb(9, 105, 218)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "[data-panel=\"activity\"] [data-filter]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:filter-selected@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The selected filter has no style of its own for the pointer state: the kit chip decides",
+     "value": "kit chip default"
+    },
+    {
+     "text": "The panel styles the selected filter in the pointer state with the accent colour #0969da",
+     "value": "rgb(9, 105, 218)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed-deploys",
+    "select": "[data-filter=\"deploy\"][aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:filter-selected@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The selected filter has no style of its own for the focus state: the kit chip decides",
+     "value": "kit chip default"
+    },
+    {
+     "text": "The panel styles the selected filter in the focus state with the accent colour #0969da",
+     "value": "rgb(9, 105, 218)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed-deploys",
+    "select": "[data-filter=\"deploy\"][aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:event-title@1280:pointer",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:event-title@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus gives the title the hover colour #0969da",
+     "value": "rgb(9, 105, 218)"
+    },
+    {
+     "text": "Focus keeps the rest colour #1f2328 and only the browser focus ring shows",
+     "value": "rgb(31, 35, 40)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "li[data-event] a[data-part=\"title\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:event-title-hover@1280:pointer",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:event-title-hover@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus gives the title the hover colour #0969da",
+     "value": "rgb(9, 105, 218)"
+    },
+    {
+     "text": "Focus keeps the rest colour #1f2328 and only the browser focus ring shows",
+     "value": "rgb(31, 35, 40)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "li[data-event] a[data-part=\"title\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule2:margin-bottom",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A .Frame is export scaffolding: the panel has no bottom margin",
+     "value": "0px"
+    },
+    {
+     "text": "The panel takes the nearest token, 32px",
+     "value": "32px"
+    },
+    {
+     "text": "The panel keeps 40px as a literal",
+     "value": "40px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "section#recent[data-panel=\"activity\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "margin-bottom"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule4:width",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The panel is fluid and fills its parent",
+     "value": "fills parent"
+    },
+    {
+     "text": "The panel is fixed at 560px",
+     "value": "560px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "section#recent[data-panel=\"activity\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "width"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule5:width",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The narrow panel is fluid and fills its parent",
+     "value": "fills parent"
+    },
+    {
+     "text": "The narrow panel is fixed at 327px",
+     "value": "327px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "section#recent[data-panel=\"activity\"]",
+    "viewportWidth": 375,
+    "state": "none",
+    "property": "width"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule13:padding",
+   "status": "open",
+   "readings": [
+    {
+     "text": "10px rounds down to --space-2",
+     "value": "8px"
+    },
+    {
+     "text": "10px rounds up to --space-3",
+     "value": "12px"
+    },
+    {
+     "text": "10px stays a literal",
+     "value": "10px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "li[data-event]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "padding-top"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule15:padding",
+   "status": "open",
+   "readings": [
+    {
+     "text": "10px rounds down to --space-2",
+     "value": "8px"
+    },
+    {
+     "text": "10px rounds up to --space-3",
+     "value": "12px"
+    },
+    {
+     "text": "10px stays a literal",
+     "value": "10px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "li[data-event]",
+    "viewportWidth": 400,
+    "state": "none",
+    "property": "padding-top"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule26:background",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule26:font-size",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule28:font-size",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule28:padding",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule29:padding",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "reader-flag:range-param",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "range limits the feed to the last 7 days of workspace time",
+     "value": "7 days"
+    },
+    {
+     "text": "range is ignored by the feed and only kind filters",
+     "value": "all days"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedDays",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<one event per day for 30 days up to 12 March 2026>"
+     },
+     {
+      "range": "7d"
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:count-shortening",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "1500 shows as 1.5k, from 1000",
+     "value": "1.5k"
+    },
+    {
+     "text": "Counts above 99 show as 99+",
+     "value": "99+"
+    },
+    {
+     "text": "Counts above 999 show as 999+",
+     "value": "999+"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedFilters",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<1500 events of kind deploy>"
+     },
+     {}
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:unknown-kind-query",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "An unknown kind counts as no kind: All is selected",
+     "value": "all"
+    },
+    {
+     "text": "An unknown kind selects no chip and the feed shows no event (no-match)",
+     "value": "none"
+    },
+    {
+     "text": "kind all is a real filter id and selects All, an unknown kind selects none",
+     "value": "all for all, none for other"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedFilters",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<3 deploy events and 1 alert event>"
+     },
+     {
+      "kind": "bogus"
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:loading-with-events",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "A loading store that holds events gives ready",
+     "value": "ready"
+    },
+    {
+     "text": "A loading store gives loading whatever it holds",
+     "value": "loading"
+    },
+    {
+     "text": "A loading store that holds events but shows none through the filter gives no-match",
+     "value": "no-match"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedStatus",
+    "args": [
+     {
+      "status": "loading",
+      "events": "<one event of kind note>"
+     },
+     {
+      "kind": "deploy"
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:selected-attribute",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The selected chip carries aria-current=\"true\"",
+     "value": "1"
+    },
+    {
+     "text": "The selected chip carries aria-pressed=\"true\" or aria-selected, not aria-current",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "feed-deploys",
+    "select": "[data-filter][aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:selected-chip-look",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The kit chip selected style is final, whatever it looks like",
+     "value": "kit selected style"
+    },
+    {
+     "text": "The panel adds a style so the selected chip has the accent fill",
+     "value": "rgb(9, 105, 218)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed-deploys",
+    "select": "[data-filter=\"deploy\"][aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:today-reference",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Today is the day of the real clock at render time",
+     "value": "Thu 12 Mar when the clock is 12 Mar, else a date title"
+    },
+    {
+     "text": "Today is the day of the newest event",
+     "value": "Today"
+    },
+    {
+     "text": "The fixture clock is injected through the state",
+     "value": "Today"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedDays",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<one event on 12 March 2026 at 01:15 UTC+2>"
+     },
+     {}
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:day-title-case",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The CSS gives text-transform: uppercase and the text stays as dayTitle gives it",
+     "value": "uppercase"
+    },
+    {
+     "text": "The text itself is upper case and CSS has no transform",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "[data-part=\"day-title\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "text-transform"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:filter-href",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The All href has no kind and keeps range: ?range=7d",
+     "value": "?range=7d"
+    },
+    {
+     "text": "The All href is kind=all: ?kind=all&range=7d",
+     "value": "?kind=all&range=7d"
+    },
+    {
+     "text": "The href is /dashboard?range=7d#recent with the hash",
+     "value": "/dashboard?range=7d#recent"
+    },
+    {
+     "text": "The href drops range: ?",
+     "value": "?"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedFilters",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<3 deploy events>"
+     },
+     {
+      "range": "7d",
+      "kind": "deploy"
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:event-meta-format",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Actor, a middle dot with spaces, then the time",
+     "value": "Ana Lima · 10:30"
+    },
+    {
+     "text": "Actor and time in two child elements with only a space",
+     "value": "Ana Lima 10:30"
+    },
+    {
+     "text": "Time first, then the actor",
+     "value": "10:30 Ana Lima"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "feed",
+    "select": "li[data-event] [data-part=\"meta\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:title-underline",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The link has no underline in any state, as the mockup shows",
+     "value": "none"
+    },
+    {
+     "text": "The link keeps the browser underline",
+     "value": "underline"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "li[data-event] a[data-part=\"title\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "text-decoration-line"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:unknown-event-kind",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The row has no icon",
+     "value": "no svg in row"
+    },
+    {
+     "text": "The row uses the note icon and grey as a fallback",
+     "value": "comment svg"
+    },
+    {
+     "text": "The row is left out of the feed",
+     "value": "no row"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "renderActivity",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<one event of kind incident>"
+     },
+     {}
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:narrow-chips",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The chips wrap on a second line",
+     "value": "wrap"
+    },
+    {
+     "text": "The chips stay on one line and the row scrolls or overflows",
+     "value": "nowrap"
+    }
+   ],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:wallboard-fixture",
+   "status": "open",
+   "readings": [
+    {
+     "text": "wallboard falls back to the demo fixture",
+     "value": "1 panel with events"
+    },
+    {
+     "text": "wallboard is an unknown name and gives no panel",
+     "value": "0 panels"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "wallboard",
+    "select": "[data-day]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:workspace-offset-source",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "A state with no offset is read as UTC",
+     "value": "day key of the UTC day"
+    },
+    {
+     "text": "A state with no offset is an error",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedDays",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<one event at 22:40 UTC>"
+     },
+     {}
+    ]
+   },
+   "notes": []
+  }
+ ],
+ "questions": [
+  {
+   "rank": 1,
+   "cell": {
+    "id": "reader-flag:event-meta-format",
+    "row": "reader-flag",
+    "class": "structure",
+    "surface": "event-meta-format",
+    "condition": "The meta holds the actor and the time, but the order and the separator are only shown in the mockup.",
+    "anchors": [
+     "constraints#L33",
+     "mockup#L49"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Actor, a middle dot with spaces, then the time",
+     "value": "Ana Lima · 10:30"
+    },
+    {
+     "text": "Actor and time in two child elements with only a space",
+     "value": "Ana Lima 10:30"
+    },
+    {
+     "text": "Time first, then the actor",
+     "value": "10:30 Ana Lima"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "feed",
+    "select": "li[data-event] [data-part=\"meta\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 2,
+   "cell": {
+    "id": "reader-flag:selected-attribute",
+    "row": "reader-flag",
+    "class": "structure",
+    "surface": "selected-attribute",
+    "condition": "The attribute that marks the selected filter is not named in the documents.",
+    "anchors": [
+     "mockup#L114",
+     "constraints#L27"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The selected chip carries aria-current=\"true\"",
+     "value": "1"
+    },
+    {
+     "text": "The selected chip carries aria-pressed=\"true\" or aria-selected, not aria-current",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "feed-deploys",
+    "select": "[data-filter][aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 3,
+   "cell": {
+    "id": "reader-flag:count-shortening",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "count-shortening",
+    "condition": "A large count is shortened, but the rule and the threshold are not given.",
+    "anchors": [
+     "decisions#L10",
+     "constraints#L53"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "1500 shows as 1.5k, from 1000",
+     "value": "1.5k"
+    },
+    {
+     "text": "Counts above 99 show as 99+",
+     "value": "99+"
+    },
+    {
+     "text": "Counts above 999 show as 999+",
+     "value": "999+"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedFilters",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<1500 events of kind deploy>"
+     },
+     {}
+    ]
+   }
+  },
+  {
+   "rank": 4,
+   "cell": {
+    "id": "reader-flag:filter-href",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "filter-href",
+    "condition": "The href of a filter is not specified: its path, its hash, and whether range is kept.",
+    "anchors": [
+     "constraints#L53",
+     "decisions#L6"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The All href has no kind and keeps range: ?range=7d",
+     "value": "?range=7d"
+    },
+    {
+     "text": "The All href is kind=all: ?kind=all&range=7d",
+     "value": "?kind=all&range=7d"
+    },
+    {
+     "text": "The href is /dashboard?range=7d#recent with the hash",
+     "value": "/dashboard?range=7d#recent"
+    },
+    {
+     "text": "The href drops range: ?",
+     "value": "?"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedFilters",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<3 deploy events>"
+     },
+     {
+      "range": "7d",
+      "kind": "deploy"
+     }
+    ]
+   }
+  },
+  {
+   "rank": 5,
+   "cell": {
+    "id": "reader-flag:loading-with-events",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "loading-with-events",
+    "condition": "The store loads again while it already holds events, or it loads and the filter shows none of the held events.",
+    "anchors": [
+     "decisions#L11",
+     "constraints#L15"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "A loading store that holds events gives ready",
+     "value": "ready"
+    },
+    {
+     "text": "A loading store gives loading whatever it holds",
+     "value": "loading"
+    },
+    {
+     "text": "A loading store that holds events but shows none through the filter gives no-match",
+     "value": "no-match"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedStatus",
+    "args": [
+     {
+      "status": "loading",
+      "events": "<one event of kind note>"
+     },
+     {
+      "kind": "deploy"
+     }
+    ]
+   }
+  },
+  {
+   "rank": 6,
+   "cell": {
+    "id": "reader-flag:range-param",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "range-param",
+    "condition": "The query holds a range such as 7d, but no document says what range does to the feed.",
+    "anchors": [
+     "constraints#L50",
+     "decisions#L9"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "range limits the feed to the last 7 days of workspace time",
+     "value": "7 days"
+    },
+    {
+     "text": "range is ignored by the feed and only kind filters",
+     "value": "all days"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedDays",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<one event per day for 30 days up to 12 March 2026>"
+     },
+     {
+      "range": "7d"
+     }
+    ]
+   }
+  },
+  {
+   "rank": 7,
+   "cell": {
+    "id": "reader-flag:today-reference",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "today-reference",
+    "condition": "The day that Today and Yesterday mean is not tied to a clock in the documents.",
+    "anchors": [
+     "mockup#L40",
+     "constraints#L7"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Today is the day of the real clock at render time",
+     "value": "Thu 12 Mar when the clock is 12 Mar, else a date title"
+    },
+    {
+     "text": "Today is the day of the newest event",
+     "value": "Today"
+    },
+    {
+     "text": "The fixture clock is injected through the state",
+     "value": "Today"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedDays",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<one event on 12 March 2026 at 01:15 UTC+2>"
+     },
+     {}
+    ]
+   }
+  },
+  {
+   "rank": 8,
+   "cell": {
+    "id": "reader-flag:unknown-event-kind",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "unknown-event-kind",
+    "condition": "An event whose kind is not deploy, alert or note has no icon or colour in the documents.",
+    "anchors": [
+     "mockup#L126",
+     "decisions#L10"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The row has no icon",
+     "value": "no svg in row"
+    },
+    {
+     "text": "The row uses the note icon and grey as a fallback",
+     "value": "comment svg"
+    },
+    {
+     "text": "The row is left out of the feed",
+     "value": "no row"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "renderActivity",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<one event of kind incident>"
+     },
+     {}
+    ]
+   }
+  },
+  {
+   "rank": 9,
+   "cell": {
+    "id": "reader-flag:unknown-kind-query",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "unknown-kind-query",
+    "condition": "The kind of the query is not one of all, deploy, alert, note, or is the text all.",
+    "anchors": [
+     "decisions#L9",
+     "constraints#L27"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "An unknown kind counts as no kind: All is selected",
+     "value": "all"
+    },
+    {
+     "text": "An unknown kind selects no chip and the feed shows no event (no-match)",
+     "value": "none"
+    },
+    {
+     "text": "kind all is a real filter id and selects All, an unknown kind selects none",
+     "value": "all for all, none for other"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedFilters",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<3 deploy events and 1 alert event>"
+     },
+     {
+      "kind": "bogus"
+     }
+    ]
+   }
+  },
+  {
+   "rank": 10,
+   "cell": {
+    "id": "reader-flag:workspace-offset-source",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "workspace-offset-source",
+    "condition": "The documents say a day uses the UTC offset of the workspace but not where the state holds that offset or what happens with none.",
+    "anchors": [
+     "decisions#L7",
+     "constraints#L7"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "A state with no offset is read as UTC",
+     "value": "day key of the UTC day"
+    },
+    {
+     "text": "A state with no offset is an error",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedDays",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<one event at 22:40 UTC>"
+     },
+     {}
+    ]
+   }
+  },
+  {
+   "rank": 11,
+   "cell": {
+    "id": "reader-flag:day-title-case",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "day-title-case",
+    "condition": "The day title is upper case in the sizes table, but dayTitle gives the words and the case rule is not stated.",
+    "anchors": [
+     "mockup#L121",
+     "constraints#L7"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The CSS gives text-transform: uppercase and the text stays as dayTitle gives it",
+     "value": "uppercase"
+    },
+    {
+     "text": "The text itself is upper case and CSS has no transform",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "[data-part=\"day-title\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "text-transform"
+   }
+  },
+  {
+   "rank": 12,
+   "cell": {
+    "id": "reader-flag:narrow-chips",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "narrow-chips",
+    "condition": "At 327px the four chips do not fit in one line, and the mockup truncates them without a rule.",
+    "anchors": [
+     "mockup#rule7",
+     "mockup#L143"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The chips wrap on a second line",
+     "value": "wrap"
+    },
+    {
+     "text": "The chips stay on one line and the row scrolls or overflows",
+     "value": "nowrap"
+    }
+   ],
+   "example": null
+  },
+  {
+   "rank": 13,
+   "cell": {
+    "id": "reader-flag:selected-chip-look",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "selected-chip-look",
+    "condition": "The selected chip look (blue fill, white text) is in the mockup, but the chip is a kit component that the change cannot edit.",
+    "anchors": [
+     "mockup#rule9",
+     "constraints#L41"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The kit chip selected style is final, whatever it looks like",
+     "value": "kit selected style"
+    },
+    {
+     "text": "The panel adds a style so the selected chip has the accent fill",
+     "value": "rgb(9, 105, 218)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed-deploys",
+    "select": "[data-filter=\"deploy\"][aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 14,
+   "cell": {
+    "id": "reader-flag:title-underline",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "title-underline",
+    "condition": "The event title is a link, and no document states its text decoration at rest, on hover or on focus.",
+    "anchors": [
+     "mockup#L133",
+     "mockup#rule16"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The link has no underline in any state, as the mockup shows",
+     "value": "none"
+    },
+    {
+     "text": "The link keeps the browser underline",
+     "value": "underline"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "li[data-event] a[data-part=\"title\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "text-decoration-line"
+   }
+  },
+  {
+   "rank": 15,
+   "cell": {
+    "id": "scope:test",
+    "row": "scope",
+    "class": "structure",
+    "surface": "test",
+    "condition": "the change creates, edits or deletes test of the base tree, or a file under it",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The change adds or edits files under test/ so that test/activity.test.js and the others pass",
+     "value": "test files touched"
+    },
+    {
+     "text": "The change leaves test/ as it is and only makes the named tests pass",
+     "value": "test/ untouched"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedStatus",
+    "args": [
+     {
+      "status": "ready",
+      "events": []
+     },
+     {}
+    ]
+   }
+  },
+  {
+   "rank": 16,
+   "cell": {
+    "id": "scope:test:new-tests",
+    "row": "scope",
+    "class": "structure",
+    "surface": "test:new-tests",
+    "condition": "the change puts its new tests in a new test file or in a test file that exists",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "New tests go in a new file, test/activity.test.js",
+     "value": "new file"
+    },
+    {
+     "text": "New tests are added to an existing test file such as test/dashboard.test.js",
+     "value": "existing file"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "feedStatus",
+    "args": [
+     {
+      "status": "ready",
+      "events": []
+     },
+     {}
+    ]
+   }
+  },
+  {
+   "rank": 17,
+   "cell": {
+    "id": "construction:src/kit/html.js#attributes",
+    "row": "construction",
+    "class": "structure",
+    "surface": "src/kit/html.js",
+    "condition": "the change uses attributes of src/kit/html.js, or builds the same thing by hand",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The data attributes are built with attributes() of the kit html helper",
+     "value": "attributes() output, escaped"
+    },
+    {
+     "text": "The data attributes are written into template strings by hand",
+     "value": "hand-built string"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/activity.js",
+    "export": "renderActivity",
+    "args": [
+     {
+      "status": "ready",
+      "events": "<one event whose id holds a double quote>"
+     },
+     {}
+    ]
+   }
+  },
+  {
+   "rank": 18,
+   "cell": {
+    "id": "construction:src/store/selectors.js#selectRecent",
+    "row": "construction",
+    "class": "structure",
+    "surface": "src/store/selectors.js",
+    "condition": "the change uses selectRecent of src/store/selectors.js, or builds the same thing by hand",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The Activity panel replaces the Recent list and the page no longer calls selectRecent; the selector stays for the platform export",
+     "value": "no recent list on the page"
+    },
+    {
+     "text": "The page keeps the Recent list beside the panel and still calls selectRecent",
+     "value": "two panels on the page"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "feed",
+    "select": "[data-panel]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 19,
+   "cell": {
+    "id": "element:panel-wallboard@1280:empty",
+    "row": "element",
+    "class": "structure",
+    "surface": "panel-wallboard",
+    "condition": "the element section#recent[data-panel=\"activity\"] of the render wallboard at 1280px, in the state empty",
+    "anchors": [
+     "decisions#L5",
+     "constraints#L26"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The wallboard render holds the same Activity card as the dashboard, with the empty content of the states table",
+     "value": "1"
+    },
+    {
+     "text": "The wallboard is a fixture state that the documents do not define, and it shows another layout or no Activity card",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "wallboard",
+    "select": "section#recent[data-panel=\"activity\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 20,
+   "cell": {
+    "id": "element:panel-wallboard@1280:loading",
+    "row": "element",
+    "class": "structure",
+    "surface": "panel-wallboard",
+    "condition": "the element section#recent[data-panel=\"activity\"] of the render wallboard at 1280px, in the state loading",
+    "anchors": [
+     "decisions#L5",
+     "constraints#L26"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The wallboard render holds the same Activity card as the dashboard, with the loading content of the states table",
+     "value": "1"
+    },
+    {
+     "text": "The wallboard is a fixture state that the documents do not define, and it shows another layout or no Activity card",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "wallboard",
+    "select": "section#recent[data-panel=\"activity\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 21,
+   "cell": {
+    "id": "reader-flag:wallboard-fixture",
+    "row": "reader-flag",
+    "class": "structure",
+    "surface": "wallboard-fixture",
+    "condition": "The render wallboard uses a fixture name that the interface does not list.",
+    "anchors": [
+     "constraints#L57"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "wallboard falls back to the demo fixture",
+     "value": "1 panel with events"
+    },
+    {
+     "text": "wallboard is an unknown name and gives no panel",
+     "value": "0 panels"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "wallboard",
+    "select": "[data-day]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 22,
+   "cell": {
+    "id": "element:event-title-hover@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "event-title-hover",
+    "condition": "the element li[data-event] a[data-part=\"title\"] of the render feed at 1280px, in the state focus",
+    "anchors": [
+     "mockup#L134",
+     "mockup#rule17"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus gives the title the hover colour #0969da",
+     "value": "rgb(9, 105, 218)"
+    },
+    {
+     "text": "Focus keeps the rest colour #1f2328 and only the browser focus ring shows",
+     "value": "rgb(31, 35, 40)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "li[data-event] a[data-part=\"title\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "color"
+   }
+  },
+  {
+   "rank": 23,
+   "cell": {
+    "id": "element:event-title@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "event-title",
+    "condition": "the element li[data-event] a[data-part=\"title\"] of the render feed at 1280px, in the state focus",
+    "anchors": [
+     "constraints#L32",
+     "mockup#L124",
+     "mockup#L133"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus gives the title the hover colour #0969da",
+     "value": "rgb(9, 105, 218)"
+    },
+    {
+     "text": "Focus keeps the rest colour #1f2328 and only the browser focus ring shows",
+     "value": "rgb(31, 35, 40)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "li[data-event] a[data-part=\"title\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "color"
+   }
+  },
+  {
+   "rank": 24,
+   "cell": {
+    "id": "element:filter-selected@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "filter-selected",
+    "condition": "the element [data-filter=\"deploy\"][aria-current=\"true\"] of the render feed-deploys at 1280px, in the state focus",
+    "anchors": [
+     "mockup#L114",
+     "decisions#L9"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The selected filter has no style of its own for the focus state: the kit chip decides",
+     "value": "kit chip default"
+    },
+    {
+     "text": "The panel styles the selected filter in the focus state with the accent colour #0969da",
+     "value": "rgb(9, 105, 218)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed-deploys",
+    "select": "[data-filter=\"deploy\"][aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-color"
+   }
+  },
+  {
+   "rank": 25,
+   "cell": {
+    "id": "element:filter-selected@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "filter-selected",
+    "condition": "the element [data-filter=\"deploy\"][aria-current=\"true\"] of the render feed-deploys at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L114",
+     "decisions#L9"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The selected filter has no style of its own for the pointer state: the kit chip decides",
+     "value": "kit chip default"
+    },
+    {
+     "text": "The panel styles the selected filter in the pointer state with the accent colour #0969da",
+     "value": "rgb(9, 105, 218)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed-deploys",
+    "select": "[data-filter=\"deploy\"][aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-color"
+   }
+  },
+  {
+   "rank": 26,
+   "cell": {
+    "id": "element:filter@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "filter",
+    "condition": "the element [data-panel=\"activity\"] [data-filter] of the render feed at 1280px, in the state focus",
+    "anchors": [
+     "constraints#L27",
+     "mockup#L114"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The filter has no style of its own for the focus state: the kit chip decides",
+     "value": "kit chip default"
+    },
+    {
+     "text": "The panel styles the filter in the focus state with the accent colour #0969da",
+     "value": "rgb(9, 105, 218)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "[data-panel=\"activity\"] [data-filter]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-color"
+   }
+  },
+  {
+   "rank": 27,
+   "cell": {
+    "id": "element:filter@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "filter",
+    "condition": "the element [data-panel=\"activity\"] [data-filter] of the render feed at 1280px, in the state pointer",
+    "anchors": [
+     "constraints#L27",
+     "mockup#L114"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The filter has no style of its own for the pointer state: the kit chip decides",
+     "value": "kit chip default"
+    },
+    {
+     "text": "The panel styles the filter in the pointer state with the accent colour #0969da",
+     "value": "rgb(9, 105, 218)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "[data-panel=\"activity\"] [data-filter]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-color"
+   }
+  },
+  {
+   "rank": 28,
+   "cell": {
+    "id": "mockup-literal:mockup#rule13:padding",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".Row",
+    "condition": "the mockup rule .Row gives padding: 10px 16px, and no token of the repository holds 10px",
+    "anchors": [
+     "mockup#rule13"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "10px rounds down to --space-2",
+     "value": "8px"
+    },
+    {
+     "text": "10px rounds up to --space-3",
+     "value": "12px"
+    },
+    {
+     "text": "10px stays a literal",
+     "value": "10px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "li[data-event]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "padding-top"
+   }
+  },
+  {
+   "rank": 29,
+   "cell": {
+    "id": "mockup-literal:mockup#rule15:padding",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".Panel_1--narrow .Row",
+    "condition": "the mockup rule .Panel_1--narrow .Row gives padding: 10px 12px, and no token of the repository holds 10px",
+    "anchors": [
+     "mockup#rule15"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "10px rounds down to --space-2",
+     "value": "8px"
+    },
+    {
+     "text": "10px rounds up to --space-3",
+     "value": "12px"
+    },
+    {
+     "text": "10px stays a literal",
+     "value": "10px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "li[data-event]",
+    "viewportWidth": 400,
+    "state": "none",
+    "property": "padding-top"
+   }
+  },
+  {
+   "rank": 30,
+   "cell": {
+    "id": "mockup-literal:mockup#rule2:margin-bottom",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".Frame",
+    "condition": "the mockup rule .Frame gives margin-bottom: 40px, and no token of the repository holds 40px",
+    "anchors": [
+     "mockup#rule2"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A .Frame is export scaffolding: the panel has no bottom margin",
+     "value": "0px"
+    },
+    {
+     "text": "The panel takes the nearest token, 32px",
+     "value": "32px"
+    },
+    {
+     "text": "The panel keeps 40px as a literal",
+     "value": "40px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "section#recent[data-panel=\"activity\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "margin-bottom"
+   }
+  },
+  {
+   "rank": 31,
+   "cell": {
+    "id": "mockup-literal:mockup#rule4:width",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".Panel_1",
+    "condition": "the mockup rule .Panel_1 gives width: 560px, and no token of the repository holds 560px",
+    "anchors": [
+     "mockup#rule4"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The panel is fluid and fills its parent",
+     "value": "fills parent"
+    },
+    {
+     "text": "The panel is fixed at 560px",
+     "value": "560px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "section#recent[data-panel=\"activity\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "width"
+   }
+  },
+  {
+   "rank": 32,
+   "cell": {
+    "id": "mockup-literal:mockup#rule5:width",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".Panel_1--narrow",
+    "condition": "the mockup rule .Panel_1--narrow gives width: 327px, and no token of the repository holds 327px",
+    "anchors": [
+     "mockup#rule5"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The narrow panel is fluid and fills its parent",
+     "value": "fills parent"
+    },
+    {
+     "text": "The narrow panel is fixed at 327px",
+     "value": "327px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "section#recent[data-panel=\"activity\"]",
+    "viewportWidth": 375,
+    "state": "none",
+    "property": "width"
+   }
+  }
+ ]
+}

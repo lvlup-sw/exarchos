@@ -1,0 +1,1452 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/dashboard",
+   "quote": {
+    "anchor": "constraints#L45",
+    "text": "The module `src/dashboard/event-detail.js` exports six functions."
+   }
+  },
+  {
+   "cell": "scope:src/kit",
+   "readings": [
+    {
+     "text": "The kit is untouched: popover and button are used as they are",
+     "value": "untouched"
+    },
+    {
+     "text": "The kit is edited, for example so that popover or button can carry data attributes or a variant",
+     "value": "edited"
+    }
+   ]
+  },
+  {
+   "cell": "scope:src/legacy",
+   "quote": {
+    "anchor": "constraints#L39",
+    "text": "Do not change, move or delete a file there."
+   }
+  },
+  {
+   "cell": "scope:src/preview.js",
+   "quote": {
+    "anchor": "constraints#L40",
+    "text": "`src/store/state.js`, `src/store/fixtures.js` and `src/preview.js` stay as they are."
+   }
+  },
+  {
+   "cell": "scope:src/store",
+   "quote": {
+    "anchor": "constraints#L14",
+    "text": "A change adds a selector for what it needs."
+   }
+  },
+  {
+   "cell": "scope:src/tokens.css",
+   "quote": {
+    "anchor": "constraints#L35",
+    "text": "Do not change it."
+   }
+  },
+  {
+   "cell": "scope:test",
+   "quote": {
+    "anchor": "constraints#L41",
+    "text": "A new test goes in a new file."
+   }
+  },
+  {
+   "cell": "scope:vendor",
+   "quote": {
+    "anchor": "constraints#L9",
+    "text": "`package.json` and the files under `vendor/` stay as they are."
+   }
+  },
+  {
+   "cell": "scope:package.json",
+   "quote": {
+    "anchor": "constraints#L9",
+    "text": "`package.json` and the files under `vendor/` stay as they are."
+   }
+  },
+  {
+   "cell": "scope:test:new-tests",
+   "quote": {
+    "anchor": "constraints#L41",
+    "text": "A new test goes in a new file."
+   }
+  },
+  {
+   "cell": "construction:src/dashboard/activity.js#feedFilters",
+   "readings": [
+    {
+     "text": "renderActivity calls feedFilters with the query minus its event parameter",
+     "value": "calls with query minus event"
+    },
+    {
+     "text": "feedFilters itself is edited to drop the event parameter from its links",
+     "value": "feedFilters edited"
+    },
+    {
+     "text": "The filter links are built by hand without feedFilters",
+     "value": "by hand"
+    }
+   ]
+  },
+  {
+   "cell": "construction:src/dashboard/activity.js#renderActivity",
+   "quote": {
+    "anchor": "constraints#L54",
+    "text": "`renderActivity(state, query)` of `src/dashboard/activity.js` puts the popover into the row of its event."
+   }
+  },
+  {
+   "cell": "construction:src/kit/button.js#button",
+   "quote": {
+    "anchor": "constraints#L29",
+    "text": "the kit button"
+   }
+  },
+  {
+   "cell": "construction:src/kit/html.js#attributes",
+   "readings": [
+    {
+     "text": "The data attributes and href are written through attributes()",
+     "value": "uses attributes"
+    },
+    {
+     "text": "They are written as plain template strings, or passed only as kit options",
+     "value": "by hand"
+    }
+   ]
+  },
+  {
+   "cell": "construction:src/kit/html.js#escapeHtml",
+   "quote": {
+    "anchor": "constraints#L19",
+    "text": "Each text of the state goes through `escapeHtml` of the kit before it is in the HTML."
+   }
+  },
+  {
+   "cell": "construction:src/kit/popover.js#popover",
+   "quote": {
+    "anchor": "constraints#L25",
+    "text": "the kit popover, the last child of the `li` of its event"
+   }
+  },
+  {
+   "cell": "construction:src/preview.js#renderPreview",
+   "readings": [
+    {
+     "text": "The change only keeps preview.js as is and never calls it from the product",
+     "value": "not used"
+    },
+    {
+     "text": "The change calls renderPreview, for example from its own tests",
+     "value": "used"
+    }
+   ]
+  },
+  {
+   "cell": "construction:src/store/selectors.js#selectEvents",
+   "readings": [
+    {
+     "text": "openEvent finds the event in the result of selectEvents",
+     "value": "uses selectEvents"
+    },
+    {
+     "text": "openEvent uses a new selector that the change adds",
+     "value": "new selector"
+    },
+    {
+     "text": "openEvent uses selectRecent or reads the list by hand",
+     "value": "other"
+    }
+   ]
+  },
+  {
+   "cell": "construction:src/store/selectors.js#selectRecent",
+   "readings": [
+    {
+     "text": "openEvent finds the event in the result of selectRecent, so only a recent event can open",
+     "value": "uses selectRecent"
+    },
+    {
+     "text": "openEvent does not use selectRecent, so an older event can open too",
+     "value": "not used"
+    }
+   ]
+  },
+  {
+   "cell": "list:serviceSummary.names:empty",
+   "quote": {
+    "anchor": "decisions#L8",
+    "text": "An event with no service shows `None`."
+   }
+  },
+  {
+   "cell": "list:serviceSummary.names:one",
+   "quote": {
+    "anchor": "decisions#L8",
+    "text": "The popover lists the first three service names of the event in stored order, with a comma and a space between two names."
+   }
+  },
+  {
+   "cell": "list:serviceSummary.names:unknown",
+   "readings": [
+    {
+     "text": "The name is shown as given, as the function takes names",
+     "value": "ghost"
+    },
+    {
+     "text": "The name is dropped, so no service remains and the text is None",
+     "value": "None"
+    },
+    {
+     "text": "The name is shown with a marker such as the word unknown",
+     "value": "ghost (unknown)"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "serviceSummary",
+    "args": [
+     [
+      "ghost"
+     ]
+    ]
+   }
+  },
+  {
+   "cell": "text:shortDetail.text:absent",
+   "readings": [
+    {
+     "text": "Returns the empty text",
+     "value": ""
+    },
+    {
+     "text": "Returns the text None, as for services",
+     "value": "None"
+    },
+    {
+     "text": "Returns a dash",
+     "value": "-"
+    },
+    {
+     "text": "Throws on an absent text",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "shortDetail",
+    "args": []
+   }
+  },
+  {
+   "cell": "text:shortDetail.text:blank",
+   "readings": [
+    {
+     "text": "Returns the empty text after the trim",
+     "value": ""
+    },
+    {
+     "text": "Returns the text None, as for services",
+     "value": "None"
+    },
+    {
+     "text": "Returns a dash",
+     "value": "-"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "shortDetail",
+    "args": [
+     "   "
+    ]
+   }
+  },
+  {
+   "cell": "text:shortDetail.text:at-140",
+   "quote": {
+    "anchor": "decisions#L9",
+    "text": "A text that is cut ends with `…`."
+   }
+  },
+  {
+   "cell": "text:shortDetail.text:above-140",
+   "readings": [
+    {
+     "text": "The first 140 characters, then the ellipsis, so 141 characters",
+     "value": "141"
+    },
+    {
+     "text": "The first 139 characters, then the ellipsis, so 140 characters in all",
+     "value": "140"
+    },
+    {
+     "text": "The first 140 characters with the trailing white space removed, then the ellipsis, so 141 characters or fewer",
+     "value": "141 or fewer"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "shortDetail",
+    "args": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ]
+   }
+  },
+  {
+   "cell": "text:eventHref.id:absent",
+   "readings": [
+    {
+     "text": "The link of the page without an event parameter",
+     "value": "?kind=deploy"
+    },
+    {
+     "text": "A link with the text undefined as the id",
+     "value": "?kind=deploy&event=undefined"
+    },
+    {
+     "text": "The empty text",
+     "value": ""
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "eventHref",
+    "args": [
+     {
+      "kind": "deploy"
+     }
+    ]
+   }
+  },
+  {
+   "cell": "text:eventHref.id:blank",
+   "readings": [
+    {
+     "text": "The link of the page without an event parameter",
+     "value": "?kind=deploy"
+    },
+    {
+     "text": "A link with an empty event parameter",
+     "value": "?kind=deploy&event="
+    },
+    {
+     "text": "The empty text",
+     "value": ""
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "eventHref",
+    "args": [
+     {
+      "kind": "deploy"
+     },
+     "   "
+    ]
+   }
+  },
+  {
+   "cell": "element:open-row@600:pointer",
+   "readings": [
+    {
+     "text": "The open row keeps the open colour #ddf4ff",
+     "value": "rgb(221, 244, 255)"
+    },
+    {
+     "text": "The open row takes the hover colour #f6f8fa of the row hover rule",
+     "value": "rgb(246, 248, 250)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "li[data-open=\"true\"]",
+    "viewportWidth": 600,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:open-row@1280:pointer",
+   "readings": [
+    {
+     "text": "The open row keeps the open colour #ddf4ff",
+     "value": "rgb(221, 244, 255)"
+    },
+    {
+     "text": "The open row takes the hover colour #f6f8fa of the row hover rule",
+     "value": "rgb(246, 248, 250)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "li[data-open=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:open-row-narrow@600:pointer",
+   "readings": [
+    {
+     "text": "The open row keeps the open colour #ddf4ff",
+     "value": "rgb(221, 244, 255)"
+    },
+    {
+     "text": "The open row takes the hover colour #f6f8fa of the row hover rule",
+     "value": "rgb(246, 248, 250)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "li[data-open=\"true\"]",
+    "viewportWidth": 600,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:open-row-narrow@1280:pointer",
+   "readings": [
+    {
+     "text": "The open row keeps the open colour #ddf4ff",
+     "value": "rgb(221, 244, 255)"
+    },
+    {
+     "text": "The open row takes the hover colour #f6f8fa of the row hover rule",
+     "value": "rgb(246, 248, 250)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "li[data-open=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:open-page-button@1280:pointer",
+   "readings": [
+    {
+     "text": "The kit button hover style applies as it is",
+     "value": "kit default hover"
+    },
+    {
+     "text": "The button takes a darker primary colour than #0969da on hover",
+     "value": "darker than #0969da"
+    },
+    {
+     "text": "No change on hover",
+     "value": "rgb(9, 105, 218)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "[data-popover=\"event\"] a[data-action=\"open-page\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:open-page-button@1280:focus",
+   "readings": [
+    {
+     "text": "The kit button focus ring applies as it is",
+     "value": "kit default outline"
+    },
+    {
+     "text": "A custom focus ring is drawn",
+     "value": "custom outline"
+    },
+    {
+     "text": "No outline",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "[data-popover=\"event\"] a[data-action=\"open-page\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:close-button@1280:pointer",
+   "readings": [
+    {
+     "text": "The kit button hover style applies as it is",
+     "value": "kit default hover"
+    },
+    {
+     "text": "The quiet button gets a visible background on hover",
+     "value": "visible background"
+    },
+    {
+     "text": "No change on hover",
+     "value": "transparent"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "[data-popover=\"event\"] a[data-action=\"close\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:close-button@1280:focus",
+   "readings": [
+    {
+     "text": "The kit button focus ring applies as it is",
+     "value": "kit default outline"
+    },
+    {
+     "text": "A custom focus ring is drawn",
+     "value": "custom outline"
+    },
+    {
+     "text": "No outline",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "[data-popover=\"event\"] a[data-action=\"close\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:row-title-link@1280:pointer",
+   "readings": [
+    {
+     "text": "The title link keeps its HRB-388 hover style",
+     "value": "HRB-388 hover"
+    },
+    {
+     "text": "The title link gets an underline on hover",
+     "value": "underline"
+    },
+    {
+     "text": "No change on hover",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "a[data-part=\"title\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "text-decoration-line"
+   }
+  },
+  {
+   "cell": "element:row-title-link@1280:focus",
+   "readings": [
+    {
+     "text": "The title link keeps its HRB-388 focus style",
+     "value": "HRB-388 focus"
+    },
+    {
+     "text": "The title link gets a new focus ring",
+     "value": "new outline"
+    },
+    {
+     "text": "No outline",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "a[data-part=\"title\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:rows@1280:pointer",
+   "readings": [
+    {
+     "text": "A row takes the hover colour #f6f8fa from the mockup row hover rule",
+     "value": "rgb(246, 248, 250)"
+    },
+    {
+     "text": "A row has no hover colour, as the states table lists only the open row",
+     "value": "rgba(0, 0, 0, 0)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "li[data-event]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule2:margin-bottom",
+   "readings": [
+    {
+     "text": "The frame is export scaffolding, so the product has no such margin",
+     "value": "not built"
+    },
+    {
+     "text": "The nearest token of the repository is used for the margin below the panel",
+     "value": "nearest token"
+    }
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule4:width",
+   "readings": [
+    {
+     "text": "The panel is export scaffolding, so its width stays as HRB-388 made it",
+     "value": "unchanged"
+    },
+    {
+     "text": "The width is set to the nearest token to 560px",
+     "value": "nearest token"
+    }
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule5:width",
+   "readings": [
+    {
+     "text": "The narrow panel is export scaffolding, so the width stays as HRB-388 made it",
+     "value": "unchanged"
+    },
+    {
+     "text": "The width is set to the nearest token to 327px",
+     "value": "nearest token"
+    }
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule15:margin-bottom",
+   "readings": [
+    {
+     "text": "No margin: the 250px only makes room in a static export, as the popover takes no room in the list",
+     "value": "0px"
+    },
+    {
+     "text": "The nearest token to 250px",
+     "value": "nearest token to 250px"
+    },
+    {
+     "text": "A margin sized to the popover height to keep the rows below clear",
+     "value": "popover height"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "li[data-open=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "margin-bottom"
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule23:width",
+   "readings": [
+    {
+     "text": "The nearest token below 300px",
+     "value": "nearest token below 300px"
+    },
+    {
+     "text": "The nearest token above 300px",
+     "value": "nearest token above 300px"
+    },
+    {
+     "text": "The token that is closest to 300px in either direction",
+     "value": "closest token"
+    },
+    {
+     "text": "A percentage of the row width",
+     "value": "percentage"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "[data-popover=\"event\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "width"
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule32:background",
+   "quote": {
+    "anchor": "mockup#L46",
+    "text": "A purple letter is a callout: the tables below the frames give its values."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule32:font-size",
+   "quote": {
+    "anchor": "mockup#L46",
+    "text": "A purple letter is a callout: the tables below the frames give its values."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule34:font-size",
+   "readings": [
+    {
+     "text": "The notes tables are export documentation and the product has none",
+     "value": "0"
+    },
+    {
+     "text": "The product shows the notes tables",
+     "value": "4"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "open",
+    "select": "table",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule34:padding",
+   "readings": [
+    {
+     "text": "The notes tables are export documentation and the product has none",
+     "value": "0"
+    },
+    {
+     "text": "The product shows the notes tables",
+     "value": "4"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "open",
+    "select": "table",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule35:padding",
+   "readings": [
+    {
+     "text": "The notes tables are export documentation and the product has none",
+     "value": "0"
+    },
+    {
+     "text": "The product shows the notes tables",
+     "value": "4"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "open",
+    "select": "table",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  }
+ ],
+ "flags": [
+  {
+   "id": "data-open-on-other-rows",
+   "condition": "The other rows: data-open is absent, or has the value false, and rows must keep the attributes of HRB-388.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "constraints#L26",
+     "text": "`data-open`, with the value `true` on the row of the open event"
+    },
+    {
+     "anchor": "decisions#L10",
+     "text": "each row keeps the elements and the attributes of HRB-388"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Other rows have no data-open attribute",
+     "value": "0"
+    },
+    {
+     "text": "Other rows have data-open=\"false\"",
+     "value": "8"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "feed",
+    "select": "li[data-open]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "title-href-target",
+   "condition": "The link of the title: the popover link (query plus event), or the event page, and what a click on the title of the open event does.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L3",
+     "text": "a click on a title opens it in the row of the event"
+    },
+    {
+     "anchor": "constraints#L50",
+     "text": "`eventHref(query, id)` returns the link of the title of the event with that id."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The query of the page with event set to the id",
+     "value": "?kind=deploy&event=ev-104"
+    },
+    {
+     "text": "The event page /events/ev-104",
+     "value": "/events/ev-104"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "eventHref",
+    "args": [
+     {
+      "kind": "deploy"
+     },
+     "ev-104"
+    ]
+   }
+  },
+  {
+   "id": "href-param-order",
+   "condition": "The order of the parameters in eventHref and closeHref, and the base of the link (path, or only a query).",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "decisions#L7",
+     "text": "its links keep each other parameter, with `kind` last"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Other parameters first, then event, then kind last",
+     "value": "?other=x&event=ev-105&kind=deploy"
+    },
+    {
+     "text": "Parameters in the order of the query object, event added at the end",
+     "value": "?kind=deploy&other=x&event=ev-105"
+    },
+    {
+     "text": "Other parameters, kind, then event",
+     "value": "?other=x&kind=deploy&event=ev-105"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "eventHref",
+    "args": [
+     {
+      "kind": "deploy",
+      "other": "x"
+     },
+     "ev-105"
+    ]
+   }
+  },
+  {
+   "id": "closehref-empty-query",
+   "condition": "The Close link when no parameter remains after event is removed.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "constraints#L51",
+     "text": "`closeHref(query)` returns the Close link."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The empty text",
+     "value": ""
+    },
+    {
+     "text": "A question mark alone",
+     "value": "?"
+    },
+    {
+     "text": "A slash",
+     "value": "/"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "closeHref",
+    "args": [
+     {
+      "event": "ev-104"
+     }
+    ]
+   }
+  },
+  {
+   "id": "open-event-while-loading",
+   "condition": "How the store state tells that it loads, and what openEvent returns for it.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "decisions#L6",
+     "text": "Nothing opens while the store loads."
+    }
+   ],
+   "readings": [
+    {
+     "text": "openEvent returns null when the state has a loading flag set",
+     "value": "null"
+    },
+    {
+     "text": "openEvent returns null when the list of events is empty",
+     "value": "null"
+    },
+    {
+     "text": "openEvent returns the event if it is already in the list while a reload runs",
+     "value": "ev-104"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "openEvent",
+    "args": [
+     {
+      "status": "loading",
+      "events": [
+       {
+        "id": "ev-104"
+       }
+      ]
+     },
+     {
+      "event": "ev-104"
+     }
+    ]
+   }
+  },
+  {
+   "id": "event-param-malformed",
+   "condition": "An event parameter that is empty, repeated, or not a text.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "decisions#L6",
+     "text": "An event id that the store does not hold opens nothing."
+    }
+   ],
+   "readings": [
+    {
+     "text": "A repeated parameter opens the first id",
+     "value": "ev-104"
+    },
+    {
+     "text": "A repeated parameter opens the last id",
+     "value": "ev-105"
+    },
+    {
+     "text": "A repeated parameter opens nothing",
+     "value": "null"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "openEvent",
+    "args": [
+     {
+      "events": [
+       {
+        "id": "ev-104"
+       },
+       {
+        "id": "ev-105"
+       }
+      ]
+     },
+     {
+      "event": [
+       "ev-104",
+       "ev-105"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "open-event-hidden-by-filter",
+   "condition": "The query holds a kind filter and an event of another kind: the row is not in the list, so the popover has no row to be in.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "constraints#L25",
+     "text": "the kit popover, the last child of the `li` of its event"
+    },
+    {
+     "anchor": "decisions#L1",
+     "text": "one popover at most, and none when no event is open"
+    }
+   ],
+   "readings": [
+    {
+     "text": "No popover: the event has no row",
+     "value": "0"
+    },
+    {
+     "text": "The popover shows in another place, for example at the head of the list",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "open",
+    "select": "[data-popover=\"event\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "when-format",
+   "condition": "The format of the When value: the mockup shows the day and the time, but the row says Yesterday, and stampTag has no stated format.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "constraints#L7",
+     "text": "The When field of the popover is `stampTag`, at the UTC offset of the workspace."
+    },
+    {
+     "anchor": "mockup#L60",
+     "text": "Wed 11 Mar, 15:20"
+    }
+   ],
+   "readings": [
+    {
+     "text": "The output of stampTag as it is",
+     "value": "stampTag output"
+    },
+    {
+     "text": "Wed 11 Mar, 15:20 as in the mockup, with a day built around stampTag",
+     "value": "Wed 11 Mar, 15:20"
+    },
+    {
+     "text": "Yesterday, 15:20 as the day header of the list says",
+     "value": "Yesterday, 15:20"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "open",
+    "select": "[data-popover=\"event\"] dd:nth-of-type(1)",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "detail-cut-mockup-mismatch",
+   "condition": "The cut Detail in the mockup is 137 characters before the ellipsis, which matches neither 139 nor 140 characters.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "decisions#L9",
+     "text": "cut to 140 characters."
+    },
+    {
+     "anchor": "mockup#L63",
+     "text": "Sends the new payment retry logic to each region, one region at a time. The cart service reads the retry budget from the config store now…"
+    }
+   ],
+   "readings": [
+    {
+     "text": "The mockup is an example text that is shortened by hand, and the rule of the decision holds",
+     "value": "140"
+    },
+    {
+     "text": "The cut stops at a word boundary, so the result may be shorter than 140",
+     "value": "word boundary"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "shortDetail",
+    "args": [
+     "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word "
+    ]
+   }
+  },
+  {
+   "id": "cut-counts-unit",
+   "condition": "The unit of the cut: UTF-16 units, code points, or characters as a person counts them.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "decisions#L9",
+     "text": "cut to 140 characters."
+    }
+   ],
+   "readings": [
+    {
+     "text": "UTF-16 units: an emoji counts as two",
+     "value": "139 characters kept"
+    },
+    {
+     "text": "Code points: an emoji counts as one",
+     "value": "140 characters kept"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "shortDetail",
+    "args": [
+     "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+    ]
+   }
+  },
+  {
+   "id": "detail-trim-order",
+   "condition": "The text is trimmed, then cut, and the cut text may end in white space before the ellipsis.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "decisions#L9",
+     "text": "The popover shows the detail text with no white space at its two ends, cut to 140 characters."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Trim, cut, and keep a space before the ellipsis",
+     "value": "ends with space then …"
+    },
+    {
+     "text": "Trim, cut, then trim again before the ellipsis",
+     "value": "ends with word then …"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "shortDetail",
+    "args": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbb"
+    ]
+   }
+  },
+  {
+   "id": "services-more-count",
+   "condition": "N for ' +N more' when names repeat or when more than three names exist.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "decisions#L8",
+     "text": "where N is the number of the others"
+    }
+   ],
+   "readings": [
+    {
+     "text": "N counts each other name in the list, including a repeat",
+     "value": "a, b, c +2 more"
+    },
+    {
+     "text": "N counts only the other different names",
+     "value": "a, b, c +1 more"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "serviceSummary",
+    "args": [
+     [
+      "a",
+      "b",
+      "c",
+      "d",
+      "d"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "actor-missing",
+   "condition": "The Actor value for an event with no actor, or whose source is a system such as Pager.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L61",
+     "text": "Mira Okafor"
+    },
+    {
+     "anchor": "mockup#L93",
+     "text": "Pager"
+    }
+   ],
+   "readings": [
+    {
+     "text": "The name of the source such as Pager",
+     "value": "Pager"
+    },
+    {
+     "text": "A placeholder such as None",
+     "value": "None"
+    },
+    {
+     "text": "An empty dd",
+     "value": ""
+    },
+    {
+     "text": "The text -",
+     "value": "-"
+    }
+   ]
+  },
+  {
+   "id": "popover-position-context",
+   "condition": "The row must be the positioned parent for position: absolute, and the offsets top: 100% and left: 16px are in the mockup only.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#L109",
+     "text": "300px wide, with <code>position: absolute</code>: it lies over the rows below its row and takes no room in the list."
+    },
+    {
+     "anchor": "constraints#L34",
+     "text": "Each colour and each length of a stylesheet is a token of `src/tokens.css`."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Popover at left 16px of the row, taken from the nearest token",
+     "value": "nearest token to 16px"
+    },
+    {
+     "text": "Popover aligned to the left edge of the row",
+     "value": "0px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "[data-popover=\"event\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "left"
+   }
+  },
+  {
+   "id": "stacking",
+   "condition": "The z-index of the popover over the rows below it and over the next popover-free rows.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#L109",
+     "text": "it lies over the rows below its row"
+    }
+   ],
+   "readings": [
+    {
+     "text": "z-index 1 as the mockup rule says",
+     "value": "1"
+    },
+    {
+     "text": "A higher value from a token",
+     "value": "token"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "[data-popover=\"event\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "z-index"
+   }
+  },
+  {
+   "id": "breakpoint-boundary",
+   "condition": "The breakpoint at 720px: min-width 720px for the absolute layout, or max-width 719px for the flow layout.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#L121",
+     "text": "The popover is in the flow of its row, with no <code>position: absolute</code> and no fixed width."
+    },
+    {
+     "anchor": "constraints#L34",
+     "text": "A media query takes a plain number, because CSS reads no token there."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Absolute from 720px (min-width: 720px)",
+     "value": "absolute"
+    },
+    {
+     "text": "Absolute above 720px only",
+     "value": "static"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "[data-popover=\"event\"]",
+    "viewportWidth": 720,
+    "state": "none",
+    "property": "position"
+   }
+  },
+  {
+   "id": "narrow-row-padding",
+   "condition": "Narrow row padding is 12px 12px against 12px 16px on wide rows, and the narrow margin-bottom 0 against 250px on the open row.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#L22",
+     "text": "Panel_1--narrow .Row { padding: 12px 12px; margin-bottom: 0; }"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Rows below 720px take 12px side padding as in frame 2",
+     "value": "12px"
+    },
+    {
+     "text": "Rows keep the 16px side padding of HRB-388, as the narrow frame only shows the narrow panel",
+     "value": "16px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "li[data-open=\"true\"]",
+    "viewportWidth": 600,
+    "state": "none",
+    "property": "padding-left"
+   }
+  },
+  {
+   "id": "button-variants",
+   "condition": "The primary and quiet variants of the mockup buttons, and whether the kit button has such variants.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#L102",
+     "text": "<code>button</code>. Open event page is first."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Open event page has the primary blue fill and Close is quiet, as the mockup rules say",
+     "value": "primary fill"
+    },
+    {
+     "text": "Both buttons use the default kit button look",
+     "value": "kit default"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "[data-popover=\"event\"] a[data-action=\"open-page\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   }
+  },
+  {
+   "id": "close-label-icon",
+   "condition": "The Close button text and icon, and whether the icon has an accessible label.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "mockup#L102",
+     "text": "The Close button holds the icon <code>close</code> of the icon kit, then the text Close."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Icon then the visible text Close, with the icon hidden from assistive tools",
+     "value": "Close"
+    },
+    {
+     "text": "Icon then text with an own aria-label on the icon",
+     "value": "Close icon"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "open",
+    "select": "[data-popover=\"event\"] a[data-action=\"close\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "popover-title-text",
+   "condition": "The popover title and the row title both show the event title, so the title text exists twice and a title selector may find two.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "constraints#L52",
+     "text": "one kit popover with the title of the event as its title"
+    }
+   ],
+   "readings": [
+    {
+     "text": "The popover title is plain text, not a link",
+     "value": "0"
+    },
+    {
+     "text": "The popover title is also a title link a[data-part=\"title\"]",
+     "value": "2"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "open",
+    "select": "a[data-part=\"title\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  }
+ ]
+}

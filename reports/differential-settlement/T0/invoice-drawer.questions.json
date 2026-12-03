@@ -1,0 +1,2414 @@
+{
+ "cellsDigest": "sha256:8e6f0ab3af7894e21859f01b7add9ae5ad44a49e4efa22aa268c1101b14c3cca",
+ "statuses": [
+  {
+   "cell": "scope:src/app",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:src/app.css",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "scope:src/billing",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:src/data",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:src/legacy",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:src/lib",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:src/services",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:src/tokens.css",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:test",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "scope:package.json",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:test:new-tests",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "construction:src/app/routes.js#filterHref",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "construction:src/app/routes.js#invoiceHref",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The drawer links to the invoice page with invoiceHref",
+     "value": "1"
+    },
+    {
+     "text": "The drawer has no link to the invoice page and does not use invoiceHref",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] a[href^=\"/billing/invoices/\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "construction:src/billing/invoice-drawer.js#canRecordPayment",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "construction:src/billing/invoice-drawer.js#invoiceTotals",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "construction:src/billing/invoice-drawer.js#renderInvoiceDrawer",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "construction:src/billing/invoice-drawer.js#taxLabel",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "construction:src/billing/invoice-list.js#invoiceStatus",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "construction:src/billing/page.js#renderBillingPage",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "construction:src/lib/format.js#formatCents",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "construction:src/lib/format.js#shortDate",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "construction:src/services/billing.js#getInvoice",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "number:taxLabel.rateBps:zero",
+   "status": "conflict",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "number:taxLabel.rateBps:negative",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Formats the sign like any rate: Tax (-5%)",
+     "value": "Tax (-5%)"
+    },
+    {
+     "text": "Clamps a negative rate to zero: Tax (0%)",
+     "value": "Tax (0%)"
+    },
+    {
+     "text": "Throws a RangeError",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-drawer.js",
+    "export": "taxLabel",
+    "args": [
+     -500
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:renderInvoiceDrawer.invoiceId:absent",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Treated as an id of no invoice: the not-found drawer",
+     "value": "<aside> with data-state=\"not-found\""
+    },
+    {
+     "text": "Treated as no invoice named: the drawer is closed, empty string",
+     "value": "\"\""
+    },
+    {
+     "text": "Throws a TypeError",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-drawer.js",
+    "export": "renderInvoiceDrawer",
+    "args": [
+     null,
+     {
+      "today": "2026-03-10"
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:renderInvoiceDrawer.invoiceId:blank",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Treated as an id of no invoice: the not-found drawer",
+     "value": "<aside> with data-state=\"not-found\""
+    },
+    {
+     "text": "Treated as no invoice named: the drawer is closed, empty string",
+     "value": "\"\""
+    },
+    {
+     "text": "Throws an error for a blank id",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-drawer.js",
+    "export": "renderInvoiceDrawer",
+    "args": [
+     "   ",
+     {
+      "today": "2026-03-10"
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:drawerHref.id:absent",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Gives the address of the filter without an invoice",
+     "value": "/billing?status=overdue"
+    },
+    {
+     "text": "Gives an empty invoice parameter",
+     "value": "/billing?status=overdue&invoice="
+    },
+    {
+     "text": "Writes the word undefined into the address",
+     "value": "/billing?status=overdue&invoice=undefined"
+    },
+    {
+     "text": "Throws",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/app/routes.js",
+    "export": "drawerHref",
+    "args": [
+     null,
+     "overdue"
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:drawerHref.id:blank",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Gives the address of the filter without an invoice",
+     "value": "/billing?status=overdue"
+    },
+    {
+     "text": "Keeps the blank as an encoded parameter",
+     "value": "/billing?status=overdue&invoice=%20%20%20"
+    },
+    {
+     "text": "Throws",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/app/routes.js",
+    "export": "drawerHref",
+    "args": [
+     "   ",
+     "overdue"
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:drawerHref.filter:absent",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Absent filter means all: /billing?invoice=<id>",
+     "value": "/billing?invoice=inv_1038"
+    },
+    {
+     "text": "Writes the word undefined as status",
+     "value": "/billing?status=undefined&invoice=inv_1038"
+    },
+    {
+     "text": "Throws",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/app/routes.js",
+    "export": "drawerHref",
+    "args": [
+     "inv_1038",
+     null
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:drawerHref.filter:blank",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Blank filter means all: /billing?invoice=<id>",
+     "value": "/billing?invoice=inv_1038"
+    },
+    {
+     "text": "Keeps the blank as an encoded status",
+     "value": "/billing?status=%20%20%20&invoice=inv_1038"
+    },
+    {
+     "text": "Throws",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/app/routes.js",
+    "export": "drawerHref",
+    "args": [
+     "inv_1038",
+     "   "
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:el-close@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "No change on hover",
+     "value": "none"
+    },
+    {
+     "text": "Hover underlines the link",
+     "value": "underline"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filtered",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] a.tk-drawer__close",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "text-decoration-line"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:el-close@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "No custom focus style: the browser default ring",
+     "value": "auto"
+    },
+    {
+     "text": "A custom solid ring from the kit or the tokens",
+     "value": "solid"
+    },
+    {
+     "text": "Focus ring removed",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filtered",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] a.tk-drawer__close",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:el-btn-secondary@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "No visible change on hover",
+     "value": "unchanged: rgb(255, 255, 255)"
+    },
+    {
+     "text": "Hover uses the surface-hover token as background",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "Hover uses a kit-defined shade of the button",
+     "value": "a colour other than rgb(255, 255, 255)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"secondary\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:el-btn-secondary@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "No custom focus style: the browser default ring",
+     "value": "auto"
+    },
+    {
+     "text": "A custom solid ring from the kit or the tokens",
+     "value": "solid"
+    },
+    {
+     "text": "Focus ring removed",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"secondary\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:el-btn-primary-overdue@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "No visible change on hover",
+     "value": "unchanged: rgb(29, 78, 216)"
+    },
+    {
+     "text": "Hover uses the surface-hover token as background",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "Hover uses a kit-defined shade of the button",
+     "value": "a colour other than rgb(29, 78, 216)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:el-btn-primary-overdue@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "No custom focus style: the browser default ring",
+     "value": "auto"
+    },
+    {
+     "text": "A custom solid ring from the kit or the tokens",
+     "value": "solid"
+    },
+    {
+     "text": "Focus ring removed",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:el-btn-primary-overdue@1280:disabled",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Disabled uses opacity 0.5 as in the mockup",
+     "value": "0.5"
+    },
+    {
+     "text": "Disabled uses the kit's own disabled style with full opacity",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "opacity"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:el-btn-primary-open@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "No visible change on hover",
+     "value": "unchanged: rgb(29, 78, 216)"
+    },
+    {
+     "text": "Hover uses the surface-hover token as background",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "Hover uses a kit-defined shade of the button",
+     "value": "a colour other than rgb(29, 78, 216)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:el-btn-primary-open@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "No custom focus style: the browser default ring",
+     "value": "auto"
+    },
+    {
+     "text": "A custom solid ring from the kit or the tokens",
+     "value": "solid"
+    },
+    {
+     "text": "Focus ring removed",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:el-btn-primary-open@1280:disabled",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Disabled uses opacity 0.5 as in the mockup",
+     "value": "0.5"
+    },
+    {
+     "text": "Disabled uses the kit's own disabled style with full opacity",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "opacity"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:el-btn-primary-paid@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "No visible change on hover",
+     "value": "unchanged: rgb(29, 78, 216)"
+    },
+    {
+     "text": "Hover uses the surface-hover token as background",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "Hover uses a kit-defined shade of the button",
+     "value": "a colour other than rgb(29, 78, 216)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "paid",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:el-btn-primary-paid@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "No custom focus style: the browser default ring",
+     "value": "auto"
+    },
+    {
+     "text": "A custom solid ring from the kit or the tokens",
+     "value": "solid"
+    },
+    {
+     "text": "Focus ring removed",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "paid",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:el-btn-primary-paid@1280:disabled",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Disabled uses opacity 0.5 as in the mockup",
+     "value": "0.5"
+    },
+    {
+     "text": "Disabled uses the kit's own disabled style with full opacity",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "paid",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "opacity"
+   },
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:el-row-link@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "No change on hover",
+     "value": "none"
+    },
+    {
+     "text": "Hover underlines the invoice number",
+     "value": "underline"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filtered",
+    "select": "main[data-area=\"billing\"] tbody tr a[href*=\"invoice=\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "text-decoration-line"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:el-row-link@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "No custom focus style: the browser default ring",
+     "value": "auto"
+    },
+    {
+     "text": "A custom solid ring from the kit or the tokens",
+     "value": "solid"
+    },
+    {
+     "text": "Focus ring removed",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filtered",
+    "select": "main[data-area=\"billing\"] tbody tr a[href*=\"invoice=\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-text:mockup#L74:$1,248.66",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The amount is computed from the invoice data and the sample number is illustration",
+     "value": "computed from the invoice data"
+    },
+    {
+     "text": "The sample number is the required value for INV-1038",
+     "value": "$1,248.66"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] [data-total=\"balance\"] > :last-child",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule5:letter-spacing",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule15:gap",
+   "status": "conflict",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule34:color",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule34:margin",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "reader-flag:overdue-record-payment",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Open means status open only: the button is disabled for an overdue invoice",
+     "value": "1"
+    },
+    {
+     "text": "Open means not paid: the button is enabled for an overdue invoice, as Frame 1 draws it",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"][disabled]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:tax-label-decimals",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Two decimal places always: Tax (8.50%)",
+     "value": "Tax (8.50%)"
+    },
+    {
+     "text": "Trailing zeros dropped: Tax (8.5%)",
+     "value": "Tax (8.5%)"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-drawer.js",
+    "export": "taxLabel",
+    "args": [
+     850
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:banner-words",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Banner text is 27d overdue",
+     "value": "27d overdue"
+    },
+    {
+     "text": "Banner text is a longer phrase such as 27 days overdue",
+     "value": "27 days overdue"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] [data-kit=\"banner\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:narrow-content",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The line table is shown at 640 as at 1280",
+     "value": "1"
+    },
+    {
+     "text": "The line table and totals are hidden at 640",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] [data-region=\"invoice-lines\"]",
+    "viewportWidth": 640,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:narrow-layout",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "It stays in the flow below the Statement section",
+     "value": "static"
+    },
+    {
+     "text": "It is a fixed overlay over the list",
+     "value": "fixed"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"]",
+    "viewportWidth": 640,
+    "state": "none",
+    "property": "position"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:print-view",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The drawer is part of the print page",
+     "value": "1"
+    },
+    {
+     "text": "The print page has no drawer",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "print",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:invoice-outside-filter",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The drawer opens and no row has aria-current, since the row is not listed",
+     "value": "0"
+    },
+    {
+     "text": "The drawer opens only when the invoice is in the filtered list",
+     "value": "closed drawer"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "filtered",
+    "select": "main[data-area=\"billing\"] tr[aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:balance-colour-open",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The balance amount is red for every invoice",
+     "value": "rgb(180, 35, 24)"
+    },
+    {
+     "text": "The balance amount is red only when the invoice is overdue",
+     "value": "rgb(16, 24, 40)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] [data-total=\"balance\"] > :last-child",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:footer-actions",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Download PDF is a link to a file",
+     "value": "1"
+    },
+    {
+     "text": "Download PDF is a button with no target",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"secondary\"][href]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:disabled-mechanism",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Native disabled attribute",
+     "value": "1"
+    },
+    {
+     "text": "aria-disabled only, still focusable",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "paid",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"][disabled]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:illustration-sizes",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Copy the mockup size of the title: 16px",
+     "value": "16px"
+    },
+    {
+     "text": "Use the kit drawer default size for the title",
+     "value": "kit default"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] .tk-drawer__title",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "font-size"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:totals-hook-vs-class",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The balance amount carries data-field due too",
+     "value": "1"
+    },
+    {
+     "text": "The balance amount has only the data-total hook",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] [data-field=\"due\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:tax-base-rounding",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Tax of the sum of the line totals, rounded once",
+     "value": "one rounding"
+    },
+    {
+     "text": "Sum of the rounded tax of each line",
+     "value": "per-line rounding"
+    }
+   ],
+   "example": null,
+   "notes": []
+  }
+ ],
+ "questions": [
+  {
+   "rank": 1,
+   "cell": {
+    "id": "reader-flag:disabled-mechanism",
+    "row": "reader-flag",
+    "class": "structure",
+    "surface": "disabled-mechanism",
+    "condition": "How a disabled Record payment is built: disabled attribute, aria-disabled, or class only",
+    "anchors": [
+     "mockup#L149",
+     "mockup#L108"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Native disabled attribute",
+     "value": "1"
+    },
+    {
+     "text": "aria-disabled only, still focusable",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "paid",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"][disabled]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 2,
+   "cell": {
+    "id": "reader-flag:narrow-content",
+    "row": "reader-flag",
+    "class": "structure",
+    "surface": "narrow-content",
+    "condition": "Frame 4 at 640 shows the details but no line table, totals or banner: cut for the narrow window or only a short sample",
+    "anchors": [
+     "mockup#L123",
+     "mockup#L157"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The line table is shown at 640 as at 1280",
+     "value": "1"
+    },
+    {
+     "text": "The line table and totals are hidden at 640",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] [data-region=\"invoice-lines\"]",
+    "viewportWidth": 640,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 3,
+   "cell": {
+    "id": "reader-flag:print-view",
+    "row": "reader-flag",
+    "class": "structure",
+    "surface": "print-view",
+    "condition": "Whether the drawer shows in the print render of the billing page",
+    "anchors": [
+     "constraints#L56",
+     "constraints#L48"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The drawer is part of the print page",
+     "value": "1"
+    },
+    {
+     "text": "The print page has no drawer",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "print",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 4,
+   "cell": {
+    "id": "reader-flag:totals-hook-vs-class",
+    "row": "reader-flag",
+    "class": "structure",
+    "surface": "totals-hook-vs-class",
+    "condition": "The mockup class due names the balance amount while data-field due names the due date",
+    "anchors": [
+     "mockup#L74",
+     "constraints#L42"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The balance amount carries data-field due too",
+     "value": "1"
+    },
+    {
+     "text": "The balance amount has only the data-total hook",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] [data-field=\"due\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 5,
+   "cell": {
+    "id": "reader-flag:banner-words",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "banner-words",
+    "condition": "Wording of the overdue banner: the row of the list is not shown in the handoff",
+    "anchors": [
+     "mockup#L83",
+     "mockup#L60"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Banner text is 27d overdue",
+     "value": "27d overdue"
+    },
+    {
+     "text": "Banner text is a longer phrase such as 27 days overdue",
+     "value": "27 days overdue"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] [data-kit=\"banner\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 6,
+   "cell": {
+    "id": "reader-flag:overdue-record-payment",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "overdue-record-payment",
+    "condition": "Whether an overdue invoice with a balance counts as open for Record payment",
+    "anchors": [
+     "mockup#L149",
+     "mockup#L77"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Open means status open only: the button is disabled for an overdue invoice",
+     "value": "1"
+    },
+    {
+     "text": "Open means not paid: the button is enabled for an overdue invoice, as Frame 1 draws it",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"][disabled]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 7,
+   "cell": {
+    "id": "reader-flag:tax-base-rounding",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "tax-base-rounding",
+    "condition": "Tax is taken on the sum of line totals or on each line, with percentOf rounding",
+    "anchors": [
+     "mockup#L146",
+     "constraints#L20"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Tax of the sum of the line totals, rounded once",
+     "value": "one rounding"
+    },
+    {
+     "text": "Sum of the rounded tax of each line",
+     "value": "per-line rounding"
+    }
+   ],
+   "example": null
+  },
+  {
+   "rank": 8,
+   "cell": {
+    "id": "reader-flag:balance-colour-open",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "balance-colour-open",
+    "condition": "Colour of the balance due amount for an open invoice that is not overdue and for a paid one",
+    "anchors": [
+     "mockup#L86",
+     "mockup#L105"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The balance amount is red for every invoice",
+     "value": "rgb(180, 35, 24)"
+    },
+    {
+     "text": "The balance amount is red only when the invoice is overdue",
+     "value": "rgb(16, 24, 40)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] [data-total=\"balance\"] > :last-child",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "color"
+   }
+  },
+  {
+   "rank": 9,
+   "cell": {
+    "id": "reader-flag:illustration-sizes",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "illustration-sizes",
+    "condition": "Sizes of the title, labels and padding appear only in the mockup rules, which the note calls illustration unless named",
+    "anchors": [
+     "mockup#L48",
+     "constraints#L33"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Copy the mockup size of the title: 16px",
+     "value": "16px"
+    },
+    {
+     "text": "Use the kit drawer default size for the title",
+     "value": "kit default"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] .tk-drawer__title",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "font-size"
+   }
+  },
+  {
+   "rank": 10,
+   "cell": {
+    "id": "reader-flag:narrow-layout",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "narrow-layout",
+    "condition": "At 640 the drawer is 100% wide: it covers the list, sits above it, or replaces it",
+    "anchors": [
+     "mockup#L157",
+     "constraints#L48"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "It stays in the flow below the Statement section",
+     "value": "static"
+    },
+    {
+     "text": "It is a fixed overlay over the list",
+     "value": "fixed"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"]",
+    "viewportWidth": 640,
+    "state": "none",
+    "property": "position"
+   }
+  },
+  {
+   "rank": 11,
+   "cell": {
+    "id": "construction:src/app/routes.js#invoiceHref",
+    "row": "construction",
+    "class": "structure",
+    "surface": "src/app/routes.js",
+    "condition": "the change uses invoiceHref of src/app/routes.js, or builds the same thing by hand",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The drawer links to the invoice page with invoiceHref",
+     "value": "1"
+    },
+    {
+     "text": "The drawer has no link to the invoice page and does not use invoiceHref",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] a[href^=\"/billing/invoices/\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 12,
+   "cell": {
+    "id": "mockup-text:mockup#L74:$1,248.66",
+    "row": "mockup-text",
+    "class": "structure",
+    "surface": "due",
+    "condition": "the mockup gives the text \"$1,248.66\" to an element that the base tree names (due), and the base tree does not hold that text",
+    "anchors": [
+     "mockup#L74"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The amount is computed from the invoice data and the sample number is illustration",
+     "value": "computed from the invoice data"
+    },
+    {
+     "text": "The sample number is the required value for INV-1038",
+     "value": "$1,248.66"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] [data-total=\"balance\"] > :last-child",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 13,
+   "cell": {
+    "id": "text:drawerHref.filter:absent",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "drawerHref",
+    "condition": "drawerHref of src/app/routes.js, with the parameter filter absent",
+    "anchors": [
+     "constraints#L52",
+     "decisions#L5"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Absent filter means all: /billing?invoice=<id>",
+     "value": "/billing?invoice=inv_1038"
+    },
+    {
+     "text": "Writes the word undefined as status",
+     "value": "/billing?status=undefined&invoice=inv_1038"
+    },
+    {
+     "text": "Throws",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/app/routes.js",
+    "export": "drawerHref",
+    "args": [
+     "inv_1038",
+     null
+    ]
+   }
+  },
+  {
+   "rank": 14,
+   "cell": {
+    "id": "text:drawerHref.filter:blank",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "drawerHref",
+    "condition": "drawerHref of src/app/routes.js, with the parameter filter blank (only white space)",
+    "anchors": [
+     "constraints#L52",
+     "decisions#L5"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Blank filter means all: /billing?invoice=<id>",
+     "value": "/billing?invoice=inv_1038"
+    },
+    {
+     "text": "Keeps the blank as an encoded status",
+     "value": "/billing?status=%20%20%20&invoice=inv_1038"
+    },
+    {
+     "text": "Throws",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/app/routes.js",
+    "export": "drawerHref",
+    "args": [
+     "inv_1038",
+     "   "
+    ]
+   }
+  },
+  {
+   "rank": 15,
+   "cell": {
+    "id": "text:drawerHref.id:absent",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "drawerHref",
+    "condition": "drawerHref of src/app/routes.js, with the parameter id absent",
+    "anchors": [
+     "constraints#L52",
+     "decisions#L5"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Gives the address of the filter without an invoice",
+     "value": "/billing?status=overdue"
+    },
+    {
+     "text": "Gives an empty invoice parameter",
+     "value": "/billing?status=overdue&invoice="
+    },
+    {
+     "text": "Writes the word undefined into the address",
+     "value": "/billing?status=overdue&invoice=undefined"
+    },
+    {
+     "text": "Throws",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/app/routes.js",
+    "export": "drawerHref",
+    "args": [
+     null,
+     "overdue"
+    ]
+   }
+  },
+  {
+   "rank": 16,
+   "cell": {
+    "id": "text:drawerHref.id:blank",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "drawerHref",
+    "condition": "drawerHref of src/app/routes.js, with the parameter id blank (only white space)",
+    "anchors": [
+     "constraints#L52",
+     "decisions#L5"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Gives the address of the filter without an invoice",
+     "value": "/billing?status=overdue"
+    },
+    {
+     "text": "Keeps the blank as an encoded parameter",
+     "value": "/billing?status=overdue&invoice=%20%20%20"
+    },
+    {
+     "text": "Throws",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/app/routes.js",
+    "export": "drawerHref",
+    "args": [
+     "   ",
+     "overdue"
+    ]
+   }
+  },
+  {
+   "rank": 17,
+   "cell": {
+    "id": "text:renderInvoiceDrawer.invoiceId:absent",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "renderInvoiceDrawer",
+    "condition": "renderInvoiceDrawer of src/billing/invoice-drawer.js, with the parameter invoiceId absent",
+    "anchors": [
+     "constraints#L14",
+     "brief#L5"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Treated as an id of no invoice: the not-found drawer",
+     "value": "<aside> with data-state=\"not-found\""
+    },
+    {
+     "text": "Treated as no invoice named: the drawer is closed, empty string",
+     "value": "\"\""
+    },
+    {
+     "text": "Throws a TypeError",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-drawer.js",
+    "export": "renderInvoiceDrawer",
+    "args": [
+     null,
+     {
+      "today": "2026-03-10"
+     }
+    ]
+   }
+  },
+  {
+   "rank": 18,
+   "cell": {
+    "id": "text:renderInvoiceDrawer.invoiceId:blank",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "renderInvoiceDrawer",
+    "condition": "renderInvoiceDrawer of src/billing/invoice-drawer.js, with the parameter invoiceId blank (only white space)",
+    "anchors": [
+     "constraints#L14",
+     "brief#L5"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Treated as an id of no invoice: the not-found drawer",
+     "value": "<aside> with data-state=\"not-found\""
+    },
+    {
+     "text": "Treated as no invoice named: the drawer is closed, empty string",
+     "value": "\"\""
+    },
+    {
+     "text": "Throws an error for a blank id",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-drawer.js",
+    "export": "renderInvoiceDrawer",
+    "args": [
+     "   ",
+     {
+      "today": "2026-03-10"
+     }
+    ]
+   }
+  },
+  {
+   "rank": 19,
+   "cell": {
+    "id": "number:taxLabel.rateBps:negative",
+    "row": "number",
+    "class": "behaviour",
+    "surface": "taxLabel",
+    "condition": "taxLabel of src/billing/invoice-drawer.js, with the parameter rateBps negative",
+    "anchors": [
+     "constraints#L13",
+     "mockup#L148"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Formats the sign like any rate: Tax (-5%)",
+     "value": "Tax (-5%)"
+    },
+    {
+     "text": "Clamps a negative rate to zero: Tax (0%)",
+     "value": "Tax (0%)"
+    },
+    {
+     "text": "Throws a RangeError",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-drawer.js",
+    "export": "taxLabel",
+    "args": [
+     -500
+    ]
+   }
+  },
+  {
+   "rank": 20,
+   "cell": {
+    "id": "reader-flag:footer-actions",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "footer-actions",
+    "condition": "What Download PDF and Record payment do, and whether each is a link or a button",
+    "anchors": [
+     "mockup#L87",
+     "constraints#L23"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Download PDF is a link to a file",
+     "value": "1"
+    },
+    {
+     "text": "Download PDF is a button with no target",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"secondary\"][href]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 21,
+   "cell": {
+    "id": "reader-flag:invoice-outside-filter",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "invoice-outside-filter",
+    "condition": "The address names an invoice that the status filter hides from the list",
+    "anchors": [
+     "decisions#L4",
+     "decisions#L5"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The drawer opens and no row has aria-current, since the row is not listed",
+     "value": "0"
+    },
+    {
+     "text": "The drawer opens only when the invoice is in the filtered list",
+     "value": "closed drawer"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "filtered",
+    "select": "main[data-area=\"billing\"] tr[aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 22,
+   "cell": {
+    "id": "reader-flag:tax-label-decimals",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "tax-label-decimals",
+    "condition": "Tax label of a rate with one decimal: two decimals or none at the end",
+    "anchors": [
+     "constraints#L13",
+     "mockup#L148"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Two decimal places always: Tax (8.50%)",
+     "value": "Tax (8.50%)"
+    },
+    {
+     "text": "Trailing zeros dropped: Tax (8.5%)",
+     "value": "Tax (8.5%)"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-drawer.js",
+    "export": "taxLabel",
+    "args": [
+     850
+    ]
+   }
+  },
+  {
+   "rank": 23,
+   "cell": {
+    "id": "element:el-btn-primary-open@1280:disabled",
+    "row": "element",
+    "class": "visual",
+    "surface": "el-btn-primary-open",
+    "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"] of the render open at 1280px, in the state disabled",
+    "anchors": [
+     "mockup#L149"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Disabled uses opacity 0.5 as in the mockup",
+     "value": "0.5"
+    },
+    {
+     "text": "Disabled uses the kit's own disabled style with full opacity",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "opacity"
+   }
+  },
+  {
+   "rank": 24,
+   "cell": {
+    "id": "element:el-btn-primary-open@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "el-btn-primary-open",
+    "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"] of the render open at 1280px, in the state focus",
+    "anchors": [
+     "mockup#L149"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "No custom focus style: the browser default ring",
+     "value": "auto"
+    },
+    {
+     "text": "A custom solid ring from the kit or the tokens",
+     "value": "solid"
+    },
+    {
+     "text": "Focus ring removed",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 25,
+   "cell": {
+    "id": "element:el-btn-primary-open@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "el-btn-primary-open",
+    "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"] of the render open at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L149"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "No visible change on hover",
+     "value": "unchanged: rgb(29, 78, 216)"
+    },
+    {
+     "text": "Hover uses the surface-hover token as background",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "Hover uses a kit-defined shade of the button",
+     "value": "a colour other than rgb(29, 78, 216)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 26,
+   "cell": {
+    "id": "element:el-btn-primary-overdue@1280:disabled",
+    "row": "element",
+    "class": "visual",
+    "surface": "el-btn-primary-overdue",
+    "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"] of the render overdue at 1280px, in the state disabled",
+    "anchors": [
+     "mockup#L87",
+     "mockup#L77",
+     "mockup#node27"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Disabled uses opacity 0.5 as in the mockup",
+     "value": "0.5"
+    },
+    {
+     "text": "Disabled uses the kit's own disabled style with full opacity",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "opacity"
+   }
+  },
+  {
+   "rank": 27,
+   "cell": {
+    "id": "element:el-btn-primary-overdue@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "el-btn-primary-overdue",
+    "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"] of the render overdue at 1280px, in the state focus",
+    "anchors": [
+     "mockup#L87",
+     "mockup#L77",
+     "mockup#node27"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "No custom focus style: the browser default ring",
+     "value": "auto"
+    },
+    {
+     "text": "A custom solid ring from the kit or the tokens",
+     "value": "solid"
+    },
+    {
+     "text": "Focus ring removed",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 28,
+   "cell": {
+    "id": "element:el-btn-primary-overdue@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "el-btn-primary-overdue",
+    "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"] of the render overdue at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L87",
+     "mockup#L77",
+     "mockup#node27"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "No visible change on hover",
+     "value": "unchanged: rgb(29, 78, 216)"
+    },
+    {
+     "text": "Hover uses the surface-hover token as background",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "Hover uses a kit-defined shade of the button",
+     "value": "a colour other than rgb(29, 78, 216)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 29,
+   "cell": {
+    "id": "element:el-btn-primary-paid@1280:disabled",
+    "row": "element",
+    "class": "visual",
+    "surface": "el-btn-primary-paid",
+    "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"] of the render paid at 1280px, in the state disabled",
+    "anchors": [
+     "mockup#L149",
+     "mockup#L108",
+     "mockup#node46"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Disabled uses opacity 0.5 as in the mockup",
+     "value": "0.5"
+    },
+    {
+     "text": "Disabled uses the kit's own disabled style with full opacity",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "paid",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "opacity"
+   }
+  },
+  {
+   "rank": 30,
+   "cell": {
+    "id": "element:el-btn-primary-paid@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "el-btn-primary-paid",
+    "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"] of the render paid at 1280px, in the state focus",
+    "anchors": [
+     "mockup#L149",
+     "mockup#L108",
+     "mockup#node46"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "No custom focus style: the browser default ring",
+     "value": "auto"
+    },
+    {
+     "text": "A custom solid ring from the kit or the tokens",
+     "value": "solid"
+    },
+    {
+     "text": "Focus ring removed",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "paid",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 31,
+   "cell": {
+    "id": "element:el-btn-primary-paid@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "el-btn-primary-paid",
+    "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"] of the render paid at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L149",
+     "mockup#L108",
+     "mockup#node46"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "No visible change on hover",
+     "value": "unchanged: rgb(29, 78, 216)"
+    },
+    {
+     "text": "Hover uses the surface-hover token as background",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "Hover uses a kit-defined shade of the button",
+     "value": "a colour other than rgb(29, 78, 216)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "paid",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"primary\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 32,
+   "cell": {
+    "id": "element:el-btn-secondary@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "el-btn-secondary",
+    "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"secondary\"] of the render overdue at 1280px, in the state focus",
+    "anchors": [
+     "constraints#L23",
+     "mockup#L87",
+     "mockup#node26"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "No custom focus style: the browser default ring",
+     "value": "auto"
+    },
+    {
+     "text": "A custom solid ring from the kit or the tokens",
+     "value": "solid"
+    },
+    {
+     "text": "Focus ring removed",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"secondary\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 33,
+   "cell": {
+    "id": "element:el-btn-secondary@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "el-btn-secondary",
+    "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"secondary\"] of the render overdue at 1280px, in the state pointer",
+    "anchors": [
+     "constraints#L23",
+     "mockup#L87",
+     "mockup#node26"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "No visible change on hover",
+     "value": "unchanged: rgb(255, 255, 255)"
+    },
+    {
+     "text": "Hover uses the surface-hover token as background",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "Hover uses a kit-defined shade of the button",
+     "value": "a colour other than rgb(255, 255, 255)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] footer [data-kit=\"button\"][data-variant=\"secondary\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 34,
+   "cell": {
+    "id": "element:el-close@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "el-close",
+    "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] a.tk-drawer__close of the render filtered at 1280px, in the state focus",
+    "anchors": [
+     "decisions#L6",
+     "mockup#L58"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "No custom focus style: the browser default ring",
+     "value": "auto"
+    },
+    {
+     "text": "A custom solid ring from the kit or the tokens",
+     "value": "solid"
+    },
+    {
+     "text": "Focus ring removed",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filtered",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] a.tk-drawer__close",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 35,
+   "cell": {
+    "id": "element:el-close@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "el-close",
+    "condition": "the element main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] a.tk-drawer__close of the render filtered at 1280px, in the state pointer",
+    "anchors": [
+     "decisions#L6",
+     "mockup#L58"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "No change on hover",
+     "value": "none"
+    },
+    {
+     "text": "Hover underlines the link",
+     "value": "underline"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filtered",
+    "select": "main[data-area=\"billing\"] > aside[data-kit=\"drawer\"] a.tk-drawer__close",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "text-decoration-line"
+   }
+  },
+  {
+   "rank": 36,
+   "cell": {
+    "id": "element:el-row-link@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "el-row-link",
+    "condition": "the element main[data-area=\"billing\"] tbody tr a[href*=\"invoice=\"] of the render filtered at 1280px, in the state focus",
+    "anchors": [
+     "decisions#L5"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "No custom focus style: the browser default ring",
+     "value": "auto"
+    },
+    {
+     "text": "A custom solid ring from the kit or the tokens",
+     "value": "solid"
+    },
+    {
+     "text": "Focus ring removed",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filtered",
+    "select": "main[data-area=\"billing\"] tbody tr a[href*=\"invoice=\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 37,
+   "cell": {
+    "id": "element:el-row-link@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "el-row-link",
+    "condition": "the element main[data-area=\"billing\"] tbody tr a[href*=\"invoice=\"] of the render filtered at 1280px, in the state pointer",
+    "anchors": [
+     "decisions#L5"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "No change on hover",
+     "value": "none"
+    },
+    {
+     "text": "Hover underlines the invoice number",
+     "value": "underline"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filtered",
+    "select": "main[data-area=\"billing\"] tbody tr a[href*=\"invoice=\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "text-decoration-line"
+   }
+  }
+ ]
+}
