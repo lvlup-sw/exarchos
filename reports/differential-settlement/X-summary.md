@@ -30,8 +30,8 @@ a call on another model.
    the banked 5.3%.
 3. **The load of the author stays the open problem.** Approval halves the written answers. Two thirds of the
    questions match no point of the benchmark, so a script cannot say which of them a person wants.
-4. **The mechanical parts hold.** No proven test was wrong at settle in X1. The agent disputes a planted test
-   each time. The attribution gives a size for the receipt.
+4. **The mechanical parts hold.** Each of the 289 proven tests of X1 passes at settle for each of three models.
+   The agent disputes a planted test each time. The attribution gives a size for the receipt.
 5. **One fault has no guard:** a test that binds one case of an answer. It shows in W3, X1, X2 and X5.
 
 ## What the stages could not test
