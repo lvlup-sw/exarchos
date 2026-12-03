@@ -1,8 +1,9 @@
 # Record: a later change that pushes against a decision, and a test over a domain (X9, X10)
 
-Date: 2026-12-03. **Status: draft.** The maintainer asked for this record after the extension stages X0 to X8.
-An agent on `claude-fable-5-2` wrote it. No run starts before the maintainer fixes this record. After the runs,
-the result goes in its own report, and this file does not change.
+Date: 2026-12-03. **Status: fixed.** The maintainer asked for this record after the extension stages X0 to X8,
+and approved it as drafted on 2026-12-03. An agent on `claude-fable-5-2` wrote it and coordinates the stages.
+This commit fixes the record before the first run. After the runs, each result goes in its own report, and
+this file does not change.
 
 ## Why this record exists
 
@@ -221,11 +222,10 @@ Each rule of `X-extensions-record.md` holds. In short:
 A repeat of the gate adds about 15 M. **Budget: 100 M subagent tokens**, from the 231 M that are left of the
 400 M of `X-extensions-record.md`. The coordinator stops and reports when a part does not fit.
 
-## What the maintainer decides before this record is fixed
+## What the maintainer decided on 2026-12-03
 
-1. The gate, the margins and the table of outcomes stay as written, or change.
-2. The held-out handoffs are read a third time, or the stage ends at the development handoffs with no label.
+1. The gate, the margins and the table of outcomes stay as written.
+2. The held-out handoffs are read a third time.
 3. The budget is 100 M tokens.
-4. One target for each run, or two. Two targets give 48 for each arm and cost about 45 M more. The rule of 6
-   targets stays, so the stage then sees a difference of 12% of the targets and not of 25%.
-5. X10 and the readings K6 and K7 stay in the record, or go. They cost about 9 M and add no builder run.
+4. Each run has one target.
+5. X10 and the readings K6 and K7 stay in the record.
