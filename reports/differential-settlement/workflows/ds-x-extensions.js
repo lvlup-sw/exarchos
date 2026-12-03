@@ -62,8 +62,13 @@ const flagsOf = (arm) => ({ approve: false, agenda: false, precedent: false, ...
 const SET = args.set || (PLAN[STAGE] ? PLAN[STAGE].set : 'dev')
 const CELLS = args.cells || (PLAN[STAGE] ? PLAN[STAGE].cells : [])
 const ITEM_IDS = Object.keys(args.items).filter((id) => args.items[id].set === SET).slice(0, args.limit || undefined)
+const opaque = (text) => {
+  let h = 0x811c9dc5
+  for (let i = 0; i < text.length; i += 1) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0
+  return h.toString(16).padStart(8, '0')
+}
 const planRuns = (stage, cells, ids) => cells.flatMap(([arm, subject, seeds]) => ids.flatMap((itemId) => seeds.map((seed) => {
-  const runId = `${itemId}.s${seed}.${stage}-${arm}-${subject}`
+  const runId = `${itemId}.s${seed}.${opaque(`${stage}|${arm}|${subject}|${itemId}|${seed}`)}`
   return { runId, itemId, family: args.items[itemId].family, subject, arm, seed, dir: `${ROOT}/runs/${runId}`, ci: args.items[itemId].ci }
 })))
 const glueWords = (stage, cells) => `--set ${SET} --stage ${stage} --cells ${cells.map(([arm, subject, seeds]) => `${arm}:${subject}:${seeds.join(',')}`).join(' ')}${args.limit ? ` --limit ${args.limit}` : ''}`
@@ -126,11 +131,22 @@ GUIDE for a test:
 ${args.bindGuide || FROZEN.bindGuide}
 >>>`
 
+const lineOf = (result) => {
+  if (!result || !result.summary) return result
+  const found = /\{[^{}]*\}/.exec(String(result.summary).replace(/\\"/g, '"'))
+  if (!found) return result
+  try {
+    const line = JSON.parse(found[0])
+    const numbers = Object.fromEntries(Object.entries(line).filter(([, value]) => typeof value === 'number'))
+    return { ...result, ...numbers }
+  } catch (e) { return result }
+}
+
 async function operate(run, step, phaseTitle, command) {
-  return safe(`You are an operator. Run one command line and return what it printed. Do not edit any file yourself. Do not read files under tests/, reports/ or hidden/. Never start a model command line client.
+  return lineOf(await safe(`You are an operator. Run one command line and return what it printed. Do not edit any file yourself. Do not read files under tests/, reports/ or hidden/. Never start a model command line client.
 Run exactly this, as one command line:
 ${command}
-It prints one JSON line last. Return status "ran", each number of that line that the answer format names, and the line as the summary. If it prints no JSON line, return status "error" and what it printed as the summary.`, { label: `${step}:${run.runId}`, phase: phaseTitle, model: OPERATOR_MODEL, schema: RAN })
+It prints one JSON line last. Return status "ran", each number of that line that the answer format names, and the line as the summary. If it prints no JSON line, return status "error" and what it printed as the summary.`, { label: `${step}:${run.runId}`, phase: phaseTitle, model: OPERATOR_MODEL, schema: RAN }))
 }
 
 async function glue(step, phaseTitle, command) {
@@ -281,7 +297,7 @@ async function answer(run, f, round, questions, maps) {
 3. Write this JSON, exactly as given, to ${dir}/b${round}.json : ${JSON.stringify(maps[1])}
 4. From the directory ${args.repo} run:
 npm run -s eval:design-fidelity -- diverge operator-answer --key ${args.keys}/${run.itemId}.key.json --questions ${dir}/q${round}.json --first ${dir}/a${round}.json --second ${dir}/b${round}.json --out ${dir}/answers${round}.json --text ${run.dir}/${file} --packet ${args.packets}/${run.itemId}.json --public ${run.dir}/design --public ${BASE(run)}${f.approve ? ' --approve' : ''}
-Return the status that the command printed ("answered" or "refused"), the count of answered questions, the count of approved questions when it prints one, and the printed line as the summary. Do not report the answers.`, { label: `answer${round}:${run.runId}`, phase: 'Answer', model: OPERATOR_MODEL, schema: ANSWERED })
+Return the status that the command printed ("answered" or "refused"), the count of answered questions, the count of approved questions when it prints one, and the printed JSON line, whole and unchanged, as the summary. Do not report the answers.`, { label: `answer${round}:${run.runId}`, phase: 'Answer', model: OPERATOR_MODEL, schema: ANSWERED })
 }
 
 async function matchAndAnswer(run, f, round, raw) {
@@ -296,9 +312,11 @@ async function matchAndAnswer(run, f, round, raw) {
     if (!f.approve) return { map }
     return { map, equal: Object.fromEntries(matches.map((x) => [x.id, Object.fromEntries((x.equal || []).map((e) => [e.audit, e.reading]))])) }
   })
-  const result = await answer(run, f, round, questions, maps)
+  const result = lineOf(await answer(run, f, round, questions, maps))
   const ok = result && result.status === 'answered'
-  return { asked: questions.length, answered: ok ? result.answered || 0 : 0, approved: ok ? result.approved || 0 : 0, status: result ? result.status : 'error', summary: result ? result.summary : '' }
+  const approved = ok ? result.approved || 0 : 0
+  const written = ok ? Math.max((result.answered || 0) - approved, 0) : 0
+  return { asked: questions.length, answered: written, approved, status: result ? result.status : 'error', summary: result ? result.summary : '' }
 }
 
 async function runPlain(run) {

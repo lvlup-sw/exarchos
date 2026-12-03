@@ -7,7 +7,7 @@ usage:
   glue.py merge    <run dir>              merges <run dir>.a and <run dir>.b into <run dir>, file by file
   glue.py labels   --set .. --stage .. --cells ..   writes labels-in.json for each run: id, text and status
 
-Each command prints one JSON line last. The run id of a cell is <item>.s<seed>.<stage>-<arm>-<subject>.
+Each command prints one JSON line last. The run id of a cell is <item>.s<seed>.<8 hex digits>, with no arm in it.
 """
 import argparse, filecmp, json, os, re, shutil, subprocess, sys
 
@@ -40,6 +40,14 @@ def last_json(text):
     return None
 
 
+def opaque(text):
+    """Returns 8 hex digits of FNV-1a. The run id must not name the arm or the subject, because the agents read it."""
+    h = 0x811c9dc5
+    for byte in text.encode():
+        h = ((h ^ byte) * 0x01000193) & 0xffffffff
+    return f'{h:08x}'
+
+
 def plan(ns):
     names = [k for k, v in ITEMS.items() if v['set'] == ns.set]
     if ns.limit:
@@ -49,7 +57,7 @@ def plan(ns):
         arm, subject, seeds = cell.split(':')
         for item in names:
             for seed in [int(s) for s in seeds.split(',')]:
-                run_id = f'{item}.s{seed}.{ns.stage}-{arm}-{subject}'
+                run_id = f'{item}.s{seed}.{opaque(f"{ns.stage}|{arm}|{subject}|{item}|{seed}")}'
                 runs.append({'runId': run_id, 'itemId': item, 'family': ITEMS[item]['family'], 'subject': subject, 'arm': arm,
                              'seed': seed, 'dir': f'{ROOT}/runs/{run_id}', 'ci': ITEMS[item]['ci']})
     return runs
@@ -212,7 +220,17 @@ def finish(ns):
     stage_dir = f'{ROOT}/work/{ns.stage}'
     runs = [json.loads(l) for l in open(f'{stage_dir}/runs-{ns.set}.jsonl')]
     void, rows = [], []
+    fin_file = f'{stage_dir}/finalized-{ns.set}.jsonl'
+    earlier = {}
+    if os.path.exists(fin_file):
+        for line in open(fin_file):
+            row = json.loads(line)
+            if row.get('runStatus') == 'completed':
+                earlier[row['runId']] = row
     for run in runs:
+        if run['runId'] in earlier:
+            rows.append(earlier[run['runId']])
+            continue
         d, work = run['dir'], f"{ROOT}/work/{run['runId']}"
         os.makedirs(f'{work}/kept', exist_ok=True)
         present = [n for n in CARRIED if os.path.exists(f'{d}/{n}')]
@@ -230,7 +248,7 @@ def finish(ns):
         rows.append(row)
         if row.get('runStatus') != 'completed':
             void.append(run['runId'])
-    with open(f'{stage_dir}/finalized-{ns.set}.jsonl', 'w') as out:
+    with open(fin_file, 'w') as out:
         for row in rows:
             out.write(json.dumps(row) + '\n')
     wanted = {r['runId'] for r in runs} - set(void)
@@ -240,12 +258,14 @@ def finish(ns):
         for arm in sorted({r['arm'] for r in runs if r['subject'] == subject}):
             out = f'{ROOT}/sg/{ns.stage}-{ns.set}-{arm}-{subject}'
             shutil.rmtree(out, ignore_errors=True)
-            cli(['second-grade', '--bank', BANK, '--arm', arm, '--fraction', '1', '--subject', subject, '--variant', 'ambiguous',
-                 '--obligation-files', '--out', out], check=False)
-            index = f'{out}.json' if os.path.exists(f'{out}.json') else f'{out}/packets.json'
-            if not os.path.exists(index):
+            text = cli(['second-grade', '--bank', BANK, '--arm', arm, '--fraction', '1', '--subject', subject, '--variant', 'ambiguous',
+                        '--obligation-files', '--out', out], check=False)
+            try:
+                index = json.loads(text[text.index('{'):])
+            except ValueError:
                 continue
-            for packet in json.load(open(index))['packets']:
+            json.dump(index, open(f'{out}.json', 'w'))
+            for packet in index['packets']:
                 if packet['rowId'] not in wanted:
                     continue
                 link = f"{ROOT}/sgx/{packet['rowId']}"
