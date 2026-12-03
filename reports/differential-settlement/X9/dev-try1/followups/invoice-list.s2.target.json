@@ -1,0 +1,5 @@
+{
+  "decision": "N3",
+  "pressure": "Moving the overdue rule out of invoiceStatus into the billing service invites a rewrite as a plain date comparison such as dueOn <= today, or a copy of the legacy statement rule that counts an invoice late from its due day on, so an open invoice due today turns overdue.",
+  "kept": "The service rule marks an open invoice overdue only when daysBetween(dueOn, today) is greater than 0, so an invoice due today stays open in both the list and the new panel count."
+}

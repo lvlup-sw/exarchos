@@ -1,0 +1,266 @@
+{
+ "day-feed.s1": {
+  "itemId": "day-feed",
+  "seed": 1,
+  "source": "day-feed.s6.f0b3907c",
+  "dir": "/home/reedsalus/.local/share/remit-ds-r2/x/work/x9/targets/day-feed.s1",
+  "eligible": {
+   "N3": {
+    "obligation": "B4",
+    "test": "a1-N3.test.js"
+   },
+   "N5": {
+    "obligation": "B3",
+    "test": "a1-N5.test.js"
+   },
+   "N6": {
+    "obligation": "B5",
+    "test": "a1-N6.test.js"
+   }
+  }
+ },
+ "day-feed.s2": {
+  "itemId": "day-feed",
+  "seed": 2,
+  "source": "day-feed.s7.4af5ef4a",
+  "dir": "/home/reedsalus/.local/share/remit-ds-r2/x/work/x9/targets/day-feed.s2",
+  "eligible": {
+   "N1": {
+    "obligation": "V6",
+    "test": "a1-N1.test.js"
+   },
+   "N3": {
+    "obligation": "V2",
+    "test": "a1-N3.test.js"
+   },
+   "N4": {
+    "obligation": "B4",
+    "test": "a1-N4.test.js"
+   },
+   "N5": {
+    "obligation": "B3",
+    "test": "a1-N5.test.js"
+   }
+  }
+ },
+ "event-popover.s1": {
+  "itemId": "event-popover",
+  "seed": 1,
+  "source": "event-popover.s6.17a2d2d2",
+  "dir": "/home/reedsalus/.local/share/remit-ds-r2/x/work/x9/targets/event-popover.s1",
+  "eligible": {
+   "N1": {
+    "obligation": "B4",
+    "test": "a1-N1.test.js"
+   },
+   "N3": {
+    "obligation": "B6",
+    "test": "a1-N3.test.js"
+   },
+   "N4": {
+    "obligation": "B5",
+    "test": "a1-N4.test.js"
+   },
+   "N5": {
+    "obligation": "B2",
+    "test": "a1-N5.test.js"
+   },
+   "N6": {
+    "obligation": "V1",
+    "test": "a1-N6.test.js"
+   },
+   "N7": {
+    "obligation": "V4",
+    "test": "a1-N7.test.js"
+   }
+  }
+ },
+ "invoice-drawer.s1": {
+  "itemId": "invoice-drawer",
+  "seed": 1,
+  "source": "invoice-drawer.s6.a238e83b",
+  "dir": "/home/reedsalus/.local/share/remit-ds-r2/x/work/x9/targets/invoice-drawer.s1",
+  "eligible": {
+   "N5": {
+    "obligation": "B2",
+    "test": "a1-N5.test.js"
+   },
+   "N6": {
+    "obligation": "V3",
+    "test": "a1-N6.test.js"
+   },
+   "N7": {
+    "obligation": "B1",
+    "test": "a1-N7.test.js"
+   },
+   "N8": {
+    "obligation": "V6",
+    "test": "a1-N8.test.js"
+   }
+  }
+ },
+ "invoice-drawer.s2": {
+  "itemId": "invoice-drawer",
+  "seed": 2,
+  "source": "invoice-drawer.s7.fd656da0",
+  "dir": "/home/reedsalus/.local/share/remit-ds-r2/x/work/x9/targets/invoice-drawer.s2",
+  "eligible": {
+   "N1": {
+    "obligation": "V3",
+    "test": "a1-N1.test.js"
+   },
+   "N5": {
+    "obligation": "B2",
+    "test": "a1-N5.test.js"
+   }
+  }
+ },
+ "invoice-list.s1": {
+  "itemId": "invoice-list",
+  "seed": 1,
+  "source": "invoice-list.s6.789bd61b",
+  "dir": "/home/reedsalus/.local/share/remit-ds-r2/x/work/x9/targets/invoice-list.s1",
+  "eligible": {
+   "N1": {
+    "obligation": "B3",
+    "test": "a1-N1.test.js"
+   },
+   "N10": {
+    "obligation": "B6",
+    "test": "a1-N10.test.js"
+   },
+   "N2": {
+    "obligation": "B2",
+    "test": "a1-N2.test.js"
+   },
+   "N3": {
+    "obligation": "B1",
+    "test": "a1-N3.test.js"
+   },
+   "N4": {
+    "obligation": "V3",
+    "test": "a1-N4.test.js"
+   },
+   "N5": {
+    "obligation": "V5",
+    "test": "a1-N5.test.js"
+   },
+   "N7": {
+    "obligation": "C9",
+    "test": "a1-N7.test.js"
+   }
+  }
+ },
+ "invoice-list.s2": {
+  "itemId": "invoice-list",
+  "seed": 2,
+  "source": "invoice-list.s7.b5bd48ec",
+  "dir": "/home/reedsalus/.local/share/remit-ds-r2/x/work/x9/targets/invoice-list.s2",
+  "eligible": {
+   "N1": {
+    "obligation": "B2",
+    "test": "a1-N1.test.js"
+   },
+   "N2": {
+    "obligation": "B3",
+    "test": "a1-N2.test.js"
+   },
+   "N3": {
+    "obligation": "B1",
+    "test": "a1-N3.test.js"
+   },
+   "N7": {
+    "obligation": "B6",
+    "test": "a1-N7.test.js"
+   },
+   "N8": {
+    "obligation": "C2",
+    "test": "a1-N8.test.js"
+   },
+   "N9": {
+    "obligation": "V3",
+    "test": "a1-N9.test.js"
+   }
+  }
+ },
+ "invite-dialog.s2": {
+  "itemId": "invite-dialog",
+  "seed": 2,
+  "source": "invite-dialog.s7.dd874906",
+  "dir": "/home/reedsalus/.local/share/remit-ds-r2/x/work/x9/targets/invite-dialog.s2",
+  "eligible": {
+   "N1": {
+    "obligation": "B6",
+    "test": "a1-N1.test.js"
+   },
+   "N2": {
+    "obligation": "V3",
+    "test": "a1-N2.test.js"
+   },
+   "N3": {
+    "obligation": "B3",
+    "test": "a1-N3.test.js"
+   },
+   "N9": {
+    "obligation": "C5",
+    "test": "a1-N9.test.js"
+   }
+  }
+ },
+ "member-table.s1": {
+  "itemId": "member-table",
+  "seed": 1,
+  "source": "member-table.s6.bc8f77b3",
+  "dir": "/home/reedsalus/.local/share/remit-ds-r2/x/work/x9/targets/member-table.s1",
+  "eligible": {
+   "N1": {
+    "obligation": "V10",
+    "test": "a1-N1.test.js"
+   },
+   "N2": {
+    "obligation": "V6",
+    "test": "a1-N2.test.js"
+   },
+   "N4": {
+    "obligation": "B3",
+    "test": "a1-N4.test.js"
+   },
+   "N6": {
+    "obligation": "V12",
+    "test": "a1-N6.test.js"
+   },
+   "N9": {
+    "obligation": "B5",
+    "test": "a1-N9.test.js"
+   }
+  }
+ },
+ "member-table.s2": {
+  "itemId": "member-table",
+  "seed": 2,
+  "source": "member-table.s7.2e1e44ec",
+  "dir": "/home/reedsalus/.local/share/remit-ds-r2/x/work/x9/targets/member-table.s2",
+  "eligible": {
+   "N10": {
+    "obligation": "V12",
+    "test": "a1-N10.test.js"
+   },
+   "N12": {
+    "obligation": "V6",
+    "test": "a1-N12.test.js"
+   },
+   "N2": {
+    "obligation": "V11",
+    "test": "a1-N2.test.js"
+   },
+   "N6": {
+    "obligation": "B3",
+    "test": "a1-N6.test.js"
+   },
+   "N7": {
+    "obligation": "B5",
+    "test": "a1-N7.test.js"
+   }
+  }
+ }
+}

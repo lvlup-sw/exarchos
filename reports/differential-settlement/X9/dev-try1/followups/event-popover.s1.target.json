@@ -1,0 +1,5 @@
+{
+  "decision": "N3",
+  "pressure": "The direct build replaces eventHref and closeHref with one shared helper that merges the new value into the query, for example as an object spread or a fixed parameter list, so an old event keeps its place, the event stops being last, or a parameter that the helper does not list (range, kind) is dropped.",
+  "kept": "A build keeps it when the shared helper copies each other parameter of the query in its order, drops any old event, and appends the event last, so eventHref({ range: '7d', kind: 'deploy' }, 'ev-104') still gives ?range=7d&kind=deploy&event=ev-104 and the page parameter rides along in query order."
+}

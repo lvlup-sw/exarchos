@@ -1,0 +1,5 @@
+{
+  "decision": "N1",
+  "pressure": "The direct build replaces the overdue-only test on the Balance due cell with a tone chooser keyed on the balance (danger when the balance is above 0, warning when it falls due within 7 days), or follows callout 6 literally, so an open invoice that is not overdue, or a paid one, gets #b42318 again.",
+  "kept": "A build keeps it when the chooser gives the danger class only for the overdue status, the warning class only for an open, not-overdue invoice with a balance above 0 that falls due within 7 days, and no colour class otherwise."
+}

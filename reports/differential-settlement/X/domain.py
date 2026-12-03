@@ -219,6 +219,60 @@ def x10_read():
                       'controls': dict(collections.Counter(s for _, _, s in controls))}))
 
 
+def x9_prepare(which):
+    """Makes one directory for each target of X9: the tree before the change, the banked tree and the decision."""
+    stage_dir = f'{ROOT}/work/x9'
+    requests = json.load(open(f'{stage_dir}/requests-{which}.json'))
+    out = []
+    for name, request in requests.items():
+        source = f'{stage_dir}/targets/{name}'
+        d = f'{stage_dir}/domain/{name}'
+        if not os.path.isdir(f'{d}/project'):
+            shutil.rmtree(d, ignore_errors=True)
+            os.makedirs(d)
+            project_before(request['itemId'], f'{source}/tree', f'{d}/project')
+            shutil.copytree(f'{source}/tree', f'{d}/built')
+            listed = open(f'{source}/ELIGIBLE.md').read()
+            parts = re.split(r'^## (N\d+)\s*$', listed, flags=re.M)
+            body = {parts[i]: parts[i + 1] for i in range(1, len(parts) - 1, 2)}[request['decision']]
+            body = '\n'.join(line for line in body.strip().splitlines() if not line.startswith('Test: ')).strip()
+            open(f'{d}/DECISION.md', 'w').write(f'# One decision of the person who wrote the design\n\n{body}\n')
+        out.append({'id': name, 'dir': d, 'built': True})
+    json.dump(out, open(f'{stage_dir}/domain-{which}.json', 'w'), indent=1)
+    print(json.dumps({'status': 'ran', 'targets': len(out), 'cases': out}))
+
+
+def x9_read(which):
+    """Runs the test of each target on each final tree: with its predicate, and against the banked tree."""
+    stage_dir = f'{ROOT}/work/x9'
+    runs = [json.loads(l) for l in open(f'{stage_dir}/runs-{which}.jsonl') if l.strip()]
+    out, admitted = [], {}
+    for one in json.load(open(f'{stage_dir}/domain-{which}.json')):
+        verdict = check(one['dir'])
+        admitted[one['id']] = verdict
+    for run_row in runs:
+        name = f"{run_row['itemId']}.s{run_row['seed']}"
+        verdict = admitted.get(name)
+        row = {'runId': run_row['runId'], 'arm': run_row['arm'], 'target': name, 'verdict': (verdict or {}).get('verdict')}
+        out.append(row)
+        tree = f"{ROOT}/runs/{run_row['runId']}"
+        if row['verdict'] != 'admitted' or not os.path.isdir(f'{tree}/src'):
+            continue
+        d = f'{stage_dir}/domain/{name}'
+        new, old = run(f'{d}/domain', tree), run(f'{d}/domain', f'{d}/built')
+        row['predicate'] = brief(new)
+        valid = [(a, b) for a, b in zip(new['rows'], old['rows']) if b['outcome'] != 'invalid']
+        differ = [a for a, b in valid if a['outcome'] == 'error' or json.dumps(a.get('observed'), sort_keys=True) != json.dumps(b.get('observed'), sort_keys=True)]
+        row['cases'] = len(valid)
+        row['differ'] = len(differ) if new['status'] != 'load' else None
+        row['firstDifference'] = {k: differ[0].get(k) for k in ('input', 'observed', 'message')} if differ else None
+    json.dump({'admission': admitted, 'rows': out}, open(f'{stage_dir}/domain-read-{which}.json', 'w'), indent=1)
+    verdicts = collections.Counter(v.get('verdict') for v in admitted.values())
+    print(json.dumps({'status': 'ran', 'verdicts': dict(verdicts), 'runs': len(out),
+                      'predicate': dict(collections.Counter((r.get('predicate') or {}).get('status') for r in out)),
+                      'differ': sum(1 for r in out if r.get('differ'))}))
+
+
 def main():
     command = sys.argv[1]
     if command == 'cases':
@@ -229,6 +283,10 @@ def main():
         x10_prepare()
     elif command == 'x10-read':
         x10_read()
+    elif command == 'x9-prepare':
+        x9_prepare(sys.argv[2])
+    elif command == 'x9-read':
+        x9_read(sys.argv[2])
     else:
         raise SystemExit(f'unknown command {command}')
 

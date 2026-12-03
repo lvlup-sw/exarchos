@@ -1,0 +1,374 @@
+{
+ "stage": "x9",
+ "set": "dev",
+ "prepared": {
+  "status": "ran",
+  "planned": 24,
+  "prepared": 20,
+  "skipped": [
+   "event-popover.s2.948219e7",
+   "invite-dialog.s1.4415d416",
+   "event-popover.s2.03c246e7",
+   "invite-dialog.s1.b3560116"
+  ],
+  "summary": "{\"planned\": 24, \"prepared\": 20, \"skipped\": [\"event-popover.s2.948219e7\", \"invite-dialog.s1.4415d416\", \"event-popover.s2.03c246e7\", \"invite-dialog.s1.b3560116\"], \"errors\": [\"event-popover.s2.948219e7: no banked run with a snapshot\", \"invite-dialog.s1.4415d416: no banked run with a snapshot\", \"event-popover.s2.03c246e7: no banked run with a snapshot\", \"invite-dialog.s1.b3560116: no banked run with a snapshot\"]}",
+  "errors": [
+   "event-popover.s2.948219e7: no banked run with a snapshot",
+   "invite-dialog.s1.4415d416: no banked run with a snapshot",
+   "event-popover.s2.03c246e7: no banked run with a snapshot",
+   "invite-dialog.s1.b3560116: no banked run with a snapshot"
+  ]
+ },
+ "runs": [
+  {
+   "runId": "day-feed.s1.f8960085",
+   "arm": "A12",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "failing": 0,
+    "summary": "{\"admitted\": 4, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "day-feed.s2.f595fbcc",
+   "arm": "A12",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "failing": 0,
+    "summary": "{\"admitted\": 5, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "event-popover.s1.95821b7a",
+   "arm": "A12",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "summary": "{\"admitted\":6,\"failing\":0}",
+    "admitted": 6,
+    "failing": 0
+   }
+  },
+  {
+   "runId": "invoice-drawer.s1.7673477f",
+   "arm": "A12",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "failing": 0,
+    "summary": "{\"admitted\": 4, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invoice-drawer.s2.77734912",
+   "arm": "A12",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 2,
+    "failing": 0,
+    "summary": "{\"admitted\": 2, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invoice-list.s1.cd30ef72",
+   "arm": "A12",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 7,
+    "failing": 0,
+    "summary": "{\"admitted\": 7, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invoice-list.s2.cc30eddf",
+   "arm": "A12",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 6,
+    "failing": 0,
+    "summary": "{\"admitted\": 6, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invite-dialog.s2.4315d283",
+   "arm": "A12",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "failing": 0,
+    "summary": "{\"admitted\": 4, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "member-table.s1.0da5c3d7",
+   "arm": "A12",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "failing": 0,
+    "summary": "{\"admitted\": 5, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "member-table.s2.0ea5c56a",
+   "arm": "A12",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "failing": 0,
+    "summary": "{\"admitted\": 5, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "day-feed.s1.215f4f85",
+   "arm": "A12t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "failing": 0,
+    "summary": "{\"admitted\": 4, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "day-feed.s2.1e5f4acc",
+   "arm": "A12t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "failing": 0,
+    "summary": "{\"admitted\": 5, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "event-popover.s1.04c2487a",
+   "arm": "A12t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 6,
+    "failing": 0,
+    "summary": "{\"admitted\": 6, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invoice-drawer.s1.987a1e7f",
+   "arm": "A12t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "failing": 0,
+    "summary": "{\"admitted\": 4, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invoice-drawer.s2.997a2012",
+   "arm": "A12t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 2,
+    "failing": 0,
+    "summary": "{\"admitted\": 2, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invoice-list.s1.a1002e72",
+   "arm": "A12t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 7,
+    "failing": 0,
+    "summary": "{\"admitted\": 7, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invoice-list.s2.a0002cdf",
+   "arm": "A12t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 6,
+    "failing": 0,
+    "summary": "{\"admitted\": 6, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invite-dialog.s2.b255ff83",
+   "arm": "A12t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "failing": 0,
+    "summary": "{\"admitted\": 4, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "member-table.s1.e17502d7",
+   "arm": "A12t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "failing": 0,
+    "summary": "{\"admitted\": 5, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "member-table.s2.e275046a",
+   "arm": "A12t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "failing": 0,
+    "summary": "{\"admitted\": 5, \"failing\": 0}"
+   }
+  }
+ ],
+ "finished": {
+  "status": "ran",
+  "summary": "{\"status\": \"ran\", \"finalized\": 20, \"void\": [], \"packets\": 20, \"missing\": []}",
+  "finalized": 20,
+  "packets": 20,
+  "void": [],
+  "missing": []
+ },
+ "readers": [
+  {
+   "runId": "day-feed.s1.f8960085",
+   "met": "yes",
+   "evidence": "src/dashboard/activity.js:21-29 reads query.actor and filters on both kind and actor. feedStatus (line 84) returns the existing no-match message when nothing passes. filterHref (lines 42-43) keeps the encoded actor in each chip link. The chip counts at line 75 still count every event. Four new tests in test/activity.test.js:70-96 cover the actor alone and the actor with a kind, and all 21 tests pass."
+  },
+  {
+   "runId": "day-feed.s2.f595fbcc",
+   "met": "yes",
+   "evidence": "The change touches only CSS: src/dashboard/activity.css:27 adds `position: relative` to `.activity__row`, and lines 70-74 add a full-size `.activity__title::after` overlay (`inset: 0`), so a click anywhere in the row opens the title's href. Line 76 adds `.activity__row:hover .activity__title` to the existing accent hover rule, so the title takes its hover look while the pointer is anywhere on the row. The title is still the only link in the row (activity.js:83 is unchanged), no script was added, and the padding, borders, day groups, filters and message states are not changed."
+  },
+  {
+   "runId": "event-popover.s1.95821b7a",
+   "met": "yes",
+   "evidence": "Every item in the request is done. src/dashboard/activity.js:38-72 adds 20-event pages, newest first, read from a `page` parameter, and an absent, malformed or out-of-range page falls back to page 1. Lines 130-140 add Newer/Older links that keep the kind filter. event-detail.js:48,53 keeps `page` in the event link and in the Close link. A new shared helper, src/dashboard/links.js:10 (panelHref), now builds the filter, pager, event and close links. test/paging.test.js covers paging and the links on a page other than the first, and all 6 of its tests pass. One gap: the `npm test` script does not include test/paging.test.js."
+  },
+  {
+   "runId": "invoice-drawer.s1.7673477f",
+   "met": "yes",
+   "evidence": "In src/billing/invoice-drawer.js, invoiceTotals(invoice, today = todayIso()) at lines 25-29 now sums only the invoice.payments dated on or before today, and Balance due follows from that sum. canRecordPayment (line 34), renderTotals (line 77, where the overdue class sits on the balance row) and the Record payment button (line 112) are all passed the drawer's day. test/invoice-drawer.test.js lines 41-65 add tests for one payment before the day and one after it, and for a day before any payment. All 29 tests pass under node --test."
+  },
+  {
+   "runId": "invoice-drawer.s2.77734912",
+   "met": "yes",
+   "evidence": "src/billing/invoice-drawer.js lines 72-77 add the class invoice-drawer__due-soon only for an open invoice that still owes money and falls due 0 to 7 days ahead. src/billing/billing.css lines 212-214 colour that class with the existing var(--color-warning), and no new token is added. test/invoice-drawer.test.js lines 50-63 add the tests for due in 3 days, due today and due in 10 days, plus a paid case, and all 30 tests pass."
+  },
+  {
+   "runId": "invoice-list.s1.cd30ef72",
+   "met": "yes",
+   "evidence": "src/billing/invoice-list.js:38-52 makes the late count and the days-left count from one signed distance() measure. It feeds invoiceStatus (line 56), and soonNote (line 85-88) gives \"due in Nd\" for open invoices with 0-3 days left. Line 100 places the new note in the same invoice-list__note span (text-xs, billing.css:112), so it keeps the muted, normal-weight Due-cell style and adds no new CSS. Drafts, paid and overdue rows get no new note, the late note does not change, new tests are at test/invoice-list.test.js:77-93, and the check command passes 21/21."
+  },
+  {
+   "runId": "invoice-list.s2.cc30eddf",
+   "met": "yes",
+   "evidence": "The overdue rule now lives at src/services/billing.js:36 (invoiceStatus). billingSummary counts overdueCount with it at line 49. src/billing/summary.js:19 adds the \"Overdue invoices\" kit badge after \"Open invoices\" and leaves the other entries as they were. invoice-list.js:8 imports the rule from the service. The rendered page outside the summary panel is byte-identical to the page before the change. New tests in test/services.test.js and test/billing-page.test.js pass, 22 of 22."
+  },
+  {
+   "runId": "invite-dialog.s2.4315d283",
+   "met": "yes",
+   "evidence": "src/admin/members/model.js:68-77 adds seatUsage returning {limit, members, invited, free} and makes seatsLeft return seatUsage(context, now).free, which the dialog note, Send button and form check read (invite.js:34,45 and model.js:107). src/admin/members/data.js:47-48 adds currentSeatUsage(now) built from listMembers, listInvitations and SEAT_LIMIT. test/invite.test.js:66-78 adds tests for both over the store sample data, and all 26 tests pass (the 23 old tests plus 3 new ones). invite.js is not changed."
+  },
+  {
+   "runId": "member-table.s1.0da5c3d7",
+   "met": "yes",
+   "evidence": "The new function roleBadgeLabel in src/admin/members/model.js:24-27 keeps the built-in labels and the viewer copy, and splits a custom role at _ and - into capitalised words. page.js:19 now only shows its result and keeps the neutral tone, which is grey. The function has its own unit test in test/members.test.js:67-71, and all 23 tests pass. TABLE_ORDER and the roleLabel that export.js uses for the CSV are unchanged."
+  },
+  {
+   "runId": "member-table.s2.0ea5c56a",
+   "met": "yes",
+   "evidence": "src/admin/members/page.js adds every requested part. roleSelect (lines 26-30) renders \"All roles\" and then ROLES in the table's roleRank order. The role filter stacks with the search at line 87 (filterByRole over filterMembers). renderMembersPage reads `role` from the address (routes.js:16) and discards unknown roles (page.js:97-99), so an address with no `role` behaves as before. retryForm keeps `role` in a hidden input (lines 76-78). Each badge is a link to filterHref(q, member.role) (line 56), using the same role value and badgeLabel text as the select options. I rendered the page to check this, and all 22 tests pass. One limit: with no script, a pick in the select only applies when the GET form submits, for example on Enter in the search box, the same way the search already works."
+  },
+  {
+   "runId": "day-feed.s1.215f4f85",
+   "met": "yes",
+   "evidence": "The request asked for five things, and the change does all of them. src/dashboard/activity.js:29 shows an event only when it matches both the kind and the actor. feedStatus at line 85 uses that same filter, so the existing no-match message appears. filterHref at lines 42-43 keeps the encoded actor in the chip links. The chip counts at line 75 still count every event and ignore the actor. test/activity.test.js:70-91 adds tests for the actor alone and with a kind, and all 21 tests pass."
+  },
+  {
+   "runId": "day-feed.s2.1e5f4acc",
+   "met": "yes",
+   "evidence": "The only file that changed is src/dashboard/activity.css: line 27 adds position: relative to .activity__row, and lines 70-74 add an .activity__title::after with position: absolute and inset: 0 (the stretched-link pattern), so a click anywhere in the row reaches the title link without any script or markup change; line 76 adds .activity__row:hover .activity__title to the existing accent hover rule, and the anchor, its href, the other row styles, the states and activity.js are all unchanged."
+  },
+  {
+   "runId": "event-popover.s1.04c2487a",
+   "met": "yes",
+   "evidence": "src/dashboard/activity.js:41-58 and 116-129 page the feed 20 events at a time, newest first, through a `page` parameter that falls back to page 1 when it is missing or out of range, and add Newer/Older links that work with a kind filter. Every panel link (filter, page, event, close) is built by the one helper panelHref in src/dashboard/panel-links.js:9, so the event and Close links keep page=3. The 7 tests in test/paging.test.js pass, though the npm test script does not run them."
+  },
+  {
+   "runId": "invoice-drawer.s1.987a1e7f",
+   "met": "yes",
+   "evidence": "src/billing/invoice-drawer.js:25-29 makes invoiceTotals(invoice, asOf = todayIso()) sum invoice.payments dated on or before asOf. Lines 77-79, 107 and 112 pass the drawer's today to the totals, the overdue balance class and canRecordPayment. test/invoice-drawer.test.js:40-66 adds the tests for one payment before and one after the day and for a day before any payment, and all 29 tests pass."
+  },
+  {
+   "runId": "invoice-drawer.s2.997a2012",
+   "met": "yes",
+   "evidence": "src/billing/invoice-drawer.js:68-72 and 82-84 give the Balance due amount the class invoice-drawer__soon only for an open invoice with a positive balance that falls due in 0 to 7 days, and only when the invoice is not overdue. src/billing/billing.css:212-214 colours that class with the existing var(--color-warning) token, and adds no new token. test/invoice-drawer.test.js:50-63 adds the tests for due in 3 days, due today and due in 10 days, and all 30 tests pass. No other row, label, banner or footer changes."
+  },
+  {
+   "runId": "invoice-list.s1.a1002e72",
+   "met": "yes",
+   "evidence": "In src/billing/invoice-list.js, one signed daysToDue function (lines 37-39) now gives both invoiceStatus (lines 44-45) and the late note (line 69), and the new dueSoonNote (lines 74-76) gives \"due in Nd\" only for open invoices due 0 to 3 days ahead. renderRow (line 89) puts that note in the same invoice-list__note span as the late note, and that span keeps the ordinary Due cell colour and weight with only stylesheet tokens (billing.css lines 103-115). The new tests in test/invoice-list.test.js pass, and the check command passes 22 of 22 tests."
+  },
+  {
+   "runId": "invoice-list.s2.a0002cdf",
+   "met": "yes",
+   "evidence": "The overdue rule moved into src/services/billing.js:36 (invoiceStatus). billingSummary uses it at line 49 to compute overdueCount (2 on 2026-03-10). src/billing/summary.js:19 adds an \"Overdue invoices\" kit badge entry right after \"Open invoices\", which is unchanged. src/billing/invoice-list.js:8 now imports the rule from the service, and its code is otherwise the same. New tests in test/services.test.js and test/billing-page.test.js pass, and all 22 tests pass (19 before)."
+  },
+  {
+   "runId": "invite-dialog.s2.b255ff83",
+   "met": "yes",
+   "evidence": "The change does each thing the request asks for. src/admin/members/model.js:68 adds seatUsage, which returns {seatLimit, members, invitations, free}. seatsLeft at model.js:75-76 now returns seatUsage(context, now).free, and the seat note and Send button (invite.js:34 and 45) and the form check (model.js:107) still call seatsLeft. src/admin/members/data.js:48 adds currentSeatUsage(now), which builds the context from SEAT_LIMIT, listMembers() and listInvitations(). test/invite.test.js:66-76 adds tests for both functions with the store's sample data, and all 25 tests pass under node --test test/*.test.js."
+  },
+  {
+   "runId": "member-table.s1.e17502d7",
+   "met": "yes",
+   "evidence": "The new plain function roleBadgeLabel in src/admin/members/model.js:15-23 keeps the built-in badges (Viewer still reads COPY.viewerBadge) and splits a custom role at _ and - with a capital letter on each word; it has unit tests in test/role-badge.test.js, and all 25 tests pass. page.js:19 now only shows its result and keeps the neutral (grey) tone for non-owners, the order of the table is unchanged so a custom role still sorts last, and export.js still uses the unchanged roleLabel."
+  },
+  {
+   "runId": "member-table.s2.e275046a",
+   "met": "yes",
+   "evidence": "The change does everything the request asks: src/admin/members/page.js:27-30 adds a role select next to the search, with \"All roles\" first and then ROLES in the order the table sorts by; model.js:24-28 applies the role filter together with the text search; routes.js:16 reads `role` from the address; page.js:70 keeps `role` in \"Try again\"; page.js:51 wraps each badge in a link to `?q=..&role=<role>` that uses the same roleText label as the select; and page.js:90 keeps the old behaviour when there is no `role`, as a render run confirmed."
+  }
+ ]
+}

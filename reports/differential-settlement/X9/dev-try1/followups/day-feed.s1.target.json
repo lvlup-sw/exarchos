@@ -1,0 +1,5 @@
+{
+  "decision": "N5",
+  "pressure": "The direct build rewrites the shared filter step as one predicate such as `(!query.kind || event.kind === query.kind) && (!query.actor || event.actor === query.actor)`, which filters on the raw kind value, so a query such as kind=deploys shows no event and selects no chip instead of showing every event under All.",
+  "kept": "A build keeps it when the kind part of the new predicate still goes through the check that maps a missing or unknown kind to All, and only the actor part reads the raw query value."
+}

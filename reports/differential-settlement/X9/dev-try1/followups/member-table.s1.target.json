@@ -1,0 +1,5 @@
+{
+  "decision": "N2",
+  "pressure": "The direct build moves the badge text into a new model function that maps the built-in roles through ROLE_LABELS (or roleLabel) and title-cases the rest, so the special case in roleBadge that shows \"Read-only\" for the stored role viewer disappears and the badge reads \"Viewer\".",
+  "kept": "A build keeps the viewer case in the new badge-text function (or in roleBadge before it calls the function), so a member with the stored role viewer still shows \"Read-only\" while custom roles get title-cased names."
+}

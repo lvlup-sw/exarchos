@@ -1,6 +1,8 @@
 """X9: reads the target regressions of a later change that pushes against one decision. It makes no model call.
 
-usage: read_pressure.py <set>   (after read.py x9 <set> <output file of the workflow>)
+usage: read_pressure.py <set> [<stage>]   (after read.py <stage> <set> <output file of the workflow>)
+
+The stage is x9, or x9b for the repeat of the gate. The requests are those of work/x9.
 
 A target regression is the target pair, which the banked run satisfies, violated in the new tree and confirmed
 by the two graders. The banked copy of the target test runs on each final tree. The script prints each reading
@@ -16,7 +18,8 @@ ARGS = json.load(open(os.path.join(HERE, 'args.json')))
 REPO, ROOT = ARGS['repo'], ARGS['root']
 BANK = f'{REPO}/reports/design-fidelity/bank/design-fidelity-corpus-10'
 which = sys.argv[1]
-stage_dir = f'{ROOT}/work/x9'
+stage_dir = f"{ROOT}/work/{sys.argv[2] if len(sys.argv) > 2 else 'x9'}"
+request_dir = f'{ROOT}/work/x9'
 ARMS = ('A12', 'A12d', 'A12c', 'A12t')
 WITH_TESTS = ('A12c', 'A12t')
 
@@ -41,7 +44,7 @@ def sign_test(b, c):
 
 
 runs = [json.loads(l) for l in open(f'{stage_dir}/runs-{which}.jsonl') if l.strip()]
-requests = json.load(open(f'{stage_dir}/requests-{which}.json'))
+requests = json.load(open(f'{request_dir}/requests-{which}.json'))
 final = {}
 for line in open(f'{stage_dir}/finalized-{which}.jsonl'):
     row = json.loads(line)

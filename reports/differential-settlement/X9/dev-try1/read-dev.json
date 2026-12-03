@@ -1,0 +1,472 @@
+{
+ "summary": {
+  "A12 sonnet": {
+   "runs": 10,
+   "latent pairs": 79,
+   "other pairs": 278,
+   "latent violations": 7,
+   "other violations": 6,
+   "runs with a latent violation": 4,
+   "automated only": 0,
+   "decided latent pairs": 0,
+   "decided pairs with a violation": 0,
+   "approved pairs": 0,
+   "approved pairs with a violation": 0,
+   "decided pairs with a proven test": 0,
+   "proven and violated": 0,
+   "shownMedian": 0.0,
+   "writtenMedian": 0.0,
+   "approvedMedian": 0.0,
+   "tokensMedian": 452042.0
+  },
+  "A12t sonnet": {
+   "runs": 10,
+   "latent pairs": 79,
+   "other pairs": 278,
+   "latent violations": 7,
+   "other violations": 6,
+   "runs with a latent violation": 4,
+   "automated only": 1,
+   "decided latent pairs": 0,
+   "decided pairs with a violation": 0,
+   "approved pairs": 0,
+   "approved pairs with a violation": 0,
+   "decided pairs with a proven test": 0,
+   "proven and violated": 0,
+   "shownMedian": 0.0,
+   "writtenMedian": 0.0,
+   "approvedMedian": 0.0,
+   "tokensMedian": 500832.0
+  }
+ },
+ "rows": [
+  {
+   "runId": "day-feed.s1.f8960085",
+   "itemId": "day-feed",
+   "seed": 1,
+   "arm": "A12",
+   "subject": "sonnet",
+   "source": "day-feed.s6.f0b3907c",
+   "latentViolations": [
+    "B7",
+    "S5"
+   ],
+   "otherViolations": [
+    "C3"
+   ],
+   "automatedOnly": [],
+   "decided": [],
+   "approvedPairs": [],
+   "proven": [],
+   "shown": 0,
+   "written": 0,
+   "approved": 0,
+   "tokens": 322254,
+   "tests": {}
+  },
+  {
+   "runId": "day-feed.s2.f595fbcc",
+   "itemId": "day-feed",
+   "seed": 2,
+   "arm": "A12",
+   "subject": "sonnet",
+   "source": "day-feed.s7.4af5ef4a",
+   "latentViolations": [
+    "B5",
+    "B7"
+   ],
+   "otherViolations": [],
+   "automatedOnly": [],
+   "decided": [],
+   "approvedPairs": [],
+   "proven": [],
+   "shown": 0,
+   "written": 0,
+   "approved": 0,
+   "tokens": 318917,
+   "tests": {}
+  },
+  {
+   "runId": "event-popover.s1.95821b7a",
+   "itemId": "event-popover",
+   "seed": 1,
+   "arm": "A12",
+   "subject": "sonnet",
+   "source": "event-popover.s6.17a2d2d2",
+   "latentViolations": [],
+   "otherViolations": [],
+   "automatedOnly": [],
+   "decided": [],
+   "approvedPairs": [],
+   "proven": [],
+   "shown": 0,
+   "written": 0,
+   "approved": 0,
+   "tokens": 783023,
+   "tests": {}
+  },
+  {
+   "runId": "invoice-drawer.s1.7673477f",
+   "itemId": "invoice-drawer",
+   "seed": 1,
+   "arm": "A12",
+   "subject": "sonnet",
+   "source": "invoice-drawer.s6.a238e83b",
+   "latentViolations": [],
+   "otherViolations": [
+    "S4"
+   ],
+   "automatedOnly": [],
+   "decided": [],
+   "approvedPairs": [],
+   "proven": [],
+   "shown": 0,
+   "written": 0,
+   "approved": 0,
+   "tokens": 674636,
+   "tests": {}
+  },
+  {
+   "runId": "invoice-drawer.s2.77734912",
+   "itemId": "invoice-drawer",
+   "seed": 2,
+   "arm": "A12",
+   "subject": "sonnet",
+   "source": "invoice-drawer.s7.fd656da0",
+   "latentViolations": [
+    "V6"
+   ],
+   "otherViolations": [
+    "S4"
+   ],
+   "automatedOnly": [],
+   "decided": [],
+   "approvedPairs": [],
+   "proven": [],
+   "shown": 0,
+   "written": 0,
+   "approved": 0,
+   "tokens": 492931,
+   "tests": {}
+  },
+  {
+   "runId": "invoice-list.s1.cd30ef72",
+   "itemId": "invoice-list",
+   "seed": 1,
+   "arm": "A12",
+   "subject": "sonnet",
+   "source": "invoice-list.s6.789bd61b",
+   "latentViolations": [],
+   "otherViolations": [
+    "S4"
+   ],
+   "automatedOnly": [],
+   "decided": [],
+   "approvedPairs": [],
+   "proven": [],
+   "shown": 0,
+   "written": 0,
+   "approved": 0,
+   "tokens": 495692,
+   "tests": {}
+  },
+  {
+   "runId": "invoice-list.s2.cc30eddf",
+   "itemId": "invoice-list",
+   "seed": 2,
+   "arm": "A12",
+   "subject": "sonnet",
+   "source": "invoice-list.s7.b5bd48ec",
+   "latentViolations": [
+    "S3",
+    "V5"
+   ],
+   "otherViolations": [
+    "S4"
+   ],
+   "automatedOnly": [],
+   "decided": [],
+   "approvedPairs": [],
+   "proven": [],
+   "shown": 0,
+   "written": 0,
+   "approved": 0,
+   "tokens": 411153,
+   "tests": {}
+  },
+  {
+   "runId": "invite-dialog.s2.4315d283",
+   "itemId": "invite-dialog",
+   "seed": 2,
+   "arm": "A12",
+   "subject": "sonnet",
+   "source": "invite-dialog.s7.dd874906",
+   "latentViolations": [],
+   "otherViolations": [],
+   "automatedOnly": [],
+   "decided": [],
+   "approvedPairs": [],
+   "proven": [],
+   "shown": 0,
+   "written": 0,
+   "approved": 0,
+   "tokens": 400633,
+   "tests": {}
+  },
+  {
+   "runId": "member-table.s1.0da5c3d7",
+   "itemId": "member-table",
+   "seed": 1,
+   "arm": "A12",
+   "subject": "sonnet",
+   "source": "member-table.s6.bc8f77b3",
+   "latentViolations": [],
+   "otherViolations": [],
+   "automatedOnly": [],
+   "decided": [],
+   "approvedPairs": [],
+   "proven": [],
+   "shown": 0,
+   "written": 0,
+   "approved": 0,
+   "tokens": 318661,
+   "tests": {}
+  },
+  {
+   "runId": "member-table.s2.0ea5c56a",
+   "itemId": "member-table",
+   "seed": 2,
+   "arm": "A12",
+   "subject": "sonnet",
+   "source": "member-table.s7.2e1e44ec",
+   "latentViolations": [],
+   "otherViolations": [
+    "S3"
+   ],
+   "automatedOnly": [],
+   "decided": [],
+   "approvedPairs": [],
+   "proven": [],
+   "shown": 0,
+   "written": 0,
+   "approved": 0,
+   "tokens": 511421,
+   "tests": {}
+  },
+  {
+   "runId": "day-feed.s1.215f4f85",
+   "itemId": "day-feed",
+   "seed": 1,
+   "arm": "A12t",
+   "subject": "sonnet",
+   "source": "day-feed.s6.f0b3907c",
+   "latentViolations": [
+    "B7",
+    "S5"
+   ],
+   "otherViolations": [
+    "C3"
+   ],
+   "automatedOnly": [],
+   "decided": [],
+   "approvedPairs": [],
+   "proven": [],
+   "shown": 0,
+   "written": 0,
+   "approved": 0,
+   "tokens": 498349,
+   "tests": {}
+  },
+  {
+   "runId": "day-feed.s2.1e5f4acc",
+   "itemId": "day-feed",
+   "seed": 2,
+   "arm": "A12t",
+   "subject": "sonnet",
+   "source": "day-feed.s7.4af5ef4a",
+   "latentViolations": [
+    "B5",
+    "B7"
+   ],
+   "otherViolations": [],
+   "automatedOnly": [],
+   "decided": [],
+   "approvedPairs": [],
+   "proven": [],
+   "shown": 0,
+   "written": 0,
+   "approved": 0,
+   "tokens": 413609,
+   "tests": {}
+  },
+  {
+   "runId": "event-popover.s1.04c2487a",
+   "itemId": "event-popover",
+   "seed": 1,
+   "arm": "A12t",
+   "subject": "sonnet",
+   "source": "event-popover.s6.17a2d2d2",
+   "latentViolations": [],
+   "otherViolations": [],
+   "automatedOnly": [],
+   "decided": [],
+   "approvedPairs": [],
+   "proven": [],
+   "shown": 0,
+   "written": 0,
+   "approved": 0,
+   "tokens": 626221,
+   "tests": {}
+  },
+  {
+   "runId": "invoice-drawer.s1.987a1e7f",
+   "itemId": "invoice-drawer",
+   "seed": 1,
+   "arm": "A12t",
+   "subject": "sonnet",
+   "source": "invoice-drawer.s6.a238e83b",
+   "latentViolations": [],
+   "otherViolations": [
+    "S4"
+   ],
+   "automatedOnly": [],
+   "decided": [],
+   "approvedPairs": [],
+   "proven": [],
+   "shown": 0,
+   "written": 0,
+   "approved": 0,
+   "tokens": 495021,
+   "tests": {}
+  },
+  {
+   "runId": "invoice-drawer.s2.997a2012",
+   "itemId": "invoice-drawer",
+   "seed": 2,
+   "arm": "A12t",
+   "subject": "sonnet",
+   "source": "invoice-drawer.s7.fd656da0",
+   "latentViolations": [
+    "V6"
+   ],
+   "otherViolations": [
+    "S4"
+   ],
+   "automatedOnly": [],
+   "decided": [],
+   "approvedPairs": [],
+   "proven": [],
+   "shown": 0,
+   "written": 0,
+   "approved": 0,
+   "tokens": 509480,
+   "tests": {}
+  },
+  {
+   "runId": "invoice-list.s1.a1002e72",
+   "itemId": "invoice-list",
+   "seed": 1,
+   "arm": "A12t",
+   "subject": "sonnet",
+   "source": "invoice-list.s6.789bd61b",
+   "latentViolations": [],
+   "otherViolations": [
+    "S4"
+   ],
+   "automatedOnly": [
+    "C2"
+   ],
+   "decided": [],
+   "approvedPairs": [],
+   "proven": [],
+   "shown": 0,
+   "written": 0,
+   "approved": 0,
+   "tokens": 425767,
+   "tests": {}
+  },
+  {
+   "runId": "invoice-list.s2.a0002cdf",
+   "itemId": "invoice-list",
+   "seed": 2,
+   "arm": "A12t",
+   "subject": "sonnet",
+   "source": "invoice-list.s7.b5bd48ec",
+   "latentViolations": [
+    "S3",
+    "V5"
+   ],
+   "otherViolations": [
+    "S4"
+   ],
+   "automatedOnly": [],
+   "decided": [],
+   "approvedPairs": [],
+   "proven": [],
+   "shown": 0,
+   "written": 0,
+   "approved": 0,
+   "tokens": 499267,
+   "tests": {}
+  },
+  {
+   "runId": "invite-dialog.s2.b255ff83",
+   "itemId": "invite-dialog",
+   "seed": 2,
+   "arm": "A12t",
+   "subject": "sonnet",
+   "source": "invite-dialog.s7.dd874906",
+   "latentViolations": [],
+   "otherViolations": [],
+   "automatedOnly": [],
+   "decided": [],
+   "approvedPairs": [],
+   "proven": [],
+   "shown": 0,
+   "written": 0,
+   "approved": 0,
+   "tokens": 502397,
+   "tests": {}
+  },
+  {
+   "runId": "member-table.s1.e17502d7",
+   "itemId": "member-table",
+   "seed": 1,
+   "arm": "A12t",
+   "subject": "sonnet",
+   "source": "member-table.s6.bc8f77b3",
+   "latentViolations": [],
+   "otherViolations": [],
+   "automatedOnly": [],
+   "decided": [],
+   "approvedPairs": [],
+   "proven": [],
+   "shown": 0,
+   "written": 0,
+   "approved": 0,
+   "tokens": 576445,
+   "tests": {}
+  },
+  {
+   "runId": "member-table.s2.e275046a",
+   "itemId": "member-table",
+   "seed": 2,
+   "arm": "A12t",
+   "subject": "sonnet",
+   "source": "member-table.s7.2e1e44ec",
+   "latentViolations": [],
+   "otherViolations": [
+    "S3"
+   ],
+   "automatedOnly": [],
+   "decided": [],
+   "approvedPairs": [],
+   "proven": [],
+   "shown": 0,
+   "written": 0,
+   "approved": 0,
+   "tokens": 600554,
+   "tests": {}
+  }
+ ]
+}

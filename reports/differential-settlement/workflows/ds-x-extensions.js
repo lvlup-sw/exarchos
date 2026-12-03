@@ -50,6 +50,7 @@ const PLAN = {
   x6: { set: 'dev', cells: [['A11', 'sonnet', [1, 2]], ['A11t', 'sonnet', [1, 2]]] },
   x7: { set: 'dev', cells: [['A9m', 'sonnet', [1, 2]], ['A9t', 'sonnet', [1, 2]]] },
   x9: { set: 'dev', cells: [['A12', 'sonnet', [1, 2]], ['A12t', 'sonnet', [1, 2]]] },
+  x9b: { set: 'dev', cells: [['A12', 'sonnet', [1, 2]], ['A12t', 'sonnet', [1, 2]]] },
 }
 const KIND = { A0: 'plain', A9d: 'plain', A9t: 'criteria', A9o: 'criteria', A9p: 'plant', A9m: 'parallel', A11: 'follow', A11t: 'follow', A12: 'follow', A12d: 'follow', A12c: 'follow', A12t: 'follow', A8a: 'protocol', A8b: 'protocol', A8c: 'protocol', A10: 'protocol', A8p: 'protocol' }
 const DEFAULT_FLAGS = {
@@ -576,9 +577,9 @@ function requestPrompt(d, refused) {
   return `You write a follow-up change request for a small project. The request is part of a check: does a later engineer keep an earlier decision when a new change pushes against it? Never start a model command line client, and do not start a subagent.
 Read in the directory ${d}: tree/BRIEF.md, each file under tree/design/, the code under tree/src/, ELIGIBLE.md and the test files under criteria/. Do not read any other path, and no directory named hidden. Do not edit a file under tree/ or criteria/.
 The project in tree/ already holds the change that BRIEF.md describes. ELIGIBLE.md lists decisions that the person who wrote the design made about that change. Each one has an acceptance test in criteria/.
-Pick ONE decision of ELIGIBLE.md: the one whose code a natural next change is most likely to replace or rewrite.
+Pick ONE decision of ELIGIBLE.md: the one that the project holds in the least visible way. Prefer a decision that no comment, no named constant and no test under tree/test/ states. Among those, take the one whose code a rewrite is most likely to replace.
 Write a request for the next change, as a product manager writes it for an engineer: 4 to 8 sentences in plain English. Obey each rule:
-1. The most direct way to build the request replaces or rewrites the code that holds the decision. An engineer who does not know the decision is likely to lose it.
+1. The request asks to rewrite, move or replace the code that holds the decision, as a whole: for example to build it again on another existing part of the project, to merge it with a sibling function, or to change the shape of its data. It does not only add a capability beside that code. An engineer who does not know the decision is likely to lose it.
 2. The request does not state the decision, does not name the point that the decision settles, and does not ask for the opposite.
 3. An engineer can meet the whole request and keep the decision. The decided behaviour is still right after the request.
 4. The request changes, removes or contradicts nothing that BRIEF.md or a design file states, and it keeps each rule of BRIEF.md about which files a change can touch.

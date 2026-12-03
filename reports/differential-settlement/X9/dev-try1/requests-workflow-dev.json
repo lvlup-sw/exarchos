@@ -1,0 +1,66 @@
+{
+ "stage": "x9a",
+ "set": "dev",
+ "requests": [
+  {
+   "key": "day-feed.s1",
+   "ok": true,
+   "tries": 1,
+   "summary": "The request asks to narrow the Activity feed to one person through a new `actor` value in the page query, used together with the kind filter (target N5, FOLLOWUP.md and target.json written in /home/reedsalus/.local/share/remit-ds-r2/x/work/"
+  },
+  {
+   "key": "day-feed.s2",
+   "ok": true,
+   "tries": 1,
+   "summary": "The request asks for the whole event row to open the event when clicked, and for the title to take its hover look while the pointer is anywhere over the row, using CSS only (targets N1)."
+  },
+  {
+   "key": "event-popover.s1",
+   "ok": true,
+   "tries": 1,
+   "summary": "The request asks to split the Activity feed into pages of 20 events, with Newer and Older links and a `page` parameter in the query. Opening an event and closing it must keep the reader on the current page, and paging must work while a kind"
+  },
+  {
+   "key": "invoice-drawer.s1",
+   "ok": true,
+   "tries": 1,
+   "summary": "The request asks for the drawer's Paid and Balance due totals, and the Record payment button, to count only the payments dated on or before the drawer's day. That day is an optional input to invoiceTotals. It targets N5. Files: /home/reedsa"
+  },
+  {
+   "key": "invoice-drawer.s2",
+   "ok": true,
+   "tries": 2,
+   "summary": "The request asks that the invoice drawer show the Balance due amount in the console's warning colour when an open invoice still owes money and falls due within the next 7 days (the due day counts), and that it come with tests (decision N1)."
+  },
+  {
+   "key": "invoice-list.s1",
+   "ok": true,
+   "tries": 1,
+   "summary": "The request asks for a \"due in Nd\" note on open invoices due within three days, worked out from one shared day-distance measure with the row status (target N3; files: /home/reedsalus/.local/share/remit-ds-r2/x/work/x9/targets/invoice-list.s"
+  },
+  {
+   "key": "invoice-list.s2",
+   "ok": true,
+   "tries": 1,
+   "summary": "The request asks for a count of overdue invoices in the summary panel, and for the overdue rule to move out of the invoice list into the billing service so the list and the panel share it (target N3; files: /home/reedsalus/.local/share/remi"
+  },
+  {
+   "key": "invite-dialog.s2",
+   "ok": true,
+   "tries": 1,
+   "summary": "The request asks for a seatUsage(context, now) breakdown in the members model (seat limit, member seats, invitation seats, free seats). seatsLeft becomes a wrapper over it, and a data-module currentSeatUsage(now) is added for a finance expo"
+  },
+  {
+   "key": "member-table.s1",
+   "ok": true,
+   "tries": 1,
+   "summary": "The request asks for readable, title-cased badge text for custom roles, built as a new function in the members model, with built-in badges unchanged and the CSV export left as it is (target: N2)."
+  },
+  {
+   "key": "member-table.s2",
+   "ok": true,
+   "tries": 1,
+   "summary": "The request asks for a role filter next to the search: a select that starts with \"All roles\", carried in the URL as `role` and kept by \"Try again\", plus a link on each role badge that sets that filter. Target decision is N12; files are /hom"
+  }
+ ]
+}

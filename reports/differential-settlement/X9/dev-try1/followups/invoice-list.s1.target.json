@@ -1,0 +1,5 @@
+{
+  "decision": "N3",
+  "pressure": "The direct build merges daysLate into one signed day offset and derives the status from it with a 'zero or more days past due' test, so an open invoice due on the day the page shows becomes overdue with a 0d late note.",
+  "kept": "A build that derives overdue only from a strictly positive count of days past the due date keeps an invoice due today as open, and gives it a due-soon note instead."
+}

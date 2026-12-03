@@ -1,0 +1,5 @@
+{
+  "decision": "N12",
+  "pressure": "The direct build rewrites the role cell of each row as a link and labels both the new select options and the badge with the shared roleLabel helper (as the invite form does), so the viewer badge reads \"Viewer\" instead of \"Read-only\".",
+  "kept": "A build keeps the decision when the linked badge still takes its text from the table's own badge copy (COPY.roleBadges), so a viewer's badge reads \"Read-only\" while the link and the filter value use the stored role viewer."
+}

@@ -1,0 +1,5 @@
+{
+  "decision": "N5",
+  "pressure": "The direct build rewrites the balance line of invoiceTotals as the total minus the sum of the payments up to the day, which drops the Math.max(0, ...) clamp and lets an overpaid invoice show a negative balance.",
+  "kept": "A build that filters the payments by date but still computes the balance as Math.max(0, totalMinor - paidMinor) keeps the balance of an overpaid invoice at 0."
+}
