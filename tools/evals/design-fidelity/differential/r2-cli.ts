@@ -6,6 +6,7 @@
  *
  * `operator-answer` composes the answers of the scripted operator from two matchers. `leak-scan`
  * searches files for a secret of a key. `d3r` runs the replay D3r. `phased-finalize` ends a phased run.
+ * `criteria-check` runs criterion test files on the trees of one item.
  * No command starts a model.
  */
 import fs from 'node:fs';
@@ -21,6 +22,7 @@ import { confirmedViolations, replaySide } from './d3r.js';
 import { answersText, auditPacket, composeAnswers, leaksOf, privateSecrets, type AuditKey } from './operator.js';
 import { listTreeFiles } from '../tree.js';
 import { finalizePhasedRun } from './phased-run.js';
+import { parseOnly, parseTreeFlag, runCriteria } from './criteria.js';
 import { decideAfterBuild, decideBeforeBuild, ledgerOf, rowsOf, type DesignDecision, type QuestionMatch } from './design-operator.js';
 import { observeExamples } from './cell-probes.js';
 import { checkContext } from '../checks.js';
@@ -31,7 +33,7 @@ import type { DesignSpec } from './spec.js';
 import type { SpecItemFacts } from './spec-replay.js';
 
 /** The commands of this file. */
-export const R2_COMMANDS: ReadonlySet<string> = new Set(['cells-enumerate', 'cells-status', 'audit-packet', 'operator-answer', 'leak-scan', 'd3r', 'phased-finalize', 'design-answers', 'design-settle']);
+export const R2_COMMANDS: ReadonlySet<string> = new Set(['cells-enumerate', 'cells-status', 'audit-packet', 'operator-answer', 'leak-scan', 'd3r', 'phased-finalize', 'design-answers', 'design-settle', 'criteria-check']);
 
 /** The flags of the commands of this file. */
 const FLAGS = {
@@ -62,6 +64,9 @@ const FLAGS = {
   asked: { type: 'string' },
   decisions: { type: 'string' },
   dir: { type: 'string' },
+  criteria: { type: 'string' },
+  tree: { type: 'string', multiple: true },
+  only: { type: 'string' },
 } as const;
 
 /** The key file of a packet: the key of each question and the secrets of the item. */
@@ -228,6 +233,19 @@ export async function r2Cli(sub: string, argv: readonly string[], streams: CliSt
         secrets,
       });
       streams.out(JSON.stringify(result));
+      return 0;
+    }
+    if (sub === 'criteria-check') {
+      const report = await runCriteria({
+        itemDir: path.join(CORPUS_ROOT, need(flags.item, 'item')),
+        variant: need(flags.variant, 'variant'),
+        criteriaDir: path.resolve(need(flags.criteria, 'criteria')),
+        trees: (flags.tree ?? []).map(parseTreeFlag),
+        only: parseOnly(flags.only),
+      });
+      fs.writeFileSync(need(flags.out, 'out'), `${JSON.stringify(report, null, 1)}\n`);
+      const targets = report.files.reduce<string[]>((most, entry) => (Object.keys(entry.results).length > most.length ? Object.keys(entry.results) : most), []);
+      streams.out(JSON.stringify({ files: report.files.length, targets }));
       return 0;
     }
     if (sub === 'design-answers' || sub === 'design-settle') {
