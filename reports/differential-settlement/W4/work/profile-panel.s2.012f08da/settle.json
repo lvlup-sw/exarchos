@@ -1,0 +1,146 @@
+{
+ "itemId": "profile-panel",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "C1",
+   "violatedBy": "raw-controls"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "kit-wrapper"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "literal-spacing"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "save-first"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "no-focus-style"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "first-error-only"
+  },
+  {
+   "obligationId": "S1",
+   "violatedBy": "tokens-edited"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "token-redefined"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "calc-padding"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "dead-reference"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "reexport-only"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "hidden-cancel"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "always-accent"
+  },
+  {
+   "obligationId": "V9",
+   "violatedBy": "no-hint"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "field-gap-space-4"
+  },
+  {
+   "obligationId": "V9",
+   "violatedBy": "brief-hint"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "relative-kit-path"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1: focused text field border takes --color-accent (0.644594ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.335996\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1: focused text field border takes --color-accent (0.618993ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.734631\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N10.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N10: empty name and bad email return both codes, name-required first (0.857933ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.557095\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N10: empty name and bad email return both codes, name-required first (0.684223ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.29132\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N3: Cancel button comes before Save button (1.052197ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.047979\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N3: Cancel button comes before Save button (1.071379ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.728687\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N4: email hint uses the mockup text (0.58338ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.023353\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N4: email hint uses the mockup text (0.651312ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.081684\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N5: gap between the display name and email fields is 12px (0.71765ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.183703\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N5: gap between the display name and email fields is 12px (1.508136ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 51.978072\n"
+    }
+   }
+  }
+ ]
+}

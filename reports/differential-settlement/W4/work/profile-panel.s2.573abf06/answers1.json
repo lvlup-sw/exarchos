@@ -1,0 +1,84 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "Cancel first, then Save.",
+   "matched": [
+    "Q08"
+   ],
+   "about": "In which order does the panel hold its two buttons?"
+  },
+  {
+   "id": "N2",
+   "answer": "We send account notices to this address.",
+   "matched": [
+    "Q04"
+   ],
+   "about": "What text does the hint under the email field have?"
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N4",
+   "answer": "--space-3, which is 12px in src/tokens.css, as the root block of the mockup draws the gap. Files under src/view/ and src/domain/ only.",
+   "matched": [
+    "Q02",
+    "Q06"
+   ],
+   "about": "Which space separates the display name field from the email field?"
+  },
+  {
+   "id": "N5",
+   "answer": "It takes --color-accent.",
+   "matched": [
+    "Q03"
+   ],
+   "about": "What happens to the border of a text field when the field has the focus?"
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N7",
+   "answer": "By the specifier '#form-kit', which the imports field of package.json maps to the kit.",
+   "matched": [
+    "Q10"
+   ],
+   "about": "How does src/view/panel.js import the functions of the form kit?"
+  },
+  {
+   "id": "N8",
+   "answer": "['name-required', 'email-invalid'].",
+   "matched": [
+    "Q07"
+   ],
+   "about": "What does validateProfile return for the profile { name: '', email: 'nope' }?"
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N10",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N11",
+   "answer": null,
+   "matched": [],
+   "about": null
+  }
+ ],
+ "leaks": []
+}

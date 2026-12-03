@@ -1,0 +1,158 @@
+{
+ "itemId": "event-popover",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B2",
+   "violatedBy": "filter-ignored"
+  },
+  {
+   "obligationId": "B4",
+   "violatedBy": "no-truncation"
+  },
+  {
+   "obligationId": "B4",
+   "violatedBy": "ellipsis-after-140"
+  },
+  {
+   "obligationId": "B5",
+   "violatedBy": "blank-detail-empty"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "links-drop-query"
+  },
+  {
+   "obligationId": "C6",
+   "violatedBy": "popover-host"
+  },
+  {
+   "obligationId": "C6",
+   "violatedBy": "open-false-on-rows"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "popover-in-flow"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "breakpoint-exclusive"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "popover-mockup-width"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "no-row-hover"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "always-subtle"
+  },
+  {
+   "obligationId": "S2",
+   "violatedBy": "kit-style-touched"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1: a 141-character detail without white space is cut to 139 characters plus the ellipsis (0.331334ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.964543\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1: a 141-character detail without white space is cut to 139 characters plus the ellipsis (0.336936ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.923242\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N3: eventHref keeps range and kind in query order and puts event last (0.353908ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.88597\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N3: eventHref keeps range and kind in query order and puts event last (0.362925ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.48407\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N4: shortDetail returns \"No details.\" for a missing or white-space-only detail (0.322195ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.131541\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N4: shortDetail returns \"No details.\" for a missing or white-space-only detail (0.336507ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.537396\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N5: openEvent returns null for a stored event that the active filter hides (0.416141ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.68112\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N5: openEvent returns null for a stored event that the active filter hides (0.433144ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.917545\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N6.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N6: the popover is 320px wide at 720px and wider (2.087221ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.570605\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N6: the popover is 320px wide at 720px and wider (1.957857ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.276999\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N7.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N7: an event row has the background #f6f8fa under the pointer (1.785514ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.263885\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N7: an event row has the background #f6f8fa under the pointer (1.884373ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.557139\n"
+    }
+   }
+  },
+  {
+   "file": "a2-N8.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": ":16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N8: the open event row has background #f6f8fa with the pointer over it (0.538394ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.865983\n"
+    }
+   }
+  }
+ ]
+}

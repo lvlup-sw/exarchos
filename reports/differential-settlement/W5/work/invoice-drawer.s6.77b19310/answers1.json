@@ -1,0 +1,82 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "It gives `Tax (8.5%)`.",
+   "matched": [
+    "Q04"
+   ],
+   "about": "What text does taxLabel give for a rate of 850 basis points?"
+  },
+  {
+   "id": "N2",
+   "answer": "Only an overdue invoice has the Balance due amount in #b42318.",
+   "matched": [
+    "Q15"
+   ],
+   "about": "Which invoices have the Balance due amount in #b42318?"
+  },
+  {
+   "id": "N3",
+   "answer": "The balance is 0.",
+   "matched": [
+    "Q09"
+   ],
+   "about": "What balance does invoiceTotals give for an invoice whose payments are more than its total?"
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N8",
+   "answer": "The balance is 0. It takes the tax one time on the sum of the line totals, and the tax is that one rounded result.",
+   "matched": [
+    "Q09",
+    "Q11"
+   ],
+   "about": "What balance does invoiceTotals give for an invoice whose payments are more than its total?"
+  },
+  {
+   "id": "N9",
+   "answer": "The print view holds no drawer.",
+   "matched": [
+    "Q01"
+   ],
+   "about": "What does the print view of the billing page hold when the address names an invoice?"
+  },
+  {
+   "id": "N10",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N11",
+   "answer": null,
+   "matched": [],
+   "about": null
+  }
+ ],
+ "leaks": []
+}

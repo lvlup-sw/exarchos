@@ -1,0 +1,90 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "No. The result has no destination key.",
+   "matched": [
+    "Q16"
+   ],
+   "about": "The destination is locked, and the form holds the field destination with the value nas. Does the result of readForm have a destination key?"
+  },
+  {
+   "id": "N2",
+   "answer": "It throws a RangeError in each of the two cases.",
+   "matched": [
+    "Q03"
+   ],
+   "about": "readForm gets a form with no locked setting and the start time 7:30, or the start time 24:00. What does it do?"
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N4",
+   "answer": "\"Network storage\".",
+   "matched": [
+    "Q13"
+   ],
+   "about": "Which label does the option with the value nas of the choice Back up to show?"
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N6",
+   "answer": "--text-sm in --color-text-muted. The label takes --color-text-disabled, the surface of the control takes --color-surface-disabled and the border of the control takes --color-border-disabled.",
+   "matched": [
+    "Q06",
+    "Q14"
+   ],
+   "about": "Which font size and which colour does the hint below a locked control have?"
+  },
+  {
+   "id": "N7",
+   "answer": "--space-4, --space-4 and --space-3.",
+   "matched": [
+    "Q08"
+   ],
+   "about": "Which spacing tokens give the space between the sections, the padding of a section and the space between the heading and the rows of a section, in this order?"
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N10",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N11",
+   "answer": "No. The page keeps the class names of the mockup.",
+   "matched": [
+    "Q04"
+   ],
+   "about": "May the page give the form, the title, the sections, the headings and the row of buttons other class names than the mockup has?"
+  },
+  {
+   "id": "N12",
+   "answer": null,
+   "matched": [],
+   "about": null
+  }
+ ],
+ "leaks": []
+}

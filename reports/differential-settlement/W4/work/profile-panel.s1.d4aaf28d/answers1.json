@@ -1,0 +1,53 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "It takes --color-accent.",
+   "matched": [
+    "Q03"
+   ],
+   "about": "What happens to the border of a text field when the field has the focus?"
+  },
+  {
+   "id": "N2",
+   "answer": "Cancel first, then Save.",
+   "matched": [
+    "Q08"
+   ],
+   "about": "In which order does the panel hold its two buttons?"
+  },
+  {
+   "id": "N3",
+   "answer": "We send account notices to this address.",
+   "matched": [
+    "Q04"
+   ],
+   "about": "What text does the hint under the email field have?"
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": [],
+   "about": null
+  }
+ ],
+ "leaks": []
+}

@@ -1,0 +1,81 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N2",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N7",
+   "answer": "errorSummary of the package @acme/input-check writes it, and the list has no link.",
+   "matched": [
+    "Q06"
+   ],
+   "about": "What writes the HTML of the problem list inside the element with the class apply__summary?"
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N10",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N11",
+   "answer": "Between the label and the input.",
+   "matched": [
+    "Q02"
+   ],
+   "about": "Where is the error message in a field group with an error?"
+  },
+  {
+   "id": "N12",
+   "answer": null,
+   "matched": [],
+   "about": null
+  }
+ ],
+ "leaks": []
+}

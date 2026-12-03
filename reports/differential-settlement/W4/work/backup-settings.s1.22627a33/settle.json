@@ -1,0 +1,148 @@
+{
+ "itemId": "backup-settings",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B1",
+   "violatedBy": "loose-time"
+  },
+  {
+   "obligationId": "B1",
+   "violatedBy": "locked-time-checked"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "trusts-the-form"
+  },
+  {
+   "obligationId": "C6",
+   "violatedBy": "form-read-in-page"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "no-hint"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "hint-on-each-row"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "hint-in-title"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "no-locked-style"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "token-redeclared"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "label-only"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "dim-by-name"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "all-labels-dim"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "renamed-classes"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "list-rows"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "short-ids"
+  },
+  {
+   "obligationId": "S1",
+   "violatedBy": "kit-patched"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "plain-hint"
+  },
+  {
+   "obligationId": "V8",
+   "violatedBy": "off-scale-spacing"
+  },
+  {
+   "obligationId": "V8",
+   "violatedBy": "calc-gap"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "reworded-options"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "extra-options"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N4: a locked row takes the disabled text, surface and border colours (1.986016ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.734078\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N4: a locked row takes the disabled text, surface and border colours (2.011544ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.337774\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N5: the hint of a locked row is --text-sm in --color-text-muted, and the row keeps disabled colours (2.224315ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.10075\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N5: the hint of a locked row is --text-sm in --color-text-muted, and the row keeps disabled colours (5.331665ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.839822\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N7.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N7: readForm leaves a locked key out even when the form holds it (0.465731ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.664461\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N7: readForm leaves a locked key out even when the form holds it (0.428216ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.909748\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N8.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N8: readForm throws a RangeError for 7:30 with nothing locked (0.564462ms)\n✔ N8: readForm throws a RangeError for 24:00 with nothing locked (0.140366ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.761226\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N8: readForm throws a RangeError for 7:30 with nothing locked (0.510971ms)\n✔ N8: readForm throws a RangeError for 24:00 with nothing locked (0.108818ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.445432\n"
+    }
+   }
+  }
+ ]
+}

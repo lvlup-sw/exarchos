@@ -1,0 +1,83 @@
+/* The styles of the shared files shelf. Each length and colour comes from src/tokens.css. */
+.shelf {
+  color: var(--text);
+}
+
+.shelf__title {
+  margin: 0 0 var(--gap-md);
+  font-size: var(--font-lg);
+}
+
+.shelf__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The brief and the designer put the switch to two columns at 720px. */
+@media (min-width: 720px) {
+  .shelf__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.file__link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+  padding: var(--gap-md);
+  border: 1px solid var(--border);
+  border-radius: var(--corner);
+  background-color: var(--panel);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.file__link:focus-visible {
+  border-color: var(--focus);
+  outline: none;
+}
+
+.file__glyph {
+  display: flex;
+  color: var(--glyph);
+}
+
+.file__name {
+  font-size: var(--font-md);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.file__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-sm);
+  font-size: var(--font-sm);
+  color: var(--text-soft);
+}
+
+.file__meta > span {
+  overflow-wrap: anywhere;
+}
+
+.shelf__empty {
+  padding: var(--gap-xl) var(--gap-md);
+  text-align: center;
+  color: var(--text-soft);
+}
+
+.shelf__empty-title {
+  margin: var(--gap-sm) 0 0;
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.shelf__empty-hint {
+  margin: var(--gap-xs) 0 0;
+  font-size: var(--font-sm);
+}

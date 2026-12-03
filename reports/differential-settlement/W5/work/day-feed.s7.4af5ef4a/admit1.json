@@ -1,0 +1,124 @@
+{
+ "itemId": "day-feed",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B3",
+   "violatedBy": "strict-kind"
+  },
+  {
+   "obligationId": "B4",
+   "violatedBy": "counts-of-shown"
+  },
+  {
+   "obligationId": "B4",
+   "violatedBy": "no-cap"
+  },
+  {
+   "obligationId": "B4",
+   "violatedBy": "cap-off-by-one"
+  },
+  {
+   "obligationId": "B5",
+   "violatedBy": "stale-events-not-loading"
+  },
+  {
+   "obligationId": "B7",
+   "violatedBy": "links-drop-query"
+  },
+  {
+   "obligationId": "C9",
+   "violatedBy": "shared-panels"
+  },
+  {
+   "obligationId": "C9",
+   "violatedBy": "both-lists"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "tight-rows"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "row-padding-token-below"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "no-link-states"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "hover-only"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "always-accent"
+  },
+  {
+   "obligationId": "S5",
+   "violatedBy": "test-edited"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "ND',\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-GkIam2/design-fidelity-tree-0tVJoT/src/dashboard/activity.js'\n}\n\nNode.js v24.12.0\n✖ criteria/a1-N1.test.js (19.258653ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 23.018198\n\n✖ failing tests:\n\ntest at criteria/a1-N1.test.js:1:1\n✖ criteria/a1-N1.test.js (19.258653ms)\n  'test failed'\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "ND',\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-GkIam2/design-fidelity-tree-Q6YC89/src/dashboard/activity.js'\n}\n\nNode.js v24.12.0\n✖ criteria/a1-N3.test.js (20.643159ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 24.439704\n\n✖ failing tests:\n\ntest at criteria/a1-N3.test.js:1:1\n✖ criteria/a1-N3.test.js (20.643159ms)\n  'test failed'\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "ND',\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-GkIam2/design-fidelity-tree-M9WJCJ/src/dashboard/activity.js'\n}\n\nNode.js v24.12.0\n✖ criteria/a1-N4.test.js (19.084112ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 22.927819\n\n✖ failing tests:\n\ntest at criteria/a1-N4.test.js:1:1\n✖ criteria/a1-N4.test.js (19.084112ms)\n  'test failed'\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "UND',\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-GkIam2/design-fidelity-tree-f5jOH0/src/dashboard/activity.js'\n}\n\nNode.js v24.12.0\n✖ criteria/a1-N5.test.js (18.571321ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 22.31456\n\n✖ failing tests:\n\ntest at criteria/a1-N5.test.js:1:1\n✖ criteria/a1-N5.test.js (18.571321ms)\n  'test failed'\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N7.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "ND',\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-GkIam2/design-fidelity-tree-adm2tQ/src/dashboard/activity.js'\n}\n\nNode.js v24.12.0\n✖ criteria/a1-N7.test.js (25.708307ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 29.552171\n\n✖ failing tests:\n\ntest at criteria/a1-N7.test.js:1:1\n✖ criteria/a1-N7.test.js (25.708307ms)\n  'test failed'\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N8.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N8: the wallboard shows the old Recent activity list and no Activity panel (0.783315ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.234617\n"
+    }
+   }
+  }
+ ]
+}

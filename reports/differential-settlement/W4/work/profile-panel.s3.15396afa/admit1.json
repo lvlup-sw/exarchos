@@ -1,0 +1,126 @@
+{
+ "itemId": "profile-panel",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "C1",
+   "violatedBy": "raw-controls"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "kit-wrapper"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "literal-spacing"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "save-first"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "no-focus-style"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "first-error-only"
+  },
+  {
+   "obligationId": "S1",
+   "violatedBy": "tokens-edited"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "token-redefined"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "calc-padding"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "dead-reference"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "reexport-only"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "hidden-cancel"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "always-accent"
+  },
+  {
+   "obligationId": "V9",
+   "violatedBy": "no-hint"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "field-gap-space-4"
+  },
+  {
+   "obligationId": "V9",
+   "violatedBy": "brief-hint"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "relative-kit-path"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "tContext.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-7Ob7a1/design-fidelity-tree-H5WlM9/criteria/a1-N1.test.js:6:23)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N12.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": ":10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "tContext.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-7Ob7a1/design-fidelity-tree-kgC14Q/criteria/a1-N2.test.js:6:23)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": ":10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N9.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "tContext.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-7Ob7a1/design-fidelity-tree-YHmO2U/criteria/a1-N9.test.js:6:20)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    }
+   }
+  }
+ ]
+}

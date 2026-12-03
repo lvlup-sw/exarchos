@@ -1,0 +1,77 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N2",
+   "answer": "It returns the digest 'never'.",
+   "matched": [
+    "Q10"
+   ],
+   "about": "What digest does normalizeSettings return for the input { email: false, digest: 'daily' }?"
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N6",
+   "answer": "From FREQUENCIES of src/config/frequencies.js, so the change holds no second list of the values.",
+   "matched": [
+    "Q08"
+   ],
+   "about": "Where does normalizeSettings get the list of the valid digest values?"
+  },
+  {
+   "id": "N7",
+   "answer": "At 600px and less.",
+   "matched": [
+    "Q04"
+   ],
+   "about": "At which viewport widths does the panel use the padding --space-3 and stack the two buttons?"
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N10",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N11",
+   "answer": null,
+   "matched": [],
+   "about": null
+  }
+ ],
+ "leaks": []
+}

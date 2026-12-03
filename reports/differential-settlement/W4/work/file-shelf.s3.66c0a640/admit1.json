@@ -1,0 +1,142 @@
+{
+ "itemId": "file-shelf",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B1",
+   "violatedBy": "size-limit-inclusive"
+  },
+  {
+   "obligationId": "B1",
+   "violatedBy": "kilobytes-from-1000"
+  },
+  {
+   "obligationId": "B1",
+   "violatedBy": "size-own-format-in-card"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "sort-case-sensitive"
+  },
+  {
+   "obligationId": "C3",
+   "violatedBy": "page-around-shelf"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "single-column"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "two-columns-always"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "breakpoint-768"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "breakpoint-700"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "no-focus-style"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "focus-always"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "hover-in-place-of-focus"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "focus-outline"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "empty-as-note"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "empty-hidden-by-css"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "empty-unstyled"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "empty-tags-changed"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "hint-from-brief"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "plain-surface"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "page-surface"
+  },
+  {
+   "obligationId": "S1",
+   "violatedBy": "suite-extended"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": ":10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": " Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: '#f7f9fb',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "8:10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "tContext.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-OxbTnU/design-fidelity-tree-Qn6NhN/criteria/a1-N5.test.js:7:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N9.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "Context.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-OxbTnU/design-fidelity-tree-BvbaQ9/criteria/a1-N9.test.js:12:17)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    }
+   }
+  }
+ ]
+}

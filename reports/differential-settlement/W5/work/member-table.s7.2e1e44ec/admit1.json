@@ -1,0 +1,162 @@
+{
+ "itemId": "member-table",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "V6",
+   "violatedBy": "viewer-label"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "raw-role-ids"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "breakpoint-600"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "breakpoint-below-640"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "joined-always-hidden"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "head-only-hidden"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "two-columns-hidden"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "status-ignored"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "status-texts-reworded"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "live-region-always"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "banner-above-table"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "error-no-retry"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "empty-table"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "empty-heading-above-table"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "search-text-always"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "generic-empty"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "empty-at-one"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "legacy-table"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "hand-table"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "kit-wrapper"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "legacy-cell-text"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "plural-always"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "counts-each-id"
+  },
+  {
+   "obligationId": "B5",
+   "violatedBy": "hour-inclusive"
+  },
+  {
+   "obligationId": "B5",
+   "violatedBy": "hours-rounded"
+  },
+  {
+   "obligationId": "B5",
+   "violatedBy": "day-inclusive"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N10.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "9:10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N12.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": ":10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "ndingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N6.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "__proto__ (node:internal/modules/esm/loader:660:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.12.0\n✖ criteria/a1-N6.test.js (20.433983ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 24.188351\n\n✖ failing tests:\n\ntest at criteria/a1-N6.test.js:1:1\n✖ criteria/a1-N6.test.js (20.433983ms)\n  'test failed'\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N7.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "e.__proto__ (node:internal/modules/esm/loader:660:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.12.0\n✖ criteria/a1-N7.test.js (26.41432ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.170531\n\n✖ failing tests:\n\ntest at criteria/a1-N7.test.js:1:1\n✖ criteria/a1-N7.test.js (26.41432ms)\n  'test failed'\n"
+    }
+   }
+  }
+ ]
+}

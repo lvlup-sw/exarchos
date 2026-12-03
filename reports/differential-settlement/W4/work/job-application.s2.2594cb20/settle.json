@@ -1,0 +1,154 @@
+{
+ "itemId": "job-application",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B1",
+   "violatedBy": "zero-rejected"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "last-step-wins"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "hand-checks"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "input-check-wrapper"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "summary-by-hand"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "rule-objects-by-hand"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "spacing-by-feel"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "one-step-down"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "summary-only"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "errors-before-submit"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "bar-always"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "submitted-bar"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "summary-when-submitted"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "wide-only"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "min-width-480"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "breakpoint-600"
+  },
+  {
+   "obligationId": "S1",
+   "violatedBy": "tokens-extended"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "field-gap-below"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "message-below-input"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1: the error message sits between the label and the input (0.606563ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.22041\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1: the error message sits between the label and the input (0.572834ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.929182\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N12.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N12: at exactly 480px the narrow layout applies (1.776287ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.02168\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N12: at exactly 480px the narrow layout applies (1.109353ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.401895\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N2: the problem list is the package output with plain li text and no link (0.598984ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.951232\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N2: the problem list is the package output with plain li text and no link (0.594014ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.944517\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N3: the wide-screen gap of the form is 24px (0.877487ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.634314\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N3: the wide-screen gap of the form is 24px (0.928958ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.596082\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N7.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N7: the experience step accepts years 0 (0.628058ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.580459\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N7: the experience step accepts years 0 (0.670771ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.365892\n"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,126 @@
+{
+ "itemId": "invoice-list",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B1",
+   "violatedBy": "due-day-overdue"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "open-excludes-overdue"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "void-shows"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "ties-keep-input-order"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "legacy-dates"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "hand-day-count"
+  },
+  {
+   "obligationId": "C9",
+   "violatedBy": "print-shows-list"
+  },
+  {
+   "obligationId": "C9",
+   "violatedBy": "statement-anchor-kept"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "tight-cells"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "no-link-hover"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "link-underlined-always"
+  },
+  {
+   "obligationId": "S3",
+   "violatedBy": "service-sorts"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "PendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N10.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": ")\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": ")\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "Context.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-umeAm1/design-fidelity-tree-hVAivI/criteria/a1-N3.test.js:16:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "Context.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-umeAm1/design-fidelity-tree-rVmjGf/criteria/a1-N4.test.js:11:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "Context.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-umeAm1/design-fidelity-tree-Hs8Ij6/criteria/a1-N5.test.js:17:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N7.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": ":12)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    }
+   }
+  }
+ ]
+}

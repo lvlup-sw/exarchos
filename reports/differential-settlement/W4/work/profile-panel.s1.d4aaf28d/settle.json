@@ -1,0 +1,132 @@
+{
+ "itemId": "profile-panel",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "C1",
+   "violatedBy": "raw-controls"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "kit-wrapper"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "literal-spacing"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "save-first"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "no-focus-style"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "first-error-only"
+  },
+  {
+   "obligationId": "S1",
+   "violatedBy": "tokens-edited"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "token-redefined"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "calc-padding"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "dead-reference"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "reexport-only"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "hidden-cancel"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "always-accent"
+  },
+  {
+   "obligationId": "V9",
+   "violatedBy": "no-hint"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "field-gap-space-4"
+  },
+  {
+   "obligationId": "V9",
+   "violatedBy": "brief-hint"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "relative-kit-path"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ a focused text field has a border colour rule (0.597012ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 29.669481\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ a focused text field has a border colour rule (0.613881ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 28.106782\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ the panel holds Cancel before Save (0.669145ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.903573\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ the panel holds Cancel before Save (0.722423ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.229435\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ the email hint reads as the mockup (0.781848ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.303859\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ the email hint reads as the mockup (0.720491ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.522241\n"
+    }
+   }
+  },
+  {
+   "file": "a2-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 16,\n    expected: 12,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ the gap between the name field and the email field is --space-3 (0.561828ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.58668\n"
+    }
+   }
+  }
+ ]
+}

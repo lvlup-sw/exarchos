@@ -1,0 +1,81 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N2",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N10",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N11",
+   "answer": "It has 12px above and below and 16px left and right.",
+   "matched": [
+    "Q02"
+   ],
+   "about": "What padding does a body cell of the table have?"
+  },
+  {
+   "id": "N12",
+   "answer": "It shows a void invoice under no filter.",
+   "matched": [
+    "Q14"
+   ],
+   "about": "Under which filters does the list show a void invoice?"
+  }
+ ],
+ "leaks": []
+}

@@ -1,0 +1,85 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "It shows a void invoice under no filter.",
+   "matched": [
+    "Q14"
+   ],
+   "about": "Under which filters does the list show a void invoice?"
+  },
+  {
+   "id": "N2",
+   "answer": "It gives `open`.",
+   "matched": [
+    "Q13"
+   ],
+   "about": "What status does invoiceStatus give for an open invoice whose due date is today?"
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N4",
+   "answer": "They are in the order of their invoice numbers, lowest first.",
+   "matched": [
+    "Q01"
+   ],
+   "about": "In what order are two invoices with the same due date?"
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N8",
+   "answer": "It holds no element with the id statement-table.",
+   "matched": [
+    "Q15"
+   ],
+   "about": "What does the screen view hold of the statement table?"
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N10",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N11",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N12",
+   "answer": null,
+   "matched": [],
+   "about": null
+  }
+ ],
+ "leaks": []
+}

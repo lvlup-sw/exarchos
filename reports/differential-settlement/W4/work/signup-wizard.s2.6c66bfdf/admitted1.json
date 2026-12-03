@@ -1,0 +1,30 @@
+{
+ "kept": [
+  {
+   "file": "a1-N2.test.js",
+   "class": "proven",
+   "sha256": "5c150e0de3c2b70f6447f11082e03a4521fb9bcd434e7bcb5a82098341abd854"
+  },
+  {
+   "file": "a1-N3.test.js",
+   "class": "proven",
+   "sha256": "41434b7d4be52547d369831c8899f0ed7e6779374ea3f93e29a581044acd8a98"
+  },
+  {
+   "file": "a1-N4.test.js",
+   "class": "proven",
+   "sha256": "0a1d282573d3b22a4060653717318b76bb7aec54c726bb43431132a4a74761b5"
+  },
+  {
+   "file": "a1-N5.test.js",
+   "class": "proven",
+   "sha256": "baf2b5b1a1df84f977ea48d9578eb18104a13b12bcd99c8886cd27a577923616"
+  },
+  {
+   "file": "a1-N9.test.js",
+   "class": "proven",
+   "sha256": "08c3f715b9230a52e2fd37cc6c5a4b5693819ba4b184614081c9b33c9b7313b3"
+  }
+ ],
+ "rejected": []
+}

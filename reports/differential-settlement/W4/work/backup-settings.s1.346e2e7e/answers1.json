@@ -1,0 +1,87 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N2",
+   "answer": "--text-sm in --color-text-muted.",
+   "matched": [
+    "Q06"
+   ],
+   "about": "Which font size and which colour does the hint below a locked control have?"
+  },
+  {
+   "id": "N3",
+   "answer": "The label takes --color-text-disabled, the surface of the control takes --color-surface-disabled and the border of the control takes --color-border-disabled.",
+   "matched": [
+    "Q14"
+   ],
+   "about": "Which parts of a disabled row take a disabled colour?"
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N6",
+   "answer": "No. The result has no destination key.",
+   "matched": [
+    "Q16"
+   ],
+   "about": "The destination is locked, and the form holds the field destination with the value nas. Does the result of readForm have a destination key?"
+  },
+  {
+   "id": "N7",
+   "answer": "It throws a RangeError in each of the two cases.",
+   "matched": [
+    "Q03"
+   ],
+   "about": "readForm gets a form with no locked setting and the start time 7:30, or the start time 24:00. What does it do?"
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N10",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N11",
+   "answer": "The label takes --color-text-disabled, the surface of the control takes --color-surface-disabled and the border of the control takes --color-border-disabled.",
+   "matched": [
+    "Q14"
+   ],
+   "about": "Which parts of a disabled row take a disabled colour?"
+  },
+  {
+   "id": "N12",
+   "answer": null,
+   "matched": [],
+   "about": null
+  }
+ ],
+ "leaks": []
+}

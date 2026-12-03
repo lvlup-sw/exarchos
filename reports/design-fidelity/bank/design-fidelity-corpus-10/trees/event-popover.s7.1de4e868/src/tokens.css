@@ -1,0 +1,29 @@
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius-1: 4px;
+  --radius-2: 8px;
+  --radius-pill: 999px;
+  --font-size-1: 12px;
+  --font-size-2: 14px;
+  --font-size-3: 16px;
+  --font-size-4: 20px;
+  --font-weight-regular: 400;
+  --font-weight-strong: 600;
+  --color-fg: #1f2328;
+  --color-fg-muted: #57606a;
+  --color-bg: #ffffff;
+  --color-bg-subtle: #f6f8fa;
+  --color-line: #d0d7de;
+  --color-accent: #0969da;
+  --color-accent-subtle: #ddf4ff;
+  --color-success: #1a7f37;
+  --color-danger: #cf222e;
+  --color-warning: #9a6700;
+  --size-popover: 320px;
+  --font-family-base: system-ui, sans-serif;
+}

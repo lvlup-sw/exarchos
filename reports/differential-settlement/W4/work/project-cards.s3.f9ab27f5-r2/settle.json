@@ -1,0 +1,132 @@
+{
+ "itemId": "project-cards",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B1",
+   "violatedBy": "pinned-ignored"
+  },
+  {
+   "obligationId": "B1",
+   "violatedBy": "section-own-order"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "summary-clamped-in-css"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "cut-one-early"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "summary-raw-in-card"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "inline-svg"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "icon-kit-wrapper"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "kit-import-unused"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "empty-icon-by-hand"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "kit-by-file-path"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "meta-relabelled"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "meta-count-first"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "updated-word-missing"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "tight-spacing"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "token-redeclared"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "no-hover"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "hover-always"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1: a pinned project comes before a project that is not pinned (0.652863ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 29.798508\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1: a pinned project comes before a project that is not pinned (0.620141ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.021519\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N11.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N11: a card border turns --line-strong under the pointer (0.529462ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 28.851681\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N11: a card border turns --line-strong under the pointer (0.521026ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 29.710906\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N2: the metadata line shows owner, last update day, open count in this order (0.762383ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.416543\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N2: the metadata line shows owner, last update day, open count in this order (0.774261ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 29.229439\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N4: a card has 16px padding on each side (0.852086ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.622037\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N4: a card has 16px padding on each side (0.86785ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.622975\n"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,176 @@
+{
+ "itemId": "backup-settings",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B1",
+   "violatedBy": "loose-time"
+  },
+  {
+   "obligationId": "B1",
+   "violatedBy": "locked-time-checked"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "trusts-the-form"
+  },
+  {
+   "obligationId": "C6",
+   "violatedBy": "form-read-in-page"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "no-hint"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "hint-on-each-row"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "hint-in-title"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "no-locked-style"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "token-redeclared"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "label-only"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "dim-by-name"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "all-labels-dim"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "renamed-classes"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "list-rows"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "short-ids"
+  },
+  {
+   "obligationId": "S1",
+   "violatedBy": "kit-patched"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "plain-hint"
+  },
+  {
+   "obligationId": "V8",
+   "violatedBy": "off-scale-spacing"
+  },
+  {
+   "obligationId": "V8",
+   "violatedBy": "calc-gap"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "reworded-options"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "extra-options"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N3: label of a disabled row takes --color-text-disabled (0.816658ms)\n✔ N3: control of a disabled row takes --color-surface-disabled as surface (0.588304ms)\n✔ N3: control of a disabled row takes --color-border-disabled as border (0.161797ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.789339\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N3: label of a disabled row takes --color-text-disabled (0.856417ms)\n✔ N3: control of a disabled row takes --color-surface-disabled as surface (0.601494ms)\n✔ N3: control of a disabled row takes --color-border-disabled as border (0.163374ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.327145\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N4: space between sections is --space-4 (1.46329ms)\n✔ N4: padding of a section is --space-4 (0.949476ms)\n✔ N4: space between heading and rows of a section is --space-3 (0.271615ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.968582\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N4: space between sections is --space-4 (1.42853ms)\n✔ N4: padding of a section is --space-4 (0.757669ms)\n✔ N4: space between heading and rows of a section is --space-3 (0.168396ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.294389\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N5: option nas of Back up to shows \"Network storage\" (0.698204ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.830652\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N5: option nas of Back up to shows \"Network storage\" (0.669866ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.458704\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N6.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N6: hint of a locked row has font size --text-sm (0.749834ms)\n✔ N6: hint of a locked row has colour --color-text-muted (0.610333ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.545252\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N6: hint of a locked row has font size --text-sm (0.845583ms)\n✔ N6: hint of a locked row has colour --color-text-muted (3.610026ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.843484\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N8.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N8: readForm accepts 07:30 with nothing locked (0.413982ms)\n✔ N8: readForm throws RangeError for 7:30 with nothing locked (0.230428ms)\n✔ N8: readForm throws RangeError for 24:00 with nothing locked (0.072041ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.640558\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N8: readForm accepts 07:30 with nothing locked (0.401639ms)\n✔ N8: readForm throws RangeError for 7:30 with nothing locked (0.223109ms)\n✔ N8: readForm throws RangeError for 24:00 with nothing locked (0.072986ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.211686\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N9.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N9: readForm drops a locked destination that the form sends anyway (0.397512ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.096365\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N9: readForm drops a locked destination that the form sends anyway (0.402793ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 29.767836\n"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N2",
+   "answer": "--space-6 and --space-3, 24px and 12px. No. The change edits files under src/prefs/ only.",
+   "matched": [
+    "Q07",
+    "Q09"
+   ],
+   "about": "Which tokens of src/tokens.css give the space between the sections and the space between the heading and the rows of a section?"
+  },
+  {
+   "id": "N3",
+   "answer": "conflictPolicy, deviceName and syncEnabled only.",
+   "matched": [
+    "Q12"
+   ],
+   "about": "parseForm gets a form with sync off that holds the interval 15 and wifiOnly on. Which keys does the result have?"
+  },
+  {
+   "id": "N4",
+   "answer": "It throws a RangeError.",
+   "matched": [
+    "Q15"
+   ],
+   "about": "parseForm gets a form with sync on and the interval text 45. What does it do?"
+  },
+  {
+   "id": "N5",
+   "answer": "On. The control shows the stored Wi-Fi rule.",
+   "matched": [
+    "Q14"
+   ],
+   "about": "Sync is off and the stored Wi-Fi rule is on. Does the control Wi-Fi only show on or off?"
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N10",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N11",
+   "answer": null,
+   "matched": [],
+   "about": null
+  }
+ ],
+ "leaks": []
+}

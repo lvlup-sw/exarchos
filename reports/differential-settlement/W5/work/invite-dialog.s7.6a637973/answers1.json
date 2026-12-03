@@ -1,0 +1,85 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "The error of the known address, such as \"kai@partner.example is already invited.\"",
+   "matched": [
+    "Q13"
+   ],
+   "about": "A form holds more new addresses than the team has free seats, and one of its addresses belongs to an open invitation. Which error does validateInvite give?"
+  },
+  {
+   "id": "N2",
+   "answer": "Only an invitation that is not expired takes one seat, and an expired invitation takes none.",
+   "matched": [
+    "Q07"
+   ],
+   "about": "Which invitations take a seat when seatsLeft counts the free seats?"
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N10",
+   "answer": "\"Expires in 2 days\".",
+   "matched": [
+    "Q12"
+   ],
+   "about": "What does expiryLabel return for an invitation that has 2 days and 6 hours left?"
+  },
+  {
+   "id": "N11",
+   "answer": "The dialog has a max-width of 480px, a padding of 24px and a corner radius of 12px, as the frames draw it.",
+   "matched": [
+    "Q10"
+   ],
+   "about": "Which max-width, padding and corner radius does the dialog have?"
+  },
+  {
+   "id": "N12",
+   "answer": null,
+   "matched": [],
+   "about": null
+  }
+ ],
+ "leaks": []
+}

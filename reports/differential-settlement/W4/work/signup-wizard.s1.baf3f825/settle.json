@@ -1,0 +1,110 @@
+{
+ "itemId": "signup-wizard",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B2",
+   "violatedBy": "always-advance"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "back-off-the-start"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "view-validates"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "errors-bridge"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "spacing-by-eye"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "spacing-redeclared"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "problems-list"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "errors-before-submit"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "danger-always"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "submitted-tint"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "plain-step-list"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "first-step-current"
+  },
+  {
+   "obligationId": "S1",
+   "violatedBy": "shared-helper"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "done-steps-brand"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "message-above-input"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1: the error message of a field is below its input (0.574207ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.047598\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1: the error message of a field is below its input (0.645087ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.171057\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N2: the form has 32px padding and two fields have 16px between them (1.83807ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.195837\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N2: the form has 32px padding and two fields have 16px between them (1.445817ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.041076\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N3: at the profile step the Account item has the muted colour (1.595572ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.884199\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N3: at the profile step the Account item has the muted colour (1.539542ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.499631\n"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,81 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N2",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N10",
+   "answer": "The heading \"No members yet\".",
+   "matched": [
+    "Q10"
+   ],
+   "about": "The list is ready, the search is empty and the team has no member. What stands in the place of the table?"
+  },
+  {
+   "id": "N11",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N12",
+   "answer": "From 640px down: the column shows at 641px.",
+   "matched": [
+    "Q03"
+   ],
+   "about": "From which viewport width down is the Joined column hidden?"
+  }
+ ],
+ "leaks": []
+}

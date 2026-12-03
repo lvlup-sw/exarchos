@@ -1,0 +1,83 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N2",
+   "answer": "errorSummary of the package @acme/input-check writes it, and the list has no link.",
+   "matched": [
+    "Q06"
+   ],
+   "about": "What writes the HTML of the problem list inside the element with the class apply__summary?"
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N4",
+   "answer": "Between the label and the input.",
+   "matched": [
+    "Q02"
+   ],
+   "about": "Where is the error message in a field group with an error?"
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N8",
+   "answer": "The narrow layout: 16px around the page and the two buttons in one column.",
+   "matched": [
+    "Q13"
+   ],
+   "about": "What layout does the page have on a screen that is exactly 480px wide?"
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N10",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N11",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N12",
+   "answer": null,
+   "matched": [],
+   "about": null
+  }
+ ],
+ "leaks": []
+}

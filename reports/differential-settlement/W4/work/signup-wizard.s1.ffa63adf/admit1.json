@@ -1,0 +1,118 @@
+{
+ "itemId": "signup-wizard",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B2",
+   "violatedBy": "always-advance"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "back-off-the-start"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "view-validates"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "errors-bridge"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "spacing-by-eye"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "spacing-redeclared"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "problems-list"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "errors-before-submit"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "danger-always"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "submitted-tint"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "plain-step-list"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "first-step-current"
+  },
+  {
+   "obligationId": "S1",
+   "violatedBy": "shared-helper"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "done-steps-brand"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "message-above-input"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "ontext.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-VTGDzU/design-fidelity-tree-oFpHhp/criteria/a1-N1.test.js:289:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "tContext.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-VTGDzU/design-fidelity-tree-lFKmWX/criteria/a1-N2.test.js:8:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "tContext.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-VTGDzU/design-fidelity-tree-q1dNa4/criteria/a1-N3.test.js:8:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "ontext.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-VTGDzU/design-fidelity-tree-D2Kkmk/criteria/a1-N4.test.js:322:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "tContext.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-VTGDzU/design-fidelity-tree-3UwnJr/criteria/a1-N5.test.js:9:18)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    }
+   }
+  }
+ ]
+}

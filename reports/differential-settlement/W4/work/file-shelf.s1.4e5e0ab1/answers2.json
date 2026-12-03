@@ -1,0 +1,85 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "Two columns of equal width.",
+   "matched": [
+    "Q06"
+   ],
+   "about": "How many columns does the grid of cards have on a screen that is 740px wide?"
+  },
+  {
+   "id": "N2",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N5",
+   "answer": "Its border takes the focus colour --focus (#1d4ed8).",
+   "matched": [
+    "Q07"
+   ],
+   "about": "What changes on a card when it has the keyboard focus?"
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N7",
+   "answer": "`1000 B`, because one kilobyte is 1024 bytes.",
+   "matched": [
+    "Q01"
+   ],
+   "about": "What does fileSizeLabel return for 1000 bytes?"
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N10",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N11",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N12",
+   "answer": "Files that a teammate shares with you show here.",
+   "matched": [
+    "Q08"
+   ],
+   "about": "What text does the hint of the empty state show?"
+  }
+ ],
+ "leaks": []
+}

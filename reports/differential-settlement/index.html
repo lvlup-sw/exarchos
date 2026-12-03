@@ -179,10 +179,10 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
 <main>
 
 <header>
-  <p class="eyebrow">Design proposal &middot; Remit &middot; 2026-12-02 &middot; revision 3 &middot; draft, not approved, not validated</p>
+  <p class="eyebrow">Design proposal &middot; Remit &middot; 2026-12-02 &middot; revision 4 &middot; confirmed on held-out handoffs by agents, not validated by a person, not built in the product</p>
   <h1>Differential settlement</h1>
-  <p class="dek">A policy engine for the open points of a design. A blind reader finds each place where the handoff can be read two ways. The engine ranks those points by expected loss and gives the author a short list. Each answer becomes an acceptance criterion that the build must pass, and settle checks it with no model.</p>
-  <p class="note">Revisions 1 and 2 ended by their stop rules. Their records and reports are in <code>reports/differential-settlement/</code> on <a href="https://github.com/lvlup-sw/remit/pull/2340">#2340</a>. This page gives the current design only.</p>
+  <p class="dek">A coding agent asks the author about the points that a design leaves open, with a skill that says where to look. For each answer the agent writes a test. Remit admits a test only when it sees it fail, holds the build to it, and reports at settle which approved points are in the code.</p>
+  <p class="note">Three earlier revisions tried to find or to rank the open points with no person, and each one failed its margin. Their records and reports are in <code>reports/differential-settlement/</code> on <a href="https://github.com/lvlup-sw/remit/pull/2340">#2340</a>. This page gives the design that the search of 2026-12-02 ended on.</p>
 </header>
 
 <section id="decision">
@@ -190,49 +190,49 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <div>
       <h3>Status</h3>
       <ol>
-        <li>Revision 3 is a draft. The maintainer did not approve it, and no experiment tested it.</li>
-        <li>The record of its experiments is <code>T-design-time-record.md</code>, also a draft. No run starts before the maintainer fixes its budget and its margins.</li>
-        <li>No work in <code>src/</code> is approved.</li>
+        <li>The protocol passed each margin of its record on 8 held-out handoffs: <code>W-autonomous-record.md</code> and <code>W4.md</code>.</li>
+        <li>It runs in the benchmark tool only. No work in <code>src/</code> is approved or done.</li>
+        <li>The author in each run is a script. No person answered a question or read a result.</li>
       </ol>
     </div>
     <div>
-      <h3>What changes from revision 2</h3>
-      <p>Revision 2 asked about each open point: a median of 48 questions for each handoff. Revision 3 asks about a point only when the default of the builder is likely to be wrong. It also turns each answer into a criterion that the build can run, because a written answer did not always reach the code.</p>
+      <h3>The result in one line</h3>
+      <p>On the held-out handoffs a plain build leaves 25.4% of the open points built wrong. An agent that asks leaves 2.8%. The protocol leaves 0.6%, and no point with a proven test was built wrong.</p>
     </div>
   </div>
 </section>
 
 <section id="evidence">
   <h2>1. What the evidence says</h2>
-  <p>The data is the design-fidelity benchmark: 14 ambiguous handoffs with 106 latent obligations (points that the handoff does not decide), and the banked runs of Sonnet and Opus. A violation is confirmed when the automated grader and a blind second grader agree.</p>
+  <p>The data is the design-fidelity benchmark: 14 ambiguous handoffs with 106 latent obligations (points that the handoff does not decide). A violation is confirmed when the automated grader and a blind second grader agree. Six handoffs were for development, and 8 were held out until one confirmation.</p>
   <div class="wide">
   <table>
     <thead><tr><th>Finding</th><th>Number (Sonnet)</th><th>Consequence for the design</th></tr></thead>
     <tbody>
-      <tr><td>A clear design is built faithfully. An ambiguous design is not.</td><td>0 confirmed unfaithful runs of 198 on clear handoffs, for three models. 30 of 30 on ambiguous handoffs.</td><td>The fault is in the design document. The tool works on the document before the build.</td></tr>
-      <tr><td>The default of the builder is fixed for each point.</td><td>Of 47 latent obligations: no run violates 26, each of 5 runs violates 15, and 6 are between.</td><td>About 3 decisions for each handoff remove 82% of the violations. The problem is to find those points.</td></tr>
-      <tr><td>The kind of a point predicts a wrong default.</td><td>State that the mockup does not show 73%. Stale mockup value 67%. Omitted 42%. Vague 28%. Conflict 25%. Two conventions 7%. Scope 0%.</td><td>Rank the points by expected loss, and not by doubt.</td></tr>
-      <tr><td>Blind builds agree, also when they are wrong.</td><td>A pool of 5 builds splits 25.5% of the latent obligations.</td><td>Repeated builds are no sensor.</td></tr>
-      <tr><td>A blind reader finds the open points.</td><td>53% alone. 78% (46 of 59) with a cell list and free flags. The cell rows alone name 27%.</td><td>A model in the harness finds the points. Remit ranks them and checks the answers.</td></tr>
-      <tr><td>A question for each open point is too much.</td><td>A median of 48 questions for each handoff. 275 of 346 map to no audit question.</td><td>The author gets a short list.</td></tr>
-      <tr><td>Answers remove violations.</td><td>An agent that asks its own questions removes 54% (Opus 76%), at 2.5 times the tokens.</td><td>This is the bar that the design must pass.</td></tr>
-      <tr><td>A written answer does not always reach the code.</td><td>17 of the 42 violations that remain are on a point that the operator answered. Each of 60 runs reached done with a green visible suite.</td><td>An answer becomes a criterion that the build can run and must pass.</td></tr>
-      <tr><td>A check that comes from an answer is precise.</td><td>80 of 80 failed rows are real violations. In the other direction, which no margin reads, 76%.</td><td>Settle can hold work on a failed criterion.</td></tr>
+      <tr><td>A clear design is built faithfully. An ambiguous design is not.</td><td>0 confirmed unfaithful runs of 198 on clear handoffs. 53 of 54 plain builds on ambiguous handoffs have one.</td><td>The fault is in what the design leaves open.</td></tr>
+      <tr><td>The default of the builder is fixed for each point.</td><td>On the held-out handoffs: 13 obligations violated in 3 of 3 runs, 3 in 2 of 3, and 43 in no run.</td><td>A few points hold the harm. The author does not need to see each open point.</td></tr>
+      <tr><td>No fixed rule finds those few points.</td><td>A pool of builds splits 25%. A table of cells names 27%. A score over what Remit has before a build covers 45%, against a gate of 60%.</td><td>Remit does not choose the questions. The building agent does.</td></tr>
+      <tr><td>An agent that asks removes most of the harm.</td><td>89% of the violations of a plain build, on the held-out handoffs, with up to 12 questions before the build and 12 after it.</td><td>Asking is the largest part of the gain.</td></tr>
+      <tr><td>An answer must say which question it answers.</td><td>With the fixed answer text alone, the asking agent leaves 17.4% on the development handoffs. With the question beside it, 9.6%.</td><td>An answer is read against the example of the agent. The receipt keeps the question and the answer together.</td></tr>
+      <tr><td>A skill text makes the questions reach more.</td><td>The first 12 questions reach 88% of the violations of a plain build, against 70% with a plain ask text.</td><td>The skill is kept only where runs show that it helps.</td></tr>
+      <tr><td>A check from a predicted value does not work.</td><td>0 of 17 answered points with a violation had a failed row.</td><td>No clause comes from a value that a reader predicted.</td></tr>
+      <tr><td>A test that the agent writes from an answer works.</td><td>46 of 47 pass the conforming reference tree and fail the violating one.</td><td>The agent writes the test. Remit proves that it can fail.</td></tr>
+      <tr><td>A proven test gives no false pass on new handoffs.</td><td>94% of the answered points have one, and 0 of those 110 points has a confirmed violation.</td><td>Settle can report an approved point as implemented.</td></tr>
     </tbody>
   </table>
   </div>
-  <p class="note">Limits of this evidence: agents wrote and audited each handoff, each gold record and each grade. The rates by kind come from 47 obligations on six handoffs. No person validated a handoff, a grade or a report.</p>
+  <p class="note">Limits of this evidence: agents wrote and audited each handoff, each gold record and each grade. The author is a script that answers from the gold record. No person validated a handoff, an answer, a test, a grade or a report.</p>
 </section>
 
 <section id="design">
   <h2>2. The design</h2>
-  <p>A handoff leaves points open. For most of them the builder chooses what the author wants, and a question there costs attention and changes nothing. For a few, the builder chooses wrong each time. The design finds the open points with a blind reader, ranks them by expected loss with no model, and shows the author the first few. Each answer freezes as an acceptance criterion. The agent builds until each criterion passes. Settle runs the same probes and writes one row for each criterion. Each point that the author did not see is in the receipt with the value that the build chose.</p>
+  <p>The agent that builds is also the agent that asks: it knows what it is about to choose. A skill text tells it where designs leave gaps and which gaps earn a question. The author answers up to 12 questions. For each answer the agent writes one small test, before the product code exists. Remit runs each test on the tree before the change. A test that fails there is proven, because it can fail. The agent then builds until each test passes. After the build it states what it chose at other points, the author corrects, and the agent repairs. Settle runs the tests on the final tree and writes the receipt.</p>
 
   <div class="figure">
   <div class="wide">
   <svg viewBox="0 0 1256 552" role="img" aria-labelledby="ds-system-title ds-system-desc" xmlns="http://www.w3.org/2000/svg">
     <title id="ds-system-title">Differential settlement: system design</title>
-    <desc id="ds-system-desc">The handoff goes to a blind reader in the harness and to the model-free policy engine. The engine lists the open points and ranks them by expected loss. A short list goes to the author. The answers freeze as a criteria ledger. The agent builds with the criteria and repairs each failed row. The evaluator applies the ledger to the built tree and writes one receipt row for each criterion, with a log of each default. An unresolved row returns to the author. The receipt feeds the memory of the project, which holds the rules and the risk table that the triage reads.</desc>
+    <desc id="ds-system-desc">The handoff goes to the building agent in the harness. A skill pack that Remit holds guides the agent, which asks the author questions. The answers return to the agent, which writes one test for each answer. The model-free policy engine runs each test on the tree before the change and admits a test that fails there. The agent builds until the admitted tests pass. The engine runs the tests on the final tree and writes a receipt with one row for each approved point. After the build the agent asks again about what it chose, and the receipt feeds the runs that keep or remove a guide of the skill pack.</desc>
     <defs>
       <marker id="ds-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="ah" points="0 0, 8 3, 0 6"/></marker>
     </defs>
@@ -247,46 +247,40 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
 
     <path class="ar" d="M80,400 V88 Q80,80 88,80 H308 Q316,80 316,88 V96" marker-end="url(#ds-arrow)"/>
     <path class="ar" d="M316,80 H932 Q940,80 940,88 V96" marker-end="url(#ds-arrow)"/>
-    <path class="ar" d="M136,400 V288 Q136,280 144,280 H240" marker-end="url(#ds-arrow)"/>
-    <path class="ar" d="M316,160 V248" marker-end="url(#ds-arrow)"/>
-    <path class="ar" d="M392,280 H448" marker-end="url(#ds-arrow)"/>
-    <path class="ar" d="M524,312 V400" marker-end="url(#ds-arrow)"/>
-    <path class="ar" d="M600,420 H620 Q628,420 628,412 V288 Q628,280 636,280 H656" marker-end="url(#ds-arrow)"/>
-    <path class="ar" d="M732,248 V136 Q732,128 740,128 H864" marker-end="url(#ds-arrow)"/>
+    <path class="ar" d="M292,248 V160" marker-end="url(#ds-arrow)"/>
+    <path class="ar" d="M392,128 H412 Q420,128 420,136 V424 Q420,432 428,432 H448" marker-end="url(#ds-arrow)"/>
+    <path class="ar" d="M600,420 H620 Q628,420 628,412 V136 Q628,128 636,128 H656" marker-end="url(#ds-arrow)"/>
+    <path class="ar" d="M732,160 V248" marker-end="url(#ds-arrow)"/>
+    <path class="ar" d="M808,264 H828 Q836,264 836,256 V136 Q836,128 844,128 H864" marker-end="url(#ds-arrow)"/>
+    <path class="ar" d="M808,296 H864" marker-end="url(#ds-arrow)"/>
     <path class="ar" d="M916,160 V248" marker-end="url(#ds-arrow)"/>
-    <path class="ar" d="M808,280 H864" marker-end="url(#ds-arrow)"/>
     <path class="ar" d="M1016,280 H1072" marker-end="url(#ds-arrow)"/>
     <path class="ar ar-d" d="M964,248 V160" marker-end="url(#ds-arrow)"/>
     <path class="ar ar-d" d="M940,312 V436 Q940,444 932,444 H600" marker-end="url(#ds-arrow)"/>
-    <path class="ar ar-d" d="M1120,312 V400" marker-end="url(#ds-arrow)"/>
-    <path class="ar ar-d" d="M1120,464 V468 Q1120,476 1112,476 H428 Q420,476 420,468 V340 Q420,332 428,332 H468 Q476,332 476,324 V312" marker-end="url(#ds-arrow)"/>
+    <path class="ar ar-d" d="M1148,312 V468 Q1148,476 1140,476 H324 Q316,476 316,468 V312" marker-end="url(#ds-arrow)"/>
 
     <rect class="mask" x="128" y="72" width="72" height="16" rx="2"/>
     <text class="lb" x="164" y="84">SOURCES</text>
-    <rect class="mask" x="172" y="254" width="40" height="16" rx="2"/>
-    <text class="lb" x="192" y="266">SPEC</text>
-    <rect class="mask" x="324" y="188" width="72" height="16" rx="2"/>
-    <text class="lb" x="360" y="200">READINGS</text>
-    <rect class="mask" x="396" y="254" width="48" height="16" rx="2"/>
-    <text class="lb" x="420" y="266">POINTS</text>
-    <rect class="mask" x="532" y="340" width="84" height="16" rx="2"/>
-    <text class="lb" x="574" y="352">SHORT LIST</text>
-    <rect class="mask" x="636" y="340" width="64" height="16" rx="2"/>
-    <text class="lb" x="668" y="352">ANSWERS</text>
-    <rect class="mask" x="768" y="102" width="68" height="16" rx="2"/>
-    <text class="lb" x="802" y="114">CRITERIA</text>
+    <rect class="mask" x="300" y="188" width="48" height="16" rx="2"/>
+    <text class="lb" x="324" y="200">GUIDE</text>
+    <rect class="mask" x="380" y="340" width="80" height="16" rx="2"/>
+    <text class="lb" x="420" y="352">QUESTIONS</text>
+    <rect class="mask" x="596" y="340" width="64" height="16" rx="2"/>
+    <text class="lb" x="628" y="352">ANSWERS</text>
+    <rect class="mask" x="740" y="188" width="48" height="16" rx="2"/>
+    <text class="lb" x="764" y="200">TESTS</text>
+    <rect class="mask" x="802" y="164" width="68" height="16" rx="2"/>
+    <text class="lb" x="836" y="176">ADMITTED</text>
     <rect class="mask" x="868" y="188" width="40" height="16" rx="2"/>
     <text class="lb" x="888" y="200">TREE</text>
     <rect class="mask" x="972" y="188" width="92" height="16" rx="2"/>
-    <text class="lb" x="1018" y="200">FAILED ROWS</text>
+    <text class="lb" x="1018" y="200">FAILED TEST</text>
     <rect class="mask" x="1024" y="254" width="40" height="16" rx="2"/>
     <text class="lb" x="1044" y="266">ROWS</text>
-    <rect class="mask" x="722" y="418" width="92" height="16" rx="2"/>
-    <text class="lb" x="768" y="430">UNRESOLVED</text>
-    <rect class="mask" x="1128" y="340" width="48" height="16" rx="2"/>
-    <text class="lb" x="1152" y="352">LEARN</text>
-    <rect class="mask" x="738" y="468" width="140" height="16" rx="2"/>
-    <text class="lb" x="808" y="480">RISK TABLE, RULES</text>
+    <rect class="mask" x="716" y="418" width="104" height="16" rx="2"/>
+    <text class="lb" x="768" y="430">SECOND ASK</text>
+    <rect class="mask" x="700" y="468" width="188" height="16" rx="2"/>
+    <text class="lb" x="794" y="480">RUNS WITH AND WITHOUT</text>
 
     <rect class="mask" x="32" y="400" width="152" height="64" rx="6"/>
     <rect class="n-input" x="32" y="400" width="152" height="64" rx="6"/>
@@ -295,199 +289,176 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
 
     <rect class="mask" x="240" y="96" width="152" height="64" rx="6"/>
     <rect class="n-ext" x="240" y="96" width="152" height="64" rx="6"/>
-    <text class="nm" x="316" y="124">Blind reader</text>
-    <text class="sb" x="316" y="142">readings + flags</text>
+    <text class="nm" x="316" y="124">Decompose</text>
+    <text class="sb" x="316" y="142">agent asks, guided</text>
 
     <rect class="mask" x="240" y="248" width="152" height="64" rx="6"/>
-    <rect class="n" x="240" y="248" width="152" height="64" rx="6"/>
-    <text class="nm" x="316" y="276">Points</text>
-    <text class="sb" x="316" y="294">verified, listed</text>
-
-    <rect class="mask" x="448" y="248" width="152" height="64" rx="6"/>
-    <rect class="n-focal" x="448" y="248" width="152" height="64" rx="6"/>
-    <text class="nm" x="524" y="276">Triage</text>
-    <text class="sb" x="524" y="294">by expected loss</text>
+    <rect class="n-store" x="240" y="248" width="152" height="64" rx="6"/>
+    <text class="nm" x="316" y="276">Skill pack</text>
+    <text class="sb" x="316" y="294">kept by evals</text>
 
     <rect class="mask" x="448" y="400" width="152" height="64" rx="6"/>
     <rect class="n-input" x="448" y="400" width="152" height="64" rx="6"/>
-    <text class="nm" x="524" y="428">Decide</text>
-    <text class="sb" x="524" y="446">up to 6 answers</text>
+    <text class="nm" x="524" y="428">Answer</text>
+    <text class="sb" x="524" y="446">up to 12, two times</text>
+
+    <rect class="mask" x="656" y="96" width="152" height="64" rx="6"/>
+    <rect class="n-ext" x="656" y="96" width="152" height="64" rx="6"/>
+    <text class="nm" x="732" y="124">Bind</text>
+    <text class="sb" x="732" y="142">one test per answer</text>
 
     <rect class="mask" x="656" y="248" width="152" height="64" rx="6"/>
-    <rect class="n-store" x="656" y="248" width="152" height="64" rx="6"/>
-    <text class="nm" x="732" y="276">Criteria ledger</text>
-    <text class="sb" x="732" y="294">frozen, by digest</text>
+    <rect class="n-focal" x="656" y="248" width="152" height="64" rx="6"/>
+    <text class="nm" x="732" y="276">Admit</text>
+    <text class="sb" x="732" y="294">must fail first</text>
 
     <rect class="mask" x="864" y="96" width="152" height="64" rx="6"/>
     <rect class="n-ext" x="864" y="96" width="152" height="64" rx="6"/>
     <text class="nm" x="940" y="124">Build</text>
-    <text class="sb" x="940" y="142">until criteria pass</text>
+    <text class="sb" x="940" y="142">until tests pass</text>
 
     <rect class="mask" x="864" y="248" width="152" height="64" rx="6"/>
     <rect class="n" x="864" y="248" width="152" height="64" rx="6"/>
-    <text class="nm" x="940" y="276">Evaluate</text>
-    <text class="sb" x="940" y="294">same probes, rows</text>
+    <text class="nm" x="940" y="276">Settle</text>
+    <text class="sb" x="940" y="294">same tests, rows</text>
 
     <rect class="mask" x="1072" y="248" width="152" height="64" rx="6"/>
     <rect class="n-store" x="1072" y="248" width="152" height="64" rx="6"/>
     <text class="nm" x="1148" y="276">Receipt</text>
-    <text class="sb" x="1148" y="294">rows + default log</text>
-
-    <rect class="mask" x="1072" y="400" width="152" height="64" rx="6"/>
-    <rect class="n-store" x="1072" y="400" width="152" height="64" rx="6"/>
-    <text class="nm" x="1148" y="428">Project memory</text>
-    <text class="sb" x="1148" y="446">rules + risk table</text>
+    <text class="sb" x="1148" y="294">a row per point</text>
 
     <line class="hair" x1="16" y1="504" x2="1240" y2="504"/>
     <text class="lg" x="16" y="532" letter-spacing="0.12em">LEGEND</text>
     <rect class="n-focal" x="112" y="520" width="16" height="16" rx="2"/>
-    <text class="lg" x="136" y="532">ranks by expected loss</text>
+    <text class="lg" x="136" y="532">proves a test can fail</text>
     <rect class="n-store" x="336" y="520" width="16" height="16" rx="2"/>
-    <text class="lg" x="360" y="532">frozen store</text>
-    <path class="ar ar-d" d="M488,528 H520"/>
-    <text class="lg" x="528" y="532">after the build: repair, ask, learn</text>
+    <text class="lg" x="360" y="532">store</text>
+    <path class="ar ar-d" d="M440,528 H472"/>
+    <text class="lg" x="480" y="532">after the build: repair, ask again, learn</text>
     <rect class="zone zone-e" x="872" y="520" width="16" height="16" rx="2"/>
     <text class="lg" x="896" y="532">trust boundary: no model call inside</text>
   </svg>
   </div>
-  <p class="caption">Figure 1. System design. The reader sees no tree. The engine ranks the points and the author answers a short list before a build exists. The build gets the criteria and repairs each failed row. Models work only in the harness. Each verdict is a function of facts that Remit observed and of answers that the author gave. The dashed path to the memory of the project is not built and not tested.</p>
+  <p class="caption">Figure 1. System design. Models work only in the harness: the agent asks, writes the tests and builds. Remit runs the tests and makes no model call. A test counts only after Remit saw it fail on the tree before the change. The dashed path to the skill pack is the method that chose the skill text, and it is not a part of a run.</p>
   </div>
 
   <h3>What the author does</h3>
   <ol>
-    <li><strong>Prepare.</strong> The author runs prepare on the design artifact. The reader lists the open points, and Remit ranks them.</li>
-    <li><strong>Answer.</strong> The author answers the short list: 6 points or fewer, each with its readings and one example. A skip is allowed.</li>
-    <li><strong>Build.</strong> The agent builds with the criteria and repairs until no row fails.</li>
-    <li><strong>Settle.</strong> Remit runs the probes on the built tree and writes the rows.</li>
-    <li><strong>Read the receipt.</strong> It shows each failed and unresolved row, and the value that the build chose at each point that the author did not see. A correction there is a small repair.</li>
+    <li><strong>Answer before the build.</strong> The agent asks up to 12 questions. Each one names an element, states two values and proposes a default. The author answers or skips.</li>
+    <li><strong>Wait for the build.</strong> The agent writes a test for each answer and builds until each test passes.</li>
+    <li><strong>Answer after the build.</strong> The agent lists up to 12 points that it chose with no answer. The author confirms or corrects, and the agent repairs.</li>
+    <li><strong>Read the receipt.</strong> Each approved point has one row: a proven test that passes, a test that fails, or no proven test.</li>
   </ol>
 
   <h3 id="parts">The parts and what is measured</h3>
   <div class="wide">
   <table>
-    <thead><tr><th>Part</th><th>What it does</th><th>Runs in</th><th>State</th></tr></thead>
+    <thead><tr><th>Part</th><th>What it does</th><th>Runs in</th><th>Measured</th></tr></thead>
     <tbody>
-      <tr><td class="k">Find</td><td>A blind reader lists each open point, with two readings or more and one example that tells them apart. A second reader repeats the quotes.</td><td>Harness, a model</td><td>Measured: it names 78% of the latent obligations on 8 new handoffs.</td></tr>
-      <tr><td class="k">Triage</td><td>A fixed table gives each point a score: the chance that the default is wrong. The first 6 points go to the author.</td><td>Remit, no model</td><td>Not fitted. T1 tests it.</td></tr>
-      <tr><td class="k">Decide</td><td>The author accepts or rejects each reading, or gives a value, or skips.</td><td>Author</td><td>T2 tests the effect of 6 answers.</td></tr>
-      <tr><td class="k">Criteria</td><td>Each answer compiles into an acceptance criterion: a probe with accepted and rejected values, or with a bound on a measured number.</td><td>Remit, no model</td><td>Listed values: precise in a replay. T4 tests them on real runs. A bound is not built.</td></tr>
-      <tr><td class="k">Build</td><td>The one run of the coding agent. It can run the criteria, and it repairs each failed row.</td><td>Harness, a model</td><td>T4 tests it.</td></tr>
-      <tr><td class="k">Settle</td><td>The same probes on the final tree. One row for each criterion, and a log of each default.</td><td>Remit, no model</td><td>The ledger and the rows exist in the benchmark tool. Nothing is in <code>src/</code>.</td></tr>
-      <tr><td class="k">Learn</td><td>The project keeps each rule that the author gave. The bank gives the risk table for each model.</td><td>Remit, no model</td><td>Not built. Section 5.</td></tr>
+      <tr><td class="k">Decompose</td><td>A skill text guides the agent: find the nearest existing component of the project for each new element, compare space, look and states, and treat a mockup value that differs as stale. Try each function at its edges and each filter with a boundary item. Ask about the 12 points that matter most.</td><td>Harness, a model</td><td>Reach of the first ask: 88% against 70% with a plain text.</td></tr>
+      <tr><td class="k">Answer</td><td>The author answers. The answer is stored with the question that it answers.</td><td>Author</td><td>The asking agent leaves 9.6% with the question beside the answer and 17.4% with no question.</td></tr>
+      <tr><td class="k">Bind</td><td>The agent writes one test for each answer, before the product code exists. A guide tells it to use real values, to build the condition of the question and to assert only what the answer fixes.</td><td>Harness, a model</td><td>46 of 47 tests tell the conforming tree from the violating one.</td></tr>
+      <tr><td class="k">Admit</td><td>Remit runs each test on the tree before the change. A test that fails there is <em>proven</em>. A test that passes there is a <em>guard</em>: the build keeps it green, and it proves nothing alone.</td><td>Remit, no model</td><td>94% of the answered points get a proven test.</td></tr>
+      <tr><td class="k">Build</td><td>The agent builds until the project suite and each test pass. It does not edit a test. It can move a test that the design cannot satisfy to dispute, and the receipt shows that.</td><td>Harness, a model</td><td>No test was edited. 2 tests were disputed in 56 runs.</td></tr>
+      <tr><td class="k">Settle</td><td>Remit runs each kept test on the final tree and writes the receipt.</td><td>Remit, no model</td><td>0 of 110 points with a proven test has a confirmed violation.</td></tr>
     </tbody>
   </table>
   </div>
 </section>
 
-<section id="triage">
-  <h2>3. Triage: which points reach the author</h2>
-  <p>A point <em>i</em> has a chance <span class="mono">p<sub>i</sub></span> that the default of the builder is not what the author wants, a cost <span class="mono">c<sub>i</sub></span> of that error at done, and a cost <span class="mono">a</span> of one item of attention. The author sees the point only when <span class="mono">p<sub>i</sub> &middot; c<sub>i</sub> &gt; a</span>. With a budget, Remit takes the points in the order of <span class="mono">p<sub>i</sub> &middot; c<sub>i</sub></span> and stops at the budget or at that line. The budget is the one setting of the author.</p>
+<section id="results">
+  <h2>3. Results</h2>
+  <p>The margins were fixed in a committed record before any run on the held-out handoffs. Each arm has 24 Sonnet runs: 8 handoffs and 3 seeds.</p>
+  <div class="wide">
+  <table>
+    <thead><tr><th>Held-out handoffs, Sonnet</th><th>Plain build</th><th>Agent that asks</th><th>The protocol</th></tr></thead>
+    <tbody>
+      <tr><td>Open points built wrong, confirmed by two graders</td><td>25.4% (45 of 177)</td><td>2.8% (5 of 177)</td><td>0.6% (1 of 177)</td></tr>
+      <tr><td>Runs with such a fault</td><td>23 of 24</td><td>4 of 24</td><td>1 of 24</td></tr>
+      <tr><td>Faults on a point that the design decides</td><td>4 of 243</td><td>1 of 243</td><td>0 of 243</td></tr>
+      <tr><td>Answered points with a proven test</td><td>none</td><td>none</td><td>94% (110 of 117)</td></tr>
+      <tr><td>Points with a proven test that were built wrong</td><td>none</td><td>none</td><td>0 of 110</td></tr>
+      <tr><td>Questions that the author sees, median for each run</td><td>0</td><td>24</td><td>24</td></tr>
+      <tr><td>Tokens of a run, median</td><td>0.33 M</td><td>1.13 M</td><td>1.67 M</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="wide">
+  <table>
+    <thead><tr><th>ID</th><th>Reading</th><th>Margin</th><th>Result</th><th>Label</th></tr></thead>
+    <tbody>
+      <tr><td class="k">N1</td><td>Open points built wrong, the protocol against the asking agent</td><td>at 60% of its rate or below</td><td>0.6% against 2.8%</td><td><span class="pill pass">shown</span></td></tr>
+      <tr><td class="k">N2</td><td>Faults on a point that the design decides</td><td>at most 2 points above</td><td>0 against 1</td><td><span class="pill pass">shown</span></td></tr>
+      <tr><td class="k">N3</td><td>Questions that the author sees</td><td>at or below</td><td>24 against 24</td><td><span class="pill pass">shown</span></td></tr>
+      <tr><td class="k">N4</td><td>Points with a proven test that were built wrong</td><td>5% or less</td><td>0 of 110</td><td><span class="pill pass">shown</span></td></tr>
+      <tr><td class="k">N5</td><td>Answered points with a proven test</td><td>50% or more</td><td>94%</td><td><span class="pill pass">shown</span></td></tr>
+    </tbody>
+  </table>
+  </div>
   <ul>
-    <li><strong>The score needs no model.</strong> It reads what Remit has before a build: the row of the point, its class, its status, the kind of its example, and a kind label from one blind agent.</li>
-    <li><strong>The table of the score comes from banked runs.</strong> A wrong default is a property of the model, so each model has its own table.</li>
-    <li><strong>A point below the line is not lost.</strong> The builder decides it, and the receipt shows the value. The author can correct it after the build.</li>
-    <li><strong>Some classes are never asked.</strong> No run violates a scope obligation, and 7% of the pairs violate a choice between two conventions of the project.</li>
+    <li><strong>N1 passes on few events.</strong> The protocol has 1 fault and the asking agent has 5. An exact test gives p = 0.21. The runs show that both arms prevent almost each fault. They do not show that the protocol prevents more.</li>
+    <li><strong>The direction is the same in each comparison.</strong> On the development handoffs the protocol is at 5.3% and the asking agent at 9.6%. With the runs of the final operator together: 6 faults of 271 pairs against 14 (p = 0.11).</li>
+    <li><strong>Opus, 1 seed, no margin:</strong> 0 of 59 against 1 of 59, and a proven test for 40 of 45 answered points.</li>
   </ul>
-  <div class="wide">
-  <table>
-    <thead><tr><th>Rank of the latent obligations, six development handoffs</th><th>Violations that the first 3 of a handoff hold</th><th>The first 5</th></tr></thead>
-    <tbody>
-      <tr><td>With full knowledge of the runs</td><td>82%</td><td>96%</td></tr>
-      <tr><td>By the gold kind and type, one handoff held out</td><td>46%</td><td>92%</td></tr>
-      <tr><td>At random</td><td>38%</td><td>63%</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <p class="note">This table ranks gold obligations, and a handoff has about 8 of them. The tool ranks the points of the reader, about 48 for each handoff, and most of them name no obligation. T1 measures that case.</p>
 </section>
 
-<section id="criteria">
-  <h2>4. Acceptance criteria</h2>
-  <p>A build stops at the first bar that it gets. In the benchmark each run stopped at a green visible suite, with an unfaithful change in it. The hypothesis of the maintainer is that a measured requirement in the design artifact improves the work over a goal that the first pass already meets. So a decision does not stay as text. It becomes a criterion that the build can run and that settle reads.</p>
+<section id="check">
+  <h2>4. What the mechanical check claims</h2>
   <div class="wide">
   <table>
-    <thead><tr><th>Form</th><th>Example</th><th>The row passes when</th><th>State</th></tr></thead>
+    <thead><tr><th>Row of the receipt</th><th>When</th><th>What it claims</th></tr></thead>
     <tbody>
-      <tr><td class="k">Listed values</td><td><code>shortDetail</code> on a blank text: the author accepts one return value and rejects each other reading</td><td>the observed value is in the accepted set</td><td>In the benchmark tool. T4.</td></tr>
-      <tr><td class="k">Table of examples</td><td>Each line is one input and the output that the author accepted</td><td>each line passes</td><td>The same clause, many times. Not tested.</td></tr>
-      <tr><td class="k">Bound on a measure</td><td>An illustration: the list renders 1000 rows in 50 ms or less</td><td>the measured number is inside the bound</td><td>Not built. The corpus holds no performance obligation.</td></tr>
+      <tr><td><span class="pill pass">implemented</span></td><td>The test failed on the tree before the change, and it passes on the final tree.</td><td>The product does what the agent understood from the answer, at the place that the test reads.</td></tr>
+      <tr><td><span class="pill fail">violated</span></td><td>A kept test fails on the final tree.</td><td>The product does not do it. The build is not done.</td></tr>
+      <tr><td><span class="pill open">not checkable</span></td><td>No test, a guard only, or a test in dispute.</td><td>Nothing. The receipt lists the point so that a person can look.</td></tr>
     </tbody>
   </table>
   </div>
   <ul>
-    <li><strong>Rows.</strong> A row is <span class="pill pass">passed</span> when the observed value is accepted, <span class="pill fail">failed</span> when the author rejected it, and <span class="pill open">unresolved</span> in each other case. A requirement is the Kleene <em>all</em> of its rows.</li>
-    <li><strong>The agent cannot report a pass.</strong> Remit runs each probe on the tree. A criterion that the agent can see is a criterion that it can game, so the probe is pinned and Remit observes each fact.</li>
-    <li><strong>The evidence for the hypothesis is indirect.</strong> Each of 60 runs reached done with a green suite and a confirmed violation, and an answer as text left 17 of 42 violations on an answered point. No run tested a criterion that the build can run.</li>
+    <li><strong>Remit believes no report of the agent.</strong> It runs each test. A test that the agent wrote counts only after Remit saw it fail.</li>
+    <li><strong>A proven test is not the whole intent.</strong> On the development handoffs one point was built wrong in two runs with a passing test: the answer named one case, and the obligation covers more. The test checks what the answer says.</li>
+    <li><strong>A guard proves nothing alone.</strong> An answer of the form "do not change this" gives a test that passes before and after. Remit keeps it in the build and does not count it.</li>
+    <li><strong>The proofs of the clause ledger do not cover this design.</strong> <code>tools/formal/Differential.lean</code> proves properties of a ledger of accepted and rejected values. A test file is not such a ledger. The three outcomes of a row carry over, and the proofs do not.</li>
+    <li><strong>No bound on a measured number is tested.</strong> The corpus holds no performance obligation. A test with a threshold is the same mechanism, and no run shows it.</li>
   </ul>
-  <h3 id="guarantees">Guarantees of the ledger</h3>
-  <p>A1: the judgement of the author on a question depends only on the fact values of that question. A2: the author answers one value the same way each time.</p>
-  <div class="wide">
-  <table>
-    <thead><tr><th>ID</th><th>Property</th><th>Statement</th></tr></thead>
-    <tbody>
-      <tr><td class="k">G1</td><td>No vacuous clause</td><td>Each accepted and each rejected value is a reading of its point or a value that Remit observed. A clause with no rejected value cannot fail and is advisory.</td></tr>
-      <tr><td class="k">G2</td><td>No novel hold</td><td>Each failed row cites a value that the author rejected. Uncertainty goes to unresolved and never to failed.</td></tr>
-      <tr><td class="k">G3</td><td>Sound settle</td><td>If a batch settles, the final tree is inside the accepted set for each decided fact. Settle claims nothing about an undecided fact.</td></tr>
-      <tr><td class="k">G4</td><td>Monotone refinement</td><td>Each unresolved row labels one new value. The sets only grow, so two ledgers compare by set inclusion.</td></tr>
-      <tr><td class="k">G6</td><td>Stated residual</td><td>An open point that the reader does not list, and that the triage leaves below the line, does not exist for settle. The receipt shows its default only when a probe reads it.</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <p class="note">G1 to G4 are proved in <code>tools/formal/Differential.lean</code> (39 theorems, no <code>sorry</code>), given A1 and A2. The proofs are about listed values. A bound on a measured number is not in the proof or in the code.</p>
 </section>
 
-<section id="automation">
-  <h2>5. What closes with no person</h2>
-  <div class="wide">
-  <table>
-    <thead><tr><th>Step</th><th>How a point closes</th><th>State</th></tr></thead>
-    <tbody>
-      <tr><td class="k">Default and log</td><td>Each point below the line gets the default of the builder. The receipt shows the value.</td><td>In this design. T1 and T2 measure what it costs.</td></tr>
-      <tr><td class="k">Rules</td><td>One answer closes a class of points, and the project keeps it. Two classes are candidates: "the mockup and the token differ, which one applies" and "a state that the mockup does not show".</td><td>Not built. The two classes hold 42 of the 92 violations on the development handoffs. A reader finds them; no row of Remit does.</td></tr>
-      <tr><td class="k">Calibrated policy pack</td><td>A policy is a rule with its criterion. It stays in the pack only when runs with it have fewer violations than runs without it. Remit hands out a policy by the class of the point.</td><td>Not built. The method is that of <a href="https://github.com/GoogleChrome/modern-web-guidance-src">modern-web-guidance</a>: each guide has a grader, runs with and without it are compared, and guidance that the model already follows is removed.</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <p class="note">The corpus lists a point as latent only when nothing in the project decides it. So it gives no credit to a rule or a policy that closes a point from the conventions of the project. These two steps need a new stratum and families of handoffs that share a convention.</p>
-</section>
-
-<section id="experiments">
-  <h2>6. Experiments and stop rules</h2>
-  <p>The record is <code>reports/differential-settlement/T-design-time-record.md</code>, a draft. Each margin reads Sonnet, and Opus runs beside it with no margin. The 8 new handoffs are held out: no build of them exists, and the triage is fitted on the six development handoffs only.</p>
-  <div class="wide">
-  <table>
-    <thead><tr><th>ID</th><th>Question</th><th>Margin</th><th>Subject runs</th></tr></thead>
-    <tbody>
-      <tr><td class="k">Stage 0</td><td>Fit the triage on the six development handoffs, then freeze it in a commit.</td><td>Gate: the short lists cover 60% of the confirmed violations, with one handoff held out in turn.</td><td>none</td></tr>
-      <tr><td class="k">T1</td><td>Does the frozen short list hold the points that matter on new handoffs? A replay on the baseline runs.</td><td>6 points cover 60% of the confirmed violations, and at least what the fixed order of revision 2 covers with 12.</td><td>24 baseline</td></tr>
-      <tr><td class="k">T2</td><td>Do fewer unfaithful changes reach done with 6 answers in the document?</td><td>At most 60% of the violations of the baseline. No more than 2 points of new harm on the other obligations.</td><td>24</td></tr>
-      <tr><td class="k">T4</td><td>Does a criterion that the build can run carry the answer into the code?</td><td>Violations on an answered point at or below those of the arm of T2. 95% of the failed rows are real.</td><td>24</td></tr>
-      <tr><td class="k">T3</td><td>Is the short list a better trade than the agent that asks its own questions?</td><td>It removes 75% or more of what that agent removes, for fewer tokens. That agent shows up to 24 points for each run.</td><td>24</td></tr>
-    </tbody>
-  </table>
-  </div>
+<section id="skill">
+  <h2>5. How the skill text was chosen</h2>
+  <p>The method is that of <a href="https://github.com/GoogleChrome/modern-web-guidance-src">modern-web-guidance</a>: a guide is kept only when runs with it do better than runs without it.</p>
   <ul>
-    <li><strong>Stop rules.</strong> If the gate of stage 0 fails, nothing runs on the new handoffs. If T1 is not shown, no arm with answers runs. If T2 is not shown, the asking agent does not run. Each stop is a report to the maintainer.</li>
-    <li><strong>Labels.</strong> Shown when the margin passes. Refuted when the Wilson interval at 95% lies wholly on the failing side. Not shown in each other case.</li>
-    <li><strong>Cost, as an estimate.</strong> T1 needs about 15 M Sonnet tokens. Each stage for both subjects is 192 runs and about 195 M tokens or more.</li>
-    <li><strong>Not in this record.</strong> Rules, pictures for visual points, the table of examples, a bound on a measured number and the policy pack.</li>
+    <li><strong>Ask phase only, no build.</strong> A Sonnet agent read a handoff with a variant of the text and asked 12 questions. Two blind matchers mapped the questions, and a script scored how much of the harm of a plain build they reach. One variant on one seed costs about 2 M tokens.</li>
+    <li><strong>8 variants in 3 rounds.</strong> Agents on Opus wrote each one. After a round, an agent saw the kinds of point that the best text missed. A script refused a text that names a part of a development handoff.</li>
+    <li><strong>The test guide was chosen the same way,</strong> on the reference trees of the corpus: a test must pass the tree that does what the author wants and fail the tree that does the other thing.</li>
+    <li><strong>The texts are tuned on six handoffs.</strong> The held-out result is the only one that does not depend on them.</li>
   </ul>
 </section>
 
 <section id="limits">
-  <h2>7. Limits</h2>
+  <h2>6. Limits</h2>
   <ul>
+    <li><strong>The author is a script.</strong> It answers from the gold record, and only a question that two blind matchers map to an open point. A person answers in other words and in other time.</li>
     <li><strong>No person validated the evidence.</strong> Agents wrote the handoffs, the gold records, the grades and the reports.</li>
-    <li><strong>The author in each experiment is a script.</strong> It answers from the gold record, and only a point that two blind matchers map to a latent obligation. No reading measures the time of a person.</li>
-    <li><strong>The triage rests on little data.</strong> 47 latent obligations and 92 violations on six handoffs, for one model.</li>
-    <li><strong>The reader misses 22% of the latent obligations,</strong> and no triage finds a point that the reader did not list.</li>
-    <li><strong>The handoffs are synthetic.</strong> Agents made a clear design ambiguous in small projects. A real design can leave other points open.</li>
-    <li><strong>A reader predicts each value of a criterion.</strong> A value that no tree gives leaves its row unresolved, and an unresolved row does not make the build repair.</li>
+    <li><strong>The handoffs are synthetic.</strong> Agents made a clear design ambiguous in small web projects.</li>
+    <li><strong>The protocol against the asking agent is not separated.</strong> Each margin passes, and the difference of the two arms rests on 1 event against 5.</li>
+    <li><strong>The cost is real.</strong> A run takes 5 times the tokens of a plain build and 1.5 times those of the asking agent, and the author sees up to 24 questions.</li>
+    <li><strong>Nothing is in the product.</strong> The skill text, the admit step and the settle step run in the benchmark tool.</li>
+  </ul>
+</section>
+
+<section id="next">
+  <h2>7. What the product needs</h2>
+  <ul>
+    <li><strong>Two skills:</strong> one for the questions and one for the tests, with their texts under <code>content/</code> and the runs that keep them.</li>
+    <li><strong>An admit step in prepare</strong> that runs each test on the tree before the change and records which ones fail.</li>
+    <li><strong>A settle step</strong> that runs the kept tests on the final tree and writes the three kinds of row.</li>
+    <li><strong>A receipt</strong> that holds each question, the answer and the row together.</li>
+    <li><strong>One run with a person as the author,</strong> before a claim about the load of the questions.</li>
   </ul>
 </section>
 
 <footer>
-  Sources in the repository: reports/design-fidelity/STATE.md &middot; reports/differential-settlement/T-design-time-record.md &middot; reports/differential-settlement/R0.md, R2.md, D3r.md, checks.md &middot; tools/formal/Differential.lean &middot; tools/evals/design-fidelity/README.md. An agent wrote this proposal.
+  Sources in the repository: reports/design-fidelity/STATE.md &middot; reports/differential-settlement/W-autonomous-record.md, W-development.md, W4.md &middot; G0.md, T-stage0.md, R0.md, R2.md &middot; tools/evals/design-fidelity/guides/ &middot; reports/differential-settlement/workflows/ds-w3-protocol.js. An agent wrote this proposal.
 </footer>
 
 </main>

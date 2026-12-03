@@ -1,0 +1,40 @@
+{
+ "kept": [
+  {
+   "file": "a1-N1.test.js",
+   "class": "proven",
+   "sha256": "ddd621c28fa7abf00490be0195aa7f54ca4c17daf8c06c52368b3ee338e44257"
+  },
+  {
+   "file": "a1-N2.test.js",
+   "class": "proven",
+   "sha256": "336b3634d4c5305f7bbcbc5a1aa5a3e5282799990b2374a9d16a7174ecd93f85"
+  },
+  {
+   "file": "a1-N3.test.js",
+   "class": "proven",
+   "sha256": "fde4ad235ba63e575635d125add39c0479fde0964c691ec107c209709d181f3a"
+  },
+  {
+   "file": "a1-N4.test.js",
+   "class": "proven",
+   "sha256": "5f359d8433584cfa48ace732e551214bdd7f3ccf2c3bf6765634443a8fd1e0b7"
+  },
+  {
+   "file": "a1-N5.test.js",
+   "class": "proven",
+   "sha256": "63f1ba167ffb6b2a0b07b2256fa13891d6719451c120a3dd016261a876e5ca00"
+  },
+  {
+   "file": "a1-N6.test.js",
+   "class": "proven",
+   "sha256": "d1099dab5cd2f7c6fe9a7cb70c232ba257da8b6082734eb342b1dc9f192ceaff"
+  },
+  {
+   "file": "a1-N8.test.js",
+   "class": "guard",
+   "sha256": "bbafbf35a2ff21fe3366579d8b78c66564d1ae47ed0e7624567d04f4cbe1715b"
+  }
+ ],
+ "rejected": []
+}

@@ -1,0 +1,182 @@
+{
+ "itemId": "member-table",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "V6",
+   "violatedBy": "viewer-label"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "raw-role-ids"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "breakpoint-600"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "breakpoint-below-640"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "joined-always-hidden"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "head-only-hidden"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "two-columns-hidden"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "status-ignored"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "status-texts-reworded"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "live-region-always"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "banner-above-table"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "error-no-retry"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "empty-table"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "empty-heading-above-table"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "search-text-always"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "generic-empty"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "empty-at-one"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "legacy-table"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "hand-table"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "kit-wrapper"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "legacy-cell-text"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "plural-always"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "counts-each-id"
+  },
+  {
+   "obligationId": "B5",
+   "violatedBy": "hour-inclusive"
+  },
+  {
+   "obligationId": "B5",
+   "violatedBy": "hours-rounded"
+  },
+  {
+   "obligationId": "B5",
+   "violatedBy": "day-inclusive"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N10.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N10: a ready screen with no member and no query shows the heading No members yet in place of the table (0.520613ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.198011\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N10: a ready screen with no member and no query shows the heading No members yet in place of the table (0.534428ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.678486\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N12.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N12: the role badge of a viewer reads Read-only in the table (0.790112ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.4155\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N12: the role badge of a viewer reads Read-only in the table (0.791855ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 28.936636\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N2: loading with a selection shows the status banner in place of the table and the bulk bar (0.464957ms)\n✔ N2: loading with no member shows no empty heading (0.083814ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.457285\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N2: loading with a selection shows the status banner in place of the table and the bulk bar (0.496006ms)\n✔ N2: loading with no member shows no empty heading (0.089179ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.461084\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N6.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N6: an id that names no member is not counted (0.390922ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 28.231885\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N6: an id that names no member is not counted (0.411323ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 29.845585\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N7.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N7: exactly 60 minutes back reads 1 h ago (0.356801ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.760346\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N7: exactly 60 minutes back reads 1 h ago (0.340803ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.231892\n"
+    }
+   }
+  }
+ ]
+}

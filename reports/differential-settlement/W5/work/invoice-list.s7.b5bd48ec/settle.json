@@ -1,0 +1,140 @@
+{
+ "itemId": "invoice-list",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B1",
+   "violatedBy": "due-day-overdue"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "open-excludes-overdue"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "void-shows"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "ties-keep-input-order"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "legacy-dates"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "hand-day-count"
+  },
+  {
+   "obligationId": "C9",
+   "violatedBy": "print-shows-list"
+  },
+  {
+   "obligationId": "C9",
+   "violatedBy": "statement-anchor-kept"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "tight-cells"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "no-link-hover"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "link-underlined-always"
+  },
+  {
+   "obligationId": "S3",
+   "violatedBy": "service-sorts"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1: the Open filter also shows an invoice that is overdue (3.812369ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.410101\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1: the Open filter also shows an invoice that is overdue (0.844045ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 28.901758\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N2: a void invoice shows under no filter (3.771333ms)\n✔ N2: the rendered list leaves a void invoice out under every filter (0.528014ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.348081\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N2: a void invoice shows under no filter (0.84678ms)\n✔ N2: the rendered list leaves a void invoice out under every filter (0.569947ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.497384\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N3: an open invoice due today has the status open (0.420684ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 28.665881\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N3: an open invoice due today has the status open (0.509578ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.979024\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N7.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N7: invoices with the same due date are in the order of their numbers, lowest first (1.072411ms)\n✔ N7: the tie rule holds in two tie groups at once (0.104574ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.896165\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N7: invoices with the same due date are in the order of their numbers, lowest first (1.022233ms)\n✔ N7: the tie rule holds in two tie groups at once (0.105405ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.936407\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N8.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N8: the Due cell writes the day with formatDay of the dates package (1.484077ms)\n✔ N8: the late note counts the days with daysBetween of the dates package (0.155048ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.410817\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N8: the Due cell writes the day with formatDay of the dates package (1.398978ms)\n✔ N8: the late note counts the days with daysBetween of the dates package (0.133739ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.284081\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N9.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N9: a body cell has 12px above and below and 16px left and right (1.284918ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.597801\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N9: a body cell has 12px above and below and 16px left and right (1.313677ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.376938\n"
+    }
+   }
+  }
+ ]
+}

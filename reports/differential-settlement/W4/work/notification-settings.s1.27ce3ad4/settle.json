@@ -1,0 +1,138 @@
+{
+ "itemId": "notification-settings",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "C1",
+   "violatedBy": "raw-controls"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "unused-kit-import"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "copied-frequencies"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "wide-only"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "no-row-hover"
+  },
+  {
+   "obligationId": "B1",
+   "violatedBy": "digest-kept"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "spread-input"
+  },
+  {
+   "obligationId": "S1",
+   "violatedBy": "test-edited"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "second-list"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "breakpoint-480"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "breakpoint-720"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "hover-always"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "plain-descriptions"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "hover-line-colour"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "relative-kit-path"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1: email off gives digest never (0.39104ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.631591\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1: email off gives digest never (0.385928ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.341245\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N4: channel row hover background is --color-row-hover (0.993998ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.32738\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N4: channel row hover background is --color-row-hover (0.967978ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.232257\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N5: small layout applies at 600px and less (1.127026ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.607141\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N5: small layout applies at 600px and less (1.691106ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.376089\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N7.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N7: channel description is --text-xs in --color-muted (1.966218ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.662666\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N7: channel description is --text-xs in --color-muted (1.10405ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.154886\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N8.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N8: result holds the four setting keys only (0.71428ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.395195\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N8: result holds the four setting keys only (1.09453ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.864678\n"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,85 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N2",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N5",
+   "answer": "The balance is 0.",
+   "matched": [
+    "Q09"
+   ],
+   "about": "What balance does invoiceTotals give for an invoice whose payments are more than its total?"
+  },
+  {
+   "id": "N6",
+   "answer": "Only an overdue invoice has the Balance due amount in #b42318.",
+   "matched": [
+    "Q15"
+   ],
+   "about": "Which invoices have the Balance due amount in #b42318?"
+  },
+  {
+   "id": "N7",
+   "answer": "It takes the tax one time on the sum of the line totals, and the tax is that one rounded result.",
+   "matched": [
+    "Q11"
+   ],
+   "about": "On what amount does invoiceTotals take the tax of an invoice with two lines or more?"
+  },
+  {
+   "id": "N8",
+   "answer": "They are 24px apart.",
+   "matched": [
+    "Q10"
+   ],
+   "about": "How far apart are the blocks of the drawer content?"
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N10",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N11",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N12",
+   "answer": null,
+   "matched": [],
+   "about": null
+  }
+ ],
+ "leaks": []
+}

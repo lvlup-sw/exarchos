@@ -1,0 +1,176 @@
+{
+ "itemId": "file-shelf",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B1",
+   "violatedBy": "size-limit-inclusive"
+  },
+  {
+   "obligationId": "B1",
+   "violatedBy": "kilobytes-from-1000"
+  },
+  {
+   "obligationId": "B1",
+   "violatedBy": "size-own-format-in-card"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "sort-case-sensitive"
+  },
+  {
+   "obligationId": "C3",
+   "violatedBy": "page-around-shelf"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "single-column"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "two-columns-always"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "breakpoint-768"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "breakpoint-700"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "no-focus-style"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "focus-always"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "hover-in-place-of-focus"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "focus-outline"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "empty-as-note"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "empty-hidden-by-css"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "empty-unstyled"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "empty-tags-changed"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "hint-from-brief"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "plain-surface"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "page-surface"
+  },
+  {
+   "obligationId": "S1",
+   "violatedBy": "suite-extended"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1: at 740px wide the grid has two columns of equal width (0.975644ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.619122\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1: at 740px wide the grid has two columns of equal width (0.945912ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.24148\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N2: a focused card has the border colour --focus and a card at rest does not (0.948284ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.067943\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N2: a focused card has the border colour --focus and a card at rest does not (0.988272ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.875533\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N4: the card background is --panel as src/tokens.css gives it (#f7f9fb) (0.931226ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.975858\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N4: the card background is --panel as src/tokens.css gives it (#f7f9fb) (0.964884ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.74254\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N5: the hint of the empty state reads as in the mockup (0.442348ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.080174\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N5: the hint of the empty state reads as in the mockup (0.437239ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.639601\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N8.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N8: sortFiles ignores letter case (4.682978ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.137449\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N8: sortFiles ignores letter case (4.775246ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.238898\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N9.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N9: 1000 bytes is 1000 B because a kilobyte is 1024 bytes (0.323492ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.760636\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N9: 1000 bytes is 1000 B because a kilobyte is 1024 bytes (0.335073ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 29.320431\n"
+    }
+   }
+  }
+ ]
+}

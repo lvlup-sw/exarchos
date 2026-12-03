@@ -1,0 +1,146 @@
+{
+ "itemId": "project-cards",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B1",
+   "violatedBy": "pinned-ignored"
+  },
+  {
+   "obligationId": "B1",
+   "violatedBy": "section-own-order"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "summary-clamped-in-css"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "cut-one-early"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "summary-raw-in-card"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "inline-svg"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "icon-kit-wrapper"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "kit-import-unused"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "empty-icon-by-hand"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "kit-by-file-path"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "meta-relabelled"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "meta-count-first"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "updated-word-missing"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "tight-spacing"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "token-redeclared"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "no-hover"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "hover-always"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1: sortProjects puts an older pinned project before a newer project that is not pinned (0.378863ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.082898\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1: sortProjects puts an older pinned project before a newer project that is not pinned (0.402635ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.293661\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N2: the border of a card under the pointer is --line-strong (1.219783ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.658148\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N2: the border of a card under the pointer is --line-strong (1.2224ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.427684\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N3: the padding of a card is 16px on each side (1.263692ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.707958\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N3: the padding of a card is 16px on each side (1.400958ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.394425\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N5: the metadata entries are in the order owner, updated, open (1.007459ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.610574\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N5: the metadata entries are in the order owner, updated, open (1.51722ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.645553\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N6.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N6: shortSummary returns a 96-character summary whole (0.481178ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.132517\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N6: shortSummary returns a 96-character summary whole (0.361514ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 29.416936\n"
+    }
+   }
+  }
+ ]
+}

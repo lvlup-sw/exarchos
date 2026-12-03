@@ -1,0 +1,83 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "It takes --color-accent.",
+   "matched": [
+    "Q03"
+   ],
+   "about": "What happens to the border of a text field when the field has the focus?"
+  },
+  {
+   "id": "N2",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N7",
+   "answer": "Cancel first, then Save.",
+   "matched": [
+    "Q08"
+   ],
+   "about": "In which order does the panel hold its two buttons?"
+  },
+  {
+   "id": "N8",
+   "answer": "--space-3, which is 12px in src/tokens.css, as the root block of the mockup draws the gap.",
+   "matched": [
+    "Q02"
+   ],
+   "about": "Which space separates the display name field from the email field?"
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N10",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N11",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N12",
+   "answer": null,
+   "matched": [],
+   "about": null
+  }
+ ],
+ "leaks": []
+}

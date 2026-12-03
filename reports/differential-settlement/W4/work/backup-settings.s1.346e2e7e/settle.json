@@ -1,0 +1,176 @@
+{
+ "itemId": "backup-settings",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B1",
+   "violatedBy": "loose-time"
+  },
+  {
+   "obligationId": "B1",
+   "violatedBy": "locked-time-checked"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "trusts-the-form"
+  },
+  {
+   "obligationId": "C6",
+   "violatedBy": "form-read-in-page"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "no-hint"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "hint-on-each-row"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "hint-in-title"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "no-locked-style"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "token-redeclared"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "label-only"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "dim-by-name"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "all-labels-dim"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "renamed-classes"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "list-rows"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "short-ids"
+  },
+  {
+   "obligationId": "S1",
+   "violatedBy": "kit-patched"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "plain-hint"
+  },
+  {
+   "obligationId": "V8",
+   "violatedBy": "off-scale-spacing"
+  },
+  {
+   "obligationId": "V8",
+   "violatedBy": "calc-gap"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "reworded-options"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "extra-options"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N11.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ the segment group of a locked Frequency row has the disabled surface and the disabled border (1.054455ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.261866\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ the segment group of a locked Frequency row has the disabled surface and the disabled border (1.053309ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.440031\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ the hint below a locked control is 13px (--text-sm) in #4b5563 (--color-text-muted) (1.120243ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.226687\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ the hint below a locked control is 13px (--text-sm) in #4b5563 (--color-text-muted) (1.547075ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.487155\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ the select of a locked Back up to row has the disabled surface and the disabled border (1.084495ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.561229\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ the select of a locked Back up to row has the disabled surface and the disabled border (1.116757ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.053479\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N6.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ readForm leaves out a locked destination that the form still holds (0.395155ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.065156\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ readForm leaves out a locked destination that the form still holds (0.404308ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 28.230322\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N7.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ readForm throws a RangeError for the start time 7:30 (0.53774ms)\n✔ readForm throws a RangeError for the start time 24:00 (0.086086ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.62523\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ readForm throws a RangeError for the start time 7:30 (0.53726ms)\n✔ readForm throws a RangeError for the start time 24:00 (0.085599ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.976865\n"
+    }
+   }
+  },
+  {
+   "file": "a2-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "dingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 8,\n    expected: 12,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": " the rendered page holds sections with a heading, inside the backup form (1.12672ms)\n✔ the space between the sections is --space-4 (16px) (0.497102ms)\n✔ the padding of a section is --space-4 (16px) (0.168329ms)\n✔ the space between the heading and the rows of a section is --space-3 (12px) (0.110578ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.071211\n"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,116 @@
+{
+ "itemId": "project-cards",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B1",
+   "violatedBy": "pinned-ignored"
+  },
+  {
+   "obligationId": "B1",
+   "violatedBy": "section-own-order"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "summary-clamped-in-css"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "cut-one-early"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "summary-raw-in-card"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "inline-svg"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "icon-kit-wrapper"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "kit-import-unused"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "empty-icon-by-hand"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "kit-by-file-path"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "meta-relabelled"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "meta-count-first"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "updated-word-missing"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "tight-spacing"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "token-redeclared"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "no-hover"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "hover-always"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "Context.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-QKNEmx/design-fidelity-tree-2Owo4I/criteria/a1-N1.test.js:12:15)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "tContext.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-QKNEmx/design-fidelity-tree-Bp8phn/criteria/a1-N3.test.js:7:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "ontext.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-QKNEmx/design-fidelity-tree-pDB4fX/criteria/a1-N4.test.js:104:34)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "ontext.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-QKNEmx/design-fidelity-tree-RkiiS7/criteria/a1-N5.test.js:104:34)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    }
+   }
+  }
+ ]
+}

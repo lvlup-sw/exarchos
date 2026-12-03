@@ -1,0 +1,146 @@
+{
+ "itemId": "profile-panel",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "C1",
+   "violatedBy": "raw-controls"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "kit-wrapper"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "literal-spacing"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "save-first"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "no-focus-style"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "first-error-only"
+  },
+  {
+   "obligationId": "S1",
+   "violatedBy": "tokens-edited"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "token-redefined"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "calc-padding"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "dead-reference"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "reexport-only"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "hidden-cancel"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "always-accent"
+  },
+  {
+   "obligationId": "V9",
+   "violatedBy": "no-hint"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "field-gap-space-4"
+  },
+  {
+   "obligationId": "V9",
+   "violatedBy": "brief-hint"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "relative-kit-path"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ a focused text field has its border in --color-accent (0.958809ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 29.171181\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ a focused text field has its border in --color-accent (0.991016ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.39449\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N10.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ validateProfile returns name-required then email-invalid (0.757286ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.535827\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ validateProfile returns name-required then email-invalid (0.775099ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.603437\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ the gap between the two fields is 12px (--space-3) (0.93173ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.727053\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ the gap between the two fields is 12px (--space-3) (0.917276ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.858502\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ Cancel comes before Save in the actions (0.559273ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.20675\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ Cancel comes before Save in the actions (0.649559ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.484332\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N6.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ the email hint has the mockup text (0.658879ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.31375\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ the email hint has the mockup text (0.688945ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.645341\n"
+    }
+   }
+  }
+ ]
+}

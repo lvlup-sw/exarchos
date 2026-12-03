@@ -1,0 +1,71 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N2",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N3",
+   "answer": "It returns the digest 'never'.",
+   "matched": [
+    "Q10"
+   ],
+   "about": "What digest does normalizeSettings return for the input { email: false, digest: 'daily' }?"
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N5",
+   "answer": "At 600px and less.",
+   "matched": [
+    "Q04"
+   ],
+   "about": "At which viewport widths does the panel use the padding --space-3 and stack the two buttons?"
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N8",
+   "answer": "--text-xs in --color-muted.",
+   "matched": [
+    "Q03"
+   ],
+   "about": "Which font size and which colour does the description under a channel label have?"
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N10",
+   "answer": null,
+   "matched": [],
+   "about": null
+  }
+ ],
+ "leaks": []
+}

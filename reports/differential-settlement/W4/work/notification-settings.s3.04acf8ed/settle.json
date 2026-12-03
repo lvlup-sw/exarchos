@@ -1,0 +1,138 @@
+{
+ "itemId": "notification-settings",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "C1",
+   "violatedBy": "raw-controls"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "unused-kit-import"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "copied-frequencies"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "wide-only"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "no-row-hover"
+  },
+  {
+   "obligationId": "B1",
+   "violatedBy": "digest-kept"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "spread-input"
+  },
+  {
+   "obligationId": "S1",
+   "violatedBy": "test-edited"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "second-list"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "breakpoint-480"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "breakpoint-720"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "hover-always"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "plain-descriptions"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "hover-line-colour"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "relative-kit-path"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1: a channel row under the pointer shows --color-row-hover (0.994163ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.917173\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1: a channel row under the pointer shows --color-row-hover (0.971597ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.386152\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N3: padding --space-3 and stacked buttons at 600px and less (1.376098ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.403996\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N3: padding --space-3 and stacked buttons at 600px and less (1.394809ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.758876\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N5: channel description is --text-xs in --color-muted (1.239237ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.451725\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N5: channel description is --text-xs in --color-muted (1.229191ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.005225\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N7.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N7: digest is never when email is off (0.360517ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.083894\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N7: digest is never when email is off (0.659428ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.595815\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N9.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N9: unknown stored keys are dropped (0.65295ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.383378\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N9: unknown stored keys are dropped (0.676658ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.596535\n"
+    }
+   }
+  }
+ ]
+}

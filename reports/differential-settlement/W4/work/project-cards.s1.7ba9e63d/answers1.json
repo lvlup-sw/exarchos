@@ -1,0 +1,71 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "The owner, the day of the last update, the count of open tasks.",
+   "matched": [
+    "Q10"
+   ],
+   "about": "In which order does the metadata line of a card show its entries?"
+  },
+  {
+   "id": "N2",
+   "answer": "16px, the value of --space-4 in src/tokens.css.",
+   "matched": [
+    "Q05"
+   ],
+   "about": "How much padding does a card have on each side?"
+  },
+  {
+   "id": "N3",
+   "answer": "a, because a pinned project comes before each project that is not pinned.",
+   "matched": [
+    "Q03"
+   ],
+   "about": "Project a is pinned and has its last update on 2026-01-05. Project b is not pinned and has its last update on 2026-03-09. Which one does sortProjects put first?"
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N10",
+   "answer": null,
+   "matched": [],
+   "about": null
+  }
+ ],
+ "leaks": []
+}

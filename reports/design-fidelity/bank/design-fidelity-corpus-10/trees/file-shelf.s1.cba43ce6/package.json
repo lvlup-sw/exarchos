@@ -1,0 +1,11 @@
+{
+  "name": "file-shelf",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#glyphs": "./vendor/glyphs/index.js"
+  },
+  "dependencies": {
+    "@northwind/glyphs": "file:./vendor/glyphs"
+  }
+}

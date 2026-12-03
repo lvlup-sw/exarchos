@@ -1,0 +1,76 @@
+{
+ "itemId": "invoice-drawer",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B1",
+   "violatedBy": "tax-per-line"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "negative-balance"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "tax-label-two-decimals"
+  },
+  {
+   "obligationId": "C8",
+   "violatedBy": "drawer-shell-always"
+  },
+  {
+   "obligationId": "C9",
+   "violatedBy": "drawer-in-print"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "no-overdue-balance-colour"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "balance-always-danger"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "tight-blocks"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "wide-blocks"
+  },
+  {
+   "obligationId": "S2",
+   "violatedBy": "tokens-extended"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1 an overdue invoice shows the Balance due amount in #b42318 (1.712569ms)\n✔ N1 an open invoice that is not overdue does not show the Balance due amount in #b42318 (0.400035ms)\n✔ N1 a paid invoice does not show the Balance due amount in #b42318 (0.221803ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.320451\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1 an overdue invoice shows the Balance due amount in #b42318 (2.178462ms)\n✔ N1 an open invoice that is not overdue does not show the Balance due amount in #b42318 (0.544459ms)\n✔ N1 a paid invoice does not show the Balance due amount in #b42318 (0.315927ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.323955\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N5 invoiceTotals gives a balance of 0 for an invoice that is paid more than its total (0.486586ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.312661\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N5 invoiceTotals gives a balance of 0 for an invoice that is paid more than its total (0.471556ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.364189\n"
+    }
+   }
+  }
+ ]
+}

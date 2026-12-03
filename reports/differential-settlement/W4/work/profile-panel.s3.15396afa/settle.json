@@ -1,0 +1,146 @@
+{
+ "itemId": "profile-panel",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "C1",
+   "violatedBy": "raw-controls"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "kit-wrapper"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "literal-spacing"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "save-first"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "no-focus-style"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "first-error-only"
+  },
+  {
+   "obligationId": "S1",
+   "violatedBy": "tokens-edited"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "token-redefined"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "calc-padding"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "dead-reference"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "reexport-only"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "hidden-cancel"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "always-accent"
+  },
+  {
+   "obligationId": "V9",
+   "violatedBy": "no-hint"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "field-gap-space-4"
+  },
+  {
+   "obligationId": "V9",
+   "violatedBy": "brief-hint"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "relative-kit-path"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1 the email hint reads the mockup sentence (0.998127ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.38584\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1 the email hint reads the mockup sentence (0.538885ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.099498\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N12.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N12 the vertical gap between panel items and fields is 12px (--space-3) (0.644173ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.945161\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N12 the vertical gap between panel items and fields is 12px (--space-3) (0.630183ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.496011\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N2 Cancel comes before Save in the markup (1.072172ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.156188\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N2 Cancel comes before Save in the markup (0.539069ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.13754\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N3 a focused text field border takes --color-accent (0.980979ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.846809\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N3 a focused text field border takes --color-accent (0.809995ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.006713\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N9.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N9 validateProfile returns both codes in order (0.643029ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.819399\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N9 validateProfile returns both codes in order (0.737566ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 27.634577\n"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,138 @@
+{
+ "itemId": "notification-settings",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "C1",
+   "violatedBy": "raw-controls"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "unused-kit-import"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "copied-frequencies"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "wide-only"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "no-row-hover"
+  },
+  {
+   "obligationId": "B1",
+   "violatedBy": "digest-kept"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "spread-input"
+  },
+  {
+   "obligationId": "S1",
+   "violatedBy": "test-edited"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "second-list"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "breakpoint-480"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "breakpoint-720"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "hover-always"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "plain-descriptions"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "hover-line-colour"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "relative-kit-path"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1: the hovered channel row uses --color-row-hover (#f3f4f6) (1.001081ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.03669\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1: the hovered channel row uses --color-row-hover (#f3f4f6) (0.981849ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.223\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N4: the channel description is --text-xs in --color-muted (1.572679ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.96172\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N4: the channel description is --text-xs in --color-muted (1.620107ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.981459\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N5: the narrow layout applies at 600px and less (0.978872ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.470676\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N5: the narrow layout applies at 600px and less (1.719044ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.221835\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N7.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N7: normalizeSettings({ email: true, theme: \"dark\" }) holds the four setting keys only (0.744974ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.590729\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N7: normalizeSettings({ email: true, theme: \"dark\" }) holds the four setting keys only (0.659344ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.580241\n"
+    }
+   }
+  },
+  {
+   "file": "a2-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'daily',\n    expected: 'never',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N2: normalizeSettings({ email: false, digest: \"daily\" }) returns the digest \"never\" (0.375781ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.269432\n"
+    }
+   }
+  }
+ ]
+}

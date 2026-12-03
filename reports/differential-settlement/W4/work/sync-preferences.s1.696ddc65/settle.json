@@ -1,0 +1,118 @@
+{
+ "itemId": "sync-preferences",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B1",
+   "violatedBy": "any-number"
+  },
+  {
+   "obligationId": "B1",
+   "violatedBy": "stale-interval-checked"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "stale-fields-kept"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "raw-controls"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "kit-wrapper"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "wifi-as-choice"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "dead-kit-import"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "renamed-classes"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "row-wrappers"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "short-ids"
+  },
+  {
+   "obligationId": "S1",
+   "violatedBy": "tokens-edited"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "controls-unset"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "sync-shown-on"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "wifi-off-when-paused"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "mockup-values"
+  },
+  {
+   "obligationId": "V7",
+   "violatedBy": "off-scale-spacing"
+  },
+  {
+   "obligationId": "V7",
+   "violatedBy": "calc-gap"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1: sections are 24px apart and a heading is 12px above its rows (1.652243ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 29.468631\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1: sections are 24px apart and a heading is 12px above its rows (1.566897ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.427368\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N4: the disabled Wi-Fi only control shows the stored rule on (0.611226ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.590712\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N4: the disabled Wi-Fi only control shows the stored rule on (0.64599ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.603131\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N6.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N6: an interval that is not in SYNC_INTERVALS throws a RangeError (0.563433ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.788528\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N6: an interval that is not in SYNC_INTERVALS throws a RangeError (0.613534ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.473622\n"
+    }
+   }
+  }
+ ]
+}

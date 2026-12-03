@@ -1,0 +1,85 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "a, because a pinned project comes before each project that is not pinned.",
+   "matched": [
+    "Q03"
+   ],
+   "about": "Project a is pinned and has its last update on 2026-01-05. Project b is not pinned and has its last update on 2026-03-09. Which one does sortProjects put first?"
+  },
+  {
+   "id": "N2",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N6",
+   "answer": "The summary whole.",
+   "matched": [
+    "Q02"
+   ],
+   "about": "What does shortSummary return for a summary of exactly 96 characters?"
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N10",
+   "answer": "With the icon function of @acme/icon-kit, as for the icons of the cards.",
+   "matched": [
+    "Q13"
+   ],
+   "about": "How does the change draw the inbox icon of the empty state?"
+  },
+  {
+   "id": "N11",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N12",
+   "answer": "The owner, the day of the last update, the count of open tasks.",
+   "matched": [
+    "Q10"
+   ],
+   "about": "In which order does the metadata line of a card show its entries?"
+  }
+ ],
+ "leaks": []
+}

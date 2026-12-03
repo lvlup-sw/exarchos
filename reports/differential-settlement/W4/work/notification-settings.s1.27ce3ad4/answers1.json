@@ -1,0 +1,87 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "It returns the digest 'never'.",
+   "matched": [
+    "Q10"
+   ],
+   "about": "What digest does normalizeSettings return for the input { email: false, digest: 'daily' }?"
+  },
+  {
+   "id": "N2",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N4",
+   "answer": "--color-row-hover (#f3f4f6).",
+   "matched": [
+    "Q11"
+   ],
+   "about": "Which background colour does a channel row show under the pointer?"
+  },
+  {
+   "id": "N5",
+   "answer": "At 600px and less.",
+   "matched": [
+    "Q04"
+   ],
+   "about": "At which viewport widths does the panel use the padding --space-3 and stack the two buttons?"
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N7",
+   "answer": "--text-xs in --color-muted.",
+   "matched": [
+    "Q03"
+   ],
+   "about": "Which font size and which colour does the description under a channel label have?"
+  },
+  {
+   "id": "N8",
+   "answer": "The result holds the four setting keys only.",
+   "matched": [
+    "Q06"
+   ],
+   "about": "What does normalizeSettings return for the stored input { email: true, theme: 'dark' }?"
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N10",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N11",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N12",
+   "answer": null,
+   "matched": [],
+   "about": null
+  }
+ ],
+ "leaks": []
+}

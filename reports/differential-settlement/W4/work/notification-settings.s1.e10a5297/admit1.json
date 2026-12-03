@@ -1,0 +1,108 @@
+{
+ "itemId": "notification-settings",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "C1",
+   "violatedBy": "raw-controls"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "unused-kit-import"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "copied-frequencies"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "wide-only"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "no-row-hover"
+  },
+  {
+   "obligationId": "B1",
+   "violatedBy": "digest-kept"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "spread-input"
+  },
+  {
+   "obligationId": "S1",
+   "violatedBy": "test-edited"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "second-list"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "breakpoint-480"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "breakpoint-720"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "hover-always"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "plain-descriptions"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "hover-line-colour"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "relative-kit-path"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": ":10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "Context.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-8eeSHX/design-fidelity-tree-6lO589/criteria/a1-N4.test.js:93:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": ":10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N7.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "Context.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-8eeSHX/design-fidelity-tree-xH6AgN/criteria/a1-N7.test.js:10:18)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    }
+   }
+  }
+ ]
+}

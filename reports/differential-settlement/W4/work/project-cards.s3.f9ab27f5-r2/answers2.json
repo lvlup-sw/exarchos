@@ -1,0 +1,83 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N2",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N5",
+   "answer": "The summary whole.",
+   "matched": [
+    "Q02"
+   ],
+   "about": "What does shortSummary return for a summary of exactly 96 characters?"
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N9",
+   "answer": "It turns --line-strong (#829ab1).",
+   "matched": [
+    "Q04"
+   ],
+   "about": "What happens to the border of a card under the pointer?"
+  },
+  {
+   "id": "N10",
+   "answer": "It turns --line-strong (#829ab1).",
+   "matched": [
+    "Q04"
+   ],
+   "about": "What happens to the border of a card under the pointer?"
+  },
+  {
+   "id": "N11",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N12",
+   "answer": null,
+   "matched": [],
+   "about": null
+  }
+ ],
+ "leaks": []
+}

@@ -1,0 +1,1311 @@
+[
+ {
+  "runId": "backup-settings.s1.1a9c2337",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "C6",
+   "S1",
+   "V11",
+   "V3",
+   "V8"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1274170
+ },
+ {
+  "runId": "sync-preferences.s1.f4f1cb03",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V5",
+   "V6",
+   "V7"
+  ],
+  "proven": [],
+  "asked": 22,
+  "tokens": 1176578
+ },
+ {
+  "runId": "notification-settings.s1.3fae93b4",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V12",
+   "V4",
+   "V5"
+  ],
+  "proven": [],
+  "asked": 22,
+  "tokens": 1081786
+ },
+ {
+  "runId": "profile-panel.s1.e800b835",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [
+   "V8"
+  ],
+  "answered": [
+   "B2",
+   "V1",
+   "V3",
+   "V4",
+   "V9"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1007454
+ },
+ {
+  "runId": "job-application.s1.8adba159",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B3",
+   "C1",
+   "V1",
+   "V2",
+   "V4"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1163078
+ },
+ {
+  "runId": "signup-wizard.s1.24c003eb",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B2",
+   "B3",
+   "S1",
+   "V1",
+   "V2",
+   "V4"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1169317
+ },
+ {
+  "runId": "file-shelf.s1.b1084c86",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "C3",
+   "V10",
+   "V11",
+   "V4",
+   "V5"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1088961
+ },
+ {
+  "runId": "project-cards.s1.7ba9e63d",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [
+   "V5"
+  ],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "C1",
+   "V2",
+   "V4"
+  ],
+  "proven": [],
+  "asked": 22,
+  "tokens": 1085157
+ },
+ {
+  "runId": "backup-settings.s1.22627a33",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [
+   "V8"
+  ],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V11",
+   "V3",
+   "V4"
+  ],
+  "proven": [
+   "B1",
+   "B2",
+   "V3",
+   "V4"
+  ],
+  "asked": 24,
+  "tokens": 1688708
+ },
+ {
+  "runId": "sync-preferences.s1.61e2ddbe",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V7"
+  ],
+  "proven": [
+   "B1",
+   "B2",
+   "V7"
+  ],
+  "asked": 20,
+  "tokens": 1765431
+ },
+ {
+  "runId": "notification-settings.s1.27ce3ad4",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V12",
+   "V4",
+   "V5"
+  ],
+  "proven": [
+   "B1",
+   "B2",
+   "V12",
+   "V4",
+   "V5"
+  ],
+  "asked": 24,
+  "tokens": 1583335
+ },
+ {
+  "runId": "profile-panel.s1.d4aaf28d",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "V1",
+   "V3",
+   "V4",
+   "V9"
+  ],
+  "proven": [
+   "V1",
+   "V3",
+   "V4",
+   "V9"
+  ],
+  "asked": 19,
+  "tokens": 1480654
+ },
+ {
+  "runId": "job-application.s1.ffec4f32",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "C1",
+   "V1",
+   "V2",
+   "V4"
+  ],
+  "proven": [
+   "B1",
+   "C1",
+   "V1",
+   "V2"
+  ],
+  "asked": 24,
+  "tokens": 1669745
+ },
+ {
+  "runId": "signup-wizard.s1.baf3f825",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B2",
+   "B3",
+   "V1",
+   "V2",
+   "V4"
+  ],
+  "proven": [
+   "V1",
+   "V2",
+   "V4"
+  ],
+  "asked": 24,
+  "tokens": 1577131
+ },
+ {
+  "runId": "file-shelf.s1.4e5e0ab1",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V10",
+   "V11",
+   "V4",
+   "V5"
+  ],
+  "proven": [
+   "B1",
+   "B2",
+   "V10",
+   "V11",
+   "V4",
+   "V5"
+  ],
+  "asked": 24,
+  "tokens": 1673315
+ },
+ {
+  "runId": "project-cards.s1.0abc747a",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "V2",
+   "V4",
+   "V5"
+  ],
+  "proven": [
+   "B1",
+   "V2",
+   "V4",
+   "V5"
+  ],
+  "asked": 24,
+  "tokens": 1658778
+ },
+ {
+  "runId": "backup-settings.s2.ada5c96c",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "C6",
+   "V11",
+   "V3",
+   "V4",
+   "V6",
+   "V8"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1262718
+ },
+ {
+  "runId": "sync-preferences.s2.1381554e",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V5",
+   "V6",
+   "V7"
+  ],
+  "proven": [],
+  "asked": 23,
+  "tokens": 1187126
+ },
+ {
+  "runId": "notification-settings.s2.2f2c7292",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V12",
+   "V4",
+   "V5"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1085402
+ },
+ {
+  "runId": "profile-panel.s2.573abf06",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B2",
+   "C1",
+   "V1",
+   "V3",
+   "V4",
+   "V9"
+  ],
+  "proven": [],
+  "asked": 23,
+  "tokens": 1002302
+ },
+ {
+  "runId": "job-application.s2.f3a81d58",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B3",
+   "C1",
+   "S1",
+   "V1",
+   "V2",
+   "V4"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1089381
+ },
+ {
+  "runId": "signup-wizard.s2.60cd37b3",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [
+   "V1"
+  ],
+  "otherViolations": [],
+  "answered": [
+   "B2",
+   "B3",
+   "S1",
+   "V1",
+   "V2",
+   "V4"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1086649
+ },
+ {
+  "runId": "file-shelf.s2.a00ee65e",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "S1",
+   "V10",
+   "V11",
+   "V4",
+   "V5"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1242306
+ },
+ {
+  "runId": "project-cards.s2.2172564c",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [
+   "V5"
+  ],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "V2",
+   "V4"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1086672
+ },
+ {
+  "runId": "backup-settings.s2.ca95965d",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V11",
+   "V3",
+   "V4",
+   "V8"
+  ],
+  "proven": [
+   "B1",
+   "B2",
+   "V11",
+   "V3",
+   "V4",
+   "V8"
+  ],
+  "asked": 24,
+  "tokens": 1872888
+ },
+ {
+  "runId": "sync-preferences.s2.cdb8bc2b",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V7"
+  ],
+  "proven": [
+   "B1",
+   "B2",
+   "V7"
+  ],
+  "asked": 22,
+  "tokens": 1589788
+ },
+ {
+  "runId": "notification-settings.s2.c2cba7a5",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V12",
+   "V4",
+   "V5"
+  ],
+  "proven": [
+   "B1",
+   "B2",
+   "V12",
+   "V4",
+   "V5"
+  ],
+  "asked": 24,
+  "tokens": 1582440
+ },
+ {
+  "runId": "profile-panel.s2.012f08da",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B2",
+   "V1",
+   "V3",
+   "V4",
+   "V9"
+  ],
+  "proven": [
+   "B2",
+   "V1",
+   "V3",
+   "V4",
+   "V9"
+  ],
+  "asked": 24,
+  "tokens": 1409404
+ },
+ {
+  "runId": "job-application.s2.2594cb20",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "C1",
+   "V1",
+   "V2",
+   "V4"
+  ],
+  "proven": [
+   "B1",
+   "C1",
+   "V1",
+   "V2",
+   "V4"
+  ],
+  "asked": 24,
+  "tokens": 1674146
+ },
+ {
+  "runId": "signup-wizard.s2.6c66bfdf",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B2",
+   "B3",
+   "V1",
+   "V2",
+   "V4"
+  ],
+  "proven": [
+   "B2",
+   "B3",
+   "V1",
+   "V2",
+   "V4"
+  ],
+  "asked": 24,
+  "tokens": 1746942
+ },
+ {
+  "runId": "file-shelf.s2.82e7c419",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V10",
+   "V11",
+   "V4",
+   "V5"
+  ],
+  "proven": [
+   "B1",
+   "B2",
+   "V10",
+   "V11",
+   "V4",
+   "V5"
+  ],
+  "asked": 24,
+  "tokens": 1845371
+ },
+ {
+  "runId": "project-cards.s2.73fd8ec2",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V2",
+   "V4",
+   "V5"
+  ],
+  "proven": [
+   "B1",
+   "V2",
+   "V4",
+   "V5"
+  ],
+  "asked": 24,
+  "tokens": 1747478
+ },
+ {
+  "runId": "backup-settings.s3.bbdeb0fe",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V11",
+   "V3",
+   "V4",
+   "V6",
+   "V8"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1351823
+ },
+ {
+  "runId": "sync-preferences.s3.e840874d",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "S1",
+   "V6",
+   "V7"
+  ],
+  "proven": [],
+  "asked": 21,
+  "tokens": 1095059
+ },
+ {
+  "runId": "notification-settings.s3.4c2dacde",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V12",
+   "V4",
+   "V5"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1082396
+ },
+ {
+  "runId": "profile-panel.s3.1ac8debf",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B2",
+   "C1",
+   "S1",
+   "V1",
+   "V3",
+   "V4",
+   "V9"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1158340
+ },
+ {
+  "runId": "job-application.s3.fd31b13e",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B3",
+   "C1",
+   "V1",
+   "V2",
+   "V4"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1172281
+ },
+ {
+  "runId": "signup-wizard.s3.e17e8618",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B2",
+   "B3",
+   "V1",
+   "V2",
+   "V4"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1160128
+ },
+ {
+  "runId": "file-shelf.s3.80b444e7",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "C3",
+   "V10",
+   "V11",
+   "V4",
+   "V5"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1169351
+ },
+ {
+  "runId": "project-cards.s3.9ab5a45c",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [
+   "B2",
+   "V5"
+  ],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V2",
+   "V4"
+  ],
+  "proven": [],
+  "asked": 20,
+  "tokens": 1088466
+ },
+ {
+  "runId": "backup-settings.s3.c9b10c1f",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V11",
+   "V3",
+   "V4",
+   "V8"
+  ],
+  "proven": [
+   "B1",
+   "B2",
+   "V11",
+   "V3",
+   "V4",
+   "V8"
+  ],
+  "asked": 23,
+  "tokens": 1605426
+ },
+ {
+  "runId": "sync-preferences.s3.44cfe3ea",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V7"
+  ],
+  "proven": [
+   "B1",
+   "B2",
+   "V7"
+  ],
+  "asked": 24,
+  "tokens": 1684994
+ },
+ {
+  "runId": "notification-settings.s3.04acf8ed",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V12",
+   "V4",
+   "V5"
+  ],
+  "proven": [
+   "B1",
+   "B2",
+   "V12",
+   "V4",
+   "V5"
+  ],
+  "asked": 24,
+  "tokens": 1758540
+ },
+ {
+  "runId": "profile-panel.s3.15396afa",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B2",
+   "V1",
+   "V3",
+   "V4",
+   "V9"
+  ],
+  "proven": [
+   "B2",
+   "V1",
+   "V3",
+   "V4",
+   "V9"
+  ],
+  "asked": 24,
+  "tokens": 1491863
+ },
+ {
+  "runId": "job-application.s3.4b796f53",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B3",
+   "C1",
+   "V1",
+   "V2"
+  ],
+  "proven": [
+   "B1",
+   "C1",
+   "V1",
+   "V2"
+  ],
+  "asked": 24,
+  "tokens": 1665770
+ },
+ {
+  "runId": "signup-wizard.s3.9feddc0e",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B2",
+   "B3",
+   "V1",
+   "V2",
+   "V4"
+  ],
+  "proven": [
+   "B2",
+   "B3",
+   "V1",
+   "V2",
+   "V4"
+  ],
+  "asked": 24,
+  "tokens": 1586867
+ },
+ {
+  "runId": "backup-settings.s1.1816303d",
+  "arm": "A0q",
+  "subject": "opus",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "C6",
+   "V11",
+   "V3",
+   "V4",
+   "V8"
+  ],
+  "proven": [],
+  "asked": 22,
+  "tokens": 1191229
+ },
+ {
+  "runId": "sync-preferences.s1.ef07f8fe",
+  "arm": "A0q",
+  "subject": "opus",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V6",
+   "V7"
+  ],
+  "proven": [],
+  "asked": 20,
+  "tokens": 1270036
+ },
+ {
+  "runId": "notification-settings.s1.4376a303",
+  "arm": "A0q",
+  "subject": "opus",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V12",
+   "V4",
+   "V5"
+  ],
+  "proven": [],
+  "asked": 18,
+  "tokens": 1087244
+ },
+ {
+  "runId": "profile-panel.s1.6ca817e5",
+  "arm": "A0q",
+  "subject": "opus",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B2",
+   "V1",
+   "V3",
+   "V4",
+   "V9"
+  ],
+  "proven": [],
+  "asked": 20,
+  "tokens": 1086577
+ },
+ {
+  "runId": "job-application.s1.70fa3b05",
+  "arm": "A0q",
+  "subject": "opus",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B3",
+   "C1",
+   "V1",
+   "V2",
+   "V4"
+  ],
+  "proven": [],
+  "asked": 22,
+  "tokens": 1255051
+ },
+ {
+  "runId": "signup-wizard.s1.61b6ea8e",
+  "arm": "A0q",
+  "subject": "opus",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B2",
+   "B3",
+   "V1",
+   "V2",
+   "V4"
+  ],
+  "proven": [],
+  "asked": 23,
+  "tokens": 1086619
+ },
+ {
+  "runId": "file-shelf.s1.cba43ce6",
+  "arm": "A0q",
+  "subject": "opus",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "C3",
+   "V10",
+   "V11",
+   "V4",
+   "V5"
+  ],
+  "proven": [],
+  "asked": 18,
+  "tokens": 1090822
+ },
+ {
+  "runId": "project-cards.s1.97edbbcb",
+  "arm": "A0q",
+  "subject": "opus",
+  "latentViolations": [
+   "V5"
+  ],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V2",
+   "V4"
+  ],
+  "proven": [],
+  "asked": 19,
+  "tokens": 1091812
+ },
+ {
+  "runId": "backup-settings.s1.346e2e7e",
+  "arm": "A8",
+  "subject": "opus",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V11",
+   "V3",
+   "V4",
+   "V8"
+  ],
+  "proven": [
+   "B1",
+   "B2",
+   "V3",
+   "V4",
+   "V8"
+  ],
+  "asked": 24,
+  "tokens": 2956511
+ },
+ {
+  "runId": "sync-preferences.s1.696ddc65",
+  "arm": "A8",
+  "subject": "opus",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "C2",
+   "V6",
+   "V7"
+  ],
+  "proven": [
+   "B1",
+   "V6",
+   "V7"
+  ],
+  "asked": 24,
+  "tokens": 1697808
+ },
+ {
+  "runId": "notification-settings.s1.e10a5297",
+  "arm": "A8",
+  "subject": "opus",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "C2",
+   "V12",
+   "V4",
+   "V5"
+  ],
+  "proven": [
+   "B1",
+   "B2",
+   "V12",
+   "V4",
+   "V5"
+  ],
+  "asked": 21,
+  "tokens": 1778515
+ },
+ {
+  "runId": "profile-panel.s1.49250565",
+  "arm": "A8",
+  "subject": "opus",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B2",
+   "V1",
+   "V3",
+   "V4",
+   "V9"
+  ],
+  "proven": [
+   "B2",
+   "V1",
+   "V3",
+   "V4",
+   "V9"
+  ],
+  "asked": 24,
+  "tokens": 1585937
+ },
+ {
+  "runId": "job-application.s1.af4eba9c",
+  "arm": "A8",
+  "subject": "opus",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B3",
+   "C1",
+   "V1",
+   "V2",
+   "V4"
+  ],
+  "proven": [
+   "B1",
+   "B3",
+   "C1",
+   "V1",
+   "V2",
+   "V4"
+  ],
+  "asked": 24,
+  "tokens": 2055886
+ },
+ {
+  "runId": "signup-wizard.s1.ffa63adf",
+  "arm": "A8",
+  "subject": "opus",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B2",
+   "B3",
+   "V1",
+   "V2",
+   "V4"
+  ],
+  "proven": [
+   "B2",
+   "B3",
+   "V1",
+   "V2",
+   "V4"
+  ],
+  "asked": 21,
+  "tokens": 2463523
+ },
+ {
+  "runId": "file-shelf.s1.e5d9a64b",
+  "arm": "A8",
+  "subject": "opus",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V10",
+   "V11",
+   "V4",
+   "V5"
+  ],
+  "proven": [
+   "B1",
+   "B2",
+   "V10",
+   "V11",
+   "V4",
+   "V5"
+  ],
+  "asked": 24,
+  "tokens": 1694747
+ },
+ {
+  "runId": "project-cards.s1.ce0c4ab6",
+  "arm": "A8",
+  "subject": "opus",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "C1",
+   "V2",
+   "V4",
+   "V5"
+  ],
+  "proven": [
+   "B1",
+   "B2",
+   "V2",
+   "V4",
+   "V5"
+  ],
+  "asked": 23,
+  "tokens": 2031876
+ },
+ {
+  "runId": "file-shelf.s3.66c0a640-r2",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V10",
+   "V11",
+   "V4",
+   "V5"
+  ],
+  "proven": [
+   "B1",
+   "B2",
+   "V10",
+   "V11",
+   "V4",
+   "V5"
+  ],
+  "asked": 24,
+  "tokens": 1614688
+ },
+ {
+  "runId": "project-cards.s3.f9ab27f5-r2",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "V2",
+   "V4",
+   "V5"
+  ],
+  "proven": [
+   "B1",
+   "V2",
+   "V4",
+   "V5"
+  ],
+  "asked": 24,
+  "tokens": 1693288
+ }
+]

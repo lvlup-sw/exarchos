@@ -1,0 +1,17 @@
+:root {
+  --gap-xs: 4px;
+  --gap-sm: 8px;
+  --gap-md: 16px;
+  --gap-xl: 40px;
+  --font-sm: 13px;
+  --font-md: 15px;
+  --font-lg: 22px;
+  --corner: 6px;
+  --text: #16202a;
+  --text-soft: #5b6b7a;
+  --border: #d5dce3;
+  --focus: #1d4ed8;
+  --panel: #f7f9fb;
+  --surface: #ffffff;
+  --glyph: #3b5b7a;
+}

@@ -1,0 +1,106 @@
+{
+ "itemId": "sync-preferences",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B1",
+   "violatedBy": "any-number"
+  },
+  {
+   "obligationId": "B1",
+   "violatedBy": "stale-interval-checked"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "stale-fields-kept"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "raw-controls"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "kit-wrapper"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "wifi-as-choice"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "dead-kit-import"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "renamed-classes"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "row-wrappers"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "short-ids"
+  },
+  {
+   "obligationId": "S1",
+   "violatedBy": "tokens-edited"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "controls-unset"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "sync-shown-on"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "wifi-off-when-paused"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "mockup-values"
+  },
+  {
+   "obligationId": "V7",
+   "violatedBy": "off-scale-spacing"
+  },
+  {
+   "obligationId": "V7",
+   "violatedBy": "calc-gap"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "Context.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-R2zIlE/design-fidelity-tree-pQZmpo/criteria/a1-N2.test.js:58:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N6.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "design-fidelity-criteria-R2zIlE/design-fidelity-tree-DmDKN8/criteria/a1-N6.test.js:9:10)\n        at Test.runInAsyncScope (node:async_hooks:214:14)\n        at Test.run (node:internal/test_runner/test:1106:25)\n        at Test.start (node:internal/test_runner/test:1003:17)\n        at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17),\n    operator: 'throws',\n    diff: 'simple'\n  }\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N7.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "tContext.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-R2zIlE/design-fidelity-tree-5BH5tb/criteria/a1-N7.test.js:9:18)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    }
+   }
+  }
+ ]
+}

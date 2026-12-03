@@ -1,0 +1,89 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "From 640px down: the column shows at 641px.",
+   "matched": [
+    "Q03"
+   ],
+   "about": "From which viewport width down is the Joined column hidden?"
+  },
+  {
+   "id": "N2",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N3",
+   "answer": "\"Read-only\".",
+   "matched": [
+    "Q06"
+   ],
+   "about": "Which text does the role badge show in the table for a member with the stored role viewer?"
+  },
+  {
+   "id": "N4",
+   "answer": "Only an id that names a member counts, so the count is 2.",
+   "matched": [
+    "Q12"
+   ],
+   "about": "The selection holds two ids of members of the list and one id that names no member. Which count does bulkSummary return?"
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N7",
+   "answer": "\"1 h ago\".",
+   "matched": [
+    "Q14"
+   ],
+   "about": "What does lastActiveLabel return for an activity that is exactly 60 minutes back?"
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N9",
+   "answer": "The heading \"No members yet\".",
+   "matched": [
+    "Q10"
+   ],
+   "about": "The list is ready, the search is empty and the team has no member. What stands in the place of the table?"
+  },
+  {
+   "id": "N10",
+   "answer": "The status banner only, in the place of the table.",
+   "matched": [
+    "Q04"
+   ],
+   "about": "What does the screen show below its head while the status is \"loading\"?"
+  },
+  {
+   "id": "N11",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N12",
+   "answer": null,
+   "matched": [],
+   "about": null
+  }
+ ],
+ "leaks": []
+}

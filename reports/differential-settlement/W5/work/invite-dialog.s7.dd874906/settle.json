@@ -1,0 +1,140 @@
+{
+ "itemId": "invite-dialog",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "V3",
+   "violatedBy": "dialog-kit-default"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "dialog-size-redeclared"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "dialog-one-step-down"
+  },
+  {
+   "obligationId": "V7",
+   "violatedBy": "no-focus-style"
+  },
+  {
+   "obligationId": "V7",
+   "violatedBy": "focus-border-always"
+  },
+  {
+   "obligationId": "V7",
+   "violatedBy": "focus-on-address-only"
+  },
+  {
+   "obligationId": "C5",
+   "violatedBy": "legacy-pending-table"
+  },
+  {
+   "obligationId": "C5",
+   "violatedBy": "hand-pending-table"
+  },
+  {
+   "obligationId": "C5",
+   "violatedBy": "legacy-cell-text"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "expired-hold-seats"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "expiry-exclusive"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "seats-below-zero"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "limit-before-format"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "seats-before-known"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "last-invalid-named"
+  },
+  {
+   "obligationId": "B7",
+   "violatedBy": "day-plural-always"
+  },
+  {
+   "obligationId": "B7",
+   "violatedBy": "today-inclusive"
+  },
+  {
+   "obligationId": "B7",
+   "violatedBy": "days-rounded-up"
+  },
+  {
+   "obligationId": "S4",
+   "violatedBy": "members-page-wired"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1: the already-invited error comes before the seat error (0.587956ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.494936\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1: the already-invited error comes before the seat error (0.562434ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.706169\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N2: the dialog is 480px wide at most, with padding 24px and radius 12px (1.31572ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.066572\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N2: the dialog is 480px wide at most, with padding 24px and radius 12px (1.246383ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.532407\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N3: an expired invitation takes no seat (0.49427ms)\n✔ N3: an invitation of exactly seven days is expired and takes no seat (0.083793ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.780406\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N3: an expired invitation takes no seat (0.384232ms)\n✔ N3: an invitation of exactly seven days is expired and takes no seat (0.084585ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.898926\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N9.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N9: the pending table is the kit table (0.852424ms)\n✔ N9: invite.js imports dataTable and tableRow and no legacy helper (0.162293ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.76826\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N9: the pending table is the kit table (0.670536ms)\n✔ N9: invite.js imports dataTable and tableRow and no legacy helper (0.136069ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.491729\n"
+    }
+   }
+  }
+ ]
+}

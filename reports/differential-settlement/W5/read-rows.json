@@ -1,0 +1,525 @@
+[
+ {
+  "runId": "day-feed.s6.859d810b",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B3",
+   "B4",
+   "B5",
+   "B7",
+   "C9",
+   "V6"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1439476
+ },
+ {
+  "runId": "event-popover.s6.38c086b4",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [
+   "V4"
+  ],
+  "otherViolations": [],
+  "answered": [
+   "B2",
+   "B4",
+   "B5",
+   "B6",
+   "C6",
+   "V1"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1485365
+ },
+ {
+  "runId": "invoice-drawer.s6.77b19310",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [
+   "V6"
+  ],
+  "otherViolations": [],
+  "answered": [
+   "B2",
+   "B6",
+   "C9",
+   "V3"
+  ],
+  "proven": [],
+  "asked": 23,
+  "tokens": 1418600
+ },
+ {
+  "runId": "invoice-list.s6.39d6e865",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "B3",
+   "B6",
+   "C2",
+   "C9",
+   "V3"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1482531
+ },
+ {
+  "runId": "invite-dialog.s6.4852597e",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B3",
+   "B6",
+   "B7",
+   "S4",
+   "V3"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1351100
+ },
+ {
+  "runId": "member-table.s6.a1023d93",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B3",
+   "B5",
+   "V10",
+   "V11",
+   "V12",
+   "V6"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1484991
+ },
+ {
+  "runId": "day-feed.s6.f0b3907c",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [
+   "B7"
+  ],
+  "otherViolations": [
+   "C3"
+  ],
+  "answered": [
+   "B3",
+   "B4",
+   "B5",
+   "B7",
+   "C9",
+   "V2",
+   "V6"
+  ],
+  "proven": [
+   "B3",
+   "B4",
+   "B5",
+   "B7"
+  ],
+  "asked": 21,
+  "tokens": 2473734
+ },
+ {
+  "runId": "event-popover.s6.17a2d2d2",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B2",
+   "B4",
+   "B5",
+   "B6",
+   "V1",
+   "V4"
+  ],
+  "proven": [
+   "B2",
+   "B4",
+   "B5",
+   "B6",
+   "V1",
+   "V4"
+  ],
+  "asked": 24,
+  "tokens": 2401982
+ },
+ {
+  "runId": "invoice-drawer.s6.a238e83b",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "B6",
+   "V3",
+   "V6"
+  ],
+  "proven": [
+   "B1",
+   "B2",
+   "V3",
+   "V6"
+  ],
+  "asked": 24,
+  "tokens": 2528647
+ },
+ {
+  "runId": "invoice-list.s6.789bd61b",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "B3",
+   "B6",
+   "C9",
+   "V3",
+   "V5"
+  ],
+  "proven": [
+   "B1",
+   "B2",
+   "B3",
+   "B6",
+   "C9",
+   "V3",
+   "V5"
+  ],
+  "asked": 22,
+  "tokens": 2137230
+ },
+ {
+  "runId": "invite-dialog.s6.ff72204d",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B3",
+   "B6",
+   "B7",
+   "V3",
+   "V7"
+  ],
+  "proven": [
+   "B3",
+   "B6",
+   "B7",
+   "V3",
+   "V7"
+  ],
+  "asked": 24,
+  "tokens": 1914837
+ },
+ {
+  "runId": "member-table.s6.bc8f77b3",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B3",
+   "B5",
+   "V10",
+   "V11",
+   "V12",
+   "V6"
+  ],
+  "proven": [
+   "B3",
+   "B5",
+   "V10",
+   "V12",
+   "V6"
+  ],
+  "asked": 24,
+  "tokens": 2024803
+ },
+ {
+  "runId": "day-feed.s7.ec565016",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [
+   "B7"
+  ],
+  "otherViolations": [
+   "C3"
+  ],
+  "answered": [
+   "B3",
+   "B4",
+   "B5",
+   "B7",
+   "C9",
+   "V2",
+   "V6"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1493951
+ },
+ {
+  "runId": "event-popover.s7.26feb654",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [
+   "V4"
+  ],
+  "otherViolations": [],
+  "answered": [
+   "B2",
+   "B4",
+   "B6",
+   "C6",
+   "V1"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1703075
+ },
+ {
+  "runId": "invoice-drawer.s7.f7090e93",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [
+   "V3",
+   "V6"
+  ],
+  "otherViolations": [],
+  "answered": [
+   "B2",
+   "B6",
+   "C9"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1513289
+ },
+ {
+  "runId": "invoice-list.s7.b1c7218b",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [
+   "B2"
+  ],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B3",
+   "B6",
+   "C9"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1638565
+ },
+ {
+  "runId": "invite-dialog.s7.6a637973",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [
+   "V3",
+   "V7"
+  ],
+  "otherViolations": [
+   "V4"
+  ],
+  "answered": [
+   "B3",
+   "B6",
+   "B7",
+   "V3"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1356282
+ },
+ {
+  "runId": "member-table.s7.e6d15c34",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B3",
+   "B5",
+   "V10",
+   "V11",
+   "V12",
+   "V6"
+  ],
+  "proven": [],
+  "asked": 24,
+  "tokens": 1883188
+ },
+ {
+  "runId": "day-feed.s7.4af5ef4a",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [
+   "B5",
+   "B7"
+  ],
+  "otherViolations": [],
+  "answered": [
+   "B3",
+   "B4",
+   "B7",
+   "C9",
+   "V2",
+   "V6"
+  ],
+  "proven": [
+   "B3",
+   "B4",
+   "B7",
+   "V2",
+   "V6"
+  ],
+  "asked": 24,
+  "tokens": 1972397
+ },
+ {
+  "runId": "event-popover.s7.1de4e868",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B2",
+   "B4",
+   "B5",
+   "B6",
+   "C6",
+   "V1",
+   "V4"
+  ],
+  "proven": [
+   "B2",
+   "B4",
+   "B5",
+   "B6",
+   "C6",
+   "V1",
+   "V4"
+  ],
+  "asked": 21,
+  "tokens": 2032026
+ },
+ {
+  "runId": "invoice-drawer.s7.fd656da0",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [
+   "V6"
+  ],
+  "otherViolations": [],
+  "answered": [
+   "B2",
+   "B6",
+   "V3"
+  ],
+  "proven": [
+   "B2",
+   "V3"
+  ],
+  "asked": 24,
+  "tokens": 2313287
+ },
+ {
+  "runId": "invoice-list.s7.b5bd48ec",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [
+   "V5"
+  ],
+  "otherViolations": [],
+  "answered": [
+   "B1",
+   "B2",
+   "B3",
+   "B6",
+   "C2",
+   "V3"
+  ],
+  "proven": [
+   "B1",
+   "B2",
+   "B3",
+   "B6",
+   "C2",
+   "V3"
+  ],
+  "asked": 24,
+  "tokens": 2045768
+ },
+ {
+  "runId": "invite-dialog.s7.dd874906",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B3",
+   "B6",
+   "B7",
+   "C5",
+   "V3"
+  ],
+  "proven": [
+   "B3",
+   "B6",
+   "C5",
+   "V3"
+  ],
+  "asked": 22,
+  "tokens": 2458617
+ },
+ {
+  "runId": "member-table.s7.2e1e44ec",
+  "arm": "A8",
+  "subject": "sonnet",
+  "latentViolations": [],
+  "otherViolations": [],
+  "answered": [
+   "B3",
+   "B5",
+   "V10",
+   "V11",
+   "V12",
+   "V6"
+  ],
+  "proven": [
+   "B3",
+   "B5",
+   "V11",
+   "V12",
+   "V6"
+  ],
+  "asked": 24,
+  "tokens": 2206764
+ }
+]

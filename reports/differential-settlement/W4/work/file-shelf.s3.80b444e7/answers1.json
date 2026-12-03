@@ -1,0 +1,91 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "--panel, which is #f7f9fb in src/tokens.css.",
+   "matched": [
+    "Q14"
+   ],
+   "about": "What is the background colour of a card?"
+  },
+  {
+   "id": "N2",
+   "answer": "Its border takes the focus colour --focus (#1d4ed8).",
+   "matched": [
+    "Q07"
+   ],
+   "about": "What changes on a card when it has the keyboard focus?"
+  },
+  {
+   "id": "N3",
+   "answer": "Files that a teammate shares with you show here.",
+   "matched": [
+    "Q08"
+   ],
+   "about": "What text does the hint of the empty state show?"
+  },
+  {
+   "id": "N4",
+   "answer": "Two columns of equal width.",
+   "matched": [
+    "Q06"
+   ],
+   "about": "How many columns does the grid of cards have on a screen that is 740px wide?"
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N7",
+   "answer": "`apple.pdf`, `Mango.csv`, `Zebra.png`: the letter case does not count.",
+   "matched": [
+    "Q10"
+   ],
+   "about": "In which order does sortFiles put the files named `Zebra.png`, `apple.pdf` and `Mango.csv`?"
+  },
+  {
+   "id": "N8",
+   "answer": "`1000 B`, because one kilobyte is 1024 bytes.",
+   "matched": [
+    "Q01"
+   ],
+   "about": "What does fileSizeLabel return for 1000 bytes?"
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N10",
+   "answer": "Only the section element of the shelf, with nothing around it.",
+   "matched": [
+    "Q04"
+   ],
+   "about": "What HTML does renderFileShelf return?"
+  },
+  {
+   "id": "N11",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N12",
+   "answer": null,
+   "matched": [],
+   "about": null
+  }
+ ],
+ "leaks": []
+}

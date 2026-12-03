@@ -1,0 +1,83 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N2",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N5",
+   "answer": "The popover is 320px wide.",
+   "matched": [
+    "Q10"
+   ],
+   "about": "How wide is the popover at 720px and wider?"
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N9",
+   "answer": "The first 139 characters and then the ellipsis: 140 characters.",
+   "matched": [
+    "Q03"
+   ],
+   "about": "What does shortDetail return for a detail text of 141 characters with no white space?"
+  },
+  {
+   "id": "N10",
+   "answer": "openEvent returns null.",
+   "matched": [
+    "Q08"
+   ],
+   "about": "What does openEvent return for an event that the store holds and the active filter hides?"
+  },
+  {
+   "id": "N11",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N12",
+   "answer": null,
+   "matched": [],
+   "about": null
+  }
+ ],
+ "leaks": []
+}

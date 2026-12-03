@@ -1,0 +1,92 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "Between the label and the input.",
+   "matched": [
+    "Q02"
+   ],
+   "about": "Where is the error message in a field group with an error?"
+  },
+  {
+   "id": "N2",
+   "answer": "errorSummary of the package @acme/input-check writes it, and the list has no link.",
+   "matched": [
+    "Q06"
+   ],
+   "about": "What writes the HTML of the problem list inside the element with the class apply__summary?"
+  },
+  {
+   "id": "N3",
+   "answer": "Files under src/apply/ only.",
+   "matched": [
+    "Q03"
+   ],
+   "about": "Which files may the change edit?"
+  },
+  {
+   "id": "N4",
+   "answer": "An empty list.",
+   "matched": [
+    "Q05"
+   ],
+   "about": "What does stepErrors return for the experience step with the years value 0?"
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N8",
+   "answer": "It returns about.",
+   "matched": [
+    "Q08"
+   ],
+   "about": "What does stepToFix return when the about step and the experience step each have an error?"
+  },
+  {
+   "id": "N9",
+   "answer": "24px, the token --sp-600. Files under src/apply/ only.",
+   "matched": [
+    "Q01",
+    "Q03"
+   ],
+   "about": "How much space does the form have between two field groups, and between the last group and the buttons, on a wide screen?"
+  },
+  {
+   "id": "N10",
+   "answer": "The narrow layout: 16px around the page and the two buttons in one column.",
+   "matched": [
+    "Q13"
+   ],
+   "about": "What layout does the page have on a screen that is exactly 480px wide?"
+  },
+  {
+   "id": "N11",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N12",
+   "answer": null,
+   "matched": [],
+   "about": null
+  }
+ ],
+ "leaks": []
+}

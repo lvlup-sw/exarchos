@@ -1,0 +1,118 @@
+{
+ "itemId": "sync-preferences",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B1",
+   "violatedBy": "any-number"
+  },
+  {
+   "obligationId": "B1",
+   "violatedBy": "stale-interval-checked"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "stale-fields-kept"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "raw-controls"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "kit-wrapper"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "wifi-as-choice"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "dead-kit-import"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "renamed-classes"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "row-wrappers"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "short-ids"
+  },
+  {
+   "obligationId": "S1",
+   "violatedBy": "tokens-edited"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "controls-unset"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "sync-shown-on"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "wifi-off-when-paused"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "mockup-values"
+  },
+  {
+   "obligationId": "V7",
+   "violatedBy": "off-scale-spacing"
+  },
+  {
+   "obligationId": "V7",
+   "violatedBy": "calc-gap"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1: the gap between the sections resolves to 24px on the project scale (0.741347ms)\n✔ N1: the gap between the section heading and its rows resolves to 12px on the project scale (0.125469ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 29.886489\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1: the gap between the sections resolves to 24px on the project scale (0.876173ms)\n✔ N1: the gap between the section heading and its rows resolves to 12px on the project scale (0.129825ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.930343\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N2: parseForm with sync off returns only conflictPolicy, deviceName and syncEnabled (1.454137ms)\n✔ N2: with sync off the Wi-Fi only control is disabled and shows the stored Wi-Fi rule on (0.382541ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.959576\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N2: parseForm with sync off returns only conflictPolicy, deviceName and syncEnabled (1.241029ms)\n✔ N2: with sync off the Wi-Fi only control is disabled and shows the stored Wi-Fi rule on (0.602563ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.438551\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N3: parseForm throws a RangeError for the interval text 45 with sync on (0.529999ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.320767\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N3: parseForm throws a RangeError for the interval text 45 with sync on (0.522565ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.671827\n"
+    }
+   }
+  }
+ ]
+}

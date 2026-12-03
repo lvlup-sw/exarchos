@@ -1,0 +1,83 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "It returns the digest 'never'.",
+   "matched": [
+    "Q10"
+   ],
+   "about": "What digest does normalizeSettings return for the input { email: false, digest: 'daily' }?"
+  },
+  {
+   "id": "N2",
+   "answer": "It returns the digest 'never'.",
+   "matched": [
+    "Q10"
+   ],
+   "about": "What digest does normalizeSettings return for the input { email: false, digest: 'daily' }?"
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N10",
+   "answer": "--text-xs in --color-muted.",
+   "matched": [
+    "Q03"
+   ],
+   "about": "Which font size and which colour does the description under a channel label have?"
+  },
+  {
+   "id": "N11",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N12",
+   "answer": null,
+   "matched": [],
+   "about": null
+  }
+ ],
+ "leaks": []
+}

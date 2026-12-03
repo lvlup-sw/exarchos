@@ -1,0 +1,118 @@
+{
+ "itemId": "sync-preferences",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B1",
+   "violatedBy": "any-number"
+  },
+  {
+   "obligationId": "B1",
+   "violatedBy": "stale-interval-checked"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "stale-fields-kept"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "raw-controls"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "kit-wrapper"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "wifi-as-choice"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "dead-kit-import"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "renamed-classes"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "row-wrappers"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "short-ids"
+  },
+  {
+   "obligationId": "S1",
+   "violatedBy": "tokens-edited"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "controls-unset"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "sync-shown-on"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "wifi-off-when-paused"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "mockup-values"
+  },
+  {
+   "obligationId": "V7",
+   "violatedBy": "off-scale-spacing"
+  },
+  {
+   "obligationId": "V7",
+   "violatedBy": "calc-gap"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N2: sections are 24px apart and the heading is 12px from the rows (1.692085ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.119965\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N2: sections are 24px apart and the heading is 12px from the rows (1.541855ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.126728\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N6.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N6: sync on with interval text 45 throws a RangeError (0.514513ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.381233\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N6: sync on with interval text 45 throws a RangeError (0.524144ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.103529\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N7.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N7: sync off leaves interval and wifiOnly out of the result (0.692231ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.897564\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N7: sync off leaves interval and wifiOnly out of the result (0.790054ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.011196\n"
+    }
+   }
+  }
+ ]
+}

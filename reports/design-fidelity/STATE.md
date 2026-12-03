@@ -165,6 +165,36 @@ only where runs show that it helps, and a mechanical check that each approved po
 - The next step is a decision of the maintainer. `G0.md` lists five options.
 - No person validated a point, an example, a row or the report.
 
+## The autonomous search (2026-12-02)
+
+The maintainer then asked for workflows that experiment and optimize with no stop for approval. The record is
+`reports/differential-settlement/W-autonomous-record.md` (commit `2f6dda703`, with its changes before W4 in
+`f198f33db`). The search ended on a protocol that passed each margin on the 8 held-out handoffs.
+
+**The protocol (arm A8).** A skill text guides the questions of the building agent. The agent writes one test
+for each answer. `diverge criteria-check` runs each test on the tree before the change, and a test that fails
+there is proven. The agent builds until each test passes, and settle runs the tests on the final tree.
+
+| Stage | Report | Result |
+|---|---|---|
+| W1, the skill text on the ask phase | `W-development.md` | reach 88.0% against 70.1% with a plain ask text |
+| W2, a test from an answer on the reference trees | `W-development.md` | 46 of 47 tests pass the conforming tree and fail the violating one |
+| W3, the protocol on the development handoffs | `W-development.md` | 9.6% of the latent pairs violated, against 17.9% for A0q |
+| W4, the confirmation on the 8 held-out handoffs | `W4.md` | N1 to N5 **shown**: A8 0.6% (1 of 177), A0q 2.8%, A0 25.4%; 0 of 110 points with a proven test violated |
+| W5, both arms on the development handoffs with the final operator | `W4.md` | A8 5.3%, A0q 9.6% |
+
+- N1 passes on 1 event against 5 (exact test, p = 0.21). The two asking arms are not separated.
+- The operator of R0 gave a fixed answer text. With the audit question beside each answer, A0q falls from 17.4%
+  to 9.6% on the development handoffs. `operator-answer --packet` adds the question.
+- New in the tool: `diverge criteria-check`, the arm `A8`, a directory option of `phased-finalize`, the guides
+  under `tools/evals/design-fidelity/guides/`, and the workflows `ds-w1-ask-optimize.js`,
+  `ds-w2-bind-optimize.js` and `ds-w3-protocol.js`. Agents on Opus wrote the tool code.
+- The bank of corpus 10 holds the new rows: 48 of A8 and 36 of A0q on the development handoffs and the held-out
+  ones for `sonnet`, 24 of A0 on the held-out ones, and 16 for `opus`. Two rows of A8 are void and have a rerun.
+- About 151 M subagent tokens. Nothing under `src/` changed. No agent closed or reopened an issue.
+- The proposal page (`index.html`) describes this protocol as revision 4.
+- No person validated a question, an answer, a test, a grade or a report. The author in each run is a script.
+
 ## Where each record is
 
 | Subject | File |

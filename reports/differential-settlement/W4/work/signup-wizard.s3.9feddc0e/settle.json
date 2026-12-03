@@ -1,0 +1,138 @@
+{
+ "itemId": "signup-wizard",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B2",
+   "violatedBy": "always-advance"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "back-off-the-start"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "view-validates"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "errors-bridge"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "spacing-by-eye"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "spacing-redeclared"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "problems-list"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "errors-before-submit"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "danger-always"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "submitted-tint"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "plain-step-list"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "first-step-current"
+  },
+  {
+   "obligationId": "S1",
+   "violatedBy": "shared-helper"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "done-steps-brand"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "message-above-input"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1: the error message of a field is below its input (0.594708ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.193417\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1: the error message of a field is below its input (0.727595ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.489101\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N3: the form has 32px padding on every side (0.886627ms)\n✔ N3: two fields are 16px apart (0.114013ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.464497\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N3: the form has 32px padding on every side (0.557575ms)\n✔ N3: two fields are 16px apart (0.096097ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.924496\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N6.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N6: at the profile step the Account item of the step list has the muted colour #64748b (1.614001ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.797425\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N6: at the profile step the Account item of the step list has the muted colour #64748b (4.609282ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.474281\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N7.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N7: previousStep('account') returns 'account' (0.375545ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.791508\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N7: previousStep('account') returns 'account' (0.417353ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.594736\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N8.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N8: nextStep('account') with an invalid step returns 'account' (0.460846ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.031916\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N8: nextStep('account') with an invalid step returns 'account' (0.478031ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.303733\n"
+    }
+   }
+  }
+ ]
+}

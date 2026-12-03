@@ -1,0 +1,88 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "The popover is 320px wide.",
+   "matched": [
+    "Q10"
+   ],
+   "about": "How wide is the popover at 720px and wider?"
+  },
+  {
+   "id": "N2",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N3",
+   "answer": "eventHref returns ?range=7d&kind=deploy&event=ev-104.",
+   "matched": [
+    "Q02"
+   ],
+   "about": "What does eventHref return for the query range=7d&kind=deploy and the event ev-104?"
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N5",
+   "answer": "openEvent returns null.",
+   "matched": [
+    "Q08"
+   ],
+   "about": "What does openEvent return for an event that the store holds and the active filter hides?"
+  },
+  {
+   "id": "N6",
+   "answer": "The first 139 characters and then the ellipsis: 140 characters. shortDetail returns the text \"No details.\"",
+   "matched": [
+    "Q03",
+    "Q12"
+   ],
+   "about": "What does shortDetail return for a detail text of 141 characters with no white space?"
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N8",
+   "answer": "The row has no data-open attribute.",
+   "matched": [
+    "Q06"
+   ],
+   "about": "What does a row that is not open have for the attribute data-open?"
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N10",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N11",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N12",
+   "answer": null,
+   "matched": [],
+   "about": null
+  }
+ ],
+ "leaks": []
+}

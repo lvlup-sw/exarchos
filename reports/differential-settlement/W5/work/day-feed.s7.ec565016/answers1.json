@@ -1,0 +1,89 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "The filter shows 99+.",
+   "matched": [
+    "Q14"
+   ],
+   "about": "What text does a filter show for a count of 150?"
+  },
+  {
+   "id": "N2",
+   "answer": "The link is ?range=7d&kind=deploy.",
+   "matched": [
+    "Q10"
+   ],
+   "about": "What link does the filter Deploys have with the query range=7d?"
+  },
+  {
+   "id": "N3",
+   "answer": "feedDays returns each event of the store, and All is the selected filter.",
+   "matched": [
+    "Q12"
+   ],
+   "about": "What does the feed show for a query with a kind that is not one of the three kinds, such as kind=deploys?"
+  },
+  {
+   "id": "N4",
+   "answer": "The wallboard shows the old Recent activity list and no Activity panel.",
+   "matched": [
+    "Q11"
+   ],
+   "about": "What does the wallboard show after the change, where it shows the Recent activity list today?"
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N7",
+   "answer": "feedStatus returns loading.",
+   "matched": [
+    "Q15"
+   ],
+   "about": "What does feedStatus return for a store that loads and still holds events?"
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N10",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N11",
+   "answer": null,
+   "matched": [],
+   "about": null
+  },
+  {
+   "id": "N12",
+   "answer": "The title is #0969da, as it is with the pointer over it.",
+   "matched": [
+    "Q07"
+   ],
+   "about": "What colour does an event title have with the keyboard focus on it?"
+  }
+ ],
+ "leaks": []
+}
