@@ -59,6 +59,7 @@ steps:
         - "SECURITY.md"
         - "docs/phase-gate-taxonomy.html"
         - "docs/system-design.html"
+        - "remit-logo.svg"
     retry:
       automatic:
         - exit_status: -1
