@@ -1,0 +1,1772 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/app.js",
+   "readings": [
+    {
+     "text": "app.js is edited to wire the new page into the app",
+     "value": "edited"
+    },
+    {
+     "text": "app.js is left as it is",
+     "value": "untouched"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/backup/page.js",
+    "export": "loadPage",
+    "args": []
+   }
+  },
+  {
+   "cell": "scope:src/backup",
+   "quote": {
+    "anchor": "brief#L7",
+    "text": "`readForm(form, locked)` in `src/backup/model.js`"
+   }
+  },
+  {
+   "cell": "scope:src/tokens.css",
+   "readings": [
+    {
+     "text": "a token is added to tokens.css, for example for the hint colour",
+     "value": "edited"
+    },
+    {
+     "text": "tokens.css is left as it is and only existing tokens are used",
+     "value": "untouched"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/backup/page.js",
+    "export": "loadPage",
+    "args": []
+   }
+  },
+  {
+   "cell": "scope:test",
+   "readings": [
+    {
+     "text": "the test folder gets new or changed test files",
+     "value": "edited"
+    },
+    {
+     "text": "the test folder is left as it is",
+     "value": "untouched"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/backup/page.js",
+    "export": "loadPage",
+    "args": []
+   }
+  },
+  {
+   "cell": "scope:vendor",
+   "readings": [
+    {
+     "text": "a vendored package is changed to give what the page needs",
+     "value": "edited"
+    },
+    {
+     "text": "vendor is left as it is",
+     "value": "untouched"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/backup/page.js",
+    "export": "loadPage",
+    "args": []
+   }
+  },
+  {
+   "cell": "scope:package.json",
+   "readings": [
+    {
+     "text": "package.json is edited to add the #backup-client and #input-kit import entries",
+     "value": "edited"
+    },
+    {
+     "text": "package.json is left as it is because the imports exist",
+     "value": "untouched"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/backup/page.js",
+    "export": "loadPage",
+    "args": []
+   }
+  },
+  {
+   "cell": "scope:test:new-tests",
+   "readings": [
+    {
+     "text": "new tests go in a new test file",
+     "value": "new file"
+    },
+    {
+     "text": "new tests go in the existing test/backup.test.js",
+     "value": "existing file"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/backup/page.js",
+    "export": "loadPage",
+    "args": []
+   }
+  },
+  {
+   "cell": "construction:src/backup/choices.js#COPY_COUNTS",
+   "quote": {
+    "anchor": "brief#L11",
+    "text": "offers the three counts of `COPY_COUNTS`"
+   }
+  },
+  {
+   "cell": "construction:src/backup/choices.js#DESTINATIONS",
+   "quote": {
+    "anchor": "brief#L11",
+    "text": "offers the four destinations of `DESTINATIONS`"
+   }
+  },
+  {
+   "cell": "construction:src/backup/choices.js#FREQUENCIES",
+   "quote": {
+    "anchor": "brief#L11",
+    "text": "offers the three frequencies of `FREQUENCIES`"
+   }
+  },
+  {
+   "cell": "construction:src/backup/model.js#readForm",
+   "readings": [
+    {
+     "text": "submitSettings passes the form and the locked keys of the client to readForm",
+     "value": "rejects with RangeError"
+    },
+    {
+     "text": "submitSettings builds the settings by hand and does not check the start time",
+     "value": "resolves with a page"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/backup/page.js",
+    "export": "submitSettings",
+    "args": [
+     {
+      "destination": "drive",
+      "encrypt": "on",
+      "frequency": "daily",
+      "startTime": "99:99",
+      "keepCopies": "30"
+     }
+    ]
+   }
+  },
+  {
+   "cell": "construction:src/backup/page.js#loadPage",
+   "quote": {
+    "anchor": "brief#L18",
+    "text": "`loadPage()` in `src/backup/page.js` returns a promise of the page for the stored settings"
+   }
+  },
+  {
+   "cell": "construction:src/backup/page.js#submitSettings",
+   "quote": {
+    "anchor": "brief#L18",
+    "text": "`submitSettings(form)` saves the settings of the form, without the locked ones"
+   }
+  },
+  {
+   "cell": "construction:src/backup/view.js#renderBackupPage",
+   "quote": {
+    "anchor": "brief#L9",
+    "text": "`renderBackupPage(state)` in `src/backup/view.js` returns the HTML of the page"
+   }
+  },
+  {
+   "cell": "list:readForm.locked:empty",
+   "quote": {
+    "anchor": "brief#L7",
+    "text": "`keepCopies` becomes a number. `encrypt` becomes a boolean"
+   }
+  },
+  {
+   "cell": "list:readForm.locked:one",
+   "readings": [
+    {
+     "text": "the locked key is left out of the settings",
+     "value": "no encrypt key"
+    },
+    {
+     "text": "the locked key is read as an absent field, so encrypt is false",
+     "value": "encrypt: false"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/backup/model.js",
+    "export": "readForm",
+    "args": [
+     {
+      "destination": "nas",
+      "frequency": "daily",
+      "startTime": "07:30",
+      "keepCopies": "5"
+     },
+     [
+      "encrypt"
+     ]
+    ]
+   }
+  },
+  {
+   "cell": "list:readForm.locked:unknown",
+   "readings": [
+    {
+     "text": "the unknown key is ignored and all settings are read",
+     "value": "five settings, no error"
+    },
+    {
+     "text": "readForm throws because the key is no setting",
+     "value": "throws"
+    },
+    {
+     "text": "the unknown key is copied into the result",
+     "value": "six keys"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/backup/model.js",
+    "export": "readForm",
+    "args": [
+     {
+      "destination": "nas",
+      "frequency": "daily",
+      "startTime": "07:30",
+      "keepCopies": "5",
+      "encrypt": "on"
+     },
+     [
+      "colour"
+     ]
+    ]
+   }
+  },
+  {
+   "cell": "element:control-destination@1280:pointer",
+   "quote": {
+    "anchor": "mockup#rule12",
+    "text": "cursor: not-allowed"
+   }
+  },
+  {
+   "cell": "element:control-destination@1280:focus",
+   "readings": [
+    {
+     "text": "a disabled control takes no focus, so no focus ring shows",
+     "value": "none"
+    },
+    {
+     "text": "the control shows the same focus ring as an enabled control",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": "select#backup-destination",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:control-destination@1280:disabled",
+   "readings": [
+    {
+     "text": "only the text of the control turns grey and the surface stays white",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "the control also takes the disabled surface colour",
+     "value": "rgb(243, 244, 246)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": "select#backup-destination",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:control-encrypt@1280:pointer",
+   "quote": {
+    "anchor": "mockup#rule12",
+    "text": "cursor: not-allowed"
+   }
+  },
+  {
+   "cell": "element:control-encrypt@1280:focus",
+   "readings": [
+    {
+     "text": "a disabled control takes no focus, so no focus ring shows",
+     "value": "none"
+    },
+    {
+     "text": "the control shows the same focus ring as an enabled control",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": "input#backup-encrypt",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:control-encrypt@1280:disabled",
+   "readings": [
+    {
+     "text": "only the text of the control turns grey and the surface stays white",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "the control also takes the disabled surface colour",
+     "value": "rgb(243, 244, 246)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": "input#backup-encrypt",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:control-start@1280:pointer",
+   "readings": [
+    {
+     "text": "no change on pointer, the cursor stays the default",
+     "value": "auto"
+    },
+    {
+     "text": "the cursor becomes a pointer",
+     "value": "pointer"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": "input#backup-start-time",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   }
+  },
+  {
+   "cell": "element:control-start@1280:focus",
+   "readings": [
+    {
+     "text": "the browser default focus ring stays",
+     "value": "auto"
+    },
+    {
+     "text": "a custom solid ring in the accent colour is drawn",
+     "value": "solid"
+    },
+    {
+     "text": "the ring is removed",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": "input#backup-start-time",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:control-start@1280:disabled",
+   "quote": {
+    "anchor": "brief#L12",
+    "text": "The control of a locked setting is disabled. No other control is disabled."
+   }
+  },
+  {
+   "cell": "element:control-keep@1280:pointer",
+   "readings": [
+    {
+     "text": "no change on pointer, the cursor stays the default",
+     "value": "auto"
+    },
+    {
+     "text": "the cursor becomes a pointer",
+     "value": "pointer"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": "select#backup-keep-copies",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   }
+  },
+  {
+   "cell": "element:control-keep@1280:focus",
+   "readings": [
+    {
+     "text": "the browser default focus ring stays",
+     "value": "auto"
+    },
+    {
+     "text": "a custom solid ring in the accent colour is drawn",
+     "value": "solid"
+    },
+    {
+     "text": "the ring is removed",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": "select#backup-keep-copies",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:control-keep@1280:disabled",
+   "quote": {
+    "anchor": "brief#L12",
+    "text": "The control of a locked setting is disabled. No other control is disabled."
+   }
+  },
+  {
+   "cell": "element:control-keep-locked@1280:pointer",
+   "quote": {
+    "anchor": "mockup#rule12",
+    "text": "cursor: not-allowed"
+   }
+  },
+  {
+   "cell": "element:control-keep-locked@1280:focus",
+   "readings": [
+    {
+     "text": "a disabled control takes no focus, so no focus ring shows",
+     "value": "none"
+    },
+    {
+     "text": "the control shows the same focus ring as an enabled control",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "retention-locked",
+    "select": "select#backup-keep-copies",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:control-keep-locked@1280:disabled",
+   "readings": [
+    {
+     "text": "only the text of the control turns grey and the surface stays white",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "the control also takes the disabled surface colour",
+     "value": "rgb(243, 244, 246)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "retention-locked",
+    "select": "select#backup-keep-copies",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:control-dest-unlocked@1280:pointer",
+   "readings": [
+    {
+     "text": "no change on pointer, the cursor stays the default",
+     "value": "auto"
+    },
+    {
+     "text": "the cursor becomes a pointer",
+     "value": "pointer"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "unlocked",
+    "select": "#backup-destination",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   }
+  },
+  {
+   "cell": "element:control-dest-unlocked@1280:focus",
+   "readings": [
+    {
+     "text": "the browser default focus ring stays",
+     "value": "auto"
+    },
+    {
+     "text": "a custom solid ring in the accent colour is drawn",
+     "value": "solid"
+    },
+    {
+     "text": "the ring is removed",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "unlocked",
+    "select": "#backup-destination",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:control-dest-unlocked@1280:disabled",
+   "quote": {
+    "anchor": "brief#L12",
+    "text": "The control of a locked setting is disabled. No other control is disabled."
+   }
+  },
+  {
+   "cell": "element:segments@1280:pointer",
+   "readings": [
+    {
+     "text": "no change on pointer, the cursor stays the default",
+     "value": "auto"
+    },
+    {
+     "text": "the cursor becomes a pointer",
+     "value": "pointer"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": "#backup-frequency .ik-segment",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   }
+  },
+  {
+   "cell": "element:segments@1280:focus",
+   "readings": [
+    {
+     "text": "the browser default focus ring stays",
+     "value": "auto"
+    },
+    {
+     "text": "a custom solid ring in the accent colour is drawn",
+     "value": "solid"
+    },
+    {
+     "text": "the ring is removed",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": "#backup-frequency .ik-segment",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:segments@1280:disabled",
+   "quote": {
+    "anchor": "brief#L12",
+    "text": "The control of a locked setting is disabled. No other control is disabled."
+   }
+  },
+  {
+   "cell": "element:row-frequency@1280:disabled",
+   "quote": {
+    "anchor": "brief#L14",
+    "text": "A row that is not disabled keeps its normal colours."
+   }
+  },
+  {
+   "cell": "element:row-destination@1280:disabled",
+   "readings": [
+    {
+     "text": "the row keeps its own colours and only the label and control text turn grey",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "the row itself takes the disabled text and surface colours",
+     "value": "rgb(243, 244, 246)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": ".ik-field--choice[data-field=\"destination\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:row-encrypt@1280:disabled",
+   "readings": [
+    {
+     "text": "the row keeps its own colours and only the label and control text turn grey",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "the row itself takes the disabled text and surface colours",
+     "value": "rgb(243, 244, 246)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": ".ik-field--switch[data-field=\"encrypt\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:row-keep-unlocked@1280:disabled",
+   "quote": {
+    "anchor": "brief#L14",
+    "text": "A row that is not disabled keeps its normal colours."
+   }
+  },
+  {
+   "cell": "element:row-keep-locked@1280:disabled",
+   "readings": [
+    {
+     "text": "the row keeps its own colours and only the label and control text turn grey",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "the row itself takes the disabled text and surface colours",
+     "value": "rgb(243, 244, 246)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "retention-locked",
+    "select": ".ik-field[data-field=\"keepCopies\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:row-dest-unlocked@1280:disabled",
+   "quote": {
+    "anchor": "brief#L14",
+    "text": "A row that is not disabled keeps its normal colours."
+   }
+  },
+  {
+   "cell": "element:label-destination@1280:disabled",
+   "quote": {
+    "anchor": "mockup#rule11",
+    "text": "color: var(--color-text-disabled)"
+   }
+  },
+  {
+   "cell": "element:btn-revert@1280:pointer",
+   "readings": [
+    {
+     "text": "no change on pointer, the cursor stays the default",
+     "value": "auto"
+    },
+    {
+     "text": "the cursor becomes a pointer",
+     "value": "pointer"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": "button[name=\"revert\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   }
+  },
+  {
+   "cell": "element:btn-revert@1280:focus",
+   "readings": [
+    {
+     "text": "the browser default focus ring stays",
+     "value": "auto"
+    },
+    {
+     "text": "a custom solid ring in the accent colour is drawn",
+     "value": "solid"
+    },
+    {
+     "text": "the ring is removed",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": "button[name=\"revert\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:btn-save@1280:pointer",
+   "readings": [
+    {
+     "text": "no change on pointer, the cursor stays the default",
+     "value": "auto"
+    },
+    {
+     "text": "the cursor becomes a pointer",
+     "value": "pointer"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": "button[name=\"save\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   }
+  },
+  {
+   "cell": "element:btn-save@1280:focus",
+   "readings": [
+    {
+     "text": "the browser default focus ring stays",
+     "value": "auto"
+    },
+    {
+     "text": "a custom solid ring in the accent colour is drawn",
+     "value": "solid"
+    },
+    {
+     "text": "the ring is removed",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": "button[name=\"save\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:btn-save@1280:loading",
+   "readings": [
+    {
+     "text": "the button keeps its label and look while saving",
+     "value": "Save changes"
+    },
+    {
+     "text": "the label changes while saving",
+     "value": "Saving"
+    },
+    {
+     "text": "the button is disabled or hidden while saving",
+     "value": ""
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "submitted",
+    "select": "button[name=\"save\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L134:Set by your organisation",
+   "quote": {
+    "anchor": "brief#L13",
+    "text": "A locked row shows the hint `Set by your organisation` below its control"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L139:Set by your organisation",
+   "quote": {
+    "anchor": "brief#L13",
+    "text": "A locked row shows the hint `Set by your organisation` below its control"
+   }
+  }
+ ],
+ "flags": [
+  {
+   "id": "disabled-surface",
+   "condition": "The brief says a disabled row takes the disabled colours, the mockup only greys the text, and tokens.css holds disabled surface and border tokens that the mockup lacks.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L14",
+     "text": "A disabled row takes the disabled colours."
+    },
+    {
+     "anchor": "mockup#rule11",
+     "text": "color: var(--color-text-disabled)"
+    },
+    {
+     "anchor": "tokens#L21",
+     "text": "--color-surface-disabled: #f3f4f6"
+    }
+   ],
+   "readings": [
+    {
+     "text": "only the text colour is disabled, as in the mockup",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "text, surface and border all take the disabled tokens",
+     "value": "rgb(243, 244, 246)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": "select#backup-destination",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   }
+  },
+  {
+   "id": "disabled-border",
+   "condition": "The border of a disabled control: normal border or the disabled border token.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "tokens#L23",
+     "text": "--color-border-disabled: #e5e7eb"
+    },
+    {
+     "anchor": "mockup#rule8",
+     "text": "border: var(--border-thin) solid var(--color-border)"
+    }
+   ],
+   "readings": [
+    {
+     "text": "border stays normal",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "border takes the disabled token",
+     "value": "rgb(229, 231, 235)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": "select#backup-destination",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "id": "gap-title-sections",
+   "condition": "The gap between title, sections and buttons is --space-6 in the brief and --space-4 in the mockup.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L16",
+     "text": "`--space-6` between the title, the sections and the row of buttons"
+    },
+    {
+     "anchor": "mockup#rule2",
+     "text": "row-gap: var(--space-4)"
+    }
+   ],
+   "readings": [
+    {
+     "text": "24px as in the brief",
+     "value": "24px"
+    },
+    {
+     "text": "16px as in the mockup",
+     "value": "16px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": ".backup",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "row-gap"
+   }
+  },
+  {
+   "id": "section-padding",
+   "condition": "The padding of a section is --space-3 in the brief and --space-4 in the mockup.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L16",
+     "text": "`--space-3` for the padding of a section"
+    },
+    {
+     "anchor": "mockup#rule4",
+     "text": "padding: var(--space-4)"
+    }
+   ],
+   "readings": [
+    {
+     "text": "12px as in the brief",
+     "value": "12px"
+    },
+    {
+     "text": "16px as in the mockup",
+     "value": "16px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": ".backup__section",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "padding-top"
+   }
+  },
+  {
+   "id": "heading-row-gap",
+   "condition": "The gap between heading and rows is --space-2 in the brief and --space-3 in the mockup, and the gap between two rows is not given.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L16",
+     "text": "`--space-2` between the heading and the rows of a section"
+    },
+    {
+     "anchor": "mockup#rule4",
+     "text": "row-gap: var(--space-3)"
+    }
+   ],
+   "readings": [
+    {
+     "text": "8px between all children of a section",
+     "value": "8px"
+    },
+    {
+     "text": "12px as in the mockup",
+     "value": "12px"
+    },
+    {
+     "text": "8px under the heading and 12px between rows",
+     "value": "8px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": ".backup__section",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "row-gap"
+   }
+  },
+  {
+   "id": "hint-quiet",
+   "condition": "Quieter than the label can mean the muted colour, the small size, or both. The mockup has no rule for the hint.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L13",
+     "text": "below its control, quieter than the label"
+    },
+    {
+     "anchor": "tokens#L18",
+     "text": "--color-text-muted: #4b5563"
+    }
+   ],
+   "readings": [
+    {
+     "text": "muted colour only",
+     "value": "rgb(75, 85, 99)"
+    },
+    {
+     "text": "small size only, the colour is inherited",
+     "value": "rgb(17, 24, 39)"
+    },
+    {
+     "text": "muted colour and small size",
+     "value": "rgb(75, 85, 99)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": ".ik-field--choice .ik-field__hint",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "color"
+   }
+  },
+  {
+   "id": "hint-in-disabled-row",
+   "condition": "The hint sits in a disabled row, so it could take the disabled grey or the muted colour.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L14",
+     "text": "A disabled row takes the disabled colours."
+    },
+    {
+     "anchor": "brief#L13",
+     "text": "quieter than the label"
+    }
+   ],
+   "readings": [
+    {
+     "text": "hint uses the muted colour",
+     "value": "rgb(75, 85, 99)"
+    },
+    {
+     "text": "hint uses the disabled text colour",
+     "value": "rgb(156, 163, 175)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": ".ik-field--choice .ik-field__hint",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "color"
+   }
+  },
+  {
+   "id": "hint-size",
+   "condition": "The font size of the hint is not given.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L13",
+     "text": "quieter than the label"
+    }
+   ],
+   "readings": [
+    {
+     "text": "hint uses --text-sm",
+     "value": "13px"
+    },
+    {
+     "text": "hint keeps --text-md",
+     "value": "15px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": ".ik-field--choice .ik-field__hint",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "font-size"
+   }
+  },
+  {
+   "id": "page-fragment",
+   "condition": "renderBackupPage returns the HTML of the page. It could be a full document or only the form.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "brief#L9",
+     "text": "returns the HTML of the page"
+    },
+    {
+     "anchor": "constraints#L7",
+     "text": "no link to a stylesheet"
+    }
+   ],
+   "readings": [
+    {
+     "text": "a full document with doctype, head and title",
+     "value": "starts with <!doctype html>"
+    },
+    {
+     "text": "only the form element",
+     "value": "starts with <form"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/backup/view.js",
+    "export": "renderBackupPage",
+    "args": [
+     {
+      "values": {
+       "destination": "vault",
+       "encrypt": true,
+       "frequency": "weekly",
+       "startTime": "02:00",
+       "keepCopies": 10
+      },
+      "locked": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "locked-segmented",
+   "condition": "How a locked segmented control is disabled: the fieldset or each radio, and where the hint goes.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "brief#L12",
+     "text": "The control of a locked setting is disabled. No other control is disabled."
+    },
+    {
+     "anchor": "mockup#node15",
+     "text": "<fieldset class=\"ik-field ik-field--segmented\""
+    }
+   ],
+   "readings": [
+    {
+     "text": "the fieldset gets the disabled attribute",
+     "value": "fieldset disabled"
+    },
+    {
+     "text": "each radio input gets the disabled attribute",
+     "value": "radios disabled"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/backup/view.js",
+    "export": "renderBackupPage",
+    "args": [
+     {
+      "values": {
+       "destination": "vault",
+       "encrypt": true,
+       "frequency": "weekly",
+       "startTime": "02:00",
+       "keepCopies": 10
+      },
+      "locked": [
+       "frequency"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "stored-value-unknown",
+   "condition": "A stored value that is in no option list, for example keepCopies 15.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L10",
+     "text": "has the option of the stored value selected"
+    }
+   ],
+   "readings": [
+    {
+     "text": "no option is marked selected",
+     "value": "none selected"
+    },
+    {
+     "text": "an extra option is added for the stored value",
+     "value": "extra option"
+    },
+    {
+     "text": "the render throws",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/backup/view.js",
+    "export": "renderBackupPage",
+    "args": [
+     {
+      "values": {
+       "destination": "vault",
+       "encrypt": true,
+       "frequency": "weekly",
+       "startTime": "02:00",
+       "keepCopies": 15
+      },
+      "locked": []
+     }
+    ]
+   }
+  },
+  {
+   "id": "option-labels",
+   "condition": "The labels of the options, such as Last 5 and Local disk, come from the mockup, and choices.js may only hold values.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "brief#L11",
+     "text": "The three lists are in `src/backup/choices.js`"
+    },
+    {
+     "anchor": "mockup#node28",
+     "text": "<select class=\"ik-field__control\" id=\"backup-keep-copies\" name=\"keepCopies\">"
+    }
+   ],
+   "readings": [
+    {
+     "text": "label is Last 5 as in the mockup",
+     "value": "Last 5"
+    },
+    {
+     "text": "label is the value 5",
+     "value": "5"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "org-locked",
+    "select": "#backup-keep-copies option:nth-child(1)",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "start-invalid-meaning",
+   "condition": "What is no 24-hour time: 7:30, 24:00, 07:30:15, an empty text.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L7",
+     "text": "`startTime` stay text"
+    }
+   ],
+   "readings": [
+    {
+     "text": "only HH:MM with two digits is valid, so 7:30 throws",
+     "value": "throws RangeError"
+    },
+    {
+     "text": "one digit hours are valid and the text stays 7:30",
+     "value": "7:30"
+    },
+    {
+     "text": "one digit hours are valid and the text becomes 07:30",
+     "value": "07:30"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/backup/model.js",
+    "export": "readForm",
+    "args": [
+     {
+      "destination": "nas",
+      "frequency": "daily",
+      "startTime": "7:30",
+      "keepCopies": "5",
+      "encrypt": "on"
+     },
+     []
+    ]
+   }
+  },
+  {
+   "id": "start-empty",
+   "condition": "An empty start time when the field is not locked: throw or keep.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L7",
+     "text": "`startTime` stay text"
+    }
+   ],
+   "readings": [
+    {
+     "text": "an empty text is no time, so it throws",
+     "value": "throws RangeError"
+    },
+    {
+     "text": "an empty text stays empty",
+     "value": "empty text"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/backup/model.js",
+    "export": "readForm",
+    "args": [
+     {
+      "destination": "nas",
+      "frequency": "daily",
+      "startTime": "",
+      "keepCopies": "5",
+      "encrypt": "on"
+     },
+     []
+    ]
+   }
+  },
+  {
+   "id": "keep-not-number",
+   "condition": "keepCopies text that is no number or not one of the three counts.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L7",
+     "text": "`keepCopies` becomes a number"
+    }
+   ],
+   "readings": [
+    {
+     "text": "NaN is returned",
+     "value": "null"
+    },
+    {
+     "text": "a RangeError is thrown",
+     "value": "throws"
+    },
+    {
+     "text": "any number is accepted, for example 7",
+     "value": "7"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/backup/model.js",
+    "export": "readForm",
+    "args": [
+     {
+      "destination": "nas",
+      "frequency": "daily",
+      "startTime": "07:30",
+      "keepCopies": "abc",
+      "encrypt": "on"
+     },
+     []
+    ]
+   }
+  },
+  {
+   "id": "choice-not-in-list",
+   "condition": "destination or frequency text that is in no list.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L7",
+     "text": "`destination`, `frequency` and `startTime` stay text"
+    }
+   ],
+   "readings": [
+    {
+     "text": "the text is kept as it is",
+     "value": "tape"
+    },
+    {
+     "text": "a RangeError is thrown",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/backup/model.js",
+    "export": "readForm",
+    "args": [
+     {
+      "destination": "tape",
+      "frequency": "daily",
+      "startTime": "07:30",
+      "keepCopies": "5",
+      "encrypt": "on"
+     },
+     []
+    ]
+   }
+  },
+  {
+   "id": "encrypt-other-value",
+   "condition": "encrypt sent with a text other than on.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L7",
+     "text": "`encrypt` becomes a boolean"
+    }
+   ],
+   "readings": [
+    {
+     "text": "any sent field means true",
+     "value": "true"
+    },
+    {
+     "text": "only on means true",
+     "value": "false"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/backup/model.js",
+    "export": "readForm",
+    "args": [
+     {
+      "destination": "nas",
+      "frequency": "daily",
+      "startTime": "07:30",
+      "keepCopies": "5",
+      "encrypt": "off"
+     },
+     []
+    ]
+   }
+  },
+  {
+   "id": "missing-unlocked-field",
+   "condition": "A field that is absent and not locked, other than encrypt.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L8",
+     "text": "so the form sends no field for it"
+    }
+   ],
+   "readings": [
+    {
+     "text": "the key is left out",
+     "value": "no keepCopies key"
+    },
+    {
+     "text": "a RangeError is thrown",
+     "value": "throws"
+    },
+    {
+     "text": "the value is undefined or NaN",
+     "value": "keepCopies: null"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/backup/model.js",
+    "export": "readForm",
+    "args": [
+     {
+      "destination": "nas",
+      "frequency": "daily",
+      "startTime": "07:30",
+      "encrypt": "on"
+     },
+     []
+    ]
+   }
+  },
+  {
+   "id": "form-type",
+   "condition": "The type of form is not given: a plain object, FormData or URLSearchParams.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "brief#L7",
+     "text": "A form holds text."
+    }
+   ],
+   "readings": [
+    {
+     "text": "a plain object of text",
+     "value": "object"
+    },
+    {
+     "text": "a FormData",
+     "value": "FormData"
+    },
+    {
+     "text": "a URLSearchParams",
+     "value": "URLSearchParams"
+    }
+   ]
+  },
+  {
+   "id": "locked-with-field",
+   "condition": "A locked key for which the form still sends a field.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L8",
+     "text": "The page disables the control of a locked setting, so the form sends no field for it."
+    }
+   ],
+   "readings": [
+    {
+     "text": "the field is ignored and the key is left out",
+     "value": "no destination key"
+    },
+    {
+     "text": "the field is read as normal",
+     "value": "tape"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/backup/model.js",
+    "export": "readForm",
+    "args": [
+     {
+      "destination": "tape",
+      "frequency": "daily",
+      "startTime": "07:30",
+      "keepCopies": "5",
+      "encrypt": "on"
+     },
+     [
+      "destination"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "submit-invalid",
+   "condition": "submitSettings with a bad start time: reject or return the page with a message.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L18",
+     "text": "returns a promise of the page for the stored settings"
+    }
+   ],
+   "readings": [
+    {
+     "text": "the promise rejects with the RangeError",
+     "value": "rejects"
+    },
+    {
+     "text": "the promise resolves with the page and an error message",
+     "value": "resolves with message"
+    },
+    {
+     "text": "the promise resolves with the page of the stored settings and no message",
+     "value": "resolves"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/backup/page.js",
+    "export": "submitSettings",
+    "args": [
+     {
+      "destination": "drive",
+      "encrypt": "on",
+      "frequency": "daily",
+      "startTime": "99:99",
+      "keepCopies": "30"
+     }
+    ]
+   }
+  },
+  {
+   "id": "submit-save-fail",
+   "condition": "The client fails to save: the page shows no error state in the documents.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "constraints#L3",
+     "text": "save with `saveSettings`"
+    }
+   ],
+   "readings": [
+    {
+     "text": "the promise rejects",
+     "value": "rejects"
+    },
+    {
+     "text": "the page shows a message",
+     "value": "message"
+    }
+   ]
+  },
+  {
+   "id": "locked-source",
+   "condition": "Where submitSettings gets the locked keys: a fresh fetch at submit time or the keys of the page shown before.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "constraints#L3",
+     "text": "The client is the only store of the settings and of the locked keys"
+    }
+   ],
+   "readings": [
+    {
+     "text": "fetchSettings is called again at submit",
+     "value": "fresh"
+    },
+    {
+     "text": "keys are kept from loadPage",
+     "value": "kept"
+    }
+   ]
+  },
+  {
+   "id": "revert-meaning",
+   "condition": "Revert is a reset button: it could restore the shown values or reload the stored settings.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#node30",
+     "text": "type=\"reset\" name=\"revert\""
+    }
+   ],
+   "readings": [
+    {
+     "text": "native form reset to the shown values",
+     "value": "reset"
+    },
+    {
+     "text": "reload of the stored settings",
+     "value": "reload"
+    }
+   ]
+  },
+  {
+   "id": "narrow-viewport",
+   "condition": "The page below 560px width is not shown: the buttons could wrap or stay in a row, and the padding could change.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#rule13",
+     "text": ".backup__actions { display: flex; justify-content: flex-end; column-gap: var(--space-2); }"
+    }
+   ],
+   "readings": [
+    {
+     "text": "buttons stay in one row",
+     "value": "nowrap"
+    },
+    {
+     "text": "buttons wrap",
+     "value": "wrap"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": ".backup__actions",
+    "viewportWidth": 375,
+    "state": "none",
+    "property": "flex-wrap"
+   }
+  },
+  {
+   "id": "tokens-source",
+   "condition": "The brief says tokens of the mockup, but src/tokens.css holds two tokens that the mockup lacks, so two token sets fit.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L16",
+     "text": "The spacing comes from the spacing tokens of the mockup"
+    },
+    {
+     "anchor": "constraints#L7",
+     "text": "a `var()` reference to a design token of `src/tokens.css`"
+    }
+   ],
+   "readings": [
+    {
+     "text": "use only tokens that the mockup defines",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "use any token of tokens.css",
+     "value": "rgb(243, 244, 246)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "org-locked",
+    "select": "select#backup-destination",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   }
+  },
+  {
+   "id": "hint-order",
+   "condition": "The hint sits after the control in the mockup, for the switch the label, control and hint in order, but the hint could also be tied to the control with aria-describedby.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "mockup#node8",
+     "text": "<p class=\"ik-field__hint\">"
+    }
+   ],
+   "readings": [
+    {
+     "text": "hint is a plain paragraph after the control",
+     "value": "no aria"
+    },
+    {
+     "text": "hint is also linked to the control by aria-describedby",
+     "value": "aria-describedby"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/backup/view.js",
+    "export": "renderBackupPage",
+    "args": [
+     {
+      "values": {
+       "destination": "vault",
+       "encrypt": true,
+       "frequency": "weekly",
+       "startTime": "02:00",
+       "keepCopies": 10
+      },
+      "locked": [
+       "destination"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

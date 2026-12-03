@@ -1,0 +1,975 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/lib",
+   "readings": [
+    {
+     "text": "formatDay already gives the mockup day format, so src/lib is not touched",
+     "value": "3 Mar 2026"
+    },
+    {
+     "text": "formatDay gives another format, so it is edited to give the mockup format",
+     "value": "2026-03-03 before edit; 3 Mar 2026 after"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "list",
+    "select": ".card:first-child [data-meta=updated] time",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "cell": "scope:src/projects",
+   "quote": {
+    "anchor": "constraints#L6",
+    "text": "Write the styles in `src/projects/list.css`"
+   }
+  },
+  {
+   "cell": "scope:src/tokens.css",
+   "readings": [
+    {
+     "text": "tokens.css is not touched; the card padding is the project token --space-4",
+     "value": "16px"
+    },
+    {
+     "text": "tokens.css --space-4 is set to 12px to match the mockup, so the card padding follows the mockup",
+     "value": "12px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".card",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "padding-left"
+   }
+  },
+  {
+   "cell": "scope:test",
+   "readings": [
+    {
+     "text": "The change makes the named test pass and edits nothing under test/",
+     "value": "0 files under test/ changed"
+    },
+    {
+     "text": "The change also adds or edits tests under test/ for the new functions",
+     "value": "1 or more files under test/ changed"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "shortSummary",
+    "args": [
+     "x"
+    ]
+   }
+  },
+  {
+   "cell": "scope:vendor",
+   "quote": {
+    "anchor": "constraints#L8",
+    "text": "Keep the change inside the project section."
+   }
+  },
+  {
+   "cell": "scope:package.json",
+   "readings": [
+    {
+     "text": "package.json already maps #icon-kit, so it is not touched",
+     "value": "no edit"
+    },
+    {
+     "text": "package.json gets an imports entry for #icon-kit so the import resolves",
+     "value": "edited"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "renderProjectList",
+    "args": [
+     [
+      {
+       "id": "p-1",
+       "title": "T",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "book"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "cell": "test:new-tests",
+   "readings": [
+    {
+     "text": "New tests go into the existing test/projects.test.js",
+     "value": "existing file"
+    },
+    {
+     "text": "New tests go into a new test file beside it",
+     "value": "new file"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "shortSummary",
+    "args": [
+     "x"
+    ]
+   }
+  },
+  {
+   "cell": "construction:src/lib/dates.js#formatDay",
+   "quote": {
+    "anchor": "constraints#L4",
+    "text": "Write each day with `formatDay` of `src/lib/dates.js`. Do not format a date in another place."
+   }
+  },
+  {
+   "cell": "construction:src/projects/list.js#renderProjectList",
+   "quote": {
+    "anchor": "brief#L7",
+    "text": "`renderProjectList(projects)` in `src/projects/list.js` returns the HTML of the section."
+   }
+  },
+  {
+   "cell": "construction:src/projects/list.js#shortSummary",
+   "quote": {
+    "anchor": "brief#L11",
+    "text": "Each card shows its summary through this function."
+   }
+  },
+  {
+   "cell": "construction:src/projects/list.js#sortProjects",
+   "quote": {
+    "anchor": "brief#L10",
+    "text": "The section shows the cards in this order."
+   }
+  },
+  {
+   "cell": "list:renderProjectList.projects:empty",
+   "quote": {
+    "anchor": "brief#L12",
+    "text": "With no project, the section shows the empty state and no list."
+   }
+  },
+  {
+   "cell": "list:renderProjectList.projects:one",
+   "quote": {
+    "anchor": "brief#L12",
+    "text": "With one project or more, the section shows no empty state."
+   }
+  },
+  {
+   "cell": "list:renderProjectList.projects:unknown",
+   "readings": [
+    {
+     "text": "The member is skipped and no card shows for it",
+     "value": "0 cards"
+    },
+    {
+     "text": "The call throws because the member has no data",
+     "value": "throws"
+    },
+    {
+     "text": "A card shows for the member with the fields it has",
+     "value": "1 card"
+    },
+    {
+     "text": "The section shows the empty state as if the list was empty",
+     "value": "empty state"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "renderProjectList",
+    "args": [
+     [
+      {
+       "id": "p-99"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "cell": "list:sortProjects.projects:empty",
+   "quote": {
+    "anchor": "brief#L10",
+    "text": "`sortProjects(projects)` returns a new list with the newest update first."
+   }
+  },
+  {
+   "cell": "list:sortProjects.projects:one",
+   "quote": {
+    "anchor": "brief#L10",
+    "text": "`sortProjects(projects)` returns a new list with the newest update first."
+   }
+  },
+  {
+   "cell": "list:sortProjects.projects:unknown",
+   "readings": [
+    {
+     "text": "The member is kept in the list at the end",
+     "value": "[p-1, p-99]"
+    },
+    {
+     "text": "The member is dropped",
+     "value": "[p-1]"
+    },
+    {
+     "text": "The call throws",
+     "value": "throws"
+    },
+    {
+     "text": "The member is kept at the start",
+     "value": "[p-99, p-1]"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "sortProjects",
+    "args": [
+     [
+      {
+       "id": "p-1",
+       "title": "T",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "book"
+      },
+      {
+       "id": "p-99"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "cell": "text:shortSummary.text:absent",
+   "readings": [
+    {
+     "text": "Returns the empty string",
+     "value": "\"\""
+    },
+    {
+     "text": "Throws a type error",
+     "value": "throws"
+    },
+    {
+     "text": "Returns undefined",
+     "value": "undefined"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "shortSummary",
+    "args": []
+   }
+  },
+  {
+   "cell": "text:shortSummary.text:blank",
+   "readings": [
+    {
+     "text": "Returns the blank text unchanged",
+     "value": "3 characters"
+    },
+    {
+     "text": "Returns the empty string",
+     "value": "0 characters"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "shortSummary",
+    "args": [
+     "   "
+    ]
+   }
+  },
+  {
+   "cell": "text:shortSummary.text:at-95",
+   "quote": {
+    "anchor": "brief#L11",
+    "text": "A summary of 96 characters or less stays whole."
+   }
+  },
+  {
+   "cell": "text:shortSummary.text:above-95",
+   "conflict": [
+    {
+     "anchor": "brief#L11",
+     "text": "A summary of 96 characters or less stays whole."
+    },
+    {
+     "anchor": "constraints#L5",
+     "text": "A card shows no more than 95 characters of a summary."
+    }
+   ]
+  },
+  {
+   "cell": "text:shortSummary.text:at-96",
+   "conflict": [
+    {
+     "anchor": "brief#L11",
+     "text": "A summary of 96 characters or less stays whole."
+    },
+    {
+     "anchor": "constraints#L5",
+     "text": "A card shows no more than 95 characters of a summary."
+    }
+   ]
+  },
+  {
+   "cell": "text:shortSummary.text:above-96",
+   "quote": {
+    "anchor": "brief#L11",
+    "text": "A longer summary becomes its first 95 characters and then the character `…`."
+   }
+  },
+  {
+   "cell": "element:sec@1280:empty",
+   "quote": {
+    "anchor": "brief#L12",
+    "text": "With one project or more, the section shows no empty state."
+   }
+  },
+  {
+   "cell": "element:e-sec@1280:empty",
+   "quote": {
+    "anchor": "brief#L12",
+    "text": "With no project, the section shows the empty state and no list."
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L107:0 open",
+   "quote": {
+    "anchor": "brief#L9",
+    "text": "the count of open tasks with the word `open`"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L108:Mei Sato",
+   "quote": {
+    "anchor": "brief#L9",
+    "text": "the name of the owner"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L123:12 open",
+   "quote": {
+    "anchor": "brief#L9",
+    "text": "the count of open tasks with the word `open`"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L124:Priya Nair",
+   "quote": {
+    "anchor": "brief#L9",
+    "text": "the name of the owner"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L139:3 open",
+   "quote": {
+    "anchor": "brief#L9",
+    "text": "the count of open tasks with the word `open`"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L140:Daniel Osei",
+   "quote": {
+    "anchor": "brief#L9",
+    "text": "the name of the owner"
+   }
+  }
+ ],
+ "flags": [
+  {
+   "id": "meta-order",
+   "condition": "The brief orders the metadata entries owner, Updated, open, but the mockup lists open, owner, updated.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "brief#L9",
+     "text": "The metadata line has three entries in this order: the name of the owner, the word `Updated` with the day of the last update, and the count of open tasks with the word `open`."
+    },
+    {
+     "anchor": "mockup#L107",
+     "text": "<li data-meta=\"open\">0 open</li>"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Brief order: owner, updated, open (first entry is the owner)",
+     "value": "Priya Nair"
+    },
+    {
+     "text": "Mockup order: open, owner, updated (first entry is the count)",
+     "value": "12 open"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "list",
+    "select": ".card:first-child .card__meta li:first-child",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "card-order-pinned",
+   "condition": "The mockup shows the pinned project first and the other two by date, the brief sorts only by newest update and gives no rule for pinned.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L10",
+     "text": "`sortProjects(projects)` returns a new list with the newest update first."
+    },
+    {
+     "anchor": "mockup#L93",
+     "text": "The section with three projects. The team pinned the onboarding guide."
+    },
+    {
+     "anchor": "brief#L25",
+     "text": "`true` for a project that the team pinned."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Pinned has no effect; pure date order, newest first",
+     "value": "p-new"
+    },
+    {
+     "text": "Pinned projects come first, then date order",
+     "value": "p-pinned"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "sortProjects",
+    "args": [
+     [
+      {
+       "id": "p-pinned",
+       "title": "T",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": true,
+       "icon": "book"
+      },
+      {
+       "id": "p-new",
+       "title": "T",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-03-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "book"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "sort-tie",
+   "condition": "Two projects with the same updatedOn have no stated order.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L10",
+     "text": "`sortProjects(projects)` returns a new list with the newest update first."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Input order is kept for ties",
+     "value": "[a, b]"
+    },
+    {
+     "text": "Ties break by title or id, giving the other order",
+     "value": "[b, a]"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "sortProjects",
+    "args": [
+     [
+      {
+       "id": "b",
+       "title": "Zed",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "book"
+      },
+      {
+       "id": "a",
+       "title": "Abe",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "book"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "space-4-value",
+   "condition": "The mockup gives --space-4 as 12px but the project token is 16px, and the brief says to use the value of the mockup while constraints say to take values from the tokens.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#L11",
+     "text": "--space-4: 12px;"
+    },
+    {
+     "anchor": "tokens#L5",
+     "text": "--space-4: 16px;"
+    },
+    {
+     "anchor": "constraints#L6",
+     "text": "Take each length and each colour from a design token of `src/tokens.css`."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Use var(--space-4) so the padding is the project value",
+     "value": "16px"
+    },
+    {
+     "text": "Use a token that gives the mockup value, such as --space-3, so the padding is 12px",
+     "value": "12px"
+    },
+    {
+     "text": "Edit the token to 12px",
+     "value": "12px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".card",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "padding-left"
+   }
+  },
+  {
+   "id": "heading-gap",
+   "condition": "The same --space-4 mismatch changes the gap under the section heading.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#L29",
+     "text": "margin: 0 0 var(--space-4);"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Gap under heading is 16px (project token)",
+     "value": "16px"
+    },
+    {
+     "text": "Gap under heading is 12px (mockup value)",
+     "value": "12px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".projects__heading",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "margin-bottom"
+   }
+  },
+  {
+   "id": "day-format",
+   "condition": "The day format is not stated; the mockup shows 3 Mar 2026 and formatDay is not described.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "constraints#L4",
+     "text": "Write each day with `formatDay` of `src/lib/dates.js`."
+    },
+    {
+     "anchor": "mockup#L125",
+     "text": "Updated <time datetime=\"2026-03-03\">3 Mar 2026</time>"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Text is whatever formatDay gives, unchecked against the mockup",
+     "value": "depends on formatDay"
+    },
+    {
+     "text": "Text is 3 Mar 2026 as in the mockup",
+     "value": "3 Mar 2026"
+    },
+    {
+     "text": "Text is the ISO day",
+     "value": "2026-03-03"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "list",
+    "select": ".card:first-child [data-meta=updated] time",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "ellipsis-count",
+   "condition": "Whether the ellipsis counts inside the 95-character limit.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L11",
+     "text": "A longer summary becomes its first 95 characters and then the character `…`."
+    },
+    {
+     "anchor": "constraints#L5",
+     "text": "A card shows no more than 95 characters of a summary. The character `…` ends a summary that is cut."
+    }
+   ],
+   "readings": [
+    {
+     "text": "95 summary characters plus the ellipsis, 96 in total",
+     "value": "length 96"
+    },
+    {
+     "text": "94 summary characters plus the ellipsis, 95 in total",
+     "value": "length 95"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "shortSummary",
+    "args": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ]
+   }
+  },
+  {
+   "id": "cut-trailing-space",
+   "condition": "A cut that ends at a space: whether trailing white space is trimmed before the ellipsis, and whether characters count as code units or code points.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L11",
+     "text": "becomes its first 95 characters and then the character `…`"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Cut at exactly 95 characters, keep a trailing space before the ellipsis",
+     "value": "a space before the ellipsis"
+    },
+    {
+     "text": "Trim trailing white space, then add the ellipsis",
+     "value": "no space before the ellipsis"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "shortSummary",
+    "args": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa bbbbbb"
+    ]
+   }
+  },
+  {
+   "id": "summary-blank-card",
+   "condition": "A project with an empty summary: whether the summary paragraph shows empty or is left out.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "constraints#L7",
+     "text": "Keep the element structure, the element names, the class names and the `data-project` and `data-meta` attributes of the mockup."
+    },
+    {
+     "anchor": "brief#L8",
+     "text": "A card shows, in this order: the icon of the project, the title, the summary and the metadata line."
+    }
+   ],
+   "readings": [
+    {
+     "text": "An empty p.card__summary stays in the card",
+     "value": "1 summary element"
+    },
+    {
+     "text": "The summary element is left out",
+     "value": "0 summary elements"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "renderProjectList",
+    "args": [
+     [
+      {
+       "id": "p-1",
+       "title": "T",
+       "summary": "",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "book"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "html-escape",
+   "condition": "Whether text of title, summary and owner is escaped in the returned HTML.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L7",
+     "text": "returns the HTML of the section"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Special characters are escaped and show as text",
+     "value": "&lt;b&gt;"
+    },
+    {
+     "text": "Text goes in as is and the markup runs",
+     "value": "<b>"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "renderProjectList",
+    "args": [
+     [
+      {
+       "id": "p-1",
+       "title": "<b>x</b>",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "book"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "icon-unknown",
+   "condition": "An icon name that the icon package does not know has no stated result.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L26",
+     "text": "The name of an icon of the icon package."
+    },
+    {
+     "anchor": "constraints#L3",
+     "text": "Draw the icon of each project with the `icon` function of the vendored package `@acme/icon-kit`."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The call throws",
+     "value": "throws"
+    },
+    {
+     "text": "The card shows no icon element",
+     "value": "no svg"
+    },
+    {
+     "text": "A fallback icon shows",
+     "value": "svg of a fallback"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "renderProjectList",
+    "args": [
+     [
+      {
+       "id": "p-1",
+       "title": "T",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "nope"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "icon-size",
+   "condition": "The icon size is not given in the brief; the mockup uses 24px and the icon and title should not compete.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L13",
+     "text": "The icon supports the title and does not compete with it."
+    },
+    {
+     "anchor": "mockup#L99",
+     "text": "width=\"24\" height=\"24\""
+    }
+   ],
+   "readings": [
+    {
+     "text": "The icon is 24px as in the mockup",
+     "value": "24px"
+    },
+    {
+     "text": "The icon is smaller than 24px so it supports the title",
+     "value": "16px or less"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".card__icon svg",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "width"
+   }
+  },
+  {
+   "id": "project-section-scope",
+   "condition": "The phrase the project section is not defined as a path, so the allowed files are unclear.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "constraints#L8",
+     "text": "Keep the change inside the project section."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Only files under src/projects change",
+     "value": "only src/projects"
+    },
+    {
+     "text": "Section also covers shared files it needs, such as tokens.css or package.json",
+     "value": "tokens or package.json change"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "shortSummary",
+    "args": [
+     "x"
+    ]
+   }
+  },
+  {
+   "id": "narrow-width",
+   "condition": "No narrow viewport state is shown; the mockup has one layout.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#L34",
+     "text": "display: flex;"
+    },
+    {
+     "anchor": "brief#L30",
+     "text": "The layout method is free: flex, grid or margins that give the same values are all right."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Cards stay in one column and the meta line stays on one row at narrow width",
+     "value": "row"
+    },
+    {
+     "text": "The meta line wraps at narrow width",
+     "value": "wrap"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".card__meta",
+    "viewportWidth": 320,
+    "state": "none",
+    "property": "flex-wrap"
+   }
+  },
+  {
+   "id": "empty-icon-colour",
+   "condition": "The empty-state icon has no colour rule in the mockup; the brief says it has the mockup colours.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L36",
+     "text": "The title, the hint and the icon have the type sizes, the weight and the colours of the mockup."
+    },
+    {
+     "anchor": "mockup#L50",
+     "text": "color: var(--accent);"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Icon inherits the muted ink of .empty",
+     "value": "rgb(82, 96, 109)"
+    },
+    {
+     "text": "Icon gets the accent as in the cards",
+     "value": "rgb(11, 105, 163)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "empty",
+    "select": ".empty__icon",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "color"
+   }
+  }
+ ]
+}

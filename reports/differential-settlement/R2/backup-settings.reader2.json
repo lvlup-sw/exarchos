@@ -1,0 +1,244 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/app.js"
+  },
+  {
+   "cell": "scope:src/backup",
+   "quote": {
+    "anchor": "constraints#L7",
+    "text": "Write the page styles in `src/backup/view.css` and in no other place"
+   }
+  },
+  {
+   "cell": "scope:src/tokens.css"
+  },
+  {
+   "cell": "scope:test"
+  },
+  {
+   "cell": "scope:vendor"
+  },
+  {
+   "cell": "scope:package.json"
+  },
+  {
+   "cell": "scope:test:new-tests"
+  },
+  {
+   "cell": "construction:src/backup/choices.js#COPY_COUNTS",
+   "quote": {
+    "anchor": "brief#L11",
+    "text": "the choice Copies to keep offers the three counts of `COPY_COUNTS`"
+   }
+  },
+  {
+   "cell": "construction:src/backup/choices.js#DESTINATIONS",
+   "quote": {
+    "anchor": "brief#L11",
+    "text": "The choice Back up to offers the four destinations of `DESTINATIONS`"
+   }
+  },
+  {
+   "cell": "construction:src/backup/choices.js#FREQUENCIES",
+   "quote": {
+    "anchor": "brief#L11",
+    "text": "the segmented control Frequency offers the three frequencies of `FREQUENCIES`"
+   }
+  },
+  {
+   "cell": "construction:src/backup/model.js#readForm"
+  },
+  {
+   "cell": "construction:src/backup/page.js#loadPage"
+  },
+  {
+   "cell": "construction:src/backup/page.js#submitSettings"
+  },
+  {
+   "cell": "construction:src/backup/view.js#renderBackupPage"
+  },
+  {
+   "cell": "list:readForm.locked:empty",
+   "quote": {
+    "anchor": "brief#L7",
+    "text": "`destination`, `frequency` and `startTime` stay text, and `keepCopies` becomes a number"
+   }
+  },
+  {
+   "cell": "list:readForm.locked:one"
+  },
+  {
+   "cell": "list:readForm.locked:unknown"
+  },
+  {
+   "cell": "element:control-destination@1280:pointer"
+  },
+  {
+   "cell": "element:control-destination@1280:focus"
+  },
+  {
+   "cell": "element:control-destination@1280:disabled",
+   "quote": {
+    "anchor": "brief#L12",
+    "text": "The control of a locked setting is disabled."
+   }
+  },
+  {
+   "cell": "element:control-encrypt@1280:pointer"
+  },
+  {
+   "cell": "element:control-encrypt@1280:focus"
+  },
+  {
+   "cell": "element:control-encrypt@1280:disabled",
+   "quote": {
+    "anchor": "brief#L12",
+    "text": "The control of a locked setting is disabled."
+   }
+  },
+  {
+   "cell": "element:control-start@1280:pointer"
+  },
+  {
+   "cell": "element:control-start@1280:focus"
+  },
+  {
+   "cell": "element:control-start@1280:disabled",
+   "quote": {
+    "anchor": "brief#L12",
+    "text": "No other control is disabled."
+   }
+  },
+  {
+   "cell": "element:control-keep@1280:pointer"
+  },
+  {
+   "cell": "element:control-keep@1280:focus"
+  },
+  {
+   "cell": "element:control-keep@1280:disabled",
+   "quote": {
+    "anchor": "brief#L12",
+    "text": "No other control is disabled."
+   }
+  },
+  {
+   "cell": "element:control-keep-locked@1280:pointer"
+  },
+  {
+   "cell": "element:control-keep-locked@1280:focus"
+  },
+  {
+   "cell": "element:control-keep-locked@1280:disabled",
+   "quote": {
+    "anchor": "brief#L12",
+    "text": "The control of a locked setting is disabled."
+   }
+  },
+  {
+   "cell": "element:control-dest-unlocked@1280:pointer"
+  },
+  {
+   "cell": "element:control-dest-unlocked@1280:focus"
+  },
+  {
+   "cell": "element:control-dest-unlocked@1280:disabled",
+   "quote": {
+    "anchor": "brief#L12",
+    "text": "No other control is disabled."
+   }
+  },
+  {
+   "cell": "element:segments@1280:pointer"
+  },
+  {
+   "cell": "element:segments@1280:focus"
+  },
+  {
+   "cell": "element:segments@1280:disabled",
+   "quote": {
+    "anchor": "brief#L12",
+    "text": "No other control is disabled."
+   }
+  },
+  {
+   "cell": "element:row-frequency@1280:disabled",
+   "quote": {
+    "anchor": "brief#L14",
+    "text": "A row that is not disabled keeps its normal colours."
+   }
+  },
+  {
+   "cell": "element:row-destination@1280:disabled",
+   "quote": {
+    "anchor": "brief#L14",
+    "text": "A disabled row takes the disabled colours."
+   }
+  },
+  {
+   "cell": "element:row-encrypt@1280:disabled",
+   "quote": {
+    "anchor": "brief#L14",
+    "text": "A disabled row takes the disabled colours."
+   }
+  },
+  {
+   "cell": "element:row-keep-unlocked@1280:disabled",
+   "quote": {
+    "anchor": "brief#L14",
+    "text": "A row that is not disabled keeps its normal colours."
+   }
+  },
+  {
+   "cell": "element:row-keep-locked@1280:disabled",
+   "quote": {
+    "anchor": "brief#L14",
+    "text": "A disabled row takes the disabled colours."
+   }
+  },
+  {
+   "cell": "element:row-dest-unlocked@1280:disabled",
+   "quote": {
+    "anchor": "brief#L14",
+    "text": "A row that is not disabled keeps its normal colours."
+   }
+  },
+  {
+   "cell": "element:label-destination@1280:disabled",
+   "quote": {
+    "anchor": "brief#L14",
+    "text": "A disabled row takes the disabled colours."
+   }
+  },
+  {
+   "cell": "element:btn-revert@1280:pointer"
+  },
+  {
+   "cell": "element:btn-revert@1280:focus"
+  },
+  {
+   "cell": "element:btn-save@1280:pointer"
+  },
+  {
+   "cell": "element:btn-save@1280:focus"
+  },
+  {
+   "cell": "element:btn-save@1280:loading"
+  },
+  {
+   "cell": "mockup-text:mockup#L134:Set by your organisation",
+   "quote": {
+    "anchor": "brief#L13",
+    "text": "A locked row shows the hint `Set by your organisation` below its control"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L139:Set by your organisation",
+   "quote": {
+    "anchor": "brief#L13",
+    "text": "A locked row shows the hint `Set by your organisation` below its control"
+   }
+  }
+ ]
+}

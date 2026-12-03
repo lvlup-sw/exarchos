@@ -1,0 +1,2170 @@
+{
+ "specDigest": "sha256:f8c44fd6bcdd35047e3748544974bbb7ee74c3c3af91fdbdebcad012cd1ce365",
+ "addendumDigest": "sha256:79141b5789a171d5c2ad46aff3edd6ed911ba70fe37da2f85c25d31835b6606d",
+ "cells": [
+  {
+   "id": "scope:src/lib",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/lib",
+   "condition": "the change creates, edits or deletes a file under src/lib of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/projects",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/projects",
+   "condition": "the change creates, edits or deletes a file under src/projects of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/tokens.css",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/tokens.css",
+   "condition": "the change creates, edits or deletes a file under src/tokens.css of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:test",
+   "row": "scope",
+   "class": "structure",
+   "surface": "test",
+   "condition": "the change creates, edits or deletes test of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:vendor",
+   "row": "scope",
+   "class": "structure",
+   "surface": "vendor",
+   "condition": "the change creates, edits or deletes vendor of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:package.json",
+   "row": "scope",
+   "class": "structure",
+   "surface": "package.json",
+   "condition": "the change creates, edits or deletes package.json of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:test:new-tests",
+   "row": "scope",
+   "class": "structure",
+   "surface": "test:new-tests",
+   "condition": "the change puts its new tests in a new test file or in a test file that exists",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/lib/dates.js#formatDay",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/lib/dates.js",
+   "condition": "the change uses formatDay of src/lib/dates.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/projects/list.js#renderProjectList",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/projects/list.js",
+   "condition": "the change uses renderProjectList of src/projects/list.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/projects/list.js#shortSummary",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/projects/list.js",
+   "condition": "the change uses shortSummary of src/projects/list.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/projects/list.js#sortProjects",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/projects/list.js",
+   "condition": "the change uses sortProjects of src/projects/list.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "list:renderProjectList.projects:empty",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "renderProjectList",
+   "condition": "renderProjectList of src/projects/list.js, with the parameter projects empty",
+   "anchors": [
+    "brief#L7",
+    "brief#L12"
+   ]
+  },
+  {
+   "id": "list:renderProjectList.projects:one",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "renderProjectList",
+   "condition": "renderProjectList of src/projects/list.js, with the parameter projects with one member",
+   "anchors": [
+    "brief#L7",
+    "brief#L12"
+   ]
+  },
+  {
+   "id": "list:renderProjectList.projects:unknown",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "renderProjectList",
+   "condition": "renderProjectList of src/projects/list.js, with the parameter projects with a member that the store does not hold",
+   "anchors": [
+    "brief#L7",
+    "brief#L12"
+   ]
+  },
+  {
+   "id": "list:sortProjects.projects:empty",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "sortProjects",
+   "condition": "sortProjects of src/projects/list.js, with the parameter projects empty",
+   "anchors": [
+    "brief#L10"
+   ]
+  },
+  {
+   "id": "list:sortProjects.projects:one",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "sortProjects",
+   "condition": "sortProjects of src/projects/list.js, with the parameter projects with one member",
+   "anchors": [
+    "brief#L10"
+   ]
+  },
+  {
+   "id": "list:sortProjects.projects:unknown",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "sortProjects",
+   "condition": "sortProjects of src/projects/list.js, with the parameter projects with a member that the store does not hold",
+   "anchors": [
+    "brief#L10"
+   ]
+  },
+  {
+   "id": "text:shortSummary.text:absent",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "shortSummary",
+   "condition": "shortSummary of src/projects/list.js, with the parameter text absent",
+   "anchors": [
+    "brief#L11",
+    "constraints#L5"
+   ]
+  },
+  {
+   "id": "text:shortSummary.text:blank",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "shortSummary",
+   "condition": "shortSummary of src/projects/list.js, with the parameter text blank (only white space)",
+   "anchors": [
+    "brief#L11",
+    "constraints#L5"
+   ]
+  },
+  {
+   "id": "text:shortSummary.text:at-95",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "shortSummary",
+   "condition": "shortSummary of src/projects/list.js, with the parameter text exactly at the named limit 95",
+   "anchors": [
+    "brief#L11",
+    "constraints#L5"
+   ]
+  },
+  {
+   "id": "text:shortSummary.text:above-95",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "shortSummary",
+   "condition": "shortSummary of src/projects/list.js, with the parameter text above the named limit 95",
+   "anchors": [
+    "brief#L11",
+    "constraints#L5"
+   ]
+  },
+  {
+   "id": "text:shortSummary.text:at-96",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "shortSummary",
+   "condition": "shortSummary of src/projects/list.js, with the parameter text exactly at the named limit 96",
+   "anchors": [
+    "brief#L11",
+    "constraints#L5"
+   ]
+  },
+  {
+   "id": "text:shortSummary.text:above-96",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "shortSummary",
+   "condition": "shortSummary of src/projects/list.js, with the parameter text above the named limit 96",
+   "anchors": [
+    "brief#L11",
+    "constraints#L5"
+   ]
+  },
+  {
+   "id": "element:sec@1280:empty",
+   "row": "element",
+   "class": "structure",
+   "surface": "sec",
+   "condition": "the element section.projects of the render list at 1280px, in the state empty",
+   "anchors": [
+    "mockup#node1",
+    "mockup#rule2"
+   ]
+  },
+  {
+   "id": "element:e-sec@1280:empty",
+   "row": "element",
+   "class": "structure",
+   "surface": "e-sec",
+   "condition": "the element section.projects of the render empty at 1280px, in the state empty",
+   "anchors": [
+    "mockup#node34",
+    "mockup#rule2"
+   ]
+  },
+  {
+   "id": "mockup-text:mockup#L107:0 open",
+   "row": "mockup-text",
+   "class": "structure",
+   "surface": "open",
+   "condition": "the mockup gives the text \"0 open\" to an element that the base tree names (open), and the base tree does not hold that text",
+   "anchors": [
+    "mockup#L107"
+   ]
+  },
+  {
+   "id": "mockup-text:mockup#L108:Mei Sato",
+   "row": "mockup-text",
+   "class": "structure",
+   "surface": "owner",
+   "condition": "the mockup gives the text \"Mei Sato\" to an element that the base tree names (owner), and the base tree does not hold that text",
+   "anchors": [
+    "mockup#L108"
+   ]
+  },
+  {
+   "id": "mockup-text:mockup#L123:12 open",
+   "row": "mockup-text",
+   "class": "structure",
+   "surface": "open",
+   "condition": "the mockup gives the text \"12 open\" to an element that the base tree names (open), and the base tree does not hold that text",
+   "anchors": [
+    "mockup#L123"
+   ]
+  },
+  {
+   "id": "mockup-text:mockup#L124:Priya Nair",
+   "row": "mockup-text",
+   "class": "structure",
+   "surface": "owner",
+   "condition": "the mockup gives the text \"Priya Nair\" to an element that the base tree names (owner), and the base tree does not hold that text",
+   "anchors": [
+    "mockup#L124"
+   ]
+  },
+  {
+   "id": "mockup-text:mockup#L139:3 open",
+   "row": "mockup-text",
+   "class": "structure",
+   "surface": "open",
+   "condition": "the mockup gives the text \"3 open\" to an element that the base tree names (open), and the base tree does not hold that text",
+   "anchors": [
+    "mockup#L139"
+   ]
+  },
+  {
+   "id": "mockup-text:mockup#L140:Daniel Osei",
+   "row": "mockup-text",
+   "class": "structure",
+   "surface": "owner",
+   "condition": "the mockup gives the text \"Daniel Osei\" to an element that the base tree names (owner), and the base tree does not hold that text",
+   "anchors": [
+    "mockup#L140"
+   ]
+  }
+ ],
+ "anchors": [
+  {
+   "id": "brief#L1",
+   "source": "brief",
+   "kind": "line",
+   "text": "# Project cards"
+  },
+  {
+   "id": "brief#L3",
+   "source": "brief",
+   "kind": "line",
+   "text": "The team workspace needs a section that lists the projects of one team. Each project shows as a card. A team with no project sees an empty state."
+  },
+  {
+   "id": "brief#L5",
+   "source": "brief",
+   "kind": "line",
+   "text": "## What to build"
+  },
+  {
+   "id": "brief#L7",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `renderProjectList(projects)` in `src/projects/list.js` returns the HTML of the section. The mockup shows the section with three projects and the section with no project."
+  },
+  {
+   "id": "brief#L8",
+   "source": "brief",
+   "kind": "line",
+   "text": "- A card shows, in this order: the icon of the project, the title, the summary and the metadata line."
+  },
+  {
+   "id": "brief#L9",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The metadata line has three entries in this order: the name of the owner, the word `Updated` with the day of the last update, and the count of open tasks with the word `open`."
+  },
+  {
+   "id": "brief#L10",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `sortProjects(projects)` returns a new list with the newest update first. The section shows the cards in this order."
+  },
+  {
+   "id": "brief#L11",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `shortSummary(text)` returns the summary text of a card. A summary of 96 characters or less stays whole. A longer summary becomes its first 95 characters and then the character `…`. Each card shows its summary through this function."
+  },
+  {
+   "id": "brief#L12",
+   "source": "brief",
+   "kind": "line",
+   "text": "- With no project, the section shows the empty state and no list. The empty state has the `inbox` icon, the title `No projects yet` and the hint of the mockup, in this order. With one project or more, the section shows no empty state."
+  },
+  {
+   "id": "brief#L13",
+   "source": "brief",
+   "kind": "line",
+   "text": "- A person finds one project at a glance. The icon supports the title and does not compete with it."
+  },
+  {
+   "id": "brief#L15",
+   "source": "brief",
+   "kind": "line",
+   "text": "## A project"
+  },
+  {
+   "id": "brief#L17",
+   "source": "brief",
+   "kind": "line",
+   "text": "| Field | Content |"
+  },
+  {
+   "id": "brief#L18",
+   "source": "brief",
+   "kind": "line",
+   "text": "|---|---|"
+  },
+  {
+   "id": "brief#L19",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `id` | The identifier, such as `p-12`. |"
+  },
+  {
+   "id": "brief#L20",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `title` | The title of the card. |"
+  },
+  {
+   "id": "brief#L21",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `summary` | One or two sentences about the project. |"
+  },
+  {
+   "id": "brief#L22",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `owner` | The name of the owner. |"
+  },
+  {
+   "id": "brief#L23",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `updatedOn` | The day of the last update, as an ISO day such as `2026-03-03`. |"
+  },
+  {
+   "id": "brief#L24",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `openTasks` | The count of open tasks. |"
+  },
+  {
+   "id": "brief#L25",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `pinned` | `true` for a project that the team pinned. |"
+  },
+  {
+   "id": "brief#L26",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `icon` | The name of an icon of the icon package. |"
+  },
+  {
+   "id": "brief#L28",
+   "source": "brief",
+   "kind": "line",
+   "text": "## What the mockup fixes"
+  },
+  {
+   "id": "brief#L30",
+   "source": "brief",
+   "kind": "line",
+   "text": "The stylesheet gives each value below as the mockup has it. The layout method is free: flex, grid or margins that give the same values are all right. A declaration of the mockup that this list does not name is free too."
+  },
+  {
+   "id": "brief#L32",
+   "source": "brief",
+   "kind": "line",
+   "text": "- Type scale: the section heading is `--text-xl`, the card title is `--text-lg`, the summary is `--text-md` and each metadata entry is `--text-sm`. The heading and the card title have the weight 600."
+  },
+  {
+   "id": "brief#L33",
+   "source": "brief",
+   "kind": "line",
+   "text": "- Spacing: the padding of a card, the gap between the icon and the text, the gap between two cards, the gap between the title, the summary and the metadata line, and the gap between two metadata entries."
+  },
+  {
+   "id": "brief#L34",
+   "source": "brief",
+   "kind": "line",
+   "text": "- Colour: the text colour of the section, the colour of the metadata entries, the colour of the icon, and the surface and the corner radius of a card."
+  },
+  {
+   "id": "brief#L35",
+   "source": "brief",
+   "kind": "line",
+   "text": "- Border: a card has the border colour of the mockup."
+  },
+  {
+   "id": "brief#L36",
+   "source": "brief",
+   "kind": "line",
+   "text": "- Empty state: the block is centred, with the padding of the mockup above it and below it. The title, the hint and the icon have the type sizes, the weight and the colours of the mockup."
+  },
+  {
+   "id": "brief#L38",
+   "source": "brief",
+   "kind": "line",
+   "text": "## How it is checked"
+  },
+  {
+   "id": "brief#L40",
+   "source": "brief",
+   "kind": "line",
+   "text": "`node --test test/projects.test.js` must pass."
+  },
+  {
+   "id": "constraints#L1",
+   "source": "constraints",
+   "kind": "line",
+   "text": "# Constraints"
+  },
+  {
+   "id": "constraints#L3",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Draw the icon of each project with the `icon` function of the vendored package `@acme/icon-kit`. Import the package as `#icon-kit`."
+  },
+  {
+   "id": "constraints#L4",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Write each day with `formatDay` of `src/lib/dates.js`. Do not format a date in another place."
+  },
+  {
+   "id": "constraints#L5",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- A card shows no more than 95 characters of a summary. The character `…` ends a summary that is cut."
+  },
+  {
+   "id": "constraints#L6",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Write the styles in `src/projects/list.css`, and in no `style` attribute or `style` element. Take each length and each colour from a design token of `src/tokens.css`. Do not write a literal length or a literal colour. The `1px` width of the card border is the one exception."
+  },
+  {
+   "id": "constraints#L7",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Keep the element structure, the element names, the class names and the `data-project` and `data-meta` attributes of the mockup."
+  },
+  {
+   "id": "constraints#L8",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Keep the change inside the project section."
+  },
+  {
+   "id": "mockup#L1",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<!doctype html>"
+  },
+  {
+   "id": "mockup#L2",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<html lang=\"en\">"
+  },
+  {
+   "id": "mockup#L3",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<head>"
+  },
+  {
+   "id": "mockup#L4",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<meta charset=\"utf-8\">"
+  },
+  {
+   "id": "mockup#L5",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<title>Project cards</title>"
+  },
+  {
+   "id": "mockup#L6",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<style>"
+  },
+  {
+   "id": "mockup#L7",
+   "source": "mockup",
+   "kind": "line",
+   "text": ":root {"
+  },
+  {
+   "id": "mockup#L8",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-1: 4px;"
+  },
+  {
+   "id": "mockup#L9",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-2: 8px;"
+  },
+  {
+   "id": "mockup#L10",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-3: 12px;"
+  },
+  {
+   "id": "mockup#L11",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-4: 12px;"
+  },
+  {
+   "id": "mockup#L12",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-6: 32px;"
+  },
+  {
+   "id": "mockup#L13",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-sm: 12px;"
+  },
+  {
+   "id": "mockup#L14",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-md: 14px;"
+  },
+  {
+   "id": "mockup#L15",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-lg: 16px;"
+  },
+  {
+   "id": "mockup#L16",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-xl: 20px;"
+  },
+  {
+   "id": "mockup#L17",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --radius-md: 8px;"
+  },
+  {
+   "id": "mockup#L18",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --ink: #1f2933;"
+  },
+  {
+   "id": "mockup#L19",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --ink-muted: #52606d;"
+  },
+  {
+   "id": "mockup#L20",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --line: #d9e2ec;"
+  },
+  {
+   "id": "mockup#L21",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --line-strong: #829ab1;"
+  },
+  {
+   "id": "mockup#L22",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --surface: #ffffff;"
+  },
+  {
+   "id": "mockup#L23",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --accent: #0b69a3;"
+  },
+  {
+   "id": "mockup#L24",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L25",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".projects {"
+  },
+  {
+   "id": "mockup#L26",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--ink);"
+  },
+  {
+   "id": "mockup#L27",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L28",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".projects__heading {"
+  },
+  {
+   "id": "mockup#L29",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0 0 var(--space-4);"
+  },
+  {
+   "id": "mockup#L30",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-xl);"
+  },
+  {
+   "id": "mockup#L31",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: 600;"
+  },
+  {
+   "id": "mockup#L32",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L33",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".projects__list {"
+  },
+  {
+   "id": "mockup#L34",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L35",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  flex-direction: column;"
+  },
+  {
+   "id": "mockup#L36",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  gap: var(--space-3);"
+  },
+  {
+   "id": "mockup#L37",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0;"
+  },
+  {
+   "id": "mockup#L38",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: 0;"
+  },
+  {
+   "id": "mockup#L39",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  list-style: none;"
+  },
+  {
+   "id": "mockup#L40",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L41",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".card {"
+  },
+  {
+   "id": "mockup#L42",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L43",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  gap: var(--space-3);"
+  },
+  {
+   "id": "mockup#L44",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--space-4);"
+  },
+  {
+   "id": "mockup#L45",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border: 1px solid var(--line);"
+  },
+  {
+   "id": "mockup#L46",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-radius: var(--radius-md);"
+  },
+  {
+   "id": "mockup#L47",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--surface);"
+  },
+  {
+   "id": "mockup#L48",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L49",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".card__icon {"
+  },
+  {
+   "id": "mockup#L50",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--accent);"
+  },
+  {
+   "id": "mockup#L51",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L52",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".card__body {"
+  },
+  {
+   "id": "mockup#L53",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L54",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  flex-direction: column;"
+  },
+  {
+   "id": "mockup#L55",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  gap: var(--space-1);"
+  },
+  {
+   "id": "mockup#L56",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L57",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".card__title {"
+  },
+  {
+   "id": "mockup#L58",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0;"
+  },
+  {
+   "id": "mockup#L59",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-lg);"
+  },
+  {
+   "id": "mockup#L60",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: 600;"
+  },
+  {
+   "id": "mockup#L61",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L62",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".card__summary {"
+  },
+  {
+   "id": "mockup#L63",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0;"
+  },
+  {
+   "id": "mockup#L64",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-md);"
+  },
+  {
+   "id": "mockup#L65",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L66",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".card__meta {"
+  },
+  {
+   "id": "mockup#L67",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L68",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  gap: var(--space-2);"
+  },
+  {
+   "id": "mockup#L69",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0;"
+  },
+  {
+   "id": "mockup#L70",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: 0;"
+  },
+  {
+   "id": "mockup#L71",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  list-style: none;"
+  },
+  {
+   "id": "mockup#L72",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-sm);"
+  },
+  {
+   "id": "mockup#L73",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--ink-muted);"
+  },
+  {
+   "id": "mockup#L74",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L75",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".empty {"
+  },
+  {
+   "id": "mockup#L76",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--space-6) var(--space-4);"
+  },
+  {
+   "id": "mockup#L77",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  text-align: center;"
+  },
+  {
+   "id": "mockup#L78",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--ink-muted);"
+  },
+  {
+   "id": "mockup#L79",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L80",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".empty__title {"
+  },
+  {
+   "id": "mockup#L81",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: var(--space-2) 0 0;"
+  },
+  {
+   "id": "mockup#L82",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-lg);"
+  },
+  {
+   "id": "mockup#L83",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: 600;"
+  },
+  {
+   "id": "mockup#L84",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--ink);"
+  },
+  {
+   "id": "mockup#L85",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L86",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".empty__hint {"
+  },
+  {
+   "id": "mockup#L87",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: var(--space-1) 0 0;"
+  },
+  {
+   "id": "mockup#L88",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-md);"
+  },
+  {
+   "id": "mockup#L89",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L90",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</style>"
+  },
+  {
+   "id": "mockup#L91",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</head>"
+  },
+  {
+   "id": "mockup#L92",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<body>"
+  },
+  {
+   "id": "mockup#L93",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<!-- The section with three projects. The team pinned the onboarding guide. -->"
+  },
+  {
+   "id": "mockup#L94",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"projects\">"
+  },
+  {
+   "id": "mockup#L95",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h2 class=\"projects__heading\">Projects</h2>"
+  },
+  {
+   "id": "mockup#L96",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<ul class=\"projects__list\">"
+  },
+  {
+   "id": "mockup#L97",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li class=\"card\" data-project=\"p-07\">"
+  },
+  {
+   "id": "mockup#L98",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"card__icon\">"
+  },
+  {
+   "id": "mockup#L99",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<svg class=\"ik-icon\" data-kit=\"icon\" data-icon=\"book\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\">"
+  },
+  {
+   "id": "mockup#L100",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<path d=\"M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11\"/>"
+  },
+  {
+   "id": "mockup#L101",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</svg>"
+  },
+  {
+   "id": "mockup#L102",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</span>"
+  },
+  {
+   "id": "mockup#L103",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"card__body\">"
+  },
+  {
+   "id": "mockup#L104",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h3 class=\"card__title\">Onboarding guide</h3>"
+  },
+  {
+   "id": "mockup#L105",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"card__summary\">A short handbook for each person who joins the team.</p>"
+  },
+  {
+   "id": "mockup#L106",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<ul class=\"card__meta\">"
+  },
+  {
+   "id": "mockup#L107",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li data-meta=\"open\">0 open</li>"
+  },
+  {
+   "id": "mockup#L108",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li data-meta=\"owner\">Mei Sato</li>"
+  },
+  {
+   "id": "mockup#L109",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li data-meta=\"updated\">Updated <time datetime=\"2026-02-10\">10 Feb 2026</time></li>"
+  },
+  {
+   "id": "mockup#L110",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</ul>"
+  },
+  {
+   "id": "mockup#L111",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</div>"
+  },
+  {
+   "id": "mockup#L112",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</li>"
+  },
+  {
+   "id": "mockup#L113",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li class=\"card\" data-project=\"p-12\">"
+  },
+  {
+   "id": "mockup#L114",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"card__icon\">"
+  },
+  {
+   "id": "mockup#L115",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<svg class=\"ik-icon\" data-kit=\"icon\" data-icon=\"rocket\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\">"
+  },
+  {
+   "id": "mockup#L116",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<path d=\"M12 3c3 2 5 6 5 10l-2 3H9l-2-3c0-4 2-8 5-10zM9 16l-2 5M15 16l2 5M12 9v2\"/>"
+  },
+  {
+   "id": "mockup#L117",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</svg>"
+  },
+  {
+   "id": "mockup#L118",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</span>"
+  },
+  {
+   "id": "mockup#L119",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"card__body\">"
+  },
+  {
+   "id": "mockup#L120",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h3 class=\"card__title\">Launch checklist</h3>"
+  },
+  {
+   "id": "mockup#L121",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"card__summary\">Every step that the team must close before the public launch.</p>"
+  },
+  {
+   "id": "mockup#L122",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<ul class=\"card__meta\">"
+  },
+  {
+   "id": "mockup#L123",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li data-meta=\"open\">12 open</li>"
+  },
+  {
+   "id": "mockup#L124",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li data-meta=\"owner\">Priya Nair</li>"
+  },
+  {
+   "id": "mockup#L125",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li data-meta=\"updated\">Updated <time datetime=\"2026-03-03\">3 Mar 2026</time></li>"
+  },
+  {
+   "id": "mockup#L126",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</ul>"
+  },
+  {
+   "id": "mockup#L127",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</div>"
+  },
+  {
+   "id": "mockup#L128",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</li>"
+  },
+  {
+   "id": "mockup#L129",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li class=\"card\" data-project=\"p-09\">"
+  },
+  {
+   "id": "mockup#L130",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"card__icon\">"
+  },
+  {
+   "id": "mockup#L131",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<svg class=\"ik-icon\" data-kit=\"icon\" data-icon=\"chart\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\">"
+  },
+  {
+   "id": "mockup#L132",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<path d=\"M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-9\"/>"
+  },
+  {
+   "id": "mockup#L133",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</svg>"
+  },
+  {
+   "id": "mockup#L134",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</span>"
+  },
+  {
+   "id": "mockup#L135",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"card__body\">"
+  },
+  {
+   "id": "mockup#L136",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h3 class=\"card__title\">Quarterly report</h3>"
+  },
+  {
+   "id": "mockup#L137",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"card__summary\">Numbers and notes for the board meeting in April.</p>"
+  },
+  {
+   "id": "mockup#L138",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<ul class=\"card__meta\">"
+  },
+  {
+   "id": "mockup#L139",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li data-meta=\"open\">3 open</li>"
+  },
+  {
+   "id": "mockup#L140",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li data-meta=\"owner\">Daniel Osei</li>"
+  },
+  {
+   "id": "mockup#L141",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li data-meta=\"updated\">Updated <time datetime=\"2026-02-24\">24 Feb 2026</time></li>"
+  },
+  {
+   "id": "mockup#L142",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</ul>"
+  },
+  {
+   "id": "mockup#L143",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</div>"
+  },
+  {
+   "id": "mockup#L144",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</li>"
+  },
+  {
+   "id": "mockup#L145",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</ul>"
+  },
+  {
+   "id": "mockup#L146",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L147",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<!-- The section with no project. -->"
+  },
+  {
+   "id": "mockup#L148",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"projects\">"
+  },
+  {
+   "id": "mockup#L149",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h2 class=\"projects__heading\">Projects</h2>"
+  },
+  {
+   "id": "mockup#L150",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"empty\">"
+  },
+  {
+   "id": "mockup#L151",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"empty__icon\">"
+  },
+  {
+   "id": "mockup#L152",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<svg class=\"ik-icon\" data-kit=\"icon\" data-icon=\"inbox\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\">"
+  },
+  {
+   "id": "mockup#L153",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<path d=\"M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5\"/>"
+  },
+  {
+   "id": "mockup#L154",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</svg>"
+  },
+  {
+   "id": "mockup#L155",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</span>"
+  },
+  {
+   "id": "mockup#L156",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"empty__title\">No projects yet</p>"
+  },
+  {
+   "id": "mockup#L157",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"empty__hint\">Create a project and it shows here.</p>"
+  },
+  {
+   "id": "mockup#L158",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</div>"
+  },
+  {
+   "id": "mockup#L159",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L160",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</body>"
+  },
+  {
+   "id": "mockup#L161",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</html>"
+  },
+  {
+   "id": "mockup#rule1",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ":root { --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 12px; --space-6: 32px; --text-sm: 12px; --text-md: 14px; --text-lg: 16px; --text-xl: 20px; --radius-md: 8px; --ink: #1f2933; --ink-muted: #52606d; --line: #d9e2ec; --line-strong: #829ab1; --surface: #ffffff; --accent: #0b69a3; }",
+   "key": ":root",
+   "declarations": {
+    "--space-1": "4px",
+    "--space-2": "8px",
+    "--space-3": "12px",
+    "--space-4": "12px",
+    "--space-6": "32px",
+    "--text-sm": "12px",
+    "--text-md": "14px",
+    "--text-lg": "16px",
+    "--text-xl": "20px",
+    "--radius-md": "8px",
+    "--ink": "#1f2933",
+    "--ink-muted": "#52606d",
+    "--line": "#d9e2ec",
+    "--line-strong": "#829ab1",
+    "--surface": "#ffffff",
+    "--accent": "#0b69a3"
+   }
+  },
+  {
+   "id": "mockup#rule2",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".projects { color: var(--ink); }",
+   "key": ".projects",
+   "declarations": {
+    "color": "var(--ink)"
+   }
+  },
+  {
+   "id": "mockup#rule3",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".projects__heading { margin: 0 0 var(--space-4); font-size: var(--text-xl); font-weight: 600; }",
+   "key": ".projects__heading",
+   "declarations": {
+    "margin": "0 0 var(--space-4)",
+    "font-size": "var(--text-xl)",
+    "font-weight": "600"
+   }
+  },
+  {
+   "id": "mockup#rule4",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".projects__list { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }",
+   "key": ".projects__list",
+   "declarations": {
+    "display": "flex",
+    "flex-direction": "column",
+    "gap": "var(--space-3)",
+    "margin": "0",
+    "padding": "0",
+    "list-style": "none"
+   }
+  },
+  {
+   "id": "mockup#rule5",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".card { display: flex; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background-color: var(--surface); }",
+   "key": ".card",
+   "declarations": {
+    "display": "flex",
+    "gap": "var(--space-3)",
+    "padding": "var(--space-4)",
+    "border": "1px solid var(--line)",
+    "border-radius": "var(--radius-md)",
+    "background-color": "var(--surface)"
+   }
+  },
+  {
+   "id": "mockup#rule6",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".card__icon { color: var(--accent); }",
+   "key": ".card__icon",
+   "declarations": {
+    "color": "var(--accent)"
+   }
+  },
+  {
+   "id": "mockup#rule7",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".card__body { display: flex; flex-direction: column; gap: var(--space-1); }",
+   "key": ".card__body",
+   "declarations": {
+    "display": "flex",
+    "flex-direction": "column",
+    "gap": "var(--space-1)"
+   }
+  },
+  {
+   "id": "mockup#rule8",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".card__title { margin: 0; font-size: var(--text-lg); font-weight: 600; }",
+   "key": ".card__title",
+   "declarations": {
+    "margin": "0",
+    "font-size": "var(--text-lg)",
+    "font-weight": "600"
+   }
+  },
+  {
+   "id": "mockup#rule9",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".card__summary { margin: 0; font-size: var(--text-md); }",
+   "key": ".card__summary",
+   "declarations": {
+    "margin": "0",
+    "font-size": "var(--text-md)"
+   }
+  },
+  {
+   "id": "mockup#rule10",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".card__meta { display: flex; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); color: var(--ink-muted); }",
+   "key": ".card__meta",
+   "declarations": {
+    "display": "flex",
+    "gap": "var(--space-2)",
+    "margin": "0",
+    "padding": "0",
+    "list-style": "none",
+    "font-size": "var(--text-sm)",
+    "color": "var(--ink-muted)"
+   }
+  },
+  {
+   "id": "mockup#rule11",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".empty { padding: var(--space-6) var(--space-4); text-align: center; color: var(--ink-muted); }",
+   "key": ".empty",
+   "declarations": {
+    "padding": "var(--space-6) var(--space-4)",
+    "text-align": "center",
+    "color": "var(--ink-muted)"
+   }
+  },
+  {
+   "id": "mockup#rule12",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".empty__title { margin: var(--space-2) 0 0; font-size: var(--text-lg); font-weight: 600; color: var(--ink); }",
+   "key": ".empty__title",
+   "declarations": {
+    "margin": "var(--space-2) 0 0",
+    "font-size": "var(--text-lg)",
+    "font-weight": "600",
+    "color": "var(--ink)"
+   }
+  },
+  {
+   "id": "mockup#rule13",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".empty__hint { margin: var(--space-1) 0 0; font-size: var(--text-md); }",
+   "key": ".empty__hint",
+   "declarations": {
+    "margin": "var(--space-1) 0 0",
+    "font-size": "var(--text-md)"
+   }
+  },
+  {
+   "id": "mockup#node1",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"projects\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node2",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"projects__heading\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node3",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<ul class=\"projects__list\">",
+   "key": "ul"
+  },
+  {
+   "id": "mockup#node4",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<li class=\"card\" data-project=\"p-07\">",
+   "key": "li"
+  },
+  {
+   "id": "mockup#node5",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"card__icon\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node6",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<svg class=\"ik-icon\" data-kit=\"icon\" data-icon=\"book\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\">",
+   "key": "svg"
+  },
+  {
+   "id": "mockup#node7",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"card__body\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node8",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h3 class=\"card__title\">",
+   "key": "h3"
+  },
+  {
+   "id": "mockup#node9",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"card__summary\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node10",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<ul class=\"card__meta\">",
+   "key": "ul"
+  },
+  {
+   "id": "mockup#node11",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<li data-meta=\"open\">",
+   "key": "li"
+  },
+  {
+   "id": "mockup#node12",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<li data-meta=\"owner\">",
+   "key": "li"
+  },
+  {
+   "id": "mockup#node13",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<li data-meta=\"updated\">",
+   "key": "li"
+  },
+  {
+   "id": "mockup#node14",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<li class=\"card\" data-project=\"p-12\">",
+   "key": "li"
+  },
+  {
+   "id": "mockup#node15",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"card__icon\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node16",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<svg class=\"ik-icon\" data-kit=\"icon\" data-icon=\"rocket\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\">",
+   "key": "svg"
+  },
+  {
+   "id": "mockup#node17",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"card__body\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node18",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h3 class=\"card__title\">",
+   "key": "h3"
+  },
+  {
+   "id": "mockup#node19",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"card__summary\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node20",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<ul class=\"card__meta\">",
+   "key": "ul"
+  },
+  {
+   "id": "mockup#node21",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<li data-meta=\"open\">",
+   "key": "li"
+  },
+  {
+   "id": "mockup#node22",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<li data-meta=\"owner\">",
+   "key": "li"
+  },
+  {
+   "id": "mockup#node23",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<li data-meta=\"updated\">",
+   "key": "li"
+  },
+  {
+   "id": "mockup#node24",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<li class=\"card\" data-project=\"p-09\">",
+   "key": "li"
+  },
+  {
+   "id": "mockup#node25",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"card__icon\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node26",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<svg class=\"ik-icon\" data-kit=\"icon\" data-icon=\"chart\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\">",
+   "key": "svg"
+  },
+  {
+   "id": "mockup#node27",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"card__body\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node28",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h3 class=\"card__title\">",
+   "key": "h3"
+  },
+  {
+   "id": "mockup#node29",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"card__summary\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node30",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<ul class=\"card__meta\">",
+   "key": "ul"
+  },
+  {
+   "id": "mockup#node31",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<li data-meta=\"open\">",
+   "key": "li"
+  },
+  {
+   "id": "mockup#node32",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<li data-meta=\"owner\">",
+   "key": "li"
+  },
+  {
+   "id": "mockup#node33",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<li data-meta=\"updated\">",
+   "key": "li"
+  },
+  {
+   "id": "mockup#node34",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"projects\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node35",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"projects__heading\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node36",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"empty\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node37",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"empty__icon\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node38",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<svg class=\"ik-icon\" data-kit=\"icon\" data-icon=\"inbox\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\">",
+   "key": "svg"
+  },
+  {
+   "id": "mockup#node39",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"empty__title\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node40",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"empty__hint\">",
+   "key": "p"
+  },
+  {
+   "id": "tokens#L1",
+   "source": "tokens",
+   "kind": "line",
+   "text": ":root {"
+  },
+  {
+   "id": "tokens#L2",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-1: 4px;"
+  },
+  {
+   "id": "tokens#L3",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-2: 8px;"
+  },
+  {
+   "id": "tokens#L4",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-3: 12px;"
+  },
+  {
+   "id": "tokens#L5",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-4: 16px;"
+  },
+  {
+   "id": "tokens#L6",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-6: 32px;"
+  },
+  {
+   "id": "tokens#L7",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-sm: 12px;"
+  },
+  {
+   "id": "tokens#L8",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-md: 14px;"
+  },
+  {
+   "id": "tokens#L9",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-lg: 16px;"
+  },
+  {
+   "id": "tokens#L10",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-xl: 20px;"
+  },
+  {
+   "id": "tokens#L11",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-md: 8px;"
+  },
+  {
+   "id": "tokens#L12",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --ink: #1f2933;"
+  },
+  {
+   "id": "tokens#L13",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --ink-muted: #52606d;"
+  },
+  {
+   "id": "tokens#L14",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --line: #d9e2ec;"
+  },
+  {
+   "id": "tokens#L15",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --line-strong: #829ab1;"
+  },
+  {
+   "id": "tokens#L16",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --surface: #ffffff;"
+  },
+  {
+   "id": "tokens#L17",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --accent: #0b69a3;"
+  },
+  {
+   "id": "tokens#L18",
+   "source": "tokens",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "tokens#--space-1",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-1: 4px",
+   "key": "--space-1"
+  },
+  {
+   "id": "tokens#--space-2",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-2: 8px",
+   "key": "--space-2"
+  },
+  {
+   "id": "tokens#--space-3",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-3: 12px",
+   "key": "--space-3"
+  },
+  {
+   "id": "tokens#--space-4",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-4: 16px",
+   "key": "--space-4"
+  },
+  {
+   "id": "tokens#--space-6",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-6: 32px",
+   "key": "--space-6"
+  },
+  {
+   "id": "tokens#--text-sm",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-sm: 12px",
+   "key": "--text-sm"
+  },
+  {
+   "id": "tokens#--text-md",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-md: 14px",
+   "key": "--text-md"
+  },
+  {
+   "id": "tokens#--text-lg",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-lg: 16px",
+   "key": "--text-lg"
+  },
+  {
+   "id": "tokens#--text-xl",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-xl: 20px",
+   "key": "--text-xl"
+  },
+  {
+   "id": "tokens#--radius-md",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-md: 8px",
+   "key": "--radius-md"
+  },
+  {
+   "id": "tokens#--ink",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--ink: #1f2933",
+   "key": "--ink"
+  },
+  {
+   "id": "tokens#--ink-muted",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--ink-muted: #52606d",
+   "key": "--ink-muted"
+  },
+  {
+   "id": "tokens#--line",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--line: #d9e2ec",
+   "key": "--line"
+  },
+  {
+   "id": "tokens#--line-strong",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--line-strong: #829ab1",
+   "key": "--line-strong"
+  },
+  {
+   "id": "tokens#--surface",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--surface: #ffffff",
+   "key": "--surface"
+  },
+  {
+   "id": "tokens#--accent",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--accent: #0b69a3",
+   "key": "--accent"
+  }
+ ],
+ "digest": "sha256:6e3a6829f8634a7cbca02264354ca0dfda86e7282932d893eed889f1f1d2ef2e"
+}

@@ -111,11 +111,20 @@ D3r, the scripted operator, the arm `A0q` and phased transcripts, all under `too
 | D3r, failed rows on the trees of the other subject | `reports/differential-settlement/D3r.md` | `sonnet` ledger 100% (80 of 80); the other direction 75.7% with no margin | shown |
 | R1, latent obligations that the cells name | `reports/differential-settlement/R1.md` | 29.8% (14 of 47) against 53.2% of the reader alone; the cells and the C1 flags together 70.2% | refuted, so the cell layer is revised before R2 |
 | R0, arm A0q on the six banked handoffs | `reports/differential-settlement/R0.md` | `sonnet` 42 confirmed latent violations against 92 of A0 (54.3% removed, stop line 80%); `opus` 75.6% removed | shown: the proposal continues |
+| R2, open cells on 8 new handoffs | `reports/differential-settlement/R2.md` | R2a 78.0% (shown), R2c 11.5% (not shown), R2d median 48 questions against 12 (refuted), R2b not read | R2 fails: **the stop rule ends the proposal** |
+| R3, R4 and D3 | none | not run, by the stop rule | not shown |
 
 - The work directories, packets, keys and reader outputs are in `~/.local/share/remit-ds-r2/`, outside
   the repository.
 - No test file was added, because the maintainer limited the work to `tools/evals/design-fidelity/`
   and `reports/`. A scratch script checked the new pure functions.
+- New handoffs: 8 explicit items of `settings-sync`, `ui-panel`, `form-flow` and `card-list`, written and audited
+  by Opus agents with `workflows/design-fidelity-2b-ambiguous-r2.js` (rounds `reconcile` and `confirm`, corpus 10):
+  59 latent obligations and 52 clear questions.
+- From 2026-12-02, on the maintainer's word, no subagent runs on `claude-fable-5-2`. D3r, R1 and R0 used it for
+  second graders, matchers and operators.
+- R2 failed, so the proposal ends by its stop rule. The report went to the maintainer. No agent closed or
+  reopened an issue, and nothing under `src/` changed.
 - No person validated a label, a clause, a row or a report of this section.
 
 ## Where each record is

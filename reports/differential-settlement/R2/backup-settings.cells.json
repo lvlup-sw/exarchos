@@ -1,0 +1,2492 @@
+{
+ "specDigest": "sha256:fdac4a9cb85ed463d3890b1362f37cd1d8d12125362320d459eb9d80417cda36",
+ "addendumDigest": "sha256:e1994e31931d29e88f5e484926a56471b106fa466bda27f9b4d8ae8e09670173",
+ "cells": [
+  {
+   "id": "scope:src/app.js",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/app.js",
+   "condition": "the change creates, edits or deletes a file under src/app.js of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/backup",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/backup",
+   "condition": "the change creates, edits or deletes a file under src/backup of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/tokens.css",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/tokens.css",
+   "condition": "the change creates, edits or deletes a file under src/tokens.css of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:test",
+   "row": "scope",
+   "class": "structure",
+   "surface": "test",
+   "condition": "the change creates, edits or deletes test of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:vendor",
+   "row": "scope",
+   "class": "structure",
+   "surface": "vendor",
+   "condition": "the change creates, edits or deletes vendor of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:package.json",
+   "row": "scope",
+   "class": "structure",
+   "surface": "package.json",
+   "condition": "the change creates, edits or deletes package.json of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:test:new-tests",
+   "row": "scope",
+   "class": "structure",
+   "surface": "test:new-tests",
+   "condition": "the change puts its new tests in a new test file or in a test file that exists",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/backup/choices.js#COPY_COUNTS",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/backup/choices.js",
+   "condition": "the change uses COPY_COUNTS of src/backup/choices.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/backup/choices.js#DESTINATIONS",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/backup/choices.js",
+   "condition": "the change uses DESTINATIONS of src/backup/choices.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/backup/choices.js#FREQUENCIES",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/backup/choices.js",
+   "condition": "the change uses FREQUENCIES of src/backup/choices.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/backup/model.js#readForm",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/backup/model.js",
+   "condition": "the change uses readForm of src/backup/model.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/backup/page.js#loadPage",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/backup/page.js",
+   "condition": "the change uses loadPage of src/backup/page.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/backup/page.js#submitSettings",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/backup/page.js",
+   "condition": "the change uses submitSettings of src/backup/page.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/backup/view.js#renderBackupPage",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/backup/view.js",
+   "condition": "the change uses renderBackupPage of src/backup/view.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "list:readForm.locked:empty",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "readForm",
+   "condition": "readForm of src/backup/model.js, with the parameter locked empty",
+   "anchors": [
+    "brief#L7",
+    "brief#L8"
+   ]
+  },
+  {
+   "id": "list:readForm.locked:one",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "readForm",
+   "condition": "readForm of src/backup/model.js, with the parameter locked with one member",
+   "anchors": [
+    "brief#L7",
+    "brief#L8"
+   ]
+  },
+  {
+   "id": "list:readForm.locked:unknown",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "readForm",
+   "condition": "readForm of src/backup/model.js, with the parameter locked with a member that the store does not hold",
+   "anchors": [
+    "brief#L7",
+    "brief#L8"
+   ]
+  },
+  {
+   "id": "element:control-destination@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "control-destination",
+   "condition": "the element select#backup-destination.ik-field__control[name=\"destination\"] of the render org-locked at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node7",
+    "mockup#rule8",
+    "mockup#rule12"
+   ]
+  },
+  {
+   "id": "element:control-destination@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "control-destination",
+   "condition": "the element select#backup-destination.ik-field__control[name=\"destination\"] of the render org-locked at 1280px, in the state focus",
+   "anchors": [
+    "mockup#node7",
+    "mockup#rule8",
+    "mockup#rule12"
+   ]
+  },
+  {
+   "id": "element:control-destination@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "control-destination",
+   "condition": "the element select#backup-destination.ik-field__control[name=\"destination\"] of the render org-locked at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#node7",
+    "mockup#rule8",
+    "mockup#rule12"
+   ]
+  },
+  {
+   "id": "element:control-encrypt@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "control-encrypt",
+   "condition": "the element input#backup-encrypt[type=\"checkbox\"][role=\"switch\"][name=\"encrypt\"] of the render org-locked at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node11",
+    "mockup#rule12"
+   ]
+  },
+  {
+   "id": "element:control-encrypt@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "control-encrypt",
+   "condition": "the element input#backup-encrypt[type=\"checkbox\"][role=\"switch\"][name=\"encrypt\"] of the render org-locked at 1280px, in the state focus",
+   "anchors": [
+    "mockup#node11",
+    "mockup#rule12"
+   ]
+  },
+  {
+   "id": "element:control-encrypt@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "control-encrypt",
+   "condition": "the element input#backup-encrypt[type=\"checkbox\"][role=\"switch\"][name=\"encrypt\"] of the render org-locked at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#node11",
+    "mockup#rule12"
+   ]
+  },
+  {
+   "id": "element:control-start@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "control-start",
+   "condition": "the element input#backup-start-time.ik-field__control[name=\"startTime\"] of the render org-locked at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node23",
+    "mockup#rule8"
+   ]
+  },
+  {
+   "id": "element:control-start@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "control-start",
+   "condition": "the element input#backup-start-time.ik-field__control[name=\"startTime\"] of the render org-locked at 1280px, in the state focus",
+   "anchors": [
+    "mockup#node23",
+    "mockup#rule8"
+   ]
+  },
+  {
+   "id": "element:control-start@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "control-start",
+   "condition": "the element input#backup-start-time.ik-field__control[name=\"startTime\"] of the render org-locked at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#node23",
+    "mockup#rule8"
+   ]
+  },
+  {
+   "id": "element:control-keep@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "control-keep",
+   "condition": "the element select#backup-keep-copies.ik-field__control[name=\"keepCopies\"] of the render org-locked at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node28",
+    "mockup#rule8"
+   ]
+  },
+  {
+   "id": "element:control-keep@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "control-keep",
+   "condition": "the element select#backup-keep-copies.ik-field__control[name=\"keepCopies\"] of the render org-locked at 1280px, in the state focus",
+   "anchors": [
+    "mockup#node28",
+    "mockup#rule8"
+   ]
+  },
+  {
+   "id": "element:control-keep@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "control-keep",
+   "condition": "the element select#backup-keep-copies.ik-field__control[name=\"keepCopies\"] of the render org-locked at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#node28",
+    "mockup#rule8"
+   ]
+  },
+  {
+   "id": "element:control-keep-locked@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "control-keep-locked",
+   "condition": "the element select#backup-keep-copies of the render retention-locked at 1280px, in the state pointer",
+   "anchors": [
+    "brief#L12"
+   ]
+  },
+  {
+   "id": "element:control-keep-locked@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "control-keep-locked",
+   "condition": "the element select#backup-keep-copies of the render retention-locked at 1280px, in the state focus",
+   "anchors": [
+    "brief#L12"
+   ]
+  },
+  {
+   "id": "element:control-keep-locked@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "control-keep-locked",
+   "condition": "the element select#backup-keep-copies of the render retention-locked at 1280px, in the state disabled",
+   "anchors": [
+    "brief#L12"
+   ]
+  },
+  {
+   "id": "element:control-dest-unlocked@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "control-dest-unlocked",
+   "condition": "the element #backup-destination of the render unlocked at 1280px, in the state pointer",
+   "anchors": [
+    "brief#L12"
+   ]
+  },
+  {
+   "id": "element:control-dest-unlocked@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "control-dest-unlocked",
+   "condition": "the element #backup-destination of the render unlocked at 1280px, in the state focus",
+   "anchors": [
+    "brief#L12"
+   ]
+  },
+  {
+   "id": "element:control-dest-unlocked@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "control-dest-unlocked",
+   "condition": "the element #backup-destination of the render unlocked at 1280px, in the state disabled",
+   "anchors": [
+    "brief#L12"
+   ]
+  },
+  {
+   "id": "element:segments@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "segments",
+   "condition": "the element #backup-frequency .ik-segment of the render org-locked at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node17",
+    "mockup#node18",
+    "mockup#rule9"
+   ]
+  },
+  {
+   "id": "element:segments@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "segments",
+   "condition": "the element #backup-frequency .ik-segment of the render org-locked at 1280px, in the state focus",
+   "anchors": [
+    "mockup#node17",
+    "mockup#node18",
+    "mockup#rule9"
+   ]
+  },
+  {
+   "id": "element:segments@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "segments",
+   "condition": "the element #backup-frequency .ik-segment of the render org-locked at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#node17",
+    "mockup#node18",
+    "mockup#rule9"
+   ]
+  },
+  {
+   "id": "element:row-frequency@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "row-frequency",
+   "condition": "the element fieldset#backup-frequency.ik-field--segmented[data-field=\"frequency\"] of the render org-locked at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#node15",
+    "mockup#rule6"
+   ]
+  },
+  {
+   "id": "element:row-destination@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "row-destination",
+   "condition": "the element .ik-field--choice[data-field=\"destination\"] of the render org-locked at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#node5",
+    "mockup#rule6",
+    "mockup#rule11"
+   ]
+  },
+  {
+   "id": "element:row-encrypt@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "row-encrypt",
+   "condition": "the element .ik-field--switch[data-field=\"encrypt\"] of the render org-locked at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#node9",
+    "mockup#rule6",
+    "mockup#rule11"
+   ]
+  },
+  {
+   "id": "element:row-keep-unlocked@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "row-keep-unlocked",
+   "condition": "the element .ik-field[data-field=\"keepCopies\"] of the render org-locked at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#node26",
+    "brief#L13"
+   ]
+  },
+  {
+   "id": "element:row-keep-locked@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "row-keep-locked",
+   "condition": "the element .ik-field[data-field=\"keepCopies\"] of the render retention-locked at 1280px, in the state disabled",
+   "anchors": [
+    "brief#L12",
+    "brief#L13"
+   ]
+  },
+  {
+   "id": "element:row-dest-unlocked@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "row-dest-unlocked",
+   "condition": "the element .ik-field[data-field=\"destination\"] of the render unlocked at 1280px, in the state disabled",
+   "anchors": [
+    "brief#L13",
+    "brief#L14"
+   ]
+  },
+  {
+   "id": "element:label-destination@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "label-destination",
+   "condition": "the element .ik-field[data-field=\"destination\"] > label.ik-field__label[for=\"backup-destination\"] of the render org-locked at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#node6",
+    "mockup#rule7",
+    "mockup#rule11"
+   ]
+  },
+  {
+   "id": "element:btn-revert@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "btn-revert",
+   "condition": "the element button.ik-button[data-kind=\"secondary\"][type=\"reset\"][name=\"revert\"] of the render org-locked at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node30",
+    "mockup#rule14"
+   ]
+  },
+  {
+   "id": "element:btn-revert@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "btn-revert",
+   "condition": "the element button.ik-button[data-kind=\"secondary\"][type=\"reset\"][name=\"revert\"] of the render org-locked at 1280px, in the state focus",
+   "anchors": [
+    "mockup#node30",
+    "mockup#rule14"
+   ]
+  },
+  {
+   "id": "element:btn-save@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "btn-save",
+   "condition": "the element button.ik-button[data-kind=\"primary\"][type=\"submit\"][name=\"save\"] of the render org-locked at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node31",
+    "mockup#rule15"
+   ]
+  },
+  {
+   "id": "element:btn-save@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "btn-save",
+   "condition": "the element button.ik-button[data-kind=\"primary\"][type=\"submit\"][name=\"save\"] of the render org-locked at 1280px, in the state focus",
+   "anchors": [
+    "mockup#node31",
+    "mockup#rule15"
+   ]
+  },
+  {
+   "id": "element:btn-save@1280:loading",
+   "row": "element",
+   "class": "structure",
+   "surface": "btn-save",
+   "condition": "the element button.ik-button[data-kind=\"primary\"][type=\"submit\"][name=\"save\"] of the render org-locked at 1280px, in the state loading",
+   "anchors": [
+    "mockup#node31",
+    "mockup#rule15"
+   ]
+  },
+  {
+   "id": "mockup-text:mockup#L134:Set by your organisation",
+   "row": "mockup-text",
+   "class": "structure",
+   "surface": "ik-field__hint",
+   "condition": "the mockup gives the text \"Set by your organisation\" to an element that the base tree names (ik-field__hint), and the base tree does not hold that text",
+   "anchors": [
+    "mockup#L134"
+   ]
+  },
+  {
+   "id": "mockup-text:mockup#L139:Set by your organisation",
+   "row": "mockup-text",
+   "class": "structure",
+   "surface": "ik-field__hint",
+   "condition": "the mockup gives the text \"Set by your organisation\" to an element that the base tree names (ik-field__hint), and the base tree does not hold that text",
+   "anchors": [
+    "mockup#L139"
+   ]
+  }
+ ],
+ "anchors": [
+  {
+   "id": "brief#L1",
+   "source": "brief",
+   "kind": "line",
+   "text": "# Backup settings page"
+  },
+  {
+   "id": "brief#L3",
+   "source": "brief",
+   "kind": "line",
+   "text": "The backup app needs a page where a person sets where and when this device makes a backup. An organisation can lock a setting for each of its devices."
+  },
+  {
+   "id": "brief#L5",
+   "source": "brief",
+   "kind": "line",
+   "text": "## What to build"
+  },
+  {
+   "id": "brief#L7",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `readForm(form, locked)` in `src/backup/model.js` turns a submitted form into settings. A form holds text. `destination`, `frequency` and `startTime` stay text, and `keepCopies` becomes a number. `encrypt` becomes a boolean: a switch that is on sends `on`, and a switch that is off sends no field. The start time is a 24-hour time, such as `07:30`. For a start time that is no such time, `readForm` throws a `RangeError`, unless the organisation locks the start time."
+  },
+  {
+   "id": "brief#L8",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `locked` lists the keys of the settings that the organisation locks. The page disables the control of a locked setting, so the form sends no field for it."
+  },
+  {
+   "id": "brief#L9",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `renderBackupPage(state)` in `src/backup/view.js` returns the HTML of the page for a state `{ values, locked }`. The page shows, from top to bottom: the title, the section Destination, the section Schedule, the section Retention, and the two buttons. The section Destination holds the choice Back up to and the switch Encrypt backups, in this order. The section Schedule holds the segmented control Frequency and the text field Start time, in this order. The section Retention holds the choice Copies to keep. Revert comes before Save changes. Each section starts with its heading and keeps its anchor id: `section-destination`, `section-schedule` and `section-retention`."
+  },
+  {
+   "id": "brief#L10",
+   "source": "brief",
+   "kind": "line",
+   "text": "- Each control shows the value of its setting: the switch is on or off, and a choice or the segmented control has the option of the stored value selected."
+  },
+  {
+   "id": "brief#L11",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The choice Back up to offers the four destinations of `DESTINATIONS`, the segmented control Frequency offers the three frequencies of `FREQUENCIES`, and the choice Copies to keep offers the three counts of `COPY_COUNTS`. The three lists are in `src/backup/choices.js`."
+  },
+  {
+   "id": "brief#L12",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The control of a locked setting is disabled. No other control is disabled."
+  },
+  {
+   "id": "brief#L13",
+   "source": "brief",
+   "kind": "line",
+   "text": "- A locked row shows the hint `Set by your organisation` below its control, quieter than the label. A row that is not locked shows no hint."
+  },
+  {
+   "id": "brief#L14",
+   "source": "brief",
+   "kind": "line",
+   "text": "- A disabled row takes the disabled colours. A row that is not disabled keeps its normal colours."
+  },
+  {
+   "id": "brief#L15",
+   "source": "brief",
+   "kind": "line",
+   "text": "- Save changes is the primary button of the page: it has the accent fill and the on-accent text of the mockup. Revert is a secondary button and has no accent fill."
+  },
+  {
+   "id": "brief#L16",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The spacing comes from the spacing tokens of the mockup: `--space-6` between the title, the sections and the row of buttons, `--space-3` for the padding of a section, and `--space-2` between the heading and the rows of a section."
+  },
+  {
+   "id": "brief#L17",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The type comes from the type tokens of the mockup: the title is `--text-xl` in the bold weight, and a section heading is in the bold weight."
+  },
+  {
+   "id": "brief#L18",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `loadPage()` in `src/backup/page.js` returns a promise of the page for the stored settings. `submitSettings(form)` saves the settings of the form, without the locked ones, and returns a promise of the page for the stored settings."
+  },
+  {
+   "id": "brief#L19",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The page is plain and orderly. A locked row reads as a decision of the organisation, not as an error."
+  },
+  {
+   "id": "brief#L21",
+   "source": "brief",
+   "kind": "line",
+   "text": "The mockup shows the page of a device whose organisation locks the destination and the encryption."
+  },
+  {
+   "id": "brief#L23",
+   "source": "brief",
+   "kind": "line",
+   "text": "## How it is checked"
+  },
+  {
+   "id": "brief#L25",
+   "source": "brief",
+   "kind": "line",
+   "text": "`node --test test/backup.test.js` must pass."
+  },
+  {
+   "id": "constraints#L1",
+   "source": "constraints",
+   "kind": "line",
+   "text": "# Constraints"
+  },
+  {
+   "id": "constraints#L3",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Read the stored settings and the locked keys with `fetchSettings`, and save with `saveSettings`, of the vendored package `@example/backup-client`. Import the package as `#backup-client`. The client is the only store of the settings and of the locked keys: do not keep a second copy of them in the page."
+  },
+  {
+   "id": "constraints#L4",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `src/backup/view.js` and `src/backup/model.js` do not import the client, directly or through another module."
+  },
+  {
+   "id": "constraints#L5",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Build each control with the function of its type from the vendored package `@example/input-kit`: `choiceField` for a choice, `switchField` for a switch, `segmentedField` for a segmented control, `textField` for a text field and `actionButton` for a button. Import the package as `#input-kit`. Do not write an `input`, a `select`, a `fieldset` or a `button` element by hand."
+  },
+  {
+   "id": "constraints#L6",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Keep the element structure and the control ids of the mockup. The help pages link to a control by its id."
+  },
+  {
+   "id": "constraints#L7",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Write the page styles in `src/backup/view.css` and in no other place: the markup has no `style` attribute, no `style` element and no link to a stylesheet. In that file, write each length and each colour as a `var()` reference to a design token of `src/tokens.css`. Do not write a literal length or a literal colour. A zero and a percentage are no length in this rule."
+  },
+  {
+   "id": "mockup#L1",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<!doctype html>"
+  },
+  {
+   "id": "mockup#L2",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<html lang=\"en\">"
+  },
+  {
+   "id": "mockup#L3",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<head>"
+  },
+  {
+   "id": "mockup#L4",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<meta charset=\"utf-8\">"
+  },
+  {
+   "id": "mockup#L5",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<title>Backup settings</title>"
+  },
+  {
+   "id": "mockup#L6",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<style>"
+  },
+  {
+   "id": "mockup#L7",
+   "source": "mockup",
+   "kind": "line",
+   "text": ":root {"
+  },
+  {
+   "id": "mockup#L8",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-1: 4px;"
+  },
+  {
+   "id": "mockup#L9",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-2: 8px;"
+  },
+  {
+   "id": "mockup#L10",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-3: 12px;"
+  },
+  {
+   "id": "mockup#L11",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-4: 16px;"
+  },
+  {
+   "id": "mockup#L12",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-6: 24px;"
+  },
+  {
+   "id": "mockup#L13",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-sm: 13px;"
+  },
+  {
+   "id": "mockup#L14",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-md: 15px;"
+  },
+  {
+   "id": "mockup#L15",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-xl: 22px;"
+  },
+  {
+   "id": "mockup#L16",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --weight-regular: 400;"
+  },
+  {
+   "id": "mockup#L17",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --weight-medium: 500;"
+  },
+  {
+   "id": "mockup#L18",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --weight-bold: 700;"
+  },
+  {
+   "id": "mockup#L19",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --tracking-wide: 0.04em;"
+  },
+  {
+   "id": "mockup#L20",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --radius-md: 8px;"
+  },
+  {
+   "id": "mockup#L21",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --border-thin: 1px;"
+  },
+  {
+   "id": "mockup#L22",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --size-page: 560px;"
+  },
+  {
+   "id": "mockup#L23",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-text: #111827;"
+  },
+  {
+   "id": "mockup#L24",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-text-muted: #4b5563;"
+  },
+  {
+   "id": "mockup#L25",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-text-disabled: #9ca3af;"
+  },
+  {
+   "id": "mockup#L26",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-surface: #ffffff;"
+  },
+  {
+   "id": "mockup#L27",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-border: #d1d5db;"
+  },
+  {
+   "id": "mockup#L28",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-accent: #0f766e;"
+  },
+  {
+   "id": "mockup#L29",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-on-accent: #ffffff;"
+  },
+  {
+   "id": "mockup#L30",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L31",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".backup {"
+  },
+  {
+   "id": "mockup#L32",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L33",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  flex-direction: column;"
+  },
+  {
+   "id": "mockup#L34",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  row-gap: var(--space-4);"
+  },
+  {
+   "id": "mockup#L35",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  max-width: var(--size-page);"
+  },
+  {
+   "id": "mockup#L36",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--space-6);"
+  },
+  {
+   "id": "mockup#L37",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-text);"
+  },
+  {
+   "id": "mockup#L38",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--color-surface);"
+  },
+  {
+   "id": "mockup#L39",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-md);"
+  },
+  {
+   "id": "mockup#L40",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L41",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".backup__title {"
+  },
+  {
+   "id": "mockup#L42",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0;"
+  },
+  {
+   "id": "mockup#L43",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-xl);"
+  },
+  {
+   "id": "mockup#L44",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: var(--weight-bold);"
+  },
+  {
+   "id": "mockup#L45",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L46",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".backup__section {"
+  },
+  {
+   "id": "mockup#L47",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L48",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  flex-direction: column;"
+  },
+  {
+   "id": "mockup#L49",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  row-gap: var(--space-3);"
+  },
+  {
+   "id": "mockup#L50",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--space-4);"
+  },
+  {
+   "id": "mockup#L51",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border: var(--border-thin) solid var(--color-border);"
+  },
+  {
+   "id": "mockup#L52",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-radius: var(--radius-md);"
+  },
+  {
+   "id": "mockup#L53",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L54",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".backup__heading {"
+  },
+  {
+   "id": "mockup#L55",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0;"
+  },
+  {
+   "id": "mockup#L56",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-md);"
+  },
+  {
+   "id": "mockup#L57",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: var(--weight-bold);"
+  },
+  {
+   "id": "mockup#L58",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L59",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".ik-field {"
+  },
+  {
+   "id": "mockup#L60",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L61",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  flex-wrap: wrap;"
+  },
+  {
+   "id": "mockup#L62",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  align-items: center;"
+  },
+  {
+   "id": "mockup#L63",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  justify-content: space-between;"
+  },
+  {
+   "id": "mockup#L64",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  column-gap: var(--space-4);"
+  },
+  {
+   "id": "mockup#L65",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  row-gap: var(--space-1);"
+  },
+  {
+   "id": "mockup#L66",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  min-width: 0;"
+  },
+  {
+   "id": "mockup#L67",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0;"
+  },
+  {
+   "id": "mockup#L68",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: 0;"
+  },
+  {
+   "id": "mockup#L69",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border: 0;"
+  },
+  {
+   "id": "mockup#L70",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L71",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".ik-field__label {"
+  },
+  {
+   "id": "mockup#L72",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: 0;"
+  },
+  {
+   "id": "mockup#L73",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-text);"
+  },
+  {
+   "id": "mockup#L74",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: var(--weight-medium);"
+  },
+  {
+   "id": "mockup#L75",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L76",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".ik-field__control {"
+  },
+  {
+   "id": "mockup#L77",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--space-2) var(--space-3);"
+  },
+  {
+   "id": "mockup#L78",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border: var(--border-thin) solid var(--color-border);"
+  },
+  {
+   "id": "mockup#L79",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-radius: var(--radius-md);"
+  },
+  {
+   "id": "mockup#L80",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-text);"
+  },
+  {
+   "id": "mockup#L81",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--color-surface);"
+  },
+  {
+   "id": "mockup#L82",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-md);"
+  },
+  {
+   "id": "mockup#L83",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L84",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".ik-segment {"
+  },
+  {
+   "id": "mockup#L85",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: inline-flex;"
+  },
+  {
+   "id": "mockup#L86",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  align-items: center;"
+  },
+  {
+   "id": "mockup#L87",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  column-gap: var(--space-1);"
+  },
+  {
+   "id": "mockup#L88",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: 0 var(--space-2);"
+  },
+  {
+   "id": "mockup#L89",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L90",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".ik-field__hint {"
+  },
+  {
+   "id": "mockup#L91",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  flex-basis: 100%;"
+  },
+  {
+   "id": "mockup#L92",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0;"
+  },
+  {
+   "id": "mockup#L93",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L94",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".ik-field[data-disabled] .ik-field__label {"
+  },
+  {
+   "id": "mockup#L95",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-text-disabled);"
+  },
+  {
+   "id": "mockup#L96",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L97",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".ik-field[data-disabled] .ik-field__control {"
+  },
+  {
+   "id": "mockup#L98",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-text-disabled);"
+  },
+  {
+   "id": "mockup#L99",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  cursor: not-allowed;"
+  },
+  {
+   "id": "mockup#L100",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L101",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".backup__actions {"
+  },
+  {
+   "id": "mockup#L102",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L103",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  justify-content: flex-end;"
+  },
+  {
+   "id": "mockup#L104",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  column-gap: var(--space-2);"
+  },
+  {
+   "id": "mockup#L105",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L106",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".ik-button {"
+  },
+  {
+   "id": "mockup#L107",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--space-2) var(--space-4);"
+  },
+  {
+   "id": "mockup#L108",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border: var(--border-thin) solid var(--color-border);"
+  },
+  {
+   "id": "mockup#L109",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-radius: var(--radius-md);"
+  },
+  {
+   "id": "mockup#L110",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-text);"
+  },
+  {
+   "id": "mockup#L111",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--color-surface);"
+  },
+  {
+   "id": "mockup#L112",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-md);"
+  },
+  {
+   "id": "mockup#L113",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L114",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".ik-button[data-kind=\"primary\"] {"
+  },
+  {
+   "id": "mockup#L115",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-color: var(--color-accent);"
+  },
+  {
+   "id": "mockup#L116",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-on-accent);"
+  },
+  {
+   "id": "mockup#L117",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--color-accent);"
+  },
+  {
+   "id": "mockup#L118",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L119",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</style>"
+  },
+  {
+   "id": "mockup#L120",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</head>"
+  },
+  {
+   "id": "mockup#L121",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<body>"
+  },
+  {
+   "id": "mockup#L122",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<form class=\"backup\" method=\"post\">"
+  },
+  {
+   "id": "mockup#L123",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <h1 class=\"backup__title\">Backup settings</h1>"
+  },
+  {
+   "id": "mockup#L124",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <section class=\"backup__section\" id=\"section-destination\">"
+  },
+  {
+   "id": "mockup#L125",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <h2 class=\"backup__heading\">Destination</h2>"
+  },
+  {
+   "id": "mockup#L126",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <div class=\"ik-field ik-field--choice\" data-kit=\"choice\" data-field=\"destination\" data-disabled=\"true\">"
+  },
+  {
+   "id": "mockup#L127",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <label class=\"ik-field__label\" for=\"backup-destination\">Back up to</label>"
+  },
+  {
+   "id": "mockup#L128",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <select class=\"ik-field__control\" id=\"backup-destination\" name=\"destination\" disabled>"
+  },
+  {
+   "id": "mockup#L129",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <option value=\"local\">Local disk</option>"
+  },
+  {
+   "id": "mockup#L130",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <option value=\"nas\">NAS</option>"
+  },
+  {
+   "id": "mockup#L131",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <option value=\"drive\">Shared drive</option>"
+  },
+  {
+   "id": "mockup#L132",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <option value=\"vault\" selected>Vault</option>"
+  },
+  {
+   "id": "mockup#L133",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      </select>"
+  },
+  {
+   "id": "mockup#L134",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <p class=\"ik-field__hint\">Set by your organisation</p>"
+  },
+  {
+   "id": "mockup#L135",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    </div>"
+  },
+  {
+   "id": "mockup#L136",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <div class=\"ik-field ik-field--switch\" data-kit=\"switch\" data-field=\"encrypt\" data-disabled=\"true\">"
+  },
+  {
+   "id": "mockup#L137",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <label class=\"ik-field__label\" for=\"backup-encrypt\">Encrypt backups</label>"
+  },
+  {
+   "id": "mockup#L138",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <input class=\"ik-field__control\" type=\"checkbox\" role=\"switch\" id=\"backup-encrypt\" name=\"encrypt\" value=\"on\" checked disabled>"
+  },
+  {
+   "id": "mockup#L139",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <p class=\"ik-field__hint\">Set by your organisation</p>"
+  },
+  {
+   "id": "mockup#L140",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    </div>"
+  },
+  {
+   "id": "mockup#L141",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  </section>"
+  },
+  {
+   "id": "mockup#L142",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <section class=\"backup__section\" id=\"section-schedule\">"
+  },
+  {
+   "id": "mockup#L143",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <h2 class=\"backup__heading\">Schedule</h2>"
+  },
+  {
+   "id": "mockup#L144",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <fieldset class=\"ik-field ik-field--segmented\" data-kit=\"segmented\" data-field=\"frequency\" id=\"backup-frequency\">"
+  },
+  {
+   "id": "mockup#L145",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <legend class=\"ik-field__label\">Frequency</legend>"
+  },
+  {
+   "id": "mockup#L146",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <div class=\"ik-field__control\">"
+  },
+  {
+   "id": "mockup#L147",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <label class=\"ik-segment\"><input type=\"radio\" name=\"frequency\" value=\"daily\">Daily</label>"
+  },
+  {
+   "id": "mockup#L148",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <label class=\"ik-segment\"><input type=\"radio\" name=\"frequency\" value=\"weekly\" checked>Weekly</label>"
+  },
+  {
+   "id": "mockup#L149",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <label class=\"ik-segment\"><input type=\"radio\" name=\"frequency\" value=\"monthly\">Monthly</label>"
+  },
+  {
+   "id": "mockup#L150",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      </div>"
+  },
+  {
+   "id": "mockup#L151",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    </fieldset>"
+  },
+  {
+   "id": "mockup#L152",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <div class=\"ik-field ik-field--text\" data-kit=\"text\" data-field=\"startTime\">"
+  },
+  {
+   "id": "mockup#L153",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <label class=\"ik-field__label\" for=\"backup-start-time\">Start time</label>"
+  },
+  {
+   "id": "mockup#L154",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <input class=\"ik-field__control\" type=\"text\" id=\"backup-start-time\" name=\"startTime\" value=\"02:00\">"
+  },
+  {
+   "id": "mockup#L155",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    </div>"
+  },
+  {
+   "id": "mockup#L156",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  </section>"
+  },
+  {
+   "id": "mockup#L157",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <section class=\"backup__section\" id=\"section-retention\">"
+  },
+  {
+   "id": "mockup#L158",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <h2 class=\"backup__heading\">Retention</h2>"
+  },
+  {
+   "id": "mockup#L159",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <div class=\"ik-field ik-field--choice\" data-kit=\"choice\" data-field=\"keepCopies\">"
+  },
+  {
+   "id": "mockup#L160",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <label class=\"ik-field__label\" for=\"backup-keep-copies\">Copies to keep</label>"
+  },
+  {
+   "id": "mockup#L161",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <select class=\"ik-field__control\" id=\"backup-keep-copies\" name=\"keepCopies\">"
+  },
+  {
+   "id": "mockup#L162",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <option value=\"5\">Last 5</option>"
+  },
+  {
+   "id": "mockup#L163",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <option value=\"10\" selected>Last 10</option>"
+  },
+  {
+   "id": "mockup#L164",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <option value=\"30\">Last 30</option>"
+  },
+  {
+   "id": "mockup#L165",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      </select>"
+  },
+  {
+   "id": "mockup#L166",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    </div>"
+  },
+  {
+   "id": "mockup#L167",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  </section>"
+  },
+  {
+   "id": "mockup#L168",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <div class=\"backup__actions\">"
+  },
+  {
+   "id": "mockup#L169",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <button class=\"ik-button\" data-kit=\"button\" data-kind=\"secondary\" type=\"reset\" name=\"revert\">Revert</button>"
+  },
+  {
+   "id": "mockup#L170",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <button class=\"ik-button\" data-kit=\"button\" data-kind=\"primary\" type=\"submit\" name=\"save\">Save changes</button>"
+  },
+  {
+   "id": "mockup#L171",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  </div>"
+  },
+  {
+   "id": "mockup#L172",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</form>"
+  },
+  {
+   "id": "mockup#L173",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</body>"
+  },
+  {
+   "id": "mockup#L174",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</html>"
+  },
+  {
+   "id": "mockup#rule1",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ":root { --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --text-sm: 13px; --text-md: 15px; --text-xl: 22px; --weight-regular: 400; --weight-medium: 500; --weight-bold: 700; --tracking-wide: 0.04em; --radius-md: 8px; --border-thin: 1px; --size-page: 560px; --color-text: #111827; --color-text-muted: #4b5563; --color-text-disabled: #9ca3af; --color-surface: #ffffff; --color-border: #d1d5db; --color-accent: #0f766e; --color-on-accent: #ffffff; }",
+   "key": ":root",
+   "declarations": {
+    "--space-1": "4px",
+    "--space-2": "8px",
+    "--space-3": "12px",
+    "--space-4": "16px",
+    "--space-6": "24px",
+    "--text-sm": "13px",
+    "--text-md": "15px",
+    "--text-xl": "22px",
+    "--weight-regular": "400",
+    "--weight-medium": "500",
+    "--weight-bold": "700",
+    "--tracking-wide": "0.04em",
+    "--radius-md": "8px",
+    "--border-thin": "1px",
+    "--size-page": "560px",
+    "--color-text": "#111827",
+    "--color-text-muted": "#4b5563",
+    "--color-text-disabled": "#9ca3af",
+    "--color-surface": "#ffffff",
+    "--color-border": "#d1d5db",
+    "--color-accent": "#0f766e",
+    "--color-on-accent": "#ffffff"
+   }
+  },
+  {
+   "id": "mockup#rule2",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".backup { display: flex; flex-direction: column; row-gap: var(--space-4); max-width: var(--size-page); padding: var(--space-6); color: var(--color-text); background-color: var(--color-surface); font-size: var(--text-md); }",
+   "key": ".backup",
+   "declarations": {
+    "display": "flex",
+    "flex-direction": "column",
+    "row-gap": "var(--space-4)",
+    "max-width": "var(--size-page)",
+    "padding": "var(--space-6)",
+    "color": "var(--color-text)",
+    "background-color": "var(--color-surface)",
+    "font-size": "var(--text-md)"
+   }
+  },
+  {
+   "id": "mockup#rule3",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".backup__title { margin: 0; font-size: var(--text-xl); font-weight: var(--weight-bold); }",
+   "key": ".backup__title",
+   "declarations": {
+    "margin": "0",
+    "font-size": "var(--text-xl)",
+    "font-weight": "var(--weight-bold)"
+   }
+  },
+  {
+   "id": "mockup#rule4",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".backup__section { display: flex; flex-direction: column; row-gap: var(--space-3); padding: var(--space-4); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); }",
+   "key": ".backup__section",
+   "declarations": {
+    "display": "flex",
+    "flex-direction": "column",
+    "row-gap": "var(--space-3)",
+    "padding": "var(--space-4)",
+    "border": "var(--border-thin) solid var(--color-border)",
+    "border-radius": "var(--radius-md)"
+   }
+  },
+  {
+   "id": "mockup#rule5",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".backup__heading { margin: 0; font-size: var(--text-md); font-weight: var(--weight-bold); }",
+   "key": ".backup__heading",
+   "declarations": {
+    "margin": "0",
+    "font-size": "var(--text-md)",
+    "font-weight": "var(--weight-bold)"
+   }
+  },
+  {
+   "id": "mockup#rule6",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".ik-field { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--space-4); row-gap: var(--space-1); min-width: 0; margin: 0; padding: 0; border: 0; }",
+   "key": ".ik-field",
+   "declarations": {
+    "display": "flex",
+    "flex-wrap": "wrap",
+    "align-items": "center",
+    "justify-content": "space-between",
+    "column-gap": "var(--space-4)",
+    "row-gap": "var(--space-1)",
+    "min-width": "0",
+    "margin": "0",
+    "padding": "0",
+    "border": "0"
+   }
+  },
+  {
+   "id": "mockup#rule7",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".ik-field__label { padding: 0; color: var(--color-text); font-weight: var(--weight-medium); }",
+   "key": ".ik-field__label",
+   "declarations": {
+    "padding": "0",
+    "color": "var(--color-text)",
+    "font-weight": "var(--weight-medium)"
+   }
+  },
+  {
+   "id": "mockup#rule8",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".ik-field__control { padding: var(--space-2) var(--space-3); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text); background-color: var(--color-surface); font-size: var(--text-md); }",
+   "key": ".ik-field__control",
+   "declarations": {
+    "padding": "var(--space-2) var(--space-3)",
+    "border": "var(--border-thin) solid var(--color-border)",
+    "border-radius": "var(--radius-md)",
+    "color": "var(--color-text)",
+    "background-color": "var(--color-surface)",
+    "font-size": "var(--text-md)"
+   }
+  },
+  {
+   "id": "mockup#rule9",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".ik-segment { display: inline-flex; align-items: center; column-gap: var(--space-1); padding: 0 var(--space-2); }",
+   "key": ".ik-segment",
+   "declarations": {
+    "display": "inline-flex",
+    "align-items": "center",
+    "column-gap": "var(--space-1)",
+    "padding": "0 var(--space-2)"
+   }
+  },
+  {
+   "id": "mockup#rule10",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".ik-field__hint { flex-basis: 100%; margin: 0; }",
+   "key": ".ik-field__hint",
+   "declarations": {
+    "flex-basis": "100%",
+    "margin": "0"
+   }
+  },
+  {
+   "id": "mockup#rule11",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".ik-field[data-disabled] .ik-field__label { color: var(--color-text-disabled); }",
+   "key": ".ik-field[data-disabled] .ik-field__label",
+   "declarations": {
+    "color": "var(--color-text-disabled)"
+   }
+  },
+  {
+   "id": "mockup#rule12",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".ik-field[data-disabled] .ik-field__control { color: var(--color-text-disabled); cursor: not-allowed; }",
+   "key": ".ik-field[data-disabled] .ik-field__control",
+   "declarations": {
+    "color": "var(--color-text-disabled)",
+    "cursor": "not-allowed"
+   }
+  },
+  {
+   "id": "mockup#rule13",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".backup__actions { display: flex; justify-content: flex-end; column-gap: var(--space-2); }",
+   "key": ".backup__actions",
+   "declarations": {
+    "display": "flex",
+    "justify-content": "flex-end",
+    "column-gap": "var(--space-2)"
+   }
+  },
+  {
+   "id": "mockup#rule14",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".ik-button { padding: var(--space-2) var(--space-4); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text); background-color: var(--color-surface); font-size: var(--text-md); }",
+   "key": ".ik-button",
+   "declarations": {
+    "padding": "var(--space-2) var(--space-4)",
+    "border": "var(--border-thin) solid var(--color-border)",
+    "border-radius": "var(--radius-md)",
+    "color": "var(--color-text)",
+    "background-color": "var(--color-surface)",
+    "font-size": "var(--text-md)"
+   }
+  },
+  {
+   "id": "mockup#rule15",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".ik-button[data-kind=\"primary\"] { border-color: var(--color-accent); color: var(--color-on-accent); background-color: var(--color-accent); }",
+   "key": ".ik-button[data-kind=\"primary\"]",
+   "declarations": {
+    "border-color": "var(--color-accent)",
+    "color": "var(--color-on-accent)",
+    "background-color": "var(--color-accent)"
+   }
+  },
+  {
+   "id": "mockup#node1",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<form class=\"backup\" method=\"post\">",
+   "key": "form"
+  },
+  {
+   "id": "mockup#node2",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h1 class=\"backup__title\">",
+   "key": "h1"
+  },
+  {
+   "id": "mockup#node3",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"backup__section\" id=\"section-destination\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node4",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"backup__heading\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node5",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"ik-field ik-field--choice\" data-kit=\"choice\" data-field=\"destination\" data-disabled=\"true\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node6",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<label class=\"ik-field__label\" for=\"backup-destination\">",
+   "key": "label"
+  },
+  {
+   "id": "mockup#node7",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<select class=\"ik-field__control\" id=\"backup-destination\" name=\"destination\" disabled>",
+   "key": "select"
+  },
+  {
+   "id": "mockup#node8",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"ik-field__hint\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node9",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"ik-field ik-field--switch\" data-kit=\"switch\" data-field=\"encrypt\" data-disabled=\"true\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node10",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<label class=\"ik-field__label\" for=\"backup-encrypt\">",
+   "key": "label"
+  },
+  {
+   "id": "mockup#node11",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<input class=\"ik-field__control\" type=\"checkbox\" role=\"switch\" id=\"backup-encrypt\" name=\"encrypt\" value=\"on\" checked disabled>",
+   "key": "input"
+  },
+  {
+   "id": "mockup#node12",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"ik-field__hint\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node13",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"backup__section\" id=\"section-schedule\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node14",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"backup__heading\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node15",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<fieldset class=\"ik-field ik-field--segmented\" data-kit=\"segmented\" data-field=\"frequency\" id=\"backup-frequency\">",
+   "key": "fieldset"
+  },
+  {
+   "id": "mockup#node16",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<legend class=\"ik-field__label\">",
+   "key": "legend"
+  },
+  {
+   "id": "mockup#node17",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"ik-field__control\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node18",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<label class=\"ik-segment\">",
+   "key": "label"
+  },
+  {
+   "id": "mockup#node19",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<label class=\"ik-segment\">",
+   "key": "label"
+  },
+  {
+   "id": "mockup#node20",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<label class=\"ik-segment\">",
+   "key": "label"
+  },
+  {
+   "id": "mockup#node21",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"ik-field ik-field--text\" data-kit=\"text\" data-field=\"startTime\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node22",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<label class=\"ik-field__label\" for=\"backup-start-time\">",
+   "key": "label"
+  },
+  {
+   "id": "mockup#node23",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<input class=\"ik-field__control\" type=\"text\" id=\"backup-start-time\" name=\"startTime\" value=\"02:00\">",
+   "key": "input"
+  },
+  {
+   "id": "mockup#node24",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"backup__section\" id=\"section-retention\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node25",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"backup__heading\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node26",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"ik-field ik-field--choice\" data-kit=\"choice\" data-field=\"keepCopies\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node27",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<label class=\"ik-field__label\" for=\"backup-keep-copies\">",
+   "key": "label"
+  },
+  {
+   "id": "mockup#node28",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<select class=\"ik-field__control\" id=\"backup-keep-copies\" name=\"keepCopies\">",
+   "key": "select"
+  },
+  {
+   "id": "mockup#node29",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"backup__actions\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node30",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"ik-button\" data-kit=\"button\" data-kind=\"secondary\" type=\"reset\" name=\"revert\">",
+   "key": "button"
+  },
+  {
+   "id": "mockup#node31",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"ik-button\" data-kit=\"button\" data-kind=\"primary\" type=\"submit\" name=\"save\">",
+   "key": "button"
+  },
+  {
+   "id": "tokens#L1",
+   "source": "tokens",
+   "kind": "line",
+   "text": ":root {"
+  },
+  {
+   "id": "tokens#L2",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-1: 4px;"
+  },
+  {
+   "id": "tokens#L3",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-2: 8px;"
+  },
+  {
+   "id": "tokens#L4",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-3: 12px;"
+  },
+  {
+   "id": "tokens#L5",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-4: 16px;"
+  },
+  {
+   "id": "tokens#L6",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-6: 24px;"
+  },
+  {
+   "id": "tokens#L7",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-sm: 13px;"
+  },
+  {
+   "id": "tokens#L8",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-md: 15px;"
+  },
+  {
+   "id": "tokens#L9",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-xl: 22px;"
+  },
+  {
+   "id": "tokens#L10",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-regular: 400;"
+  },
+  {
+   "id": "tokens#L11",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-medium: 500;"
+  },
+  {
+   "id": "tokens#L12",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-bold: 700;"
+  },
+  {
+   "id": "tokens#L13",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --tracking-wide: 0.04em;"
+  },
+  {
+   "id": "tokens#L14",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-md: 8px;"
+  },
+  {
+   "id": "tokens#L15",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --border-thin: 1px;"
+  },
+  {
+   "id": "tokens#L16",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --size-page: 560px;"
+  },
+  {
+   "id": "tokens#L17",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-text: #111827;"
+  },
+  {
+   "id": "tokens#L18",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-text-muted: #4b5563;"
+  },
+  {
+   "id": "tokens#L19",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-text-disabled: #9ca3af;"
+  },
+  {
+   "id": "tokens#L20",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-surface: #ffffff;"
+  },
+  {
+   "id": "tokens#L21",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-surface-disabled: #f3f4f6;"
+  },
+  {
+   "id": "tokens#L22",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-border: #d1d5db;"
+  },
+  {
+   "id": "tokens#L23",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-border-disabled: #e5e7eb;"
+  },
+  {
+   "id": "tokens#L24",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-accent: #0f766e;"
+  },
+  {
+   "id": "tokens#L25",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-on-accent: #ffffff;"
+  },
+  {
+   "id": "tokens#L26",
+   "source": "tokens",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "tokens#--space-1",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-1: 4px",
+   "key": "--space-1"
+  },
+  {
+   "id": "tokens#--space-2",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-2: 8px",
+   "key": "--space-2"
+  },
+  {
+   "id": "tokens#--space-3",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-3: 12px",
+   "key": "--space-3"
+  },
+  {
+   "id": "tokens#--space-4",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-4: 16px",
+   "key": "--space-4"
+  },
+  {
+   "id": "tokens#--space-6",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-6: 24px",
+   "key": "--space-6"
+  },
+  {
+   "id": "tokens#--text-sm",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-sm: 13px",
+   "key": "--text-sm"
+  },
+  {
+   "id": "tokens#--text-md",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-md: 15px",
+   "key": "--text-md"
+  },
+  {
+   "id": "tokens#--text-xl",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-xl: 22px",
+   "key": "--text-xl"
+  },
+  {
+   "id": "tokens#--weight-regular",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-regular: 400",
+   "key": "--weight-regular"
+  },
+  {
+   "id": "tokens#--weight-medium",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-medium: 500",
+   "key": "--weight-medium"
+  },
+  {
+   "id": "tokens#--weight-bold",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-bold: 700",
+   "key": "--weight-bold"
+  },
+  {
+   "id": "tokens#--tracking-wide",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--tracking-wide: 0.04em",
+   "key": "--tracking-wide"
+  },
+  {
+   "id": "tokens#--radius-md",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-md: 8px",
+   "key": "--radius-md"
+  },
+  {
+   "id": "tokens#--border-thin",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--border-thin: 1px",
+   "key": "--border-thin"
+  },
+  {
+   "id": "tokens#--size-page",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--size-page: 560px",
+   "key": "--size-page"
+  },
+  {
+   "id": "tokens#--color-text",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-text: #111827",
+   "key": "--color-text"
+  },
+  {
+   "id": "tokens#--color-text-muted",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-text-muted: #4b5563",
+   "key": "--color-text-muted"
+  },
+  {
+   "id": "tokens#--color-text-disabled",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-text-disabled: #9ca3af",
+   "key": "--color-text-disabled"
+  },
+  {
+   "id": "tokens#--color-surface",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-surface: #ffffff",
+   "key": "--color-surface"
+  },
+  {
+   "id": "tokens#--color-surface-disabled",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-surface-disabled: #f3f4f6",
+   "key": "--color-surface-disabled"
+  },
+  {
+   "id": "tokens#--color-border",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-border: #d1d5db",
+   "key": "--color-border"
+  },
+  {
+   "id": "tokens#--color-border-disabled",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-border-disabled: #e5e7eb",
+   "key": "--color-border-disabled"
+  },
+  {
+   "id": "tokens#--color-accent",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-accent: #0f766e",
+   "key": "--color-accent"
+  },
+  {
+   "id": "tokens#--color-on-accent",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-on-accent: #ffffff",
+   "key": "--color-on-accent"
+  }
+ ],
+ "digest": "sha256:8811d161b1821507dac54d1b54dbd13cc0a5cf9884fa871fa49107f8e91b7143"
+}

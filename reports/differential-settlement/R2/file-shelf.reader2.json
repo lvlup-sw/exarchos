@@ -1,0 +1,154 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/config"
+  },
+  {
+   "cell": "scope:src/shelf",
+   "quote": {
+    "anchor": "brief#L7",
+    "text": "`renderFileShelf(files)` in `src/shelf/shelf.js`"
+   }
+  },
+  {
+   "cell": "scope:src/tokens.css"
+  },
+  {
+   "cell": "scope:test"
+  },
+  {
+   "cell": "scope:vendor"
+  },
+  {
+   "cell": "scope:package.json"
+  },
+  {
+   "cell": "scope:test:new-tests"
+  },
+  {
+   "cell": "construction:src/config/file-types.js#FILE_GLYPHS",
+   "quote": {
+    "anchor": "constraints#L4",
+    "text": "Take the glyph name of a file type from `FILE_GLYPHS` of `src/config/file-types.js`."
+   }
+  },
+  {
+   "cell": "construction:src/shelf/shelf.js#fileSizeLabel"
+  },
+  {
+   "cell": "construction:src/shelf/shelf.js#renderFileShelf"
+  },
+  {
+   "cell": "construction:src/shelf/shelf.js#sortFiles"
+  },
+  {
+   "cell": "number:file-size-label.bytes:zero",
+   "quote": {
+    "anchor": "brief#L10",
+    "text": "Under one kilobyte the entry is the count of bytes and ` B`"
+   }
+  },
+  {
+   "cell": "number:file-size-label.bytes:negative"
+  },
+  {
+   "cell": "list:sort-files.files:empty",
+   "quote": {
+    "anchor": "brief#L11",
+    "text": "returns a new list in the order of the names, from A to Z"
+   }
+  },
+  {
+   "cell": "list:sort-files.files:one",
+   "quote": {
+    "anchor": "brief#L11",
+    "text": "returns a new list in the order of the names, from A to Z"
+   }
+  },
+  {
+   "cell": "list:sort-files.files:unknown"
+  },
+  {
+   "cell": "list:render-file-shelf.files:empty",
+   "quote": {
+    "anchor": "brief#L7",
+    "text": "With no file, it returns the HTML of the mockup with no file."
+   }
+  },
+  {
+   "cell": "list:render-file-shelf.files:one",
+   "quote": {
+    "anchor": "brief#L7",
+    "text": "returns the HTML of the mockup, with its files in place of the three files of the mockup"
+   }
+  },
+  {
+   "cell": "list:render-file-shelf.files:unknown"
+  },
+  {
+   "cell": "element:card-link@1280:pointer"
+  },
+  {
+   "cell": "element:card-link@1280:focus"
+  },
+  {
+   "cell": "mockup-text:mockup#L94:2.4 MB"
+  },
+  {
+   "cell": "mockup-text:mockup#L95:PDF",
+   "quote": {
+    "anchor": "brief#L9",
+    "text": "The metadata line has three entries in this order: the size, the file type in upper case, and the name of the owner."
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L96:Ana Ruiz",
+   "quote": {
+    "anchor": "brief#L9",
+    "text": "The metadata line has three entries in this order: the size, the file type in upper case, and the name of the owner."
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L109:18.2 KB",
+   "quote": {
+    "anchor": "brief#L10",
+    "text": "From one kilobyte and under one megabyte it is the count of kilobytes with one decimal place and ` KB`"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L110:ZIP",
+   "quote": {
+    "anchor": "brief#L9",
+    "text": "The metadata line has three entries in this order: the size, the file type in upper case, and the name of the owner."
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L111:Tom Becker",
+   "quote": {
+    "anchor": "brief#L9",
+    "text": "The metadata line has three entries in this order: the size, the file type in upper case, and the name of the owner."
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L124:640 B",
+   "quote": {
+    "anchor": "brief#L10",
+    "text": "Under one kilobyte the entry is the count of bytes and ` B`"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L125:CSV",
+   "quote": {
+    "anchor": "brief#L9",
+    "text": "The metadata line has three entries in this order: the size, the file type in upper case, and the name of the owner."
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L126:Ines Moreau",
+   "quote": {
+    "anchor": "brief#L9",
+    "text": "The metadata line has three entries in this order: the size, the file type in upper case, and the name of the owner."
+   }
+  }
+ ]
+}

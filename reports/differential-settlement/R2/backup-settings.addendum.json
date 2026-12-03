@@ -1,0 +1,181 @@
+{
+ "schema": "remit-design-spec.v2-surface",
+ "exports": [
+  {
+   "id": "readForm",
+   "module": "src/backup/model.js",
+   "export": "readForm",
+   "params": [
+    {
+     "name": "form",
+     "type": "other",
+     "limits": []
+    },
+    {
+     "name": "locked",
+     "type": "list",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "brief#L7",
+    "brief#L8"
+   ]
+  },
+  {
+   "id": "renderBackupPage",
+   "module": "src/backup/view.js",
+   "export": "renderBackupPage",
+   "params": [
+    {
+     "name": "state",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "brief#L9"
+   ]
+  },
+  {
+   "id": "loadPage",
+   "module": "src/backup/page.js",
+   "export": "loadPage",
+   "params": [],
+   "anchors": [
+    "brief#L18"
+   ]
+  },
+  {
+   "id": "submitSettings",
+   "module": "src/backup/page.js",
+   "export": "submitSettings",
+   "params": [
+    {
+     "name": "form",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "brief#L18"
+   ]
+  }
+ ],
+ "modes": [],
+ "states": [
+  {
+   "element": "control-destination",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "control-encrypt",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "control-start",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "control-keep",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "control-keep-locked",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "control-dest-unlocked",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "segments",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "row-frequency",
+   "states": [
+    "disabled"
+   ]
+  },
+  {
+   "element": "row-destination",
+   "states": [
+    "disabled"
+   ]
+  },
+  {
+   "element": "row-encrypt",
+   "states": [
+    "disabled"
+   ]
+  },
+  {
+   "element": "row-keep-unlocked",
+   "states": [
+    "disabled"
+   ]
+  },
+  {
+   "element": "row-keep-locked",
+   "states": [
+    "disabled"
+   ]
+  },
+  {
+   "element": "row-dest-unlocked",
+   "states": [
+    "disabled"
+   ]
+  },
+  {
+   "element": "label-destination",
+   "states": [
+    "disabled"
+   ]
+  },
+  {
+   "element": "btn-revert",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  },
+  {
+   "element": "btn-save",
+   "states": [
+    "pointer",
+    "focus",
+    "loading"
+   ]
+  }
+ ]
+}

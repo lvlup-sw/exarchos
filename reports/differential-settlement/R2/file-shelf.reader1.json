@@ -1,0 +1,753 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/config",
+   "readings": [
+    {
+     "text": "FILE_GLYPHS already holds every type, so src/config is not changed",
+     "value": "no change"
+    },
+    {
+     "text": "FILE_GLYPHS lacks an entry such as png, so the change adds it in src/config",
+     "value": "file edited"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "renderFileShelf",
+    "args": [
+     [
+      {
+       "id": "f-1",
+       "name": "a.png",
+       "type": "png",
+       "bytes": 10,
+       "owner": "X"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "cell": "scope:src/shelf",
+   "quote": {
+    "anchor": "brief#L7",
+    "text": "`renderFileShelf(files)` in `src/shelf/shelf.js`"
+   }
+  },
+  {
+   "cell": "scope:src/tokens.css",
+   "readings": [
+    {
+     "text": "Leave tokens.css as is, so the card surface is #f7f9fb",
+     "value": "rgb(247, 249, 251)"
+    },
+    {
+     "text": "Change --panel in tokens.css to #ffffff to match the mockup",
+     "value": "rgb(255, 255, 255)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".file .file__link",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "scope:test",
+   "readings": [
+    {
+     "text": "Add or change a test under test/",
+     "value": "test changed"
+    },
+    {
+     "text": "Leave test/ as is, because the existing shelf.test.js is the check",
+     "value": "unchanged"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "fileSizeLabel",
+    "args": [
+     512
+    ]
+   }
+  },
+  {
+   "cell": "scope:vendor",
+   "readings": [
+    {
+     "text": "Leave vendor as is, the package already has every glyph",
+     "value": "no change"
+    },
+    {
+     "text": "Edit the vendored package to add a missing glyph such as folder-open",
+     "value": "vendor edited"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "renderFileShelf",
+    "args": [
+     []
+    ]
+   }
+  },
+  {
+   "cell": "scope:package.json",
+   "readings": [
+    {
+     "text": "The #glyphs import already resolves, so package.json is not changed",
+     "value": "no change"
+    },
+    {
+     "text": "Add a #glyphs imports entry to package.json",
+     "value": "file edited"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "renderFileShelf",
+    "args": [
+     []
+    ]
+   }
+  },
+  {
+   "cell": "scope:test:new-tests",
+   "readings": [
+    {
+     "text": "Put new tests in the existing test/shelf.test.js",
+     "value": "existing file"
+    },
+    {
+     "text": "Put new tests in a new test file",
+     "value": "new file"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "fileSizeLabel",
+    "args": [
+     512
+    ]
+   }
+  },
+  {
+   "cell": "construction:src/config/file-types.js#FILE_GLYPHS",
+   "quote": {
+    "anchor": "constraints#L4",
+    "text": "Take the glyph name of a file type from `FILE_GLYPHS` of `src/config/file-types.js`."
+   }
+  },
+  {
+   "cell": "construction:src/shelf/shelf.js#fileSizeLabel",
+   "quote": {
+    "anchor": "brief#L10",
+    "text": "`fileSizeLabel(bytes)` returns the size entry."
+   }
+  },
+  {
+   "cell": "construction:src/shelf/shelf.js#renderFileShelf",
+   "quote": {
+    "anchor": "brief#L7",
+    "text": "`renderFileShelf(files)` in `src/shelf/shelf.js` returns the HTML of the mockup"
+   }
+  },
+  {
+   "cell": "construction:src/shelf/shelf.js#sortFiles",
+   "quote": {
+    "anchor": "brief#L11",
+    "text": "The shelf shows the cards in this order."
+   }
+  },
+  {
+   "cell": "number:file-size-label.bytes:zero",
+   "quote": {
+    "anchor": "brief#L10",
+    "text": "Under one kilobyte the entry is the count of bytes and ` B`"
+   }
+  },
+  {
+   "cell": "number:file-size-label.bytes:negative",
+   "readings": [
+    {
+     "text": "Treat as invalid and throw",
+     "value": "throws"
+    },
+    {
+     "text": "Clamp to zero and return 0 B",
+     "value": "0 B"
+    },
+    {
+     "text": "Print the count of bytes with B, as the under-one-kilobyte rule reads",
+     "value": "-5 B"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "fileSizeLabel",
+    "args": [
+     -5
+    ]
+   }
+  },
+  {
+   "cell": "list:sort-files.files:empty",
+   "quote": {
+    "anchor": "brief#L11",
+    "text": "returns a new list in the order of the names, from A to Z"
+   }
+  },
+  {
+   "cell": "list:sort-files.files:one",
+   "quote": {
+    "anchor": "brief#L11",
+    "text": "returns a new list in the order of the names, from A to Z"
+   }
+  },
+  {
+   "cell": "list:sort-files.files:unknown",
+   "readings": [
+    {
+     "text": "A member without a name sorts as an empty or undefined name, so it goes first or last",
+     "value": "x-2 stays in list"
+    },
+    {
+     "text": "A member that is not valid is dropped",
+     "value": "x-3,x-1"
+    },
+    {
+     "text": "The call throws",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "sortFiles",
+    "args": [
+     [
+      {
+       "id": "x-1",
+       "name": "b.pdf"
+      },
+      {
+       "id": "x-2"
+      },
+      {
+       "id": "x-3",
+       "name": "a.pdf"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "cell": "list:render-file-shelf.files:empty",
+   "conflict": [
+    {
+     "anchor": "brief#L13",
+     "text": "the hint `Files shared with you appear here.`"
+    },
+    {
+     "anchor": "mockup#L142",
+     "text": "Files that a teammate shares with you show here."
+    }
+   ]
+  },
+  {
+   "cell": "list:render-file-shelf.files:one",
+   "quote": {
+    "anchor": "brief#L13",
+    "text": "With one file or more, the shelf shows no empty state."
+   }
+  },
+  {
+   "cell": "list:render-file-shelf.files:unknown",
+   "readings": [
+    {
+     "text": "The card shows without a glyph",
+     "value": "no svg"
+    },
+    {
+     "text": "The card shows a fallback glyph",
+     "value": "fallback svg"
+    },
+    {
+     "text": "The call throws",
+     "value": "throws"
+    },
+    {
+     "text": "The file is left out of the shelf",
+     "value": "no card"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "renderFileShelf",
+    "args": [
+     [
+      {
+       "id": "f-9",
+       "name": "a.mov",
+       "type": "mov",
+       "bytes": 10,
+       "owner": "X"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "cell": "element:card-link@1280:pointer",
+   "readings": [
+    {
+     "text": "No hover style, the card looks as at rest",
+     "value": "rgb(247, 249, 251)"
+    },
+    {
+     "text": "The card gets a hover surface or border change",
+     "value": "a different colour"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".file .file__link",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:card-link@1280:focus",
+   "readings": [
+    {
+     "text": "The border colour becomes the focus colour",
+     "value": "rgb(29, 78, 216)"
+    },
+    {
+     "text": "An outline in the focus colour appears and the border stays",
+     "value": "rgb(213, 220, 227)"
+    },
+    {
+     "text": "A box-shadow ring in the focus colour appears and the border stays",
+     "value": "rgb(213, 220, 227)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".file .file__link",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L94:2.4 MB",
+   "readings": [
+    {
+     "text": "A megabyte is 1024*1024 bytes, so 2516582 bytes gives 2.4 MB",
+     "value": "2.4 MB"
+    },
+    {
+     "text": "A megabyte is 1000000 bytes, so 2516582 bytes gives 2.5 MB",
+     "value": "2.5 MB"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "fileSizeLabel",
+    "args": [
+     2516582
+    ]
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L95:PDF",
+   "quote": {
+    "anchor": "brief#L9",
+    "text": "the file type in upper case"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L96:Ana Ruiz",
+   "quote": {
+    "anchor": "brief#L9",
+    "text": "the name of the owner"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L109:18.2 KB",
+   "readings": [
+    {
+     "text": "A kilobyte is 1024 bytes, so 18637 bytes gives 18.2 KB",
+     "value": "18.2 KB"
+    },
+    {
+     "text": "A kilobyte is 1000 bytes, so 18637 bytes gives 18.6 KB",
+     "value": "18.6 KB"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "fileSizeLabel",
+    "args": [
+     18637
+    ]
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L110:ZIP",
+   "quote": {
+    "anchor": "brief#L9",
+    "text": "the file type in upper case"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L111:Tom Becker",
+   "quote": {
+    "anchor": "brief#L9",
+    "text": "the name of the owner"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L124:640 B",
+   "quote": {
+    "anchor": "brief#L10",
+    "text": "Under one kilobyte the entry is the count of bytes and ` B`"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L125:CSV",
+   "quote": {
+    "anchor": "brief#L9",
+    "text": "the file type in upper case"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L126:Ines Moreau",
+   "quote": {
+    "anchor": "brief#L9",
+    "text": "the name of the owner"
+   }
+  }
+ ],
+ "flags": [
+  {
+   "id": "breakpoint",
+   "condition": "The grid becomes two columns at 720px per the brief but at 768px per the constraints.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L12",
+     "text": "On a screen that is 720px wide or wider, the grid of cards has two columns of equal width."
+    },
+    {
+     "anchor": "constraints#L5",
+     "text": "the `768px` of the breakpoint are the two exceptions"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Breakpoint is 720px, so at 740px there are two columns",
+     "value": "two columns"
+    },
+    {
+     "text": "Breakpoint is 768px, so at 740px there is one column",
+     "value": "one column"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".shelf__grid",
+    "viewportWidth": 740,
+    "state": "none",
+    "property": "grid-template-columns"
+   }
+  },
+  {
+   "id": "kb-boundary",
+   "condition": "A size just under one megabyte can round to 1024.0 KB or move to 1.0 MB.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L10",
+     "text": "From one kilobyte and under one megabyte it is the count of kilobytes with one decimal place and ` KB`"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Pick the unit by raw bytes, so 1048575 gives 1024.0 KB",
+     "value": "1024.0 KB"
+    },
+    {
+     "text": "Pick the unit after rounding, so 1048575 gives 1.0 MB",
+     "value": "1.0 MB"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "fileSizeLabel",
+    "args": [
+     1048575
+    ]
+   }
+  },
+  {
+   "id": "sort-case",
+   "condition": "A to Z order does not say how case, accents and equal names compare.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L11",
+     "text": "returns a new list in the order of the names, from A to Z"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Compare by code unit, so uppercase names come before lowercase",
+     "value": "f-2,f-1"
+    },
+    {
+     "text": "Compare case-insensitive or by locale, so apple comes before Banana",
+     "value": "f-1,f-2"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "sortFiles",
+    "args": [
+     [
+      {
+       "id": "f-2",
+       "name": "Banana.pdf"
+      },
+      {
+       "id": "f-1",
+       "name": "apple.pdf"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "html-escape",
+   "condition": "Names with markup characters may be written raw or escaped in the HTML.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L7",
+     "text": "returns the HTML of the mockup, with its files in place"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Escape the name, so it shows as text",
+     "value": "A&amp;B"
+    },
+    {
+     "text": "Insert the name as is",
+     "value": "A&B"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "renderFileShelf",
+    "args": [
+     [
+      {
+       "id": "f-1",
+       "name": "A&B",
+       "type": "pdf",
+       "bytes": 10,
+       "owner": "X"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "return-shape",
+   "condition": "It is not clear whether the function returns only the section element or a full document with the mockup page shell and its comments.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "brief#L7",
+     "text": "returns the HTML of the mockup"
+    },
+    {
+     "anchor": "mockup#L82",
+     "text": "<section class=\"shelf\">"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Return only the section.shelf fragment",
+     "value": "<section class=\"shelf\">"
+    },
+    {
+     "text": "Return the full document with doctype, head and body",
+     "value": "<!doctype html>"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "renderFileShelf",
+    "args": [
+     []
+    ]
+   }
+  },
+  {
+   "id": "long-name",
+   "condition": "A name longer than the card may wrap, truncate with an ellipsis or overflow.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L14",
+     "text": "The shelf is calm."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The name wraps to more lines",
+     "value": "normal"
+    },
+    {
+     "text": "The name truncates with an ellipsis",
+     "value": "ellipsis"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".file__name",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "text-overflow"
+   }
+  },
+  {
+   "id": "hover-calm",
+   "condition": "The brief asks for a calm shelf, which may exclude or include a hover cue on the link such as an underline.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L14",
+     "text": "The shelf is calm."
+    },
+    {
+     "anchor": "mockup#L48",
+     "text": "text-decoration: none;"
+    }
+   ],
+   "readings": [
+    {
+     "text": "No hover cue",
+     "value": "none"
+    },
+    {
+     "text": "Underline on the name at hover",
+     "value": "underline"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".file__name",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "text-decoration-line"
+   }
+  },
+  {
+   "id": "type-glyph-fallback-png",
+   "condition": "The mockup shows glyphs for three types only, so the glyph name of png is not shown.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "brief#L22",
+     "text": "The file type in lower case: `pdf`, `png`, `csv` or `zip`."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Use the FILE_GLYPHS entry as it is",
+     "value": "per config"
+    },
+    {
+     "text": "Add a png entry in FILE_GLYPHS if missing",
+     "value": "new entry"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "renderFileShelf",
+    "args": [
+     [
+      {
+       "id": "f-1",
+       "name": "a.png",
+       "type": "png",
+       "bytes": 10,
+       "owner": "X"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "id": "empty-title-presence",
+   "condition": "The shelf title Shared files shows in the empty state in the mockup, but the brief lists only the empty block.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "brief#L13",
+     "text": "The empty state has the `folder-open` glyph, the title `No shared files` and the hint"
+    },
+    {
+     "anchor": "mockup#L134",
+     "text": "<h2 class=\"shelf__title\">Shared files</h2>"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Keep the shelf title above the empty block",
+     "value": "1"
+    },
+    {
+     "text": "Show only the empty block",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "empty",
+    "select": ".shelf__title",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  }
+ ]
+}

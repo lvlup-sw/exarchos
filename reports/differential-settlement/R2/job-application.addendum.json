@@ -1,0 +1,27 @@
+{
+ "schema": "remit-design-spec.v2-surface",
+ "exports": [
+  {"id":"stepErrors","module":"src/apply/form.js","export":"stepErrors","params":[
+    {"name":"stepId","type":"text","limits":[]},
+    {"name":"values","type":"other","limits":[{"value":50,"anchor":"brief#L15"},{"value":500,"anchor":"brief#L16"}]}],
+   "anchors":["brief#L20"]},
+  {"id":"stepToFix","module":"src/apply/form.js","export":"stepToFix","params":[
+    {"name":"values","type":"other","limits":[{"value":50,"anchor":"brief#L15"},{"value":500,"anchor":"brief#L16"}]}],
+   "anchors":["brief#L23"]},
+  {"id":"renderStep","module":"src/apply/page.js","export":"renderStep","params":[
+    {"name":"state","type":"other","limits":[]}],
+   "anchors":["brief#L24"]}
+ ],
+ "modes": [],
+ "states": [
+  {"element":"group-error","states":["error"]},
+  {"element":"group-ok","states":["error"]},
+  {"element":"group-unsubmitted","states":["error"]},
+  {"element":"input-error","states":["pointer","focus","error"]},
+  {"element":"input-ok","states":["pointer","focus","error"]},
+  {"element":"btn-back","states":["pointer","focus"]},
+  {"element":"btn-next","states":["pointer","focus"]},
+  {"element":"btn-next-hover","states":["pointer","focus"]},
+  {"element":"btn-next-focus","states":["pointer","focus"]}
+ ]
+}

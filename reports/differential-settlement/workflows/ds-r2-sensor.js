@@ -109,7 +109,7 @@ const MATCH = {
 if (args.mode === 'matchers') {
   const thunks = []
   for (const item of args.items) {
-    for (const model of ['claude-opus-5-5', 'claude-haiku-5-5', 'claude-sonnet-5-5']) {
+    for (const model of args.models || ['claude-opus-5-5', 'claude-haiku-5-5', 'claude-sonnet-5-5']) {
       thunks.push(() => safe(`You compare two lists of questions about one software design. Read ONLY the file ${R}/match-${item.itemId}.md. Do not read any other path. Do not edit anything. Never start a model command line client.
 The file has two lists. "Audit questions" have the ids Q01 and up, each with numbered readings. "Ranked questions of the tool" have the ids R01 and up, each with a condition, an example and numbered readings.
 A ranked question NAMES an audit question when an operator who reads the ranked question (its condition, its readings and its example) knows to ask that audit question. A ranked question about the same element or function in another condition does not name it.

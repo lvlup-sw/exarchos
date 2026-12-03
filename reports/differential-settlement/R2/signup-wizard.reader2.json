@@ -1,0 +1,125 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/signup",
+   "quote": {
+    "anchor": "constraints#L5",
+    "text": "Write the form styles in `src/signup/view/wizard.css`."
+   }
+  },
+  {
+   "cell": "scope:src/tokens.css"
+  },
+  {
+   "cell": "scope:test"
+  },
+  {
+   "cell": "scope:vendor"
+  },
+  {
+   "cell": "scope:package.json"
+  },
+  {
+   "cell": "scope:test:new-tests"
+  },
+  {
+   "cell": "construction:src/signup/flow.js#nextStep"
+  },
+  {
+   "cell": "construction:src/signup/flow.js#previousStep"
+  },
+  {
+   "cell": "construction:src/signup/flow.js#validateStep"
+  },
+  {
+   "cell": "construction:src/signup/view/wizard.js#renderWizard"
+  },
+  {
+   "cell": "text:validateStep.stepId:absent"
+  },
+  {
+   "cell": "text:validateStep.stepId:blank"
+  },
+  {
+   "cell": "text:nextStep.stepId:absent"
+  },
+  {
+   "cell": "text:nextStep.stepId:blank"
+  },
+  {
+   "cell": "text:previousStep.stepId:absent"
+  },
+  {
+   "cell": "text:previousStep.stepId:blank"
+  },
+  {
+   "cell": "modes:wizard-step=account+wizard-submitted=true",
+   "quote": {
+    "anchor": "brief#L31",
+    "text": "When `submitted` is true, each field with an error shows the error state of the mockup"
+   }
+  },
+  {
+   "cell": "modes:wizard-step=account+wizard-submitted=false"
+  },
+  {
+   "cell": "modes:wizard-step=profile+wizard-submitted=true",
+   "quote": {
+    "anchor": "brief#L31",
+    "text": "When `submitted` is true, each field with an error shows the error state of the mockup"
+   }
+  },
+  {
+   "cell": "modes:wizard-step=profile+wizard-submitted=false"
+  },
+  {
+   "cell": "modes:wizard-step=workspace+wizard-submitted=true",
+   "quote": {
+    "anchor": "brief#L31",
+    "text": "When `submitted` is true, each field with an error shows the error state of the mockup"
+   }
+  },
+  {
+   "cell": "modes:wizard-step=workspace+wizard-submitted=false"
+  },
+  {
+   "cell": "element:e-input@1280:pointer"
+  },
+  {
+   "cell": "element:e-input@1280:focus"
+  },
+  {
+   "cell": "element:e-input-invalid@1280:pointer"
+  },
+  {
+   "cell": "element:e-input-invalid@1280:focus"
+  },
+  {
+   "cell": "element:e-input-valid@1280:pointer"
+  },
+  {
+   "cell": "element:e-input-valid@1280:focus"
+  },
+  {
+   "cell": "element:e-input-quoted@1280:pointer"
+  },
+  {
+   "cell": "element:e-input-quoted@1280:focus"
+  },
+  {
+   "cell": "element:e-back@1280:pointer"
+  },
+  {
+   "cell": "element:e-back@1280:focus"
+  },
+  {
+   "cell": "element:e-back@1280:disabled"
+  },
+  {
+   "cell": "element:e-next@1280:pointer"
+  },
+  {
+   "cell": "element:e-next@1280:focus"
+  }
+ ]
+}

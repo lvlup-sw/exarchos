@@ -1,0 +1,121 @@
+{
+ "schema": "remit-design-spec.v2-surface",
+ "exports": [
+  {
+   "id": "initials",
+   "module": "src/domain/profile.js",
+   "export": "initials",
+   "params": [
+    {
+     "name": "name",
+     "type": "text",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "brief#L7",
+    "brief#L8"
+   ]
+  },
+  {
+   "id": "validateProfile",
+   "module": "src/domain/profile.js",
+   "export": "validateProfile",
+   "params": [
+    {
+     "name": "profile",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "brief#L9",
+    "brief#L10"
+   ]
+  },
+  {
+   "id": "renderProfilePanel",
+   "module": "src/view/panel.js",
+   "export": "renderProfilePanel",
+   "params": [
+    {
+     "name": "profile",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "brief#L11",
+    "brief#L12"
+   ]
+  }
+ ],
+ "modes": [],
+ "states": [
+  {
+   "element": "e-input-name",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled",
+    "error"
+   ]
+  },
+  {
+   "element": "e-input-name-focus",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled",
+    "error"
+   ]
+  },
+  {
+   "element": "e-input-email",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled",
+    "error"
+   ]
+  },
+  {
+   "element": "e-input-email-focus",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled",
+    "error"
+   ]
+  },
+  {
+   "element": "e-save",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled",
+    "loading"
+   ]
+  },
+  {
+   "element": "e-cancel",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "e-avatar",
+   "states": [
+    "empty"
+   ]
+  },
+  {
+   "element": "e-avatar-other",
+   "states": [
+    "empty"
+   ]
+  }
+ ]
+}

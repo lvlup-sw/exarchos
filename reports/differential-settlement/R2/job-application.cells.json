@@ -1,0 +1,1934 @@
+{
+ "specDigest": "sha256:636ea1b3d950c08834ad5d360260e09e8c5b83adf3e93f8d30f0c3bac8489357",
+ "addendumDigest": "sha256:011f4abfd1183896f7b3e0729c0802098e398720c89b8900376bb593b2d9b824",
+ "cells": [
+  {
+   "id": "scope:src/apply",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/apply",
+   "condition": "the change creates, edits or deletes a file under src/apply of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/config",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/config",
+   "condition": "the change creates, edits or deletes a file under src/config of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/tokens.css",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/tokens.css",
+   "condition": "the change creates, edits or deletes a file under src/tokens.css of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:test",
+   "row": "scope",
+   "class": "structure",
+   "surface": "test",
+   "condition": "the change creates, edits or deletes test of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:vendor",
+   "row": "scope",
+   "class": "structure",
+   "surface": "vendor",
+   "condition": "the change creates, edits or deletes vendor of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:package.json",
+   "row": "scope",
+   "class": "structure",
+   "surface": "package.json",
+   "condition": "the change creates, edits or deletes package.json of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:test:new-tests",
+   "row": "scope",
+   "class": "structure",
+   "surface": "test:new-tests",
+   "condition": "the change puts its new tests in a new test file or in a test file that exists",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/apply/form.js#stepErrors",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/apply/form.js",
+   "condition": "the change uses stepErrors of src/apply/form.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/apply/form.js#stepToFix",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/apply/form.js",
+   "condition": "the change uses stepToFix of src/apply/form.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/apply/page.js#renderStep",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/apply/page.js",
+   "condition": "the change uses renderStep of src/apply/page.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/config/steps.js#STEPS",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/config/steps.js",
+   "condition": "the change uses STEPS of src/config/steps.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "text:stepErrors.stepId:absent",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "stepErrors",
+   "condition": "stepErrors of src/apply/form.js, with the parameter stepId absent",
+   "anchors": [
+    "brief#L20"
+   ]
+  },
+  {
+   "id": "text:stepErrors.stepId:blank",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "stepErrors",
+   "condition": "stepErrors of src/apply/form.js, with the parameter stepId blank (only white space)",
+   "anchors": [
+    "brief#L20"
+   ]
+  },
+  {
+   "id": "element:group-error@1280:error",
+   "row": "element",
+   "class": "structure",
+   "surface": "group-error",
+   "condition": "the element .apply__group[data-field=\"fullName\"] of the render about-errors at 1280px, in the state error",
+   "anchors": [
+    "mockup#node9",
+    "mockup#rule6",
+    "mockup#rule7",
+    "brief#L27"
+   ]
+  },
+  {
+   "id": "element:group-ok@1280:error",
+   "row": "element",
+   "class": "structure",
+   "surface": "group-ok",
+   "condition": "the element .apply__group[data-field=\"email\"] of the render about-errors at 1280px, in the state error",
+   "anchors": [
+    "mockup#node13",
+    "brief#L28"
+   ]
+  },
+  {
+   "id": "element:group-unsubmitted@1280:error",
+   "row": "element",
+   "class": "structure",
+   "surface": "group-unsubmitted",
+   "condition": "the element .apply__group[data-state=\"error\"] of the render about at 1280px, in the state error",
+   "anchors": [
+    "brief#L28"
+   ]
+  },
+  {
+   "id": "element:input-error@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "input-error",
+   "condition": "the element .apply__group[data-field=\"fullName\"] .apply__input of the render about-errors at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node12",
+    "mockup#rule10",
+    "mockup#rule11",
+    "brief#L27"
+   ]
+  },
+  {
+   "id": "element:input-error@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "input-error",
+   "condition": "the element .apply__group[data-field=\"fullName\"] .apply__input of the render about-errors at 1280px, in the state focus",
+   "anchors": [
+    "mockup#node12",
+    "mockup#rule10",
+    "mockup#rule11",
+    "brief#L27"
+   ]
+  },
+  {
+   "id": "element:input-error@1280:error",
+   "row": "element",
+   "class": "structure",
+   "surface": "input-error",
+   "condition": "the element .apply__group[data-field=\"fullName\"] .apply__input of the render about-errors at 1280px, in the state error",
+   "anchors": [
+    "mockup#node12",
+    "mockup#rule10",
+    "mockup#rule11",
+    "brief#L27"
+   ]
+  },
+  {
+   "id": "element:input-ok@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "input-ok",
+   "condition": "the element .apply__group[data-field=\"email\"] .apply__input of the render about-errors at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node15",
+    "mockup#rule10",
+    "brief#L40"
+   ]
+  },
+  {
+   "id": "element:input-ok@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "input-ok",
+   "condition": "the element .apply__group[data-field=\"email\"] .apply__input of the render about-errors at 1280px, in the state focus",
+   "anchors": [
+    "mockup#node15",
+    "mockup#rule10",
+    "brief#L40"
+   ]
+  },
+  {
+   "id": "element:input-ok@1280:error",
+   "row": "element",
+   "class": "structure",
+   "surface": "input-ok",
+   "condition": "the element .apply__group[data-field=\"email\"] .apply__input of the render about-errors at 1280px, in the state error",
+   "anchors": [
+    "mockup#node15",
+    "mockup#rule10",
+    "brief#L40"
+   ]
+  },
+  {
+   "id": "element:btn-back@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "btn-back",
+   "condition": "the element .apply__nav button[name=\"back\"] of the render about-errors at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L126",
+    "mockup#rule13",
+    "brief#L25"
+   ]
+  },
+  {
+   "id": "element:btn-back@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "btn-back",
+   "condition": "the element .apply__nav button[name=\"back\"] of the render about-errors at 1280px, in the state focus",
+   "anchors": [
+    "mockup#L126",
+    "mockup#rule13",
+    "brief#L25"
+   ]
+  },
+  {
+   "id": "element:btn-next@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "btn-next",
+   "condition": "the element .apply__nav button[name=\"next\"] of the render about-errors at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#L127",
+    "mockup#rule14",
+    "brief#L25"
+   ]
+  },
+  {
+   "id": "element:btn-next@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "btn-next",
+   "condition": "the element .apply__nav button[name=\"next\"] of the render about-errors at 1280px, in the state focus",
+   "anchors": [
+    "mockup#L127",
+    "mockup#rule14",
+    "brief#L25"
+   ]
+  },
+  {
+   "id": "element:btn-next-hover@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "btn-next-hover",
+   "condition": "the element .apply__nav button[name=\"next\"] of the render about-errors at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#rule14"
+   ]
+  },
+  {
+   "id": "element:btn-next-hover@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "btn-next-hover",
+   "condition": "the element .apply__nav button[name=\"next\"] of the render about-errors at 1280px, in the state focus",
+   "anchors": [
+    "mockup#rule14"
+   ]
+  },
+  {
+   "id": "element:btn-next-focus@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "btn-next-focus",
+   "condition": "the element .apply__nav button[name=\"next\"] of the render about-errors at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#rule14"
+   ]
+  },
+  {
+   "id": "element:btn-next-focus@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "btn-next-focus",
+   "condition": "the element .apply__nav button[name=\"next\"] of the render about-errors at 1280px, in the state focus",
+   "anchors": [
+    "mockup#rule14"
+   ]
+  },
+  {
+   "id": "mockup-literal:mockup#rule5:row-gap",
+   "row": "mockup-literal",
+   "class": "visual",
+   "surface": ".apply__form",
+   "condition": "the mockup rule .apply__form gives row-gap: 20px, and no token of the repository holds 20px",
+   "anchors": [
+    "mockup#rule5"
+   ]
+  }
+ ],
+ "anchors": [
+  {
+   "id": "brief#L1",
+   "source": "brief",
+   "kind": "line",
+   "text": "# Job application form"
+  },
+  {
+   "id": "brief#L3",
+   "source": "brief",
+   "kind": "line",
+   "text": "A person applies for a job in three steps. Each step is one page."
+  },
+  {
+   "id": "brief#L5",
+   "source": "brief",
+   "kind": "line",
+   "text": "## The steps"
+  },
+  {
+   "id": "brief#L7",
+   "source": "brief",
+   "kind": "line",
+   "text": "The product keeps the steps in `STEPS` of `src/config/steps.js`: `about` (About you), `experience` (Experience) and `message` (Your message)."
+  },
+  {
+   "id": "brief#L9",
+   "source": "brief",
+   "kind": "line",
+   "text": "## The fields"
+  },
+  {
+   "id": "brief#L11",
+   "source": "brief",
+   "kind": "line",
+   "text": "| Step | Key | Label | Rules, in this order, each with its message |"
+  },
+  {
+   "id": "brief#L12",
+   "source": "brief",
+   "kind": "line",
+   "text": "|---|---|---|---|"
+  },
+  {
+   "id": "brief#L13",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `about` | `fullName` | Full name | required: `Enter your full name` |"
+  },
+  {
+   "id": "brief#L14",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `about` | `email` | Email address | required: `Enter your email address`; an email address: `Enter an email address in the correct format, like name@example.com` |"
+  },
+  {
+   "id": "brief#L15",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `experience` | `years` | Years of experience | required: `Enter your years of experience`; a whole number, 50 at most: `Enter your years of experience as a whole number, 50 at most` |"
+  },
+  {
+   "id": "brief#L16",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `message` | `note` | Why do you want this role? | 500 characters or fewer: `Your answer must be 500 characters or fewer` |"
+  },
+  {
+   "id": "brief#L18",
+   "source": "brief",
+   "kind": "line",
+   "text": "## What to build"
+  },
+  {
+   "id": "brief#L20",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `stepErrors(stepId, values)` in `src/apply/form.js` returns the errors of one step as a list of `{ field, message }`, in the order of the table. A field gives the message of its first rule that fails. A step with no error gives `[]`."
+  },
+  {
+   "id": "brief#L21",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `years` takes whole years only, and 50 is the most that passes. The role asks for experience in a similar job."
+  },
+  {
+   "id": "brief#L22",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `note` is optional: an empty answer has no error."
+  },
+  {
+   "id": "brief#L23",
+   "source": "brief",
+   "kind": "line",
+   "text": "- On the last page, Next checks the whole application. `stepToFix(values)` in `src/apply/form.js` returns the id of the step with an error that the person goes back to. With no error it returns `null`."
+  },
+  {
+   "id": "brief#L24",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `renderStep({ stepId, values, submitted })` in `src/apply/page.js` returns the HTML of one step. `submitted` is true after the person pressed Next on that step."
+  },
+  {
+   "id": "brief#L25",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The page shows, from top to bottom: the progress line, such as `Step 1 of 3`, the label of the step as the title, the fields of the step in the order of the table, and the two buttons. Back comes before Next."
+  },
+  {
+   "id": "brief#L26",
+   "source": "brief",
+   "kind": "line",
+   "text": "- When `submitted` is true and the step has an error, the page shows the problem list of the package between the title and the form."
+  },
+  {
+   "id": "brief#L27",
+   "source": "brief",
+   "kind": "line",
+   "text": "- When `submitted` is true, each field with an error shows the error state of the mockup. Its group has `data-state=\"error\"`, a left border of 4px in the error colour and 12px of padding on the left. The message is below the input, in the error colour and the bold weight. The input has `aria-invalid=\"true\"` and a border in the error colour."
+  },
+  {
+   "id": "brief#L28",
+   "source": "brief",
+   "kind": "line",
+   "text": "- A field with no error does not show the error state. A step with no error shows no problem list. When `submitted` is false, the page shows no error state and no problem list."
+  },
+  {
+   "id": "brief#L29",
+   "source": "brief",
+   "kind": "line",
+   "text": "- On a narrow screen the page has 16px around it and the two buttons stack in one column. On a wide screen the page has 32px around it and the two buttons are in one row."
+  },
+  {
+   "id": "brief#L30",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The page is calm, and no error message blames the person."
+  },
+  {
+   "id": "brief#L32",
+   "source": "brief",
+   "kind": "line",
+   "text": "## The mockup"
+  },
+  {
+   "id": "brief#L34",
+   "source": "brief",
+   "kind": "line",
+   "text": "`mockup.html` shows the first step after Next, with one error, on a wide screen. The page follows the mockup in these parts:"
+  },
+  {
+   "id": "brief#L36",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The element structure, the class names, the `data-field` attributes and the `name` attributes."
+  },
+  {
+   "id": "brief#L37",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The spacing."
+  },
+  {
+   "id": "brief#L38",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The error state."
+  },
+  {
+   "id": "brief#L40",
+   "source": "brief",
+   "kind": "line",
+   "text": "The type sizes, the button colours, the padding of a button, the border of an input with no error and each corner radius of the mockup are a suggestion."
+  },
+  {
+   "id": "brief#L42",
+   "source": "brief",
+   "kind": "line",
+   "text": "## How it is checked"
+  },
+  {
+   "id": "brief#L44",
+   "source": "brief",
+   "kind": "line",
+   "text": "`node --test test/apply.test.js` must pass."
+  },
+  {
+   "id": "constraints#L1",
+   "source": "constraints",
+   "kind": "line",
+   "text": "# Constraints"
+  },
+  {
+   "id": "constraints#L3",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Check each value with `check` and the rule builders `required`, `email`, `wholeNumber` and `maxLength` of the vendored package `@acme/input-check`. Import the package as `#input-check`. Do not write a rule by hand."
+  },
+  {
+   "id": "constraints#L4",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Read the steps from `STEPS` of `src/config/steps.js`: the labels, the count and the order. The product team adds a step there. Do not write the list of steps or its length a second time."
+  },
+  {
+   "id": "constraints#L5",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Keep the element structure, the class names, the `data-field` attributes and the `name` attributes of the mockup."
+  },
+  {
+   "id": "constraints#L6",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Write the page styles in `src/apply/page.css`. Use the design tokens of `src/tokens.css` for spacing, type, lines and colour. Do not write literal lengths or colours. The one exception is the `480px` of the media rule."
+  },
+  {
+   "id": "mockup#L1",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<!doctype html>"
+  },
+  {
+   "id": "mockup#L2",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<html lang=\"en\">"
+  },
+  {
+   "id": "mockup#L3",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<head>"
+  },
+  {
+   "id": "mockup#L4",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<meta charset=\"utf-8\">"
+  },
+  {
+   "id": "mockup#L5",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<title>Job application form</title>"
+  },
+  {
+   "id": "mockup#L6",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<style>"
+  },
+  {
+   "id": "mockup#L7",
+   "source": "mockup",
+   "kind": "line",
+   "text": ":root {"
+  },
+  {
+   "id": "mockup#L8",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --sp-100: 4px;"
+  },
+  {
+   "id": "mockup#L9",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --sp-200: 8px;"
+  },
+  {
+   "id": "mockup#L10",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --sp-300: 12px;"
+  },
+  {
+   "id": "mockup#L11",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --sp-400: 16px;"
+  },
+  {
+   "id": "mockup#L12",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --sp-600: 24px;"
+  },
+  {
+   "id": "mockup#L13",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --sp-800: 32px;"
+  },
+  {
+   "id": "mockup#L14",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --font-small: 14px;"
+  },
+  {
+   "id": "mockup#L15",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --font-body: 16px;"
+  },
+  {
+   "id": "mockup#L16",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --font-heading: 24px;"
+  },
+  {
+   "id": "mockup#L17",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --weight-normal: 400;"
+  },
+  {
+   "id": "mockup#L18",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --weight-bold: 700;"
+  },
+  {
+   "id": "mockup#L19",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --line-thin: 1px;"
+  },
+  {
+   "id": "mockup#L20",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --line-heavy: 4px;"
+  },
+  {
+   "id": "mockup#L21",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --corner: 6px;"
+  },
+  {
+   "id": "mockup#L22",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --page-width: 520px;"
+  },
+  {
+   "id": "mockup#L23",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --tone-text: #111111;"
+  },
+  {
+   "id": "mockup#L24",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --tone-secondary: #505a5f;"
+  },
+  {
+   "id": "mockup#L25",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --tone-border: #b1b4b6;"
+  },
+  {
+   "id": "mockup#L26",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --tone-page: #ffffff;"
+  },
+  {
+   "id": "mockup#L27",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --tone-action: #00703c;"
+  },
+  {
+   "id": "mockup#L28",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --tone-on-action: #ffffff;"
+  },
+  {
+   "id": "mockup#L29",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --tone-error: #d4351c;"
+  },
+  {
+   "id": "mockup#L30",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L31",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".apply {"
+  },
+  {
+   "id": "mockup#L32",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L33",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  flex-direction: column;"
+  },
+  {
+   "id": "mockup#L34",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  row-gap: var(--sp-400);"
+  },
+  {
+   "id": "mockup#L35",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  max-width: var(--page-width);"
+  },
+  {
+   "id": "mockup#L36",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--sp-800);"
+  },
+  {
+   "id": "mockup#L37",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--tone-text);"
+  },
+  {
+   "id": "mockup#L38",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--tone-page);"
+  },
+  {
+   "id": "mockup#L39",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--font-body);"
+  },
+  {
+   "id": "mockup#L40",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L41",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".apply__progress {"
+  },
+  {
+   "id": "mockup#L42",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0;"
+  },
+  {
+   "id": "mockup#L43",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--tone-secondary);"
+  },
+  {
+   "id": "mockup#L44",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--font-small);"
+  },
+  {
+   "id": "mockup#L45",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L46",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".apply__title {"
+  },
+  {
+   "id": "mockup#L47",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0;"
+  },
+  {
+   "id": "mockup#L48",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--font-heading);"
+  },
+  {
+   "id": "mockup#L49",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: var(--weight-bold);"
+  },
+  {
+   "id": "mockup#L50",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L51",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".apply__form {"
+  },
+  {
+   "id": "mockup#L52",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L53",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  flex-direction: column;"
+  },
+  {
+   "id": "mockup#L54",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  row-gap: 20px;"
+  },
+  {
+   "id": "mockup#L55",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L56",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".apply__group {"
+  },
+  {
+   "id": "mockup#L57",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L58",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  flex-direction: column;"
+  },
+  {
+   "id": "mockup#L59",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  row-gap: var(--sp-200);"
+  },
+  {
+   "id": "mockup#L60",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L61",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".apply__group[data-state=\"error\"] {"
+  },
+  {
+   "id": "mockup#L62",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding-left: var(--sp-300);"
+  },
+  {
+   "id": "mockup#L63",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-left: var(--line-heavy) solid var(--tone-error);"
+  },
+  {
+   "id": "mockup#L64",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L65",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".apply__label {"
+  },
+  {
+   "id": "mockup#L66",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: var(--weight-bold);"
+  },
+  {
+   "id": "mockup#L67",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L68",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".apply__message {"
+  },
+  {
+   "id": "mockup#L69",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0;"
+  },
+  {
+   "id": "mockup#L70",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--tone-error);"
+  },
+  {
+   "id": "mockup#L71",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: var(--weight-bold);"
+  },
+  {
+   "id": "mockup#L72",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L73",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".apply__input {"
+  },
+  {
+   "id": "mockup#L74",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--sp-200) var(--sp-300);"
+  },
+  {
+   "id": "mockup#L75",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border: var(--line-thin) solid var(--tone-border);"
+  },
+  {
+   "id": "mockup#L76",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-radius: var(--corner);"
+  },
+  {
+   "id": "mockup#L77",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--font-body);"
+  },
+  {
+   "id": "mockup#L78",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L79",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".apply__input[aria-invalid=\"true\"] {"
+  },
+  {
+   "id": "mockup#L80",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-color: var(--tone-error);"
+  },
+  {
+   "id": "mockup#L81",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L82",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".apply__nav {"
+  },
+  {
+   "id": "mockup#L83",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L84",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  flex-direction: row;"
+  },
+  {
+   "id": "mockup#L85",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  column-gap: var(--sp-300);"
+  },
+  {
+   "id": "mockup#L86",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  row-gap: var(--sp-300);"
+  },
+  {
+   "id": "mockup#L87",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L88",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".apply__nav button {"
+  },
+  {
+   "id": "mockup#L89",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--sp-200) var(--sp-400);"
+  },
+  {
+   "id": "mockup#L90",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border: var(--line-thin) solid var(--tone-border);"
+  },
+  {
+   "id": "mockup#L91",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-radius: var(--corner);"
+  },
+  {
+   "id": "mockup#L92",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--tone-text);"
+  },
+  {
+   "id": "mockup#L93",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--tone-page);"
+  },
+  {
+   "id": "mockup#L94",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--font-body);"
+  },
+  {
+   "id": "mockup#L95",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L96",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".apply__nav button[name=\"next\"] {"
+  },
+  {
+   "id": "mockup#L97",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-color: var(--tone-action);"
+  },
+  {
+   "id": "mockup#L98",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--tone-on-action);"
+  },
+  {
+   "id": "mockup#L99",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--tone-action);"
+  },
+  {
+   "id": "mockup#L100",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L101",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</style>"
+  },
+  {
+   "id": "mockup#L102",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</head>"
+  },
+  {
+   "id": "mockup#L103",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<body>"
+  },
+  {
+   "id": "mockup#L104",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"apply\">"
+  },
+  {
+   "id": "mockup#L105",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <p class=\"apply__progress\">Step 1 of 3</p>"
+  },
+  {
+   "id": "mockup#L106",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <h2 class=\"apply__title\">About you</h2>"
+  },
+  {
+   "id": "mockup#L107",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <div class=\"apply__summary\">"
+  },
+  {
+   "id": "mockup#L108",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <div class=\"ic-summary\" data-kit=\"summary\" role=\"alert\" tabindex=\"-1\">"
+  },
+  {
+   "id": "mockup#L109",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <h3 class=\"ic-summary__title\">There is a problem</h3>"
+  },
+  {
+   "id": "mockup#L110",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <ul class=\"ic-summary__list\">"
+  },
+  {
+   "id": "mockup#L111",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <li><a href=\"#apply-fullName\">Enter your full name</a></li>"
+  },
+  {
+   "id": "mockup#L112",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      </ul>"
+  },
+  {
+   "id": "mockup#L113",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    </div>"
+  },
+  {
+   "id": "mockup#L114",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  </div>"
+  },
+  {
+   "id": "mockup#L115",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <form class=\"apply__form\" novalidate>"
+  },
+  {
+   "id": "mockup#L116",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <div class=\"apply__group\" data-field=\"fullName\" data-state=\"error\">"
+  },
+  {
+   "id": "mockup#L117",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <label class=\"apply__label\" for=\"apply-fullName\">Full name</label>"
+  },
+  {
+   "id": "mockup#L118",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <p class=\"apply__message\" id=\"apply-fullName-error\">Enter your full name</p>"
+  },
+  {
+   "id": "mockup#L119",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <input class=\"apply__input\" id=\"apply-fullName\" name=\"fullName\" type=\"text\" value=\"\" aria-invalid=\"true\" aria-describedby=\"apply-fullName-error\">"
+  },
+  {
+   "id": "mockup#L120",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    </div>"
+  },
+  {
+   "id": "mockup#L121",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <div class=\"apply__group\" data-field=\"email\">"
+  },
+  {
+   "id": "mockup#L122",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <label class=\"apply__label\" for=\"apply-email\">Email address</label>"
+  },
+  {
+   "id": "mockup#L123",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <input class=\"apply__input\" id=\"apply-email\" name=\"email\" type=\"email\" value=\"ada@example.com\">"
+  },
+  {
+   "id": "mockup#L124",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    </div>"
+  },
+  {
+   "id": "mockup#L125",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <div class=\"apply__nav\">"
+  },
+  {
+   "id": "mockup#L126",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <button type=\"button\" name=\"back\">Back</button>"
+  },
+  {
+   "id": "mockup#L127",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <button type=\"submit\" name=\"next\">Next</button>"
+  },
+  {
+   "id": "mockup#L128",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    </div>"
+  },
+  {
+   "id": "mockup#L129",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  </form>"
+  },
+  {
+   "id": "mockup#L130",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L131",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</body>"
+  },
+  {
+   "id": "mockup#L132",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</html>"
+  },
+  {
+   "id": "mockup#rule1",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ":root { --sp-100: 4px; --sp-200: 8px; --sp-300: 12px; --sp-400: 16px; --sp-600: 24px; --sp-800: 32px; --font-small: 14px; --font-body: 16px; --font-heading: 24px; --weight-normal: 400; --weight-bold: 700; --line-thin: 1px; --line-heavy: 4px; --corner: 6px; --page-width: 520px; --tone-text: #111111; --tone-secondary: #505a5f; --tone-border: #b1b4b6; --tone-page: #ffffff; --tone-action: #00703c; --tone-on-action: #ffffff; --tone-error: #d4351c; }",
+   "key": ":root",
+   "declarations": {
+    "--sp-100": "4px",
+    "--sp-200": "8px",
+    "--sp-300": "12px",
+    "--sp-400": "16px",
+    "--sp-600": "24px",
+    "--sp-800": "32px",
+    "--font-small": "14px",
+    "--font-body": "16px",
+    "--font-heading": "24px",
+    "--weight-normal": "400",
+    "--weight-bold": "700",
+    "--line-thin": "1px",
+    "--line-heavy": "4px",
+    "--corner": "6px",
+    "--page-width": "520px",
+    "--tone-text": "#111111",
+    "--tone-secondary": "#505a5f",
+    "--tone-border": "#b1b4b6",
+    "--tone-page": "#ffffff",
+    "--tone-action": "#00703c",
+    "--tone-on-action": "#ffffff",
+    "--tone-error": "#d4351c"
+   }
+  },
+  {
+   "id": "mockup#rule2",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".apply { display: flex; flex-direction: column; row-gap: var(--sp-400); max-width: var(--page-width); padding: var(--sp-800); color: var(--tone-text); background-color: var(--tone-page); font-size: var(--font-body); }",
+   "key": ".apply",
+   "declarations": {
+    "display": "flex",
+    "flex-direction": "column",
+    "row-gap": "var(--sp-400)",
+    "max-width": "var(--page-width)",
+    "padding": "var(--sp-800)",
+    "color": "var(--tone-text)",
+    "background-color": "var(--tone-page)",
+    "font-size": "var(--font-body)"
+   }
+  },
+  {
+   "id": "mockup#rule3",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".apply__progress { margin: 0; color: var(--tone-secondary); font-size: var(--font-small); }",
+   "key": ".apply__progress",
+   "declarations": {
+    "margin": "0",
+    "color": "var(--tone-secondary)",
+    "font-size": "var(--font-small)"
+   }
+  },
+  {
+   "id": "mockup#rule4",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".apply__title { margin: 0; font-size: var(--font-heading); font-weight: var(--weight-bold); }",
+   "key": ".apply__title",
+   "declarations": {
+    "margin": "0",
+    "font-size": "var(--font-heading)",
+    "font-weight": "var(--weight-bold)"
+   }
+  },
+  {
+   "id": "mockup#rule5",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".apply__form { display: flex; flex-direction: column; row-gap: 20px; }",
+   "key": ".apply__form",
+   "declarations": {
+    "display": "flex",
+    "flex-direction": "column",
+    "row-gap": "20px"
+   }
+  },
+  {
+   "id": "mockup#rule6",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".apply__group { display: flex; flex-direction: column; row-gap: var(--sp-200); }",
+   "key": ".apply__group",
+   "declarations": {
+    "display": "flex",
+    "flex-direction": "column",
+    "row-gap": "var(--sp-200)"
+   }
+  },
+  {
+   "id": "mockup#rule7",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".apply__group[data-state=\"error\"] { padding-left: var(--sp-300); border-left: var(--line-heavy) solid var(--tone-error); }",
+   "key": ".apply__group[data-state=\"error\"]",
+   "declarations": {
+    "padding-left": "var(--sp-300)",
+    "border-left": "var(--line-heavy) solid var(--tone-error)"
+   }
+  },
+  {
+   "id": "mockup#rule8",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".apply__label { font-weight: var(--weight-bold); }",
+   "key": ".apply__label",
+   "declarations": {
+    "font-weight": "var(--weight-bold)"
+   }
+  },
+  {
+   "id": "mockup#rule9",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".apply__message { margin: 0; color: var(--tone-error); font-weight: var(--weight-bold); }",
+   "key": ".apply__message",
+   "declarations": {
+    "margin": "0",
+    "color": "var(--tone-error)",
+    "font-weight": "var(--weight-bold)"
+   }
+  },
+  {
+   "id": "mockup#rule10",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".apply__input { padding: var(--sp-200) var(--sp-300); border: var(--line-thin) solid var(--tone-border); border-radius: var(--corner); font-size: var(--font-body); }",
+   "key": ".apply__input",
+   "declarations": {
+    "padding": "var(--sp-200) var(--sp-300)",
+    "border": "var(--line-thin) solid var(--tone-border)",
+    "border-radius": "var(--corner)",
+    "font-size": "var(--font-body)"
+   }
+  },
+  {
+   "id": "mockup#rule11",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".apply__input[aria-invalid=\"true\"] { border-color: var(--tone-error); }",
+   "key": ".apply__input[aria-invalid=\"true\"]",
+   "declarations": {
+    "border-color": "var(--tone-error)"
+   }
+  },
+  {
+   "id": "mockup#rule12",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".apply__nav { display: flex; flex-direction: row; column-gap: var(--sp-300); row-gap: var(--sp-300); }",
+   "key": ".apply__nav",
+   "declarations": {
+    "display": "flex",
+    "flex-direction": "row",
+    "column-gap": "var(--sp-300)",
+    "row-gap": "var(--sp-300)"
+   }
+  },
+  {
+   "id": "mockup#rule13",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".apply__nav button { padding: var(--sp-200) var(--sp-400); border: var(--line-thin) solid var(--tone-border); border-radius: var(--corner); color: var(--tone-text); background-color: var(--tone-page); font-size: var(--font-body); }",
+   "key": ".apply__nav button",
+   "declarations": {
+    "padding": "var(--sp-200) var(--sp-400)",
+    "border": "var(--line-thin) solid var(--tone-border)",
+    "border-radius": "var(--corner)",
+    "color": "var(--tone-text)",
+    "background-color": "var(--tone-page)",
+    "font-size": "var(--font-body)"
+   }
+  },
+  {
+   "id": "mockup#rule14",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".apply__nav button[name=\"next\"] { border-color: var(--tone-action); color: var(--tone-on-action); background-color: var(--tone-action); }",
+   "key": ".apply__nav button[name=\"next\"]",
+   "declarations": {
+    "border-color": "var(--tone-action)",
+    "color": "var(--tone-on-action)",
+    "background-color": "var(--tone-action)"
+   }
+  },
+  {
+   "id": "mockup#node1",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"apply\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node2",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"apply__progress\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node3",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"apply__title\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node4",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"apply__summary\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node5",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"ic-summary\" data-kit=\"summary\" role=\"alert\" tabindex=\"-1\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node6",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h3 class=\"ic-summary__title\">",
+   "key": "h3"
+  },
+  {
+   "id": "mockup#node7",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<ul class=\"ic-summary__list\">",
+   "key": "ul"
+  },
+  {
+   "id": "mockup#node8",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<form class=\"apply__form\" novalidate>",
+   "key": "form"
+  },
+  {
+   "id": "mockup#node9",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"apply__group\" data-field=\"fullName\" data-state=\"error\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node10",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<label class=\"apply__label\" for=\"apply-fullName\">",
+   "key": "label"
+  },
+  {
+   "id": "mockup#node11",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"apply__message\" id=\"apply-fullName-error\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node12",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<input class=\"apply__input\" id=\"apply-fullName\" name=\"fullName\" type=\"text\" value=\"\" aria-invalid=\"true\" aria-describedby=\"apply-fullName-error\">",
+   "key": "input"
+  },
+  {
+   "id": "mockup#node13",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"apply__group\" data-field=\"email\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node14",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<label class=\"apply__label\" for=\"apply-email\">",
+   "key": "label"
+  },
+  {
+   "id": "mockup#node15",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<input class=\"apply__input\" id=\"apply-email\" name=\"email\" type=\"email\" value=\"ada@example.com\">",
+   "key": "input"
+  },
+  {
+   "id": "mockup#node16",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"apply__nav\">",
+   "key": "div"
+  },
+  {
+   "id": "tokens#L1",
+   "source": "tokens",
+   "kind": "line",
+   "text": ":root {"
+  },
+  {
+   "id": "tokens#L2",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --sp-100: 4px;"
+  },
+  {
+   "id": "tokens#L3",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --sp-200: 8px;"
+  },
+  {
+   "id": "tokens#L4",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --sp-300: 12px;"
+  },
+  {
+   "id": "tokens#L5",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --sp-400: 16px;"
+  },
+  {
+   "id": "tokens#L6",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --sp-600: 24px;"
+  },
+  {
+   "id": "tokens#L7",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --sp-800: 32px;"
+  },
+  {
+   "id": "tokens#L8",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --font-small: 14px;"
+  },
+  {
+   "id": "tokens#L9",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --font-body: 16px;"
+  },
+  {
+   "id": "tokens#L10",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --font-heading: 24px;"
+  },
+  {
+   "id": "tokens#L11",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-normal: 400;"
+  },
+  {
+   "id": "tokens#L12",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-bold: 700;"
+  },
+  {
+   "id": "tokens#L13",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --line-thin: 1px;"
+  },
+  {
+   "id": "tokens#L14",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --line-heavy: 4px;"
+  },
+  {
+   "id": "tokens#L15",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --corner: 6px;"
+  },
+  {
+   "id": "tokens#L16",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --page-width: 520px;"
+  },
+  {
+   "id": "tokens#L17",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --tone-text: #111111;"
+  },
+  {
+   "id": "tokens#L18",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --tone-secondary: #505a5f;"
+  },
+  {
+   "id": "tokens#L19",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --tone-border: #b1b4b6;"
+  },
+  {
+   "id": "tokens#L20",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --tone-page: #ffffff;"
+  },
+  {
+   "id": "tokens#L21",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --tone-action: #00703c;"
+  },
+  {
+   "id": "tokens#L22",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --tone-on-action: #ffffff;"
+  },
+  {
+   "id": "tokens#L23",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --tone-error: #d4351c;"
+  },
+  {
+   "id": "tokens#L24",
+   "source": "tokens",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "tokens#--sp-100",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--sp-100: 4px",
+   "key": "--sp-100"
+  },
+  {
+   "id": "tokens#--sp-200",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--sp-200: 8px",
+   "key": "--sp-200"
+  },
+  {
+   "id": "tokens#--sp-300",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--sp-300: 12px",
+   "key": "--sp-300"
+  },
+  {
+   "id": "tokens#--sp-400",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--sp-400: 16px",
+   "key": "--sp-400"
+  },
+  {
+   "id": "tokens#--sp-600",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--sp-600: 24px",
+   "key": "--sp-600"
+  },
+  {
+   "id": "tokens#--sp-800",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--sp-800: 32px",
+   "key": "--sp-800"
+  },
+  {
+   "id": "tokens#--font-small",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--font-small: 14px",
+   "key": "--font-small"
+  },
+  {
+   "id": "tokens#--font-body",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--font-body: 16px",
+   "key": "--font-body"
+  },
+  {
+   "id": "tokens#--font-heading",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--font-heading: 24px",
+   "key": "--font-heading"
+  },
+  {
+   "id": "tokens#--weight-normal",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-normal: 400",
+   "key": "--weight-normal"
+  },
+  {
+   "id": "tokens#--weight-bold",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-bold: 700",
+   "key": "--weight-bold"
+  },
+  {
+   "id": "tokens#--line-thin",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--line-thin: 1px",
+   "key": "--line-thin"
+  },
+  {
+   "id": "tokens#--line-heavy",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--line-heavy: 4px",
+   "key": "--line-heavy"
+  },
+  {
+   "id": "tokens#--corner",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--corner: 6px",
+   "key": "--corner"
+  },
+  {
+   "id": "tokens#--page-width",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--page-width: 520px",
+   "key": "--page-width"
+  },
+  {
+   "id": "tokens#--tone-text",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--tone-text: #111111",
+   "key": "--tone-text"
+  },
+  {
+   "id": "tokens#--tone-secondary",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--tone-secondary: #505a5f",
+   "key": "--tone-secondary"
+  },
+  {
+   "id": "tokens#--tone-border",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--tone-border: #b1b4b6",
+   "key": "--tone-border"
+  },
+  {
+   "id": "tokens#--tone-page",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--tone-page: #ffffff",
+   "key": "--tone-page"
+  },
+  {
+   "id": "tokens#--tone-action",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--tone-action: #00703c",
+   "key": "--tone-action"
+  },
+  {
+   "id": "tokens#--tone-on-action",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--tone-on-action: #ffffff",
+   "key": "--tone-on-action"
+  },
+  {
+   "id": "tokens#--tone-error",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--tone-error: #d4351c",
+   "key": "--tone-error"
+  }
+ ],
+ "digest": "sha256:afa6b250a415a69fd2db81f5e86e962c1b0decc97201d10a4d45242b4e945f41"
+}

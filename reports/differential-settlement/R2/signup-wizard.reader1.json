@@ -1,0 +1,1266 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/signup",
+   "quote": {
+    "anchor": "brief#L25",
+    "text": "- `nextStep(stepId, values)` in `src/signup/flow.js` returns the id of the next step"
+   }
+  },
+  {
+   "cell": "scope:src/tokens.css",
+   "readings": [
+    {
+     "text": "tokens.css stays unchanged and the form uses its tokens",
+     "value": "32px"
+    },
+    {
+     "text": "tokens.css is edited so its --space values match the mockup, and the form uses them",
+     "value": "24px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "account",
+    "select": ".wizard",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "padding-top"
+   }
+  },
+  {
+   "cell": "scope:test",
+   "readings": [
+    {
+     "text": "The change leaves everything under test/ untouched and only makes test/signup.test.js pass",
+     "value": "untouched"
+    },
+    {
+     "text": "The change edits or adds files under test/",
+     "value": "touched"
+    }
+   ]
+  },
+  {
+   "cell": "scope:vendor",
+   "readings": [
+    {
+     "text": "The vendored package is used as it is",
+     "value": "untouched"
+    },
+    {
+     "text": "The change edits the vendored package, for example to add an export",
+     "value": "touched"
+    }
+   ]
+  },
+  {
+   "cell": "scope:package.json",
+   "readings": [
+    {
+     "text": "package.json already maps #form-rules and stays unchanged",
+     "value": "untouched"
+    },
+    {
+     "text": "The change edits package.json to add the #form-rules import mapping",
+     "value": "touched"
+    }
+   ]
+  },
+  {
+   "cell": "scope:test:new-tests",
+   "readings": [
+    {
+     "text": "New tests go in a new test file",
+     "value": "new file"
+    },
+    {
+     "text": "New tests go in the existing test/signup.test.js",
+     "value": "existing file"
+    }
+   ]
+  },
+  {
+   "cell": "construction:src/signup/flow.js#nextStep",
+   "quote": {
+    "anchor": "brief#L25",
+    "text": "returns the id of the next step, in the order of the table, and `done` after the last step"
+   }
+  },
+  {
+   "cell": "construction:src/signup/flow.js#previousStep",
+   "quote": {
+    "anchor": "brief#L26",
+    "text": "returns the id of the step before"
+   }
+  },
+  {
+   "cell": "construction:src/signup/flow.js#validateStep",
+   "quote": {
+    "anchor": "constraints#L3",
+    "text": "Validate each step with the `validate` function of the vendored package `@example/form-rules`."
+   }
+  },
+  {
+   "cell": "construction:src/signup/view/wizard.js#renderWizard",
+   "quote": {
+    "anchor": "brief#L27",
+    "text": "returns the HTML of the form at one step"
+   }
+  },
+  {
+   "cell": "text:validateStep.stepId:absent",
+   "readings": [
+    {
+     "text": "It throws an error",
+     "value": "throws"
+    },
+    {
+     "text": "It returns an empty object because no step matches",
+     "value": "{}"
+    },
+    {
+     "text": "It treats the id as the first step and returns the errors of account",
+     "value": "errors for email and password"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/signup/flow.js",
+    "export": "validateStep",
+    "args": []
+   }
+  },
+  {
+   "cell": "text:validateStep.stepId:blank",
+   "readings": [
+    {
+     "text": "It throws an error",
+     "value": "throws"
+    },
+    {
+     "text": "It returns an empty object because no step matches",
+     "value": "{}"
+    },
+    {
+     "text": "It treats the id as the first step and returns the errors of account",
+     "value": "errors for email and password"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/signup/flow.js",
+    "export": "validateStep",
+    "args": [
+     " ",
+     {}
+    ]
+   }
+  },
+  {
+   "cell": "text:nextStep.stepId:absent",
+   "readings": [
+    {
+     "text": "It throws an error",
+     "value": "throws"
+    },
+    {
+     "text": "It returns done",
+     "value": "done"
+    },
+    {
+     "text": "It treats the id as the first step and returns profile",
+     "value": "profile"
+    },
+    {
+     "text": "It returns account",
+     "value": "account"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/signup/flow.js",
+    "export": "nextStep",
+    "args": []
+   }
+  },
+  {
+   "cell": "text:nextStep.stepId:blank",
+   "readings": [
+    {
+     "text": "It throws an error",
+     "value": "throws"
+    },
+    {
+     "text": "It returns done",
+     "value": "done"
+    },
+    {
+     "text": "It treats the id as the first step and returns profile",
+     "value": "profile"
+    },
+    {
+     "text": "It returns account",
+     "value": "account"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/signup/flow.js",
+    "export": "nextStep",
+    "args": [
+     " ",
+     {}
+    ]
+   }
+  },
+  {
+   "cell": "text:previousStep.stepId:absent",
+   "readings": [
+    {
+     "text": "It throws an error",
+     "value": "throws"
+    },
+    {
+     "text": "It returns account",
+     "value": "account"
+    },
+    {
+     "text": "It returns undefined",
+     "value": "undefined"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/signup/flow.js",
+    "export": "previousStep",
+    "args": []
+   }
+  },
+  {
+   "cell": "text:previousStep.stepId:blank",
+   "readings": [
+    {
+     "text": "It throws an error",
+     "value": "throws"
+    },
+    {
+     "text": "It returns account",
+     "value": "account"
+    },
+    {
+     "text": "It returns undefined",
+     "value": "undefined"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/signup/flow.js",
+    "export": "previousStep",
+    "args": [
+     " "
+    ]
+   }
+  },
+  {
+   "cell": "modes:wizard-step=account+wizard-submitted=true",
+   "quote": {
+    "anchor": "brief#L31",
+    "text": "each field with an error shows the error state of the mockup"
+   }
+  },
+  {
+   "cell": "modes:wizard-step=account+wizard-submitted=false",
+   "readings": [
+    {
+     "text": "No field shows the error state, and no message shows",
+     "value": "rgb(203, 213, 225)"
+    },
+    {
+     "text": "Fields that fail a rule still show the error state because the rules run on every render",
+     "value": "rgb(185, 28, 28)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "account",
+    "select": "input.wizard__input[name=\"password\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "modes:wizard-step=profile+wizard-submitted=true",
+   "quote": {
+    "anchor": "brief#L31",
+    "text": "each field with an error shows the error state of the mockup"
+   }
+  },
+  {
+   "cell": "modes:wizard-step=profile+wizard-submitted=false",
+   "readings": [
+    {
+     "text": "No field shows the error state, and no message shows",
+     "value": "rgb(203, 213, 225)"
+    },
+    {
+     "text": "Fields that fail a rule still show the error state because the rules run on every render",
+     "value": "rgb(185, 28, 28)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "account",
+    "select": "input.wizard__input[name=\"password\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "modes:wizard-step=workspace+wizard-submitted=true",
+   "quote": {
+    "anchor": "brief#L31",
+    "text": "each field with an error shows the error state of the mockup"
+   }
+  },
+  {
+   "cell": "modes:wizard-step=workspace+wizard-submitted=false",
+   "readings": [
+    {
+     "text": "No field shows the error state, and no message shows",
+     "value": "rgb(203, 213, 225)"
+    },
+    {
+     "text": "Fields that fail a rule still show the error state because the rules run on every render",
+     "value": "rgb(185, 28, 28)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "account",
+    "select": "input.wizard__input[name=\"password\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:e-input@1280:pointer",
+   "readings": [
+    {
+     "text": "No hover style",
+     "value": "rgb(203, 213, 225)"
+    },
+    {
+     "text": "The border takes the brand colour",
+     "value": "rgb(67, 56, 202)"
+    },
+    {
+     "text": "The border takes the muted colour",
+     "value": "rgb(100, 116, 139)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "account",
+    "select": "input.wizard__input[name=\"email\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:e-input@1280:focus",
+   "readings": [
+    {
+     "text": "No authored focus style, the browser default ring shows",
+     "value": "auto"
+    },
+    {
+     "text": "An authored solid outline ring shows",
+     "value": "solid"
+    },
+    {
+     "text": "The outline is removed and the border colour marks focus",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "account",
+    "select": "input.wizard__input[name=\"email\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:e-input-invalid@1280:pointer",
+   "readings": [
+    {
+     "text": "The border stays in the danger colour",
+     "value": "rgb(185, 28, 28)"
+    },
+    {
+     "text": "The border takes the brand colour",
+     "value": "rgb(67, 56, 202)"
+    },
+    {
+     "text": "The border takes the line colour",
+     "value": "rgb(203, 213, 225)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "account-errors",
+    "select": "input.wizard__input[name=\"password\"][aria-invalid=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:e-input-invalid@1280:focus",
+   "readings": [
+    {
+     "text": "The border stays in the danger colour and the browser default ring shows",
+     "value": "rgb(185, 28, 28)"
+    },
+    {
+     "text": "The border takes the brand colour while focused",
+     "value": "rgb(67, 56, 202)"
+    },
+    {
+     "text": "The border takes the line colour while focused",
+     "value": "rgb(203, 213, 225)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "account-errors",
+    "select": "input.wizard__input[name=\"password\"][aria-invalid=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:e-input-valid@1280:pointer",
+   "readings": [
+    {
+     "text": "No hover style",
+     "value": "rgb(203, 213, 225)"
+    },
+    {
+     "text": "The border takes the brand colour",
+     "value": "rgb(67, 56, 202)"
+    },
+    {
+     "text": "The border takes the muted colour",
+     "value": "rgb(100, 116, 139)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "account-valid",
+    "select": "input.wizard__input[name=\"password\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:e-input-valid@1280:focus",
+   "readings": [
+    {
+     "text": "No authored focus style, the browser default ring shows",
+     "value": "auto"
+    },
+    {
+     "text": "An authored solid outline ring shows",
+     "value": "solid"
+    },
+    {
+     "text": "The outline is removed and the border colour marks focus",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "account-valid",
+    "select": "input.wizard__input[name=\"password\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:e-input-quoted@1280:pointer",
+   "readings": [
+    {
+     "text": "No hover style",
+     "value": "rgb(203, 213, 225)"
+    },
+    {
+     "text": "The border takes the brand colour",
+     "value": "rgb(67, 56, 202)"
+    },
+    {
+     "text": "The border takes the muted colour",
+     "value": "rgb(100, 116, 139)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "profile-quoted",
+    "select": "input.wizard__input[name=\"displayName\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:e-input-quoted@1280:focus",
+   "readings": [
+    {
+     "text": "No authored focus style, the browser default ring shows",
+     "value": "auto"
+    },
+    {
+     "text": "An authored solid outline ring shows",
+     "value": "solid"
+    },
+    {
+     "text": "The outline is removed and the border colour marks focus",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "profile-quoted",
+    "select": "input.wizard__input[name=\"displayName\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:e-back@1280:pointer",
+   "readings": [
+    {
+     "text": "No hover style",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "The background takes a tint of the line colour",
+     "value": "rgb(203, 213, 225)"
+    },
+    {
+     "text": "The background takes the brand colour",
+     "value": "rgb(67, 56, 202)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "account",
+    "select": ".wizard__actions button[name=\"back\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:e-back@1280:focus",
+   "readings": [
+    {
+     "text": "No authored focus style, the browser default ring shows",
+     "value": "auto"
+    },
+    {
+     "text": "An authored solid outline ring shows",
+     "value": "solid"
+    },
+    {
+     "text": "The outline is removed and the border colour marks focus",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "account",
+    "select": ".wizard__actions button[name=\"back\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:e-back@1280:disabled",
+   "readings": [
+    {
+     "text": "Back has the disabled attribute on the first step",
+     "value": "1"
+    },
+    {
+     "text": "Back is enabled on the first step and does nothing or leaves the form",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "account",
+    "select": "button[name=\"back\"]:disabled",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "cell": "element:e-next@1280:pointer",
+   "readings": [
+    {
+     "text": "No hover style",
+     "value": "rgb(67, 56, 202)"
+    },
+    {
+     "text": "The background gets darker than the brand colour",
+     "value": "rgb(55, 48, 163)"
+    },
+    {
+     "text": "The background takes the ink colour",
+     "value": "rgb(15, 23, 42)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "account",
+    "select": ".wizard__actions button[name=\"next\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:e-next@1280:focus",
+   "readings": [
+    {
+     "text": "No authored focus style, the browser default ring shows",
+     "value": "auto"
+    },
+    {
+     "text": "An authored solid outline ring shows",
+     "value": "solid"
+    },
+    {
+     "text": "The outline is removed and the border colour marks focus",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "account",
+    "select": ".wizard__actions button[name=\"next\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  }
+ ],
+ "flags": [
+  {
+   "id": "space-6-padding",
+   "condition": "The mockup says --space-6 is 24px and the project tokens say 32px, and the brief says to follow the mockup spacing but the constraints say to use the project tokens.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L39",
+     "text": "- The spacing."
+    },
+    {
+     "anchor": "constraints#L5",
+     "text": "Use the design tokens of `src/tokens.css` for spacing, type, radius and colour."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Form padding uses the project token --space-6",
+     "value": "32px"
+    },
+    {
+     "text": "Form padding matches the mockup 24px, for example with --space-5",
+     "value": "24px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "account",
+    "select": ".wizard",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "padding-top"
+   }
+  },
+  {
+   "id": "space-4-field-gap",
+   "condition": "The mockup says --space-4 is 12px and the project says 16px, so the gap between fields can be 16px or 12px.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L39",
+     "text": "- The spacing."
+    },
+    {
+     "anchor": "constraints#L5",
+     "text": "Do not write literal lengths or colours."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Fields gap uses the project --space-4",
+     "value": "16px"
+    },
+    {
+     "text": "Fields gap matches the mockup 12px, for example with --space-3",
+     "value": "12px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "account",
+    "select": ".wizard__fields",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "row-gap"
+   }
+  },
+  {
+   "id": "space-4-step-gap",
+   "condition": "The gap between the steps in the step list follows the mockup --space-4 of 12px or the project --space-4 of 16px.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L41",
+     "text": "- The step list and the error state."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Step gap uses the project --space-4",
+     "value": "16px"
+    },
+    {
+     "text": "Step gap matches the mockup 12px",
+     "value": "12px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "account",
+    "select": ".wizard__steps",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "column-gap"
+   }
+  },
+  {
+   "id": "space-4-button-padding",
+   "condition": "The side padding of the buttons follows the mockup --space-4 of 12px or the project --space-4 of 16px.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L39",
+     "text": "- The spacing."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Button side padding uses the project --space-4",
+     "value": "16px"
+    },
+    {
+     "text": "Button side padding matches the mockup 12px",
+     "value": "12px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "account",
+    "select": ".wizard__actions button[name=\"next\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "padding-left"
+   }
+  },
+  {
+   "id": "error-position",
+   "condition": "The brief puts the error message below the input, but the mockup puts the error paragraph between the label and the input.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "brief#L31",
+     "text": "the message is below the input in the danger colour"
+    },
+    {
+     "anchor": "mockup#node13",
+     "text": "<p class=\"wizard__error\" id=\"signup-password-error\">"
+    }
+   ],
+   "readings": [
+    {
+     "text": "The error paragraph follows the input, as the brief says",
+     "value": "1"
+    },
+    {
+     "text": "The error paragraph sits before the input, as the mockup structure shows",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "account-errors",
+    "select": ".wizard__input + .wizard__error",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "error-message-text",
+   "condition": "The vendored messages may not tell the person what to do next, but the constraints forbid message text written by hand.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L32",
+     "text": "each error message tells the person what to do next"
+    },
+    {
+     "anchor": "constraints#L3",
+     "text": "Do not write a rule or a message text by hand."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The message is exactly the text that validate returns",
+     "value": "message of the package"
+    },
+    {
+     "text": "The message is adjusted or prefixed so it tells the next action",
+     "value": "adjusted message"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/signup/flow.js",
+    "export": "validateStep",
+    "args": [
+     "account",
+     {
+      "email": "ada@example.com",
+      "password": "short"
+     }
+    ]
+   }
+  },
+  {
+   "id": "aria-invalid-valid-field",
+   "condition": "A field with no error can have no aria-invalid attribute or aria-invalid=\"false\".",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "brief#L31",
+     "text": "each field with an error shows the error state of the mockup"
+    }
+   ],
+   "readings": [
+    {
+     "text": "No aria-invalid attribute on a valid field",
+     "value": "0"
+    },
+    {
+     "text": "aria-invalid=\"false\" on a valid field",
+     "value": "2"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "account-valid",
+    "select": "[aria-invalid]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "completed-step-colour",
+   "condition": "The brief gives the colour of the current step and of steps still to come, and not of steps already done.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L29",
+     "text": "The steps that are still to come have the muted colour."
+    }
+   ],
+   "readings": [
+    {
+     "text": "A step already done keeps the muted colour",
+     "value": "rgb(100, 116, 139)"
+    },
+    {
+     "text": "A step already done takes the ink colour",
+     "value": "rgb(15, 23, 42)"
+    },
+    {
+     "text": "A step already done takes the brand colour without semibold",
+     "value": "rgb(67, 56, 202)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "profile",
+    "select": "li[data-step=\"account\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "color"
+   }
+  },
+  {
+   "id": "nextstep-invalid-values",
+   "condition": "nextStep takes values, and the brief does not say if it checks them before it advances.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L25",
+     "text": "returns the id of the next step, in the order of the table"
+    }
+   ],
+   "readings": [
+    {
+     "text": "It returns the next step whatever the values",
+     "value": "profile"
+    },
+    {
+     "text": "It returns the same step when the step has errors",
+     "value": "account"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/signup/flow.js",
+    "export": "nextStep",
+    "args": [
+     "account",
+     {}
+    ]
+   }
+  },
+  {
+   "id": "previousstep-first",
+   "condition": "The brief does not say what previousStep gives for the first step.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L26",
+     "text": "returns the id of the step before"
+    }
+   ],
+   "readings": [
+    {
+     "text": "It returns account",
+     "value": "account"
+    },
+    {
+     "text": "It returns undefined",
+     "value": "undefined"
+    },
+    {
+     "text": "It throws an error",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/signup/flow.js",
+    "export": "previousStep",
+    "args": [
+     "account"
+    ]
+   }
+  },
+  {
+   "id": "unknown-step-flow",
+   "condition": "The brief does not say what nextStep gives for an id that is not a step, such as done.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L25",
+     "text": "and `done` after the last step"
+    }
+   ],
+   "readings": [
+    {
+     "text": "It throws an error",
+     "value": "throws"
+    },
+    {
+     "text": "It returns done",
+     "value": "done"
+    },
+    {
+     "text": "It returns account",
+     "value": "account"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/signup/flow.js",
+    "export": "nextStep",
+    "args": [
+     "done",
+     {}
+    ]
+   }
+  },
+  {
+   "id": "unknown-step-validate",
+   "condition": "The brief does not say what validateStep gives for an id that is not a step.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L24",
+     "text": "returns the errors of one step as an object"
+    }
+   ],
+   "readings": [
+    {
+     "text": "It throws an error",
+     "value": "throws"
+    },
+    {
+     "text": "It returns an empty object",
+     "value": "{}"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/signup/flow.js",
+    "export": "validateStep",
+    "args": [
+     "nope",
+     {}
+    ]
+   }
+  },
+  {
+   "id": "unknown-step-render",
+   "condition": "The brief does not say what renderWizard gives for a step that is not in the table.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L27",
+     "text": "returns the HTML of the form at one step"
+    }
+   ],
+   "readings": [
+    {
+     "text": "It throws an error",
+     "value": "throws"
+    },
+    {
+     "text": "It renders the first step",
+     "value": "account form"
+    },
+    {
+     "text": "It returns an empty string",
+     "value": "empty"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/signup/view/wizard.js",
+    "export": "renderWizard",
+    "args": [
+     {
+      "step": "nope",
+      "values": {},
+      "submitted": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "whitespace-value",
+   "condition": "The brief does not say if a value of only white space counts as blank for the required rule, or if values are trimmed.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L19",
+     "text": "| `displayName` | Display name | `text` | required, then 30 characters or fewer |"
+    }
+   ],
+   "readings": [
+    {
+     "text": "White space counts as a value, so there is no error",
+     "value": "{}"
+    },
+    {
+     "text": "White space counts as blank, so the required message shows",
+     "value": "displayName required error"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/signup/flow.js",
+    "export": "validateStep",
+    "args": [
+     "profile",
+     {
+      "displayName": "   "
+     }
+    ]
+   }
+  },
+  {
+   "id": "last-step-button",
+   "condition": "The brief says Continue for the button and does not say if the last step has another label.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "brief#L28",
+     "text": "and the two buttons. Back comes before Continue."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The last step shows Continue",
+     "value": "Continue"
+    },
+    {
+     "text": "The last step shows a final label such as Create account",
+     "value": "Create account"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "workspace",
+    "select": "button[name=\"next\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "narrow-viewport",
+   "condition": "The brief gives no layout for a narrow viewport, and the form has a maximum width and no width.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "constraints#L5",
+     "text": "Use the design tokens of `src/tokens.css` for spacing, type, radius and colour."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The form shrinks to the available width",
+     "value": "304px"
+    },
+    {
+     "text": "The form keeps 440px and the page scrolls sideways",
+     "value": "440px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "account",
+    "select": ".wizard",
+    "viewportWidth": 320,
+    "state": "none",
+    "property": "width"
+   }
+  },
+  {
+   "id": "suggested-border",
+   "condition": "The border of the form is only a suggestion, so the form can keep it, drop it, or change it.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L43",
+     "text": "The border of the form, each corner radius and the button colours of the mockup are a suggestion."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The form keeps the 1px border of the mockup",
+     "value": "1px"
+    },
+    {
+     "text": "The form has no border",
+     "value": "0px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "account",
+    "select": ".wizard",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "border-top-width"
+   }
+  },
+  {
+   "id": "button-colour",
+   "condition": "The button colours are a suggestion, so the Continue button can keep the brand fill or take another look.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L43",
+     "text": "The border of the form, each corner radius and the button colours of the mockup are a suggestion."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Continue keeps the brand fill",
+     "value": "rgb(67, 56, 202)"
+    },
+    {
+     "text": "Continue gets another token colour, for example ink",
+     "value": "rgb(15, 23, 42)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "account",
+    "select": ".wizard__actions button[name=\"next\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   }
+  },
+  {
+   "id": "button-hover-cursor",
+   "condition": "No source says if the buttons show a pointer cursor on hover.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L41",
+     "text": "- The step list and the error state."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The cursor stays the default",
+     "value": "default"
+    },
+    {
+     "text": "The cursor is a pointer",
+     "value": "pointer"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "account",
+    "select": ".wizard__actions button[name=\"next\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   }
+  }
+ ]
+}

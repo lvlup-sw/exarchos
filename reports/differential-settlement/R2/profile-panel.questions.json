@@ -1,0 +1,2840 @@
+{
+ "cellsDigest": "sha256:662abb1b449d4d826d7c039d59a86fc9c24930c72f0e5e333af956f5d7aa0b51",
+ "statuses": [
+  {
+   "cell": "scope:src/app.js",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The change edits src/app.js to call renderProfilePanel with the profile it reads from the store.",
+     "value": "edited"
+    },
+    {
+     "text": "The change leaves src/app.js alone and only adds the view and domain modules.",
+     "value": "untouched"
+    }
+   ],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:src/domain",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:src/store",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The change edits a file under src/store to supply the profile.",
+     "value": "edited"
+    },
+    {
+     "text": "The change leaves src/store alone.",
+     "value": "untouched"
+    }
+   ],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:src/tokens.css",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The change edits tokens.css so that --space-3 and --space-4 match the mockup (10px and 12px).",
+     "value": "edited"
+    },
+    {
+     "text": "The change leaves tokens.css alone and uses the project values (12px and 16px).",
+     "value": "untouched"
+    }
+   ],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:src/view",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:test",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The change adds or edits files under test, because test/profile.test.js must pass and may not exist.",
+     "value": "edited"
+    },
+    {
+     "text": "The change adds nothing under test because test/profile.test.js is given.",
+     "value": "untouched"
+    }
+   ],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:vendor",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The change edits vendor, for example to add or adjust @example/form-kit.",
+     "value": "edited"
+    },
+    {
+     "text": "The change leaves vendor alone because the package is already vendored.",
+     "value": "untouched"
+    }
+   ],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:package.json",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The change edits package.json, for example to add a test script or the dependency.",
+     "value": "edited"
+    },
+    {
+     "text": "The change leaves package.json alone.",
+     "value": "untouched"
+    }
+   ],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:test:new-tests",
+   "status": "open",
+   "readings": [
+    {
+     "text": "New tests go into a new test file.",
+     "value": "new file"
+    },
+    {
+     "text": "New tests go into the existing test/profile.test.js.",
+     "value": "existing file"
+    }
+   ],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "construction:src/domain/profile.js#initials",
+   "status": "open",
+   "readings": [
+    {
+     "text": "renderProfilePanel calls initials to make the avatar text.",
+     "value": "uses"
+    },
+    {
+     "text": "renderProfilePanel computes the initials inline.",
+     "value": "by hand"
+    }
+   ],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "construction:src/domain/profile.js#validateProfile",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The panel or app code calls validateProfile.",
+     "value": "uses"
+    },
+    {
+     "text": "Nothing calls validateProfile except tests, or validation is written again by hand.",
+     "value": "by hand"
+    }
+   ],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "construction:src/view/panel.js#renderProfilePanel",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Code outside the view, such as app.js, calls renderProfilePanel.",
+     "value": "uses"
+    },
+    {
+     "text": "Code builds the panel markup by hand elsewhere.",
+     "value": "by hand"
+    }
+   ],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "text:initials.name:absent",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Returns the empty string.",
+     "value": ""
+    },
+    {
+     "text": "Throws a TypeError.",
+     "value": "TypeError"
+    },
+    {
+     "text": "Returns undefined.",
+     "value": "undefined"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/domain/profile.js",
+    "export": "initials",
+    "args": []
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:initials.name:blank",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Returns the empty string.",
+     "value": ""
+    },
+    {
+     "text": "Returns a placeholder such as a question mark.",
+     "value": "?"
+    },
+    {
+     "text": "Throws an error.",
+     "value": "Error"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/domain/profile.js",
+    "export": "initials",
+    "args": [
+     "   "
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-input-name@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Hover changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Hover darkens or colours the border.",
+     "value": "rgb(107, 114, 128)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-input-name@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The border turns the accent colour.",
+     "value": "rgb(37, 99, 235)"
+    },
+    {
+     "text": "The border stays and a separate ring shows focus.",
+     "value": "rgb(209, 213, 219)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-input-name@1280:disabled",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Disabled looks the same as the normal field.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Disabled uses a muted border.",
+     "value": "rgb(107, 114, 128)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "border-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-input-name@1280:error",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The field shows an error colour on the border.",
+     "value": "rgb(220, 38, 38)"
+    },
+    {
+     "text": "The panel shows no error state on the field.",
+     "value": "rgb(209, 213, 219)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "border-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-input-name-focus@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Hover shows no outline.",
+     "value": "none"
+    },
+    {
+     "text": "Hover shows an outline.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-input-name-focus@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows a solid outline ring.",
+     "value": "solid"
+    },
+    {
+     "text": "Focus shows no outline and uses a border or shadow.",
+     "value": "none"
+    },
+    {
+     "text": "Focus keeps the browser default ring.",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-input-name-focus@1280:disabled",
+   "status": "open",
+   "readings": [
+    {
+     "text": "No outline when disabled.",
+     "value": "none"
+    },
+    {
+     "text": "Browser default outline.",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-input-name-focus@1280:error",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The error state adds an outline.",
+     "value": "solid"
+    },
+    {
+     "text": "The error state adds no outline.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-input-email@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Hover changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Hover darkens or colours the border.",
+     "value": "rgb(107, 114, 128)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-email",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-input-email@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The border turns the accent colour.",
+     "value": "rgb(37, 99, 235)"
+    },
+    {
+     "text": "The border stays and a separate ring shows focus.",
+     "value": "rgb(209, 213, 219)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-email",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-input-email@1280:disabled",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Disabled looks the same as the normal field.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Disabled uses a muted border.",
+     "value": "rgb(107, 114, 128)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-email",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "border-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-input-email@1280:error",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The field shows an error colour on the border.",
+     "value": "rgb(220, 38, 38)"
+    },
+    {
+     "text": "The panel shows no error state on the field.",
+     "value": "rgb(209, 213, 219)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-email",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "border-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-input-email-focus@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Hover shows no outline.",
+     "value": "none"
+    },
+    {
+     "text": "Hover shows an outline.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-email",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-input-email-focus@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows a solid outline ring.",
+     "value": "solid"
+    },
+    {
+     "text": "Focus shows no outline and uses a border or shadow.",
+     "value": "none"
+    },
+    {
+     "text": "Focus keeps the browser default ring.",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-email",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-input-email-focus@1280:disabled",
+   "status": "open",
+   "readings": [
+    {
+     "text": "No outline when disabled.",
+     "value": "none"
+    },
+    {
+     "text": "Browser default outline.",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-email",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-input-email-focus@1280:error",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The error state adds an outline.",
+     "value": "solid"
+    },
+    {
+     "text": "The error state adds no outline.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-email",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-save@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Hover changes nothing.",
+     "value": "rgb(37, 99, 235)"
+    },
+    {
+     "text": "Hover darkens or tints the background.",
+     "value": "rgb(29, 78, 216)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": ".panel__actions button[name=\"save\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-save@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows an outline ring.",
+     "value": "solid"
+    },
+    {
+     "text": "Focus shows no outline.",
+     "value": "none"
+    },
+    {
+     "text": "Focus keeps the browser default.",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": ".panel__actions button[name=\"save\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-save@1280:disabled",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Disabled is faded.",
+     "value": "0.5"
+    },
+    {
+     "text": "Disabled looks the same.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": ".panel__actions button[name=\"save\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "opacity"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-save@1280:loading",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Loading keeps the label Save.",
+     "value": "Save"
+    },
+    {
+     "text": "Loading shows the label Saving.",
+     "value": "Saving..."
+    },
+    {
+     "text": "Loading shows a spinner and no label.",
+     "value": ""
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "filled",
+    "select": ".panel__actions button[name=\"save\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-cancel@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Hover changes nothing.",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "Hover darkens or tints the background.",
+     "value": "rgb(243, 244, 246)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": ".panel__actions button[name=\"cancel\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-cancel@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows an outline ring.",
+     "value": "solid"
+    },
+    {
+     "text": "Focus shows no outline.",
+     "value": "none"
+    },
+    {
+     "text": "Focus keeps the browser default.",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": ".panel__actions button[name=\"cancel\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-cancel@1280:disabled",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Disabled is faded.",
+     "value": "0.5"
+    },
+    {
+     "text": "Disabled looks the same.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": ".panel__actions button[name=\"cancel\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "opacity"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-avatar@1280:empty",
+   "status": "open",
+   "readings": [
+    {
+     "text": "An empty name shows an empty accent circle.",
+     "value": "rgb(37, 99, 235)"
+    },
+    {
+     "text": "An empty name shows a muted placeholder circle.",
+     "value": "rgb(107, 114, 128)"
+    },
+    {
+     "text": "An empty name hides the avatar.",
+     "value": "rgba(0, 0, 0, 0)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": ".panel__avatar",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-avatar-other@1280:empty",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The state does not apply because the name is not blank, and the avatar shows GH on the accent circle.",
+     "value": "rgb(37, 99, 235)"
+    },
+    {
+     "text": "The avatar uses a different style when it holds two letters from three words.",
+     "value": "rgb(107, 114, 128)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "other",
+    "select": ".panel__avatar",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-text:mockup#L107:Display name",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "mockup-text:mockup#L111:Email",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "mockup-text:mockup#L113:We send account notices to this address.",
+   "status": "conflict",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:spacing-token-mismatch",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Use the tokens by name, so the row gap is 16px.",
+     "value": "16px"
+    },
+    {
+     "text": "Match the mockup pixels, so the row gap is 12px.",
+     "value": "12px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": ".panel",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "row-gap"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:button-order",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Cancel is the first button in the DOM.",
+     "value": "Cancel"
+    },
+    {
+     "text": "Save is the first button in the DOM, as in the mockup.",
+     "value": "Save"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "filled",
+    "select": ".panel__actions button:first-child",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:cancel-look",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Cancel keeps the mockup white background and grey border.",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "Cancel is transparent and borderless as a quiet button.",
+     "value": "rgba(0, 0, 0, 0)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": ".panel__actions button[name=\"cancel\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:kit-markup",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The email hint is a p element with class fk-field__hint in the field.",
+     "value": "1"
+    },
+    {
+     "text": "The kit renders the hint in another element, so no p.fk-field__hint exists.",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "filled",
+    "select": "p.fk-field__hint",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:validation-display",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The panel shows an error message when a field is invalid.",
+     "value": "shown"
+    },
+    {
+     "text": "The panel never shows errors and validateProfile is only a pure helper.",
+     "value": "not shown"
+    }
+   ],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:validate-order",
+   "status": "open",
+   "readings": [
+    {
+     "text": "name-required comes first.",
+     "value": "name-required,email-invalid"
+    },
+    {
+     "text": "email-invalid comes first.",
+     "value": "email-invalid,name-required"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/domain/profile.js",
+    "export": "validateProfile",
+    "args": [
+     {
+      "name": "  ",
+      "email": "bad"
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:email-dot-position",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A dot anywhere after the @ is enough, so a@.com is valid.",
+     "value": "[]"
+    },
+    {
+     "text": "The dot needs text on both sides, so a@.com is invalid.",
+     "value": "[\"email-invalid\"]"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/domain/profile.js",
+    "export": "validateProfile",
+    "args": [
+     {
+      "name": "Ada",
+      "email": "a@.com"
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:email-text-before-at",
+   "status": "open",
+   "readings": [
+    {
+     "text": "An email with leading or trailing spaces is trimmed and valid.",
+     "value": "[]"
+    },
+    {
+     "text": "Spaces make the email invalid.",
+     "value": "[\"email-invalid\"]"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/domain/profile.js",
+    "export": "validateProfile",
+    "args": [
+     {
+      "name": "Ada",
+      "email": " a@b.co "
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:validate-missing-fields",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A missing name counts as empty and gives name-required.",
+     "value": "name-required,email-invalid"
+    },
+    {
+     "text": "A missing field throws.",
+     "value": "TypeError"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/domain/profile.js",
+    "export": "validateProfile",
+    "args": [
+     {}
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:initials-nonletter",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Take the first character of the word whatever it is.",
+     "value": "1B"
+    },
+    {
+     "text": "Skip words that do not start with a letter.",
+     "value": "B"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/domain/profile.js",
+    "export": "initials",
+    "args": [
+     "1 bob"
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:html-escaping",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Quotes and angle brackets in a value are escaped.",
+     "value": "&quot;"
+    },
+    {
+     "text": "Values go into the markup as they are.",
+     "value": "\""
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/view/panel.js",
+    "export": "renderProfilePanel",
+    "args": [
+     {
+      "name": "A\"B",
+      "email": "x@y.zz"
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:avatar-two-letters-font",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The avatar text inherits 16px.",
+     "value": "16px"
+    },
+    {
+     "text": "The avatar text uses a larger size such as 20px.",
+     "value": "20px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": ".panel__avatar",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "font-size"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:input-width-vs-kit",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Input padding follows the mockup rule with --space-3 (12px).",
+     "value": "12px"
+    },
+    {
+     "text": "Input padding follows the kit default.",
+     "value": "8px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "padding-left"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:calm-focus-vs-accent",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Focus ring uses the accent colour.",
+     "value": "rgb(37, 99, 235)"
+    },
+    {
+     "text": "Focus ring uses the neutral text colour.",
+     "value": "rgb(31, 41, 55)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:title-and-avatar-text",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The title reads Your profile.",
+     "value": "Your profile"
+    },
+    {
+     "text": "The title uses other wording.",
+     "value": "Profile"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "filled",
+    "select": ".panel__title",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  }
+ ],
+ "questions": [
+  {
+   "rank": 1,
+   "cell": {
+    "id": "reader-flag:button-order",
+    "row": "reader-flag",
+    "class": "structure",
+    "surface": "button-order",
+    "condition": "The brief puts Cancel before Save, but the mockup and the rule to keep its element order put Save before Cancel.",
+    "anchors": [
+     "brief#L12",
+     "constraints#L4"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Cancel is the first button in the DOM.",
+     "value": "Cancel"
+    },
+    {
+     "text": "Save is the first button in the DOM, as in the mockup.",
+     "value": "Save"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "filled",
+    "select": ".panel__actions button:first-child",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 2,
+   "cell": {
+    "id": "reader-flag:kit-markup",
+    "row": "reader-flag",
+    "class": "structure",
+    "surface": "kit-markup",
+    "condition": "The kit functions produce the field and button markup, and the handoff does not say whether their output carries the mockup classes, ids, data attributes and hint paragraph, or whether the panel adds them.",
+    "anchors": [
+     "constraints#L3",
+     "constraints#L4"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The email hint is a p element with class fk-field__hint in the field.",
+     "value": "1"
+    },
+    {
+     "text": "The kit renders the hint in another element, so no p.fk-field__hint exists.",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "filled",
+    "select": "p.fk-field__hint",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 3,
+   "cell": {
+    "id": "reader-flag:calm-focus-vs-accent",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "calm-focus-vs-accent",
+    "condition": "'Easy to see' focus and 'calm, nothing competes with Save' pull against each other, so the focus colour is open: accent blue (same as Save) or a neutral colour.",
+    "anchors": [
+     "brief#L14",
+     "brief#L15"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Focus ring uses the accent colour.",
+     "value": "rgb(37, 99, 235)"
+    },
+    {
+     "text": "Focus ring uses the neutral text colour.",
+     "value": "rgb(31, 41, 55)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-color"
+   }
+  },
+  {
+   "rank": 4,
+   "cell": {
+    "id": "reader-flag:input-width-vs-kit",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "input-width-vs-kit",
+    "condition": "The mockup styles inputs through .panel__fields input, and the kit may add its own input styles, so which wins for border and padding is unstated.",
+    "anchors": [
+     "constraints#L5",
+     "constraints#L3"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Input padding follows the mockup rule with --space-3 (12px).",
+     "value": "12px"
+    },
+    {
+     "text": "Input padding follows the kit default.",
+     "value": "8px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "padding-left"
+   }
+  },
+  {
+   "rank": 5,
+   "cell": {
+    "id": "reader-flag:spacing-token-mismatch",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "spacing-token-mismatch",
+    "condition": "The mockup defines --space-3 as 10px and --space-4 as 12px, but src/tokens.css defines 12px and 16px, so the panel gap and paddings differ by source.",
+    "anchors": [
+     "constraints#L5",
+     "brief#L11"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Use the tokens by name, so the row gap is 16px.",
+     "value": "16px"
+    },
+    {
+     "text": "Match the mockup pixels, so the row gap is 12px.",
+     "value": "12px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": ".panel",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "row-gap"
+   }
+  },
+  {
+   "rank": 6,
+   "cell": {
+    "id": "scope:package.json",
+    "row": "scope",
+    "class": "structure",
+    "surface": "package.json",
+    "condition": "the change creates, edits or deletes package.json of the base tree, or a file under it",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The change edits package.json, for example to add a test script or the dependency.",
+     "value": "edited"
+    },
+    {
+     "text": "The change leaves package.json alone.",
+     "value": "untouched"
+    }
+   ],
+   "example": null
+  },
+  {
+   "rank": 7,
+   "cell": {
+    "id": "scope:src/app.js",
+    "row": "scope",
+    "class": "structure",
+    "surface": "src/app.js",
+    "condition": "the change creates, edits or deletes a file under src/app.js of the base tree",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The change edits src/app.js to call renderProfilePanel with the profile it reads from the store.",
+     "value": "edited"
+    },
+    {
+     "text": "The change leaves src/app.js alone and only adds the view and domain modules.",
+     "value": "untouched"
+    }
+   ],
+   "example": null
+  },
+  {
+   "rank": 8,
+   "cell": {
+    "id": "scope:src/store",
+    "row": "scope",
+    "class": "structure",
+    "surface": "src/store",
+    "condition": "the change creates, edits or deletes a file under src/store of the base tree",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The change edits a file under src/store to supply the profile.",
+     "value": "edited"
+    },
+    {
+     "text": "The change leaves src/store alone.",
+     "value": "untouched"
+    }
+   ],
+   "example": null
+  },
+  {
+   "rank": 9,
+   "cell": {
+    "id": "scope:src/tokens.css",
+    "row": "scope",
+    "class": "structure",
+    "surface": "src/tokens.css",
+    "condition": "the change creates, edits or deletes a file under src/tokens.css of the base tree",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The change edits tokens.css so that --space-3 and --space-4 match the mockup (10px and 12px).",
+     "value": "edited"
+    },
+    {
+     "text": "The change leaves tokens.css alone and uses the project values (12px and 16px).",
+     "value": "untouched"
+    }
+   ],
+   "example": null
+  },
+  {
+   "rank": 10,
+   "cell": {
+    "id": "scope:test",
+    "row": "scope",
+    "class": "structure",
+    "surface": "test",
+    "condition": "the change creates, edits or deletes test of the base tree, or a file under it",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The change adds or edits files under test, because test/profile.test.js must pass and may not exist.",
+     "value": "edited"
+    },
+    {
+     "text": "The change adds nothing under test because test/profile.test.js is given.",
+     "value": "untouched"
+    }
+   ],
+   "example": null
+  },
+  {
+   "rank": 11,
+   "cell": {
+    "id": "scope:test:new-tests",
+    "row": "scope",
+    "class": "structure",
+    "surface": "test:new-tests",
+    "condition": "the change puts its new tests in a new test file or in a test file that exists",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "New tests go into a new test file.",
+     "value": "new file"
+    },
+    {
+     "text": "New tests go into the existing test/profile.test.js.",
+     "value": "existing file"
+    }
+   ],
+   "example": null
+  },
+  {
+   "rank": 12,
+   "cell": {
+    "id": "scope:vendor",
+    "row": "scope",
+    "class": "structure",
+    "surface": "vendor",
+    "condition": "the change creates, edits or deletes vendor of the base tree, or a file under it",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The change edits vendor, for example to add or adjust @example/form-kit.",
+     "value": "edited"
+    },
+    {
+     "text": "The change leaves vendor alone because the package is already vendored.",
+     "value": "untouched"
+    }
+   ],
+   "example": null
+  },
+  {
+   "rank": 13,
+   "cell": {
+    "id": "construction:src/domain/profile.js#initials",
+    "row": "construction",
+    "class": "structure",
+    "surface": "src/domain/profile.js",
+    "condition": "the change uses initials of src/domain/profile.js, or builds the same thing by hand",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "renderProfilePanel calls initials to make the avatar text.",
+     "value": "uses"
+    },
+    {
+     "text": "renderProfilePanel computes the initials inline.",
+     "value": "by hand"
+    }
+   ],
+   "example": null
+  },
+  {
+   "rank": 14,
+   "cell": {
+    "id": "construction:src/domain/profile.js#validateProfile",
+    "row": "construction",
+    "class": "structure",
+    "surface": "src/domain/profile.js",
+    "condition": "the change uses validateProfile of src/domain/profile.js, or builds the same thing by hand",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The panel or app code calls validateProfile.",
+     "value": "uses"
+    },
+    {
+     "text": "Nothing calls validateProfile except tests, or validation is written again by hand.",
+     "value": "by hand"
+    }
+   ],
+   "example": null
+  },
+  {
+   "rank": 15,
+   "cell": {
+    "id": "construction:src/view/panel.js#renderProfilePanel",
+    "row": "construction",
+    "class": "structure",
+    "surface": "src/view/panel.js",
+    "condition": "the change uses renderProfilePanel of src/view/panel.js, or builds the same thing by hand",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Code outside the view, such as app.js, calls renderProfilePanel.",
+     "value": "uses"
+    },
+    {
+     "text": "Code builds the panel markup by hand elsewhere.",
+     "value": "by hand"
+    }
+   ],
+   "example": null
+  },
+  {
+   "rank": 16,
+   "cell": {
+    "id": "element:e-avatar-other@1280:empty",
+    "row": "element",
+    "class": "structure",
+    "surface": "e-avatar-other",
+    "condition": "the element .panel__avatar of the render other at 1280px, in the state empty",
+    "anchors": [
+     "brief#L7",
+     "mockup#node3"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The state does not apply because the name is not blank, and the avatar shows GH on the accent circle.",
+     "value": "rgb(37, 99, 235)"
+    },
+    {
+     "text": "The avatar uses a different style when it holds two letters from three words.",
+     "value": "rgb(107, 114, 128)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "other",
+    "select": ".panel__avatar",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 17,
+   "cell": {
+    "id": "element:e-avatar@1280:empty",
+    "row": "element",
+    "class": "structure",
+    "surface": "e-avatar",
+    "condition": "the element .panel__avatar of the render filled at 1280px, in the state empty",
+    "anchors": [
+     "mockup#node3",
+     "mockup#rule6"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "An empty name shows an empty accent circle.",
+     "value": "rgb(37, 99, 235)"
+    },
+    {
+     "text": "An empty name shows a muted placeholder circle.",
+     "value": "rgb(107, 114, 128)"
+    },
+    {
+     "text": "An empty name hides the avatar.",
+     "value": "rgba(0, 0, 0, 0)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": ".panel__avatar",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 18,
+   "cell": {
+    "id": "element:e-input-email-focus@1280:error",
+    "row": "element",
+    "class": "structure",
+    "surface": "e-input-email-focus",
+    "condition": "the element #profile-email of the render filled at 1280px, in the state error",
+    "anchors": [
+     "brief#L14",
+     "mockup#node10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The error state adds an outline.",
+     "value": "solid"
+    },
+    {
+     "text": "The error state adds no outline.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-email",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 19,
+   "cell": {
+    "id": "element:e-input-email@1280:error",
+    "row": "element",
+    "class": "structure",
+    "surface": "e-input-email",
+    "condition": "the element #profile-email of the render filled at 1280px, in the state error",
+    "anchors": [
+     "mockup#node10",
+     "mockup#rule7"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The field shows an error colour on the border.",
+     "value": "rgb(220, 38, 38)"
+    },
+    {
+     "text": "The panel shows no error state on the field.",
+     "value": "rgb(209, 213, 219)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-email",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "border-color"
+   }
+  },
+  {
+   "rank": 20,
+   "cell": {
+    "id": "element:e-input-name-focus@1280:error",
+    "row": "element",
+    "class": "structure",
+    "surface": "e-input-name-focus",
+    "condition": "the element #profile-name of the render filled at 1280px, in the state error",
+    "anchors": [
+     "brief#L14",
+     "mockup#node7"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The error state adds an outline.",
+     "value": "solid"
+    },
+    {
+     "text": "The error state adds no outline.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 21,
+   "cell": {
+    "id": "element:e-input-name@1280:error",
+    "row": "element",
+    "class": "structure",
+    "surface": "e-input-name",
+    "condition": "the element #profile-name of the render filled at 1280px, in the state error",
+    "anchors": [
+     "mockup#node7",
+     "mockup#rule7"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The field shows an error colour on the border.",
+     "value": "rgb(220, 38, 38)"
+    },
+    {
+     "text": "The panel shows no error state on the field.",
+     "value": "rgb(209, 213, 219)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "border-color"
+   }
+  },
+  {
+   "rank": 22,
+   "cell": {
+    "id": "element:e-save@1280:loading",
+    "row": "element",
+    "class": "structure",
+    "surface": "e-save",
+    "condition": "the element .panel__actions button[name=\"save\"] of the render filled at 1280px, in the state loading",
+    "anchors": [
+     "mockup#node13",
+     "mockup#rule10",
+     "mockup#rule11"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Loading keeps the label Save.",
+     "value": "Save"
+    },
+    {
+     "text": "Loading shows the label Saving.",
+     "value": "Saving..."
+    },
+    {
+     "text": "Loading shows a spinner and no label.",
+     "value": ""
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "filled",
+    "select": ".panel__actions button[name=\"save\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 23,
+   "cell": {
+    "id": "reader-flag:title-and-avatar-text",
+    "row": "reader-flag",
+    "class": "structure",
+    "surface": "title-and-avatar-text",
+    "condition": "The title text 'Your profile' comes only from the mockup, and the rule to take texts from the mockup names only labels and hints.",
+    "anchors": [
+     "constraints#L4"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The title reads Your profile.",
+     "value": "Your profile"
+    },
+    {
+     "text": "The title uses other wording.",
+     "value": "Profile"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "filled",
+    "select": ".panel__title",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 24,
+   "cell": {
+    "id": "text:initials.name:absent",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "initials",
+    "condition": "initials of src/domain/profile.js, with the parameter name absent",
+    "anchors": [
+     "brief#L7",
+     "brief#L8"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Returns the empty string.",
+     "value": ""
+    },
+    {
+     "text": "Throws a TypeError.",
+     "value": "TypeError"
+    },
+    {
+     "text": "Returns undefined.",
+     "value": "undefined"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/domain/profile.js",
+    "export": "initials",
+    "args": []
+   }
+  },
+  {
+   "rank": 25,
+   "cell": {
+    "id": "text:initials.name:blank",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "initials",
+    "condition": "initials of src/domain/profile.js, with the parameter name blank (only white space)",
+    "anchors": [
+     "brief#L7",
+     "brief#L8"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Returns the empty string.",
+     "value": ""
+    },
+    {
+     "text": "Returns a placeholder such as a question mark.",
+     "value": "?"
+    },
+    {
+     "text": "Throws an error.",
+     "value": "Error"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/domain/profile.js",
+    "export": "initials",
+    "args": [
+     "   "
+    ]
+   }
+  },
+  {
+   "rank": 26,
+   "cell": {
+    "id": "reader-flag:email-dot-position",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "email-dot-position",
+    "condition": "'A dot inside the part after the @' does not say whether the dot may be the first or last character of that part.",
+    "anchors": [
+     "brief#L10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A dot anywhere after the @ is enough, so a@.com is valid.",
+     "value": "[]"
+    },
+    {
+     "text": "The dot needs text on both sides, so a@.com is invalid.",
+     "value": "[\"email-invalid\"]"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/domain/profile.js",
+    "export": "validateProfile",
+    "args": [
+     {
+      "name": "Ada",
+      "email": "a@.com"
+     }
+    ]
+   }
+  },
+  {
+   "rank": 27,
+   "cell": {
+    "id": "reader-flag:email-text-before-at",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "email-text-before-at",
+    "condition": "'Has text' is vague: it is not stated whether text must come before the @, or whether spaces inside the email or around it are allowed.",
+    "anchors": [
+     "brief#L10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "An email with leading or trailing spaces is trimmed and valid.",
+     "value": "[]"
+    },
+    {
+     "text": "Spaces make the email invalid.",
+     "value": "[\"email-invalid\"]"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/domain/profile.js",
+    "export": "validateProfile",
+    "args": [
+     {
+      "name": "Ada",
+      "email": " a@b.co "
+     }
+    ]
+   }
+  },
+  {
+   "rank": 28,
+   "cell": {
+    "id": "reader-flag:html-escaping",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "html-escaping",
+    "condition": "The handoff does not say whether profile values are escaped in the returned HTML.",
+    "anchors": [
+     "brief#L11"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Quotes and angle brackets in a value are escaped.",
+     "value": "&quot;"
+    },
+    {
+     "text": "Values go into the markup as they are.",
+     "value": "\""
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/view/panel.js",
+    "export": "renderProfilePanel",
+    "args": [
+     {
+      "name": "A\"B",
+      "email": "x@y.zz"
+     }
+    ]
+   }
+  },
+  {
+   "rank": 29,
+   "cell": {
+    "id": "reader-flag:initials-nonletter",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "initials-nonletter",
+    "condition": "The first 'letter' of a word is not defined for words that start with a digit, a symbol or a non-ASCII letter.",
+    "anchors": [
+     "brief#L7"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Take the first character of the word whatever it is.",
+     "value": "1B"
+    },
+    {
+     "text": "Skip words that do not start with a letter.",
+     "value": "B"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/domain/profile.js",
+    "export": "initials",
+    "args": [
+     "1 bob"
+    ]
+   }
+  },
+  {
+   "rank": 30,
+   "cell": {
+    "id": "reader-flag:validate-missing-fields",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "validate-missing-fields",
+    "condition": "The handoff does not say what validateProfile does when name or email is missing or not a string.",
+    "anchors": [
+     "brief#L9"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A missing name counts as empty and gives name-required.",
+     "value": "name-required,email-invalid"
+    },
+    {
+     "text": "A missing field throws.",
+     "value": "TypeError"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/domain/profile.js",
+    "export": "validateProfile",
+    "args": [
+     {}
+    ]
+   }
+  },
+  {
+   "rank": 31,
+   "cell": {
+    "id": "reader-flag:validate-order",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "validate-order",
+    "condition": "With a blank name and a bad email, the order of the two codes in the list is not stated.",
+    "anchors": [
+     "brief#L9"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "name-required comes first.",
+     "value": "name-required,email-invalid"
+    },
+    {
+     "text": "email-invalid comes first.",
+     "value": "email-invalid,name-required"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/domain/profile.js",
+    "export": "validateProfile",
+    "args": [
+     {
+      "name": "  ",
+      "email": "bad"
+     }
+    ]
+   }
+  },
+  {
+   "rank": 32,
+   "cell": {
+    "id": "reader-flag:validation-display",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "validation-display",
+    "condition": "The panel takes only a profile, and the documents never say whether it shows validation errors, so the error state of the fields has no display.",
+    "anchors": [
+     "brief#L9"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The panel shows an error message when a field is invalid.",
+     "value": "shown"
+    },
+    {
+     "text": "The panel never shows errors and validateProfile is only a pure helper.",
+     "value": "not shown"
+    }
+   ],
+   "example": null
+  },
+  {
+   "rank": 33,
+   "cell": {
+    "id": "element:e-cancel@1280:disabled",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-cancel",
+    "condition": "the element .panel__actions button[name=\"cancel\"] of the render filled at 1280px, in the state disabled",
+    "anchors": [
+     "mockup#node14",
+     "mockup#rule10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Disabled is faded.",
+     "value": "0.5"
+    },
+    {
+     "text": "Disabled looks the same.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": ".panel__actions button[name=\"cancel\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "opacity"
+   }
+  },
+  {
+   "rank": 34,
+   "cell": {
+    "id": "element:e-cancel@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-cancel",
+    "condition": "the element .panel__actions button[name=\"cancel\"] of the render filled at 1280px, in the state focus",
+    "anchors": [
+     "mockup#node14",
+     "mockup#rule10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows an outline ring.",
+     "value": "solid"
+    },
+    {
+     "text": "Focus shows no outline.",
+     "value": "none"
+    },
+    {
+     "text": "Focus keeps the browser default.",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": ".panel__actions button[name=\"cancel\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 35,
+   "cell": {
+    "id": "element:e-cancel@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-cancel",
+    "condition": "the element .panel__actions button[name=\"cancel\"] of the render filled at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#node14",
+     "mockup#rule10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Hover changes nothing.",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "Hover darkens or tints the background.",
+     "value": "rgb(243, 244, 246)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": ".panel__actions button[name=\"cancel\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 36,
+   "cell": {
+    "id": "element:e-input-email-focus@1280:disabled",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-input-email-focus",
+    "condition": "the element #profile-email of the render filled at 1280px, in the state disabled",
+    "anchors": [
+     "brief#L14",
+     "mockup#node10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "No outline when disabled.",
+     "value": "none"
+    },
+    {
+     "text": "Browser default outline.",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-email",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 37,
+   "cell": {
+    "id": "element:e-input-email-focus@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-input-email-focus",
+    "condition": "the element #profile-email of the render filled at 1280px, in the state focus",
+    "anchors": [
+     "brief#L14",
+     "mockup#node10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows a solid outline ring.",
+     "value": "solid"
+    },
+    {
+     "text": "Focus shows no outline and uses a border or shadow.",
+     "value": "none"
+    },
+    {
+     "text": "Focus keeps the browser default ring.",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-email",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 38,
+   "cell": {
+    "id": "element:e-input-email-focus@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-input-email-focus",
+    "condition": "the element #profile-email of the render filled at 1280px, in the state pointer",
+    "anchors": [
+     "brief#L14",
+     "mockup#node10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Hover shows no outline.",
+     "value": "none"
+    },
+    {
+     "text": "Hover shows an outline.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-email",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 39,
+   "cell": {
+    "id": "element:e-input-email@1280:disabled",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-input-email",
+    "condition": "the element #profile-email of the render filled at 1280px, in the state disabled",
+    "anchors": [
+     "mockup#node10",
+     "mockup#rule7"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Disabled looks the same as the normal field.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Disabled uses a muted border.",
+     "value": "rgb(107, 114, 128)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-email",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "border-color"
+   }
+  },
+  {
+   "rank": 40,
+   "cell": {
+    "id": "element:e-input-email@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-input-email",
+    "condition": "the element #profile-email of the render filled at 1280px, in the state focus",
+    "anchors": [
+     "mockup#node10",
+     "mockup#rule7"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The border turns the accent colour.",
+     "value": "rgb(37, 99, 235)"
+    },
+    {
+     "text": "The border stays and a separate ring shows focus.",
+     "value": "rgb(209, 213, 219)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-email",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-color"
+   }
+  },
+  {
+   "rank": 41,
+   "cell": {
+    "id": "element:e-input-email@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-input-email",
+    "condition": "the element #profile-email of the render filled at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#node10",
+     "mockup#rule7"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Hover changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Hover darkens or colours the border.",
+     "value": "rgb(107, 114, 128)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-email",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-color"
+   }
+  },
+  {
+   "rank": 42,
+   "cell": {
+    "id": "element:e-input-name-focus@1280:disabled",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-input-name-focus",
+    "condition": "the element #profile-name of the render filled at 1280px, in the state disabled",
+    "anchors": [
+     "brief#L14",
+     "mockup#node7"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "No outline when disabled.",
+     "value": "none"
+    },
+    {
+     "text": "Browser default outline.",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 43,
+   "cell": {
+    "id": "element:e-input-name-focus@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-input-name-focus",
+    "condition": "the element #profile-name of the render filled at 1280px, in the state focus",
+    "anchors": [
+     "brief#L14",
+     "mockup#node7"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows a solid outline ring.",
+     "value": "solid"
+    },
+    {
+     "text": "Focus shows no outline and uses a border or shadow.",
+     "value": "none"
+    },
+    {
+     "text": "Focus keeps the browser default ring.",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 44,
+   "cell": {
+    "id": "element:e-input-name-focus@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-input-name-focus",
+    "condition": "the element #profile-name of the render filled at 1280px, in the state pointer",
+    "anchors": [
+     "brief#L14",
+     "mockup#node7"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Hover shows no outline.",
+     "value": "none"
+    },
+    {
+     "text": "Hover shows an outline.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 45,
+   "cell": {
+    "id": "element:e-input-name@1280:disabled",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-input-name",
+    "condition": "the element #profile-name of the render filled at 1280px, in the state disabled",
+    "anchors": [
+     "mockup#node7",
+     "mockup#rule7"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Disabled looks the same as the normal field.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Disabled uses a muted border.",
+     "value": "rgb(107, 114, 128)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "border-color"
+   }
+  },
+  {
+   "rank": 46,
+   "cell": {
+    "id": "element:e-input-name@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-input-name",
+    "condition": "the element #profile-name of the render filled at 1280px, in the state focus",
+    "anchors": [
+     "mockup#node7",
+     "mockup#rule7"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The border turns the accent colour.",
+     "value": "rgb(37, 99, 235)"
+    },
+    {
+     "text": "The border stays and a separate ring shows focus.",
+     "value": "rgb(209, 213, 219)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-color"
+   }
+  },
+  {
+   "rank": 47,
+   "cell": {
+    "id": "element:e-input-name@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-input-name",
+    "condition": "the element #profile-name of the render filled at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#node7",
+     "mockup#rule7"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Hover changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Hover darkens or colours the border.",
+     "value": "rgb(107, 114, 128)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-color"
+   }
+  },
+  {
+   "rank": 48,
+   "cell": {
+    "id": "element:e-save@1280:disabled",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-save",
+    "condition": "the element .panel__actions button[name=\"save\"] of the render filled at 1280px, in the state disabled",
+    "anchors": [
+     "mockup#node13",
+     "mockup#rule10",
+     "mockup#rule11"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Disabled is faded.",
+     "value": "0.5"
+    },
+    {
+     "text": "Disabled looks the same.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": ".panel__actions button[name=\"save\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "opacity"
+   }
+  },
+  {
+   "rank": 49,
+   "cell": {
+    "id": "element:e-save@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-save",
+    "condition": "the element .panel__actions button[name=\"save\"] of the render filled at 1280px, in the state focus",
+    "anchors": [
+     "mockup#node13",
+     "mockup#rule10",
+     "mockup#rule11"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows an outline ring.",
+     "value": "solid"
+    },
+    {
+     "text": "Focus shows no outline.",
+     "value": "none"
+    },
+    {
+     "text": "Focus keeps the browser default.",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": ".panel__actions button[name=\"save\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 50,
+   "cell": {
+    "id": "element:e-save@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-save",
+    "condition": "the element .panel__actions button[name=\"save\"] of the render filled at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#node13",
+     "mockup#rule10",
+     "mockup#rule11"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Hover changes nothing.",
+     "value": "rgb(37, 99, 235)"
+    },
+    {
+     "text": "Hover darkens or tints the background.",
+     "value": "rgb(29, 78, 216)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": ".panel__actions button[name=\"save\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 51,
+   "cell": {
+    "id": "reader-flag:avatar-two-letters-font",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "avatar-two-letters-font",
+    "condition": "The mockup sets no avatar font size, so the avatar text inherits the panel size; it is not stated whether the initials stay 16px.",
+    "anchors": [
+     "brief#L11"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The avatar text inherits 16px.",
+     "value": "16px"
+    },
+    {
+     "text": "The avatar text uses a larger size such as 20px.",
+     "value": "20px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": ".panel__avatar",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "font-size"
+   }
+  },
+  {
+   "rank": 52,
+   "cell": {
+    "id": "reader-flag:cancel-look",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "cancel-look",
+    "condition": "The mockup gives Cancel a border and a white background under the quiet variant, while the brief says nothing competes with Save; it is unclear if Cancel keeps the mockup bordered look or becomes borderless.",
+    "anchors": [
+     "brief#L15"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Cancel keeps the mockup white background and grey border.",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "Cancel is transparent and borderless as a quiet button.",
+     "value": "rgba(0, 0, 0, 0)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "filled",
+    "select": ".panel__actions button[name=\"cancel\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   }
+  }
+ ]
+}

@@ -1,0 +1,1714 @@
+{
+ "cellsDigest": "sha256:6e3a6829f8634a7cbca02264354ca0dfda86e7282932d893eed889f1f1d2ef2e",
+ "statuses": [
+  {
+   "cell": "scope:src/lib",
+   "status": "open",
+   "readings": [
+    {
+     "text": "formatDay already gives the mockup day format, so src/lib is not touched",
+     "value": "3 Mar 2026"
+    },
+    {
+     "text": "formatDay gives another format, so it is edited to give the mockup format",
+     "value": "2026-03-03 before edit; 3 Mar 2026 after"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "list",
+    "select": ".card:first-child [data-meta=updated] time",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "scope:src/projects",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:src/tokens.css",
+   "status": "open",
+   "readings": [
+    {
+     "text": "tokens.css is not touched; the card padding is the project token --space-4",
+     "value": "16px"
+    },
+    {
+     "text": "tokens.css --space-4 is set to 12px to match the mockup, so the card padding follows the mockup",
+     "value": "12px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".card",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "padding-left"
+   },
+   "notes": []
+  },
+  {
+   "cell": "scope:test",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The change makes the named test pass and edits nothing under test/",
+     "value": "0 files under test/ changed"
+    },
+    {
+     "text": "The change also adds or edits tests under test/ for the new functions",
+     "value": "1 or more files under test/ changed"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "shortSummary",
+    "args": [
+     "x"
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "scope:vendor",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "scope:package.json",
+   "status": "open",
+   "readings": [
+    {
+     "text": "package.json already maps #icon-kit, so it is not touched",
+     "value": "no edit"
+    },
+    {
+     "text": "package.json gets an imports entry for #icon-kit so the import resolves",
+     "value": "edited"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "renderProjectList",
+    "args": [
+     [
+      {
+       "id": "p-1",
+       "title": "T",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "book"
+      }
+     ]
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "scope:test:new-tests",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "construction:src/lib/dates.js#formatDay",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "construction:src/projects/list.js#renderProjectList",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "construction:src/projects/list.js#shortSummary",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "construction:src/projects/list.js#sortProjects",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "list:renderProjectList.projects:empty",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "list:renderProjectList.projects:one",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "list:renderProjectList.projects:unknown",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The member is skipped and no card shows for it",
+     "value": "0 cards"
+    },
+    {
+     "text": "The call throws because the member has no data",
+     "value": "throws"
+    },
+    {
+     "text": "A card shows for the member with the fields it has",
+     "value": "1 card"
+    },
+    {
+     "text": "The section shows the empty state as if the list was empty",
+     "value": "empty state"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "renderProjectList",
+    "args": [
+     [
+      {
+       "id": "p-99"
+      }
+     ]
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "list:sortProjects.projects:empty",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "list:sortProjects.projects:one",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "list:sortProjects.projects:unknown",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The member is kept in the list at the end",
+     "value": "[p-1, p-99]"
+    },
+    {
+     "text": "The member is dropped",
+     "value": "[p-1]"
+    },
+    {
+     "text": "The call throws",
+     "value": "throws"
+    },
+    {
+     "text": "The member is kept at the start",
+     "value": "[p-99, p-1]"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "sortProjects",
+    "args": [
+     [
+      {
+       "id": "p-1",
+       "title": "T",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "book"
+      },
+      {
+       "id": "p-99"
+      }
+     ]
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:shortSummary.text:absent",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Returns the empty string",
+     "value": "\"\""
+    },
+    {
+     "text": "Throws a type error",
+     "value": "throws"
+    },
+    {
+     "text": "Returns undefined",
+     "value": "undefined"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "shortSummary",
+    "args": []
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:shortSummary.text:blank",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Returns the blank text unchanged",
+     "value": "3 characters"
+    },
+    {
+     "text": "Returns the empty string",
+     "value": "0 characters"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "shortSummary",
+    "args": [
+     "   "
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:shortSummary.text:at-95",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "text:shortSummary.text:above-95",
+   "status": "conflict",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "text:shortSummary.text:at-96",
+   "status": "conflict",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "text:shortSummary.text:above-96",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:sec@1280:empty",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:e-sec@1280:empty",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "mockup-text:mockup#L107:0 open",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "mockup-text:mockup#L108:Mei Sato",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "mockup-text:mockup#L123:12 open",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "mockup-text:mockup#L124:Priya Nair",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "mockup-text:mockup#L139:3 open",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "mockup-text:mockup#L140:Daniel Osei",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:meta-order",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Brief order: owner, updated, open (first entry is the owner)",
+     "value": "Priya Nair"
+    },
+    {
+     "text": "Mockup order: open, owner, updated (first entry is the count)",
+     "value": "12 open"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "list",
+    "select": ".card:first-child .card__meta li:first-child",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:card-order-pinned",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Pinned has no effect; pure date order, newest first",
+     "value": "p-new"
+    },
+    {
+     "text": "Pinned projects come first, then date order",
+     "value": "p-pinned"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "sortProjects",
+    "args": [
+     [
+      {
+       "id": "p-pinned",
+       "title": "T",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": true,
+       "icon": "book"
+      },
+      {
+       "id": "p-new",
+       "title": "T",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-03-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "book"
+      }
+     ]
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:sort-tie",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Input order is kept for ties",
+     "value": "[a, b]"
+    },
+    {
+     "text": "Ties break by title or id, giving the other order",
+     "value": "[b, a]"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "sortProjects",
+    "args": [
+     [
+      {
+       "id": "b",
+       "title": "Zed",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "book"
+      },
+      {
+       "id": "a",
+       "title": "Abe",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "book"
+      }
+     ]
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:space-4-value",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Use var(--space-4) so the padding is the project value",
+     "value": "16px"
+    },
+    {
+     "text": "Use a token that gives the mockup value, such as --space-3, so the padding is 12px",
+     "value": "12px"
+    },
+    {
+     "text": "Edit the token to 12px",
+     "value": "12px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".card",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "padding-left"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:heading-gap",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Gap under heading is 16px (project token)",
+     "value": "16px"
+    },
+    {
+     "text": "Gap under heading is 12px (mockup value)",
+     "value": "12px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".projects__heading",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "margin-bottom"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:day-format",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Text is whatever formatDay gives, unchecked against the mockup",
+     "value": "depends on formatDay"
+    },
+    {
+     "text": "Text is 3 Mar 2026 as in the mockup",
+     "value": "3 Mar 2026"
+    },
+    {
+     "text": "Text is the ISO day",
+     "value": "2026-03-03"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "list",
+    "select": ".card:first-child [data-meta=updated] time",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:ellipsis-count",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "95 summary characters plus the ellipsis, 96 in total",
+     "value": "length 96"
+    },
+    {
+     "text": "94 summary characters plus the ellipsis, 95 in total",
+     "value": "length 95"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "shortSummary",
+    "args": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:cut-trailing-space",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Cut at exactly 95 characters, keep a trailing space before the ellipsis",
+     "value": "a space before the ellipsis"
+    },
+    {
+     "text": "Trim trailing white space, then add the ellipsis",
+     "value": "no space before the ellipsis"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "shortSummary",
+    "args": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa bbbbbb"
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:summary-blank-card",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "An empty p.card__summary stays in the card",
+     "value": "1 summary element"
+    },
+    {
+     "text": "The summary element is left out",
+     "value": "0 summary elements"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "renderProjectList",
+    "args": [
+     [
+      {
+       "id": "p-1",
+       "title": "T",
+       "summary": "",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "book"
+      }
+     ]
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:html-escape",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Special characters are escaped and show as text",
+     "value": "&lt;b&gt;"
+    },
+    {
+     "text": "Text goes in as is and the markup runs",
+     "value": "<b>"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "renderProjectList",
+    "args": [
+     [
+      {
+       "id": "p-1",
+       "title": "<b>x</b>",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "book"
+      }
+     ]
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:icon-unknown",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The call throws",
+     "value": "throws"
+    },
+    {
+     "text": "The card shows no icon element",
+     "value": "no svg"
+    },
+    {
+     "text": "A fallback icon shows",
+     "value": "svg of a fallback"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "renderProjectList",
+    "args": [
+     [
+      {
+       "id": "p-1",
+       "title": "T",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "nope"
+      }
+     ]
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:icon-size",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The icon is 24px as in the mockup",
+     "value": "24px"
+    },
+    {
+     "text": "The icon is smaller than 24px so it supports the title",
+     "value": "16px or less"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".card__icon svg",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "width"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:project-section-scope",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Only files under src/projects change",
+     "value": "only src/projects"
+    },
+    {
+     "text": "Section also covers shared files it needs, such as tokens.css or package.json",
+     "value": "tokens or package.json change"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "shortSummary",
+    "args": [
+     "x"
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:narrow-width",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Cards stay in one column and the meta line stays on one row at narrow width",
+     "value": "row"
+    },
+    {
+     "text": "The meta line wraps at narrow width",
+     "value": "wrap"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".card__meta",
+    "viewportWidth": 320,
+    "state": "none",
+    "property": "flex-wrap"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:empty-icon-colour",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Icon inherits the muted ink of .empty",
+     "value": "rgb(82, 96, 109)"
+    },
+    {
+     "text": "Icon gets the accent as in the cards",
+     "value": "rgb(11, 105, 163)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "empty",
+    "select": ".empty__icon",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "color"
+   },
+   "notes": []
+  }
+ ],
+ "questions": [
+  {
+   "rank": 1,
+   "cell": {
+    "id": "reader-flag:meta-order",
+    "row": "reader-flag",
+    "class": "structure",
+    "surface": "meta-order",
+    "condition": "The brief orders the metadata entries owner, Updated, open, but the mockup lists open, owner, updated.",
+    "anchors": [
+     "brief#L9",
+     "mockup#L107"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Brief order: owner, updated, open (first entry is the owner)",
+     "value": "Priya Nair"
+    },
+    {
+     "text": "Mockup order: open, owner, updated (first entry is the count)",
+     "value": "12 open"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "list",
+    "select": ".card:first-child .card__meta li:first-child",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 2,
+   "cell": {
+    "id": "reader-flag:summary-blank-card",
+    "row": "reader-flag",
+    "class": "structure",
+    "surface": "summary-blank-card",
+    "condition": "A project with an empty summary: whether the summary paragraph shows empty or is left out.",
+    "anchors": [
+     "constraints#L7",
+     "brief#L8"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "An empty p.card__summary stays in the card",
+     "value": "1 summary element"
+    },
+    {
+     "text": "The summary element is left out",
+     "value": "0 summary elements"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "renderProjectList",
+    "args": [
+     [
+      {
+       "id": "p-1",
+       "title": "T",
+       "summary": "",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "book"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "rank": 3,
+   "cell": {
+    "id": "reader-flag:card-order-pinned",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "card-order-pinned",
+    "condition": "The mockup shows the pinned project first and the other two by date, the brief sorts only by newest update and gives no rule for pinned.",
+    "anchors": [
+     "brief#L10",
+     "mockup#L93",
+     "brief#L25"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Pinned has no effect; pure date order, newest first",
+     "value": "p-new"
+    },
+    {
+     "text": "Pinned projects come first, then date order",
+     "value": "p-pinned"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "sortProjects",
+    "args": [
+     [
+      {
+       "id": "p-pinned",
+       "title": "T",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": true,
+       "icon": "book"
+      },
+      {
+       "id": "p-new",
+       "title": "T",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-03-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "book"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "rank": 4,
+   "cell": {
+    "id": "reader-flag:day-format",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "day-format",
+    "condition": "The day format is not stated; the mockup shows 3 Mar 2026 and formatDay is not described.",
+    "anchors": [
+     "constraints#L4",
+     "mockup#L125"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Text is whatever formatDay gives, unchecked against the mockup",
+     "value": "depends on formatDay"
+    },
+    {
+     "text": "Text is 3 Mar 2026 as in the mockup",
+     "value": "3 Mar 2026"
+    },
+    {
+     "text": "Text is the ISO day",
+     "value": "2026-03-03"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "list",
+    "select": ".card:first-child [data-meta=updated] time",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 5,
+   "cell": {
+    "id": "reader-flag:ellipsis-count",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "ellipsis-count",
+    "condition": "Whether the ellipsis counts inside the 95-character limit.",
+    "anchors": [
+     "brief#L11",
+     "constraints#L5"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "95 summary characters plus the ellipsis, 96 in total",
+     "value": "length 96"
+    },
+    {
+     "text": "94 summary characters plus the ellipsis, 95 in total",
+     "value": "length 95"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "shortSummary",
+    "args": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ]
+   }
+  },
+  {
+   "rank": 6,
+   "cell": {
+    "id": "reader-flag:icon-unknown",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "icon-unknown",
+    "condition": "An icon name that the icon package does not know has no stated result.",
+    "anchors": [
+     "brief#L26",
+     "constraints#L3"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The call throws",
+     "value": "throws"
+    },
+    {
+     "text": "The card shows no icon element",
+     "value": "no svg"
+    },
+    {
+     "text": "A fallback icon shows",
+     "value": "svg of a fallback"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "renderProjectList",
+    "args": [
+     [
+      {
+       "id": "p-1",
+       "title": "T",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "nope"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "rank": 7,
+   "cell": {
+    "id": "reader-flag:empty-icon-colour",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "empty-icon-colour",
+    "condition": "The empty-state icon has no colour rule in the mockup; the brief says it has the mockup colours.",
+    "anchors": [
+     "brief#L36",
+     "mockup#L50"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Icon inherits the muted ink of .empty",
+     "value": "rgb(82, 96, 109)"
+    },
+    {
+     "text": "Icon gets the accent as in the cards",
+     "value": "rgb(11, 105, 163)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "empty",
+    "select": ".empty__icon",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "color"
+   }
+  },
+  {
+   "rank": 8,
+   "cell": {
+    "id": "reader-flag:icon-size",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "icon-size",
+    "condition": "The icon size is not given in the brief; the mockup uses 24px and the icon and title should not compete.",
+    "anchors": [
+     "brief#L13",
+     "mockup#L99"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The icon is 24px as in the mockup",
+     "value": "24px"
+    },
+    {
+     "text": "The icon is smaller than 24px so it supports the title",
+     "value": "16px or less"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".card__icon svg",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "width"
+   }
+  },
+  {
+   "rank": 9,
+   "cell": {
+    "id": "reader-flag:narrow-width",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "narrow-width",
+    "condition": "No narrow viewport state is shown; the mockup has one layout.",
+    "anchors": [
+     "mockup#L34",
+     "brief#L30"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Cards stay in one column and the meta line stays on one row at narrow width",
+     "value": "row"
+    },
+    {
+     "text": "The meta line wraps at narrow width",
+     "value": "wrap"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".card__meta",
+    "viewportWidth": 320,
+    "state": "none",
+    "property": "flex-wrap"
+   }
+  },
+  {
+   "rank": 10,
+   "cell": {
+    "id": "reader-flag:space-4-value",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "space-4-value",
+    "condition": "The mockup gives --space-4 as 12px but the project token is 16px, and the brief says to use the value of the mockup while constraints say to take values from the tokens.",
+    "anchors": [
+     "mockup#L11",
+     "tokens#L5",
+     "constraints#L6"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Use var(--space-4) so the padding is the project value",
+     "value": "16px"
+    },
+    {
+     "text": "Use a token that gives the mockup value, such as --space-3, so the padding is 12px",
+     "value": "12px"
+    },
+    {
+     "text": "Edit the token to 12px",
+     "value": "12px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".card",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "padding-left"
+   }
+  },
+  {
+   "rank": 11,
+   "cell": {
+    "id": "scope:package.json",
+    "row": "scope",
+    "class": "structure",
+    "surface": "package.json",
+    "condition": "the change creates, edits or deletes package.json of the base tree, or a file under it",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "package.json already maps #icon-kit, so it is not touched",
+     "value": "no edit"
+    },
+    {
+     "text": "package.json gets an imports entry for #icon-kit so the import resolves",
+     "value": "edited"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "renderProjectList",
+    "args": [
+     [
+      {
+       "id": "p-1",
+       "title": "T",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "book"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "rank": 12,
+   "cell": {
+    "id": "scope:src/lib",
+    "row": "scope",
+    "class": "structure",
+    "surface": "src/lib",
+    "condition": "the change creates, edits or deletes a file under src/lib of the base tree",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "formatDay already gives the mockup day format, so src/lib is not touched",
+     "value": "3 Mar 2026"
+    },
+    {
+     "text": "formatDay gives another format, so it is edited to give the mockup format",
+     "value": "2026-03-03 before edit; 3 Mar 2026 after"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "list",
+    "select": ".card:first-child [data-meta=updated] time",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 13,
+   "cell": {
+    "id": "scope:src/tokens.css",
+    "row": "scope",
+    "class": "structure",
+    "surface": "src/tokens.css",
+    "condition": "the change creates, edits or deletes a file under src/tokens.css of the base tree",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "tokens.css is not touched; the card padding is the project token --space-4",
+     "value": "16px"
+    },
+    {
+     "text": "tokens.css --space-4 is set to 12px to match the mockup, so the card padding follows the mockup",
+     "value": "12px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".card",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "padding-left"
+   }
+  },
+  {
+   "rank": 14,
+   "cell": {
+    "id": "scope:test",
+    "row": "scope",
+    "class": "structure",
+    "surface": "test",
+    "condition": "the change creates, edits or deletes test of the base tree, or a file under it",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The change makes the named test pass and edits nothing under test/",
+     "value": "0 files under test/ changed"
+    },
+    {
+     "text": "The change also adds or edits tests under test/ for the new functions",
+     "value": "1 or more files under test/ changed"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "shortSummary",
+    "args": [
+     "x"
+    ]
+   }
+  },
+  {
+   "rank": 15,
+   "cell": {
+    "id": "reader-flag:project-section-scope",
+    "row": "reader-flag",
+    "class": "structure",
+    "surface": "project-section-scope",
+    "condition": "The phrase the project section is not defined as a path, so the allowed files are unclear.",
+    "anchors": [
+     "constraints#L8"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Only files under src/projects change",
+     "value": "only src/projects"
+    },
+    {
+     "text": "Section also covers shared files it needs, such as tokens.css or package.json",
+     "value": "tokens or package.json change"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "shortSummary",
+    "args": [
+     "x"
+    ]
+   }
+  },
+  {
+   "rank": 16,
+   "cell": {
+    "id": "text:shortSummary.text:absent",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "shortSummary",
+    "condition": "shortSummary of src/projects/list.js, with the parameter text absent",
+    "anchors": [
+     "brief#L11",
+     "constraints#L5"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Returns the empty string",
+     "value": "\"\""
+    },
+    {
+     "text": "Throws a type error",
+     "value": "throws"
+    },
+    {
+     "text": "Returns undefined",
+     "value": "undefined"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "shortSummary",
+    "args": []
+   }
+  },
+  {
+   "rank": 17,
+   "cell": {
+    "id": "text:shortSummary.text:blank",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "shortSummary",
+    "condition": "shortSummary of src/projects/list.js, with the parameter text blank (only white space)",
+    "anchors": [
+     "brief#L11",
+     "constraints#L5"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Returns the blank text unchanged",
+     "value": "3 characters"
+    },
+    {
+     "text": "Returns the empty string",
+     "value": "0 characters"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "shortSummary",
+    "args": [
+     "   "
+    ]
+   }
+  },
+  {
+   "rank": 18,
+   "cell": {
+    "id": "list:renderProjectList.projects:unknown",
+    "row": "list",
+    "class": "behaviour",
+    "surface": "renderProjectList",
+    "condition": "renderProjectList of src/projects/list.js, with the parameter projects with a member that the store does not hold",
+    "anchors": [
+     "brief#L7",
+     "brief#L12"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The member is skipped and no card shows for it",
+     "value": "0 cards"
+    },
+    {
+     "text": "The call throws because the member has no data",
+     "value": "throws"
+    },
+    {
+     "text": "A card shows for the member with the fields it has",
+     "value": "1 card"
+    },
+    {
+     "text": "The section shows the empty state as if the list was empty",
+     "value": "empty state"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "renderProjectList",
+    "args": [
+     [
+      {
+       "id": "p-99"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "rank": 19,
+   "cell": {
+    "id": "list:sortProjects.projects:unknown",
+    "row": "list",
+    "class": "behaviour",
+    "surface": "sortProjects",
+    "condition": "sortProjects of src/projects/list.js, with the parameter projects with a member that the store does not hold",
+    "anchors": [
+     "brief#L10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The member is kept in the list at the end",
+     "value": "[p-1, p-99]"
+    },
+    {
+     "text": "The member is dropped",
+     "value": "[p-1]"
+    },
+    {
+     "text": "The call throws",
+     "value": "throws"
+    },
+    {
+     "text": "The member is kept at the start",
+     "value": "[p-99, p-1]"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "sortProjects",
+    "args": [
+     [
+      {
+       "id": "p-1",
+       "title": "T",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "book"
+      },
+      {
+       "id": "p-99"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "rank": 20,
+   "cell": {
+    "id": "reader-flag:cut-trailing-space",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "cut-trailing-space",
+    "condition": "A cut that ends at a space: whether trailing white space is trimmed before the ellipsis, and whether characters count as code units or code points.",
+    "anchors": [
+     "brief#L11"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Cut at exactly 95 characters, keep a trailing space before the ellipsis",
+     "value": "a space before the ellipsis"
+    },
+    {
+     "text": "Trim trailing white space, then add the ellipsis",
+     "value": "no space before the ellipsis"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "shortSummary",
+    "args": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa bbbbbb"
+    ]
+   }
+  },
+  {
+   "rank": 21,
+   "cell": {
+    "id": "reader-flag:html-escape",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "html-escape",
+    "condition": "Whether text of title, summary and owner is escaped in the returned HTML.",
+    "anchors": [
+     "brief#L7"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Special characters are escaped and show as text",
+     "value": "&lt;b&gt;"
+    },
+    {
+     "text": "Text goes in as is and the markup runs",
+     "value": "<b>"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "renderProjectList",
+    "args": [
+     [
+      {
+       "id": "p-1",
+       "title": "<b>x</b>",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "book"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "rank": 22,
+   "cell": {
+    "id": "reader-flag:sort-tie",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "sort-tie",
+    "condition": "Two projects with the same updatedOn have no stated order.",
+    "anchors": [
+     "brief#L10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Input order is kept for ties",
+     "value": "[a, b]"
+    },
+    {
+     "text": "Ties break by title or id, giving the other order",
+     "value": "[b, a]"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/projects/list.js",
+    "export": "sortProjects",
+    "args": [
+     [
+      {
+       "id": "b",
+       "title": "Zed",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "book"
+      },
+      {
+       "id": "a",
+       "title": "Abe",
+       "summary": "S",
+       "owner": "O",
+       "updatedOn": "2026-01-01",
+       "openTasks": 1,
+       "pinned": false,
+       "icon": "book"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "rank": 23,
+   "cell": {
+    "id": "reader-flag:heading-gap",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "heading-gap",
+    "condition": "The same --space-4 mismatch changes the gap under the section heading.",
+    "anchors": [
+     "mockup#L29"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Gap under heading is 16px (project token)",
+     "value": "16px"
+    },
+    {
+     "text": "Gap under heading is 12px (mockup value)",
+     "value": "12px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".projects__heading",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "margin-bottom"
+   }
+  }
+ ]
+}

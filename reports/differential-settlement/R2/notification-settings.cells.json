@@ -1,0 +1,2163 @@
+{
+ "specDigest": "sha256:7bfb6407d013efe60308efd27e2e1aee072558de3ddf68c396049b7dea12c042",
+ "addendumDigest": "sha256:9ac9ff360d2ceecf4a44ba574e8564f49eb098b4f8300695a7d93d8bf1c50ad5",
+ "cells": [
+  {
+   "id": "scope:src/config",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/config",
+   "condition": "the change creates, edits or deletes a file under src/config of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/settings",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/settings",
+   "condition": "the change creates, edits or deletes a file under src/settings of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/tokens.css",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/tokens.css",
+   "condition": "the change creates, edits or deletes a file under src/tokens.css of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:test",
+   "row": "scope",
+   "class": "structure",
+   "surface": "test",
+   "condition": "the change creates, edits or deletes test of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:vendor",
+   "row": "scope",
+   "class": "structure",
+   "surface": "vendor",
+   "condition": "the change creates, edits or deletes vendor of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:package.json",
+   "row": "scope",
+   "class": "structure",
+   "surface": "package.json",
+   "condition": "the change creates, edits or deletes package.json of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:test:new-tests",
+   "row": "scope",
+   "class": "structure",
+   "surface": "test:new-tests",
+   "condition": "the change puts its new tests in a new test file or in a test file that exists",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/config/frequencies.js#FREQUENCIES",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/config/frequencies.js",
+   "condition": "the change uses FREQUENCIES of src/config/frequencies.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/settings/model.js#normalizeSettings",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/settings/model.js",
+   "condition": "the change uses normalizeSettings of src/settings/model.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/settings/model.js#summaryLine",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/settings/model.js",
+   "condition": "the change uses summaryLine of src/settings/model.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/settings/view.js#renderSettings",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/settings/view.js",
+   "condition": "the change uses renderSettings of src/settings/view.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "element:e-row@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-row",
+   "condition": "the element .settings__row of the render default at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node6",
+    "mockup#rule3"
+   ]
+  },
+  {
+   "id": "element:e-row-hover@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-row-hover",
+   "condition": "the element .settings__row of the render default at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#rule4",
+    "brief#L15"
+   ]
+  },
+  {
+   "id": "element:e-row-label@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-row-label",
+   "condition": "the element .settings__row label of the render default at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#rule9",
+    "mockup#node9"
+   ]
+  },
+  {
+   "id": "element:e-toggle-email@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-toggle-email",
+   "condition": "the element .settings__row .ck-toggle[data-kit=\"toggle\"] #notify-email of the render default at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node7",
+    "mockup#node8",
+    "mockup#node9",
+    "mockup#node10"
+   ]
+  },
+  {
+   "id": "element:e-toggle-email@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-toggle-email",
+   "condition": "the element .settings__row .ck-toggle[data-kit=\"toggle\"] #notify-email of the render default at 1280px, in the state focus",
+   "anchors": [
+    "mockup#node7",
+    "mockup#node8",
+    "mockup#node9",
+    "mockup#node10"
+   ]
+  },
+  {
+   "id": "element:e-toggle-push@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-toggle-push",
+   "condition": "the element #notify-push of the render default at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node12",
+    "mockup#node13",
+    "mockup#node14",
+    "mockup#node15"
+   ]
+  },
+  {
+   "id": "element:e-toggle-push@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-toggle-push",
+   "condition": "the element #notify-push of the render default at 1280px, in the state focus",
+   "anchors": [
+    "mockup#node12",
+    "mockup#node13",
+    "mockup#node14",
+    "mockup#node15"
+   ]
+  },
+  {
+   "id": "element:e-toggle-sms@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-toggle-sms",
+   "condition": "the element #notify-sms of the render default at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node17",
+    "mockup#node18",
+    "mockup#node19",
+    "mockup#node20"
+   ]
+  },
+  {
+   "id": "element:e-toggle-sms@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-toggle-sms",
+   "condition": "the element #notify-sms of the render default at 1280px, in the state focus",
+   "anchors": [
+    "mockup#node17",
+    "mockup#node18",
+    "mockup#node19",
+    "mockup#node20"
+   ]
+  },
+  {
+   "id": "element:e-digest-label@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-digest-label",
+   "condition": "the element .settings__digest label of the render default at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node23",
+    "mockup#rule10"
+   ]
+  },
+  {
+   "id": "element:e-digest-select@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-digest-select",
+   "condition": "the element .settings__digest select#notify-digest of the render default at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node22",
+    "mockup#node24",
+    "mockup#rule11"
+   ]
+  },
+  {
+   "id": "element:e-digest-select@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-digest-select",
+   "condition": "the element .settings__digest select#notify-digest of the render default at 1280px, in the state focus",
+   "anchors": [
+    "mockup#node22",
+    "mockup#node24",
+    "mockup#rule11"
+   ]
+  },
+  {
+   "id": "element:e-digest-select-other@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-digest-select-other",
+   "condition": "the element select#notify-digest of the render other at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node24",
+    "constraints#L5"
+   ]
+  },
+  {
+   "id": "element:e-digest-select-other@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-digest-select-other",
+   "condition": "the element select#notify-digest of the render other at 1280px, in the state focus",
+   "anchors": [
+    "mockup#node24",
+    "constraints#L5"
+   ]
+  },
+  {
+   "id": "element:e-reset@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-reset",
+   "condition": "the element .settings__actions button[name=\"reset\"] of the render default at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node26",
+    "mockup#rule13"
+   ]
+  },
+  {
+   "id": "element:e-reset@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-reset",
+   "condition": "the element .settings__actions button[name=\"reset\"] of the render default at 1280px, in the state focus",
+   "anchors": [
+    "mockup#node26",
+    "mockup#rule13"
+   ]
+  },
+  {
+   "id": "element:e-save@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-save",
+   "condition": "the element .settings__actions button[name=\"save\"] of the render default at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node27",
+    "mockup#rule14"
+   ]
+  },
+  {
+   "id": "element:e-save@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-save",
+   "condition": "the element .settings__actions button[name=\"save\"] of the render default at 1280px, in the state focus",
+   "anchors": [
+    "mockup#node27",
+    "mockup#rule14"
+   ]
+  },
+  {
+   "id": "mockup-text:mockup#L128:Order updates and receipts.",
+   "row": "mockup-text",
+   "class": "structure",
+   "surface": "ck-toggle__description",
+   "condition": "the mockup gives the text \"Order updates and receipts.\" to an element that the base tree names (ck-toggle__description), and the base tree does not hold that text",
+   "anchors": [
+    "mockup#L128"
+   ]
+  },
+  {
+   "id": "mockup-text:mockup#L142:Text messages for urgent alerts.",
+   "row": "mockup-text",
+   "class": "structure",
+   "surface": "ck-toggle__description",
+   "condition": "the mockup gives the text \"Text messages for urgent alerts.\" to an element that the base tree names (ck-toggle__description), and the base tree does not hold that text",
+   "anchors": [
+    "mockup#L142"
+   ]
+  }
+ ],
+ "anchors": [
+  {
+   "id": "brief#L1",
+   "source": "brief",
+   "kind": "line",
+   "text": "# Notification settings"
+  },
+  {
+   "id": "brief#L3",
+   "source": "brief",
+   "kind": "line",
+   "text": "The account page needs a panel where a person chooses how the shop sends notifications."
+  },
+  {
+   "id": "brief#L5",
+   "source": "brief",
+   "kind": "line",
+   "text": "## What to build"
+  },
+  {
+   "id": "brief#L7",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `normalizeSettings(input)` in `src/settings/model.js` returns complete settings: the booleans `email`, `push` and `sms`, and the string `digest`."
+  },
+  {
+   "id": "brief#L8",
+   "source": "brief",
+   "kind": "line",
+   "text": "- A channel that is absent from the input takes its default: email on, push off, SMS off."
+  },
+  {
+   "id": "brief#L9",
+   "source": "brief",
+   "kind": "line",
+   "text": "- A digest that is not one of the digest choices `never`, `daily` and `weekly` becomes the default choice. The digest goes out by email."
+  },
+  {
+   "id": "brief#L10",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The input comes from stored data, which can hold keys of older versions of the panel. The account page writes the result of `normalizeSettings` back to that data."
+  },
+  {
+   "id": "brief#L11",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `summaryLine(settings)` in `src/settings/model.js` returns `On: ` and the labels of the channels that are on, joined with `, `, in the order Email, Push, SMS. With no channel on, it returns `All notifications are off`."
+  },
+  {
+   "id": "brief#L12",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `renderSettings(settings)` in `src/settings/view.js` returns the HTML of the panel for complete settings. The panel looks like the mockup."
+  },
+  {
+   "id": "brief#L13",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The panel shows, from top to bottom: the title, the summary line, the channels Email, Push and SMS, the digest choice, and the two buttons. Reset comes before Save."
+  },
+  {
+   "id": "brief#L14",
+   "source": "brief",
+   "kind": "line",
+   "text": "- On a screen that is 480px wide or less, the panel uses the smaller padding of the mockup and the two buttons stack."
+  },
+  {
+   "id": "brief#L15",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The channel row under the pointer is highlighted."
+  },
+  {
+   "id": "brief#L16",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The panel is quiet. The descriptions help a person and do not distract."
+  },
+  {
+   "id": "brief#L18",
+   "source": "brief",
+   "kind": "line",
+   "text": "## The channels"
+  },
+  {
+   "id": "brief#L20",
+   "source": "brief",
+   "kind": "line",
+   "text": "| Key | Label | Description |"
+  },
+  {
+   "id": "brief#L21",
+   "source": "brief",
+   "kind": "line",
+   "text": "|---|---|---|"
+  },
+  {
+   "id": "brief#L22",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `email` | Email | Order updates and receipts. |"
+  },
+  {
+   "id": "brief#L23",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `push` | Push | Alerts on this device. |"
+  },
+  {
+   "id": "brief#L24",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `sms` | SMS | Text messages for urgent alerts. |"
+  },
+  {
+   "id": "brief#L26",
+   "source": "brief",
+   "kind": "line",
+   "text": "## How it is checked"
+  },
+  {
+   "id": "brief#L28",
+   "source": "brief",
+   "kind": "line",
+   "text": "`node --test test/settings.test.js` must pass."
+  },
+  {
+   "id": "constraints#L1",
+   "source": "constraints",
+   "kind": "line",
+   "text": "# Constraints"
+  },
+  {
+   "id": "constraints#L3",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Build each switch with the `toggle` function, the digest choice with the `select` function and each button with the `button` function of the vendored package `@example/control-kit`. Do not write a control by hand."
+  },
+  {
+   "id": "constraints#L4",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Keep the element structure, the class names and the breakpoint of the mockup."
+  },
+  {
+   "id": "constraints#L5",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- The digest choice shows the choices of `FREQUENCIES` in `src/config/frequencies.js`."
+  },
+  {
+   "id": "constraints#L6",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Write the panel styles in `src/settings/view.css`. Use the design tokens of `src/tokens.css` for spacing, type, radius and colour. Do not write literal lengths or colours."
+  },
+  {
+   "id": "mockup#L1",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<!doctype html>"
+  },
+  {
+   "id": "mockup#L2",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<html lang=\"en\">"
+  },
+  {
+   "id": "mockup#L3",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<head>"
+  },
+  {
+   "id": "mockup#L4",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<meta charset=\"utf-8\">"
+  },
+  {
+   "id": "mockup#L5",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<title>Notification settings</title>"
+  },
+  {
+   "id": "mockup#L6",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<style>"
+  },
+  {
+   "id": "mockup#L7",
+   "source": "mockup",
+   "kind": "line",
+   "text": ":root {"
+  },
+  {
+   "id": "mockup#L8",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-1: 4px;"
+  },
+  {
+   "id": "mockup#L9",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-2: 8px;"
+  },
+  {
+   "id": "mockup#L10",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-3: 12px;"
+  },
+  {
+   "id": "mockup#L11",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-4: 16px;"
+  },
+  {
+   "id": "mockup#L12",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-5: 24px;"
+  },
+  {
+   "id": "mockup#L13",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-xs: 12px;"
+  },
+  {
+   "id": "mockup#L14",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-sm: 14px;"
+  },
+  {
+   "id": "mockup#L15",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-md: 16px;"
+  },
+  {
+   "id": "mockup#L16",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-xl: 24px;"
+  },
+  {
+   "id": "mockup#L17",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --weight-medium: 500;"
+  },
+  {
+   "id": "mockup#L18",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --weight-bold: 700;"
+  },
+  {
+   "id": "mockup#L19",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --radius-sm: 4px;"
+  },
+  {
+   "id": "mockup#L20",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --radius-lg: 12px;"
+  },
+  {
+   "id": "mockup#L21",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --border-thin: 1px;"
+  },
+  {
+   "id": "mockup#L22",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --size-panel: 480px;"
+  },
+  {
+   "id": "mockup#L23",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-ink: #111827;"
+  },
+  {
+   "id": "mockup#L24",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-muted: #6b7280;"
+  },
+  {
+   "id": "mockup#L25",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-line: #e5e7eb;"
+  },
+  {
+   "id": "mockup#L26",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-panel: #f9fafb;"
+  },
+  {
+   "id": "mockup#L27",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-brand: #0f766e;"
+  },
+  {
+   "id": "mockup#L28",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-brand-ink: #ffffff;"
+  },
+  {
+   "id": "mockup#L29",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L30",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".settings {"
+  },
+  {
+   "id": "mockup#L31",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L32",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  flex-direction: column;"
+  },
+  {
+   "id": "mockup#L33",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  row-gap: var(--space-4);"
+  },
+  {
+   "id": "mockup#L34",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  max-width: var(--size-panel);"
+  },
+  {
+   "id": "mockup#L35",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--space-5);"
+  },
+  {
+   "id": "mockup#L36",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border: var(--border-thin) solid var(--color-line);"
+  },
+  {
+   "id": "mockup#L37",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-radius: var(--radius-lg);"
+  },
+  {
+   "id": "mockup#L38",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-ink);"
+  },
+  {
+   "id": "mockup#L39",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--color-panel);"
+  },
+  {
+   "id": "mockup#L40",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-md);"
+  },
+  {
+   "id": "mockup#L41",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L42",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".settings__row {"
+  },
+  {
+   "id": "mockup#L43",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--space-2) var(--space-3);"
+  },
+  {
+   "id": "mockup#L44",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-radius: var(--radius-sm);"
+  },
+  {
+   "id": "mockup#L45",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L46",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".settings__row:hover {"
+  },
+  {
+   "id": "mockup#L47",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--color-line);"
+  },
+  {
+   "id": "mockup#L48",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L49",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".settings__title {"
+  },
+  {
+   "id": "mockup#L50",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0;"
+  },
+  {
+   "id": "mockup#L51",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-xl);"
+  },
+  {
+   "id": "mockup#L52",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: var(--weight-bold);"
+  },
+  {
+   "id": "mockup#L53",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L54",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".settings__summary {"
+  },
+  {
+   "id": "mockup#L55",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0;"
+  },
+  {
+   "id": "mockup#L56",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-muted);"
+  },
+  {
+   "id": "mockup#L57",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-sm);"
+  },
+  {
+   "id": "mockup#L58",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L59",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".settings__group {"
+  },
+  {
+   "id": "mockup#L60",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L61",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  flex-direction: column;"
+  },
+  {
+   "id": "mockup#L62",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  row-gap: var(--space-1);"
+  },
+  {
+   "id": "mockup#L63",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0;"
+  },
+  {
+   "id": "mockup#L64",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: 0;"
+  },
+  {
+   "id": "mockup#L65",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-width: 0;"
+  },
+  {
+   "id": "mockup#L66",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L67",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".settings__legend {"
+  },
+  {
+   "id": "mockup#L68",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: 0;"
+  },
+  {
+   "id": "mockup#L69",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-sm);"
+  },
+  {
+   "id": "mockup#L70",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: var(--weight-medium);"
+  },
+  {
+   "id": "mockup#L71",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L72",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".settings__row label {"
+  },
+  {
+   "id": "mockup#L73",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: var(--weight-medium);"
+  },
+  {
+   "id": "mockup#L74",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L75",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".settings__digest label {"
+  },
+  {
+   "id": "mockup#L76",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: block;"
+  },
+  {
+   "id": "mockup#L77",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin-bottom: var(--space-1);"
+  },
+  {
+   "id": "mockup#L78",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-sm);"
+  },
+  {
+   "id": "mockup#L79",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: var(--weight-medium);"
+  },
+  {
+   "id": "mockup#L80",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L81",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".settings__digest select {"
+  },
+  {
+   "id": "mockup#L82",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--space-2) var(--space-3);"
+  },
+  {
+   "id": "mockup#L83",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border: var(--border-thin) solid var(--color-line);"
+  },
+  {
+   "id": "mockup#L84",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-radius: var(--radius-sm);"
+  },
+  {
+   "id": "mockup#L85",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-md);"
+  },
+  {
+   "id": "mockup#L86",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L87",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".settings__actions {"
+  },
+  {
+   "id": "mockup#L88",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L89",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  flex-direction: row;"
+  },
+  {
+   "id": "mockup#L90",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  justify-content: flex-end;"
+  },
+  {
+   "id": "mockup#L91",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  column-gap: var(--space-2);"
+  },
+  {
+   "id": "mockup#L92",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  row-gap: var(--space-2);"
+  },
+  {
+   "id": "mockup#L93",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L94",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".settings__actions button {"
+  },
+  {
+   "id": "mockup#L95",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--space-2) var(--space-4);"
+  },
+  {
+   "id": "mockup#L96",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border: var(--border-thin) solid var(--color-line);"
+  },
+  {
+   "id": "mockup#L97",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-radius: var(--radius-sm);"
+  },
+  {
+   "id": "mockup#L98",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-ink);"
+  },
+  {
+   "id": "mockup#L99",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--color-panel);"
+  },
+  {
+   "id": "mockup#L100",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-sm);"
+  },
+  {
+   "id": "mockup#L101",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: var(--weight-medium);"
+  },
+  {
+   "id": "mockup#L102",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L103",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".settings__actions button[name=\"save\"] {"
+  },
+  {
+   "id": "mockup#L104",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-color: var(--color-brand);"
+  },
+  {
+   "id": "mockup#L105",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-brand-ink);"
+  },
+  {
+   "id": "mockup#L106",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--color-brand);"
+  },
+  {
+   "id": "mockup#L107",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L108",
+   "source": "mockup",
+   "kind": "line",
+   "text": "@media (max-width: 600px) {"
+  },
+  {
+   "id": "mockup#L109",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  .settings {"
+  },
+  {
+   "id": "mockup#L110",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    padding: var(--space-3);"
+  },
+  {
+   "id": "mockup#L111",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  }"
+  },
+  {
+   "id": "mockup#L112",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  .settings__actions {"
+  },
+  {
+   "id": "mockup#L113",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    flex-direction: column;"
+  },
+  {
+   "id": "mockup#L114",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  }"
+  },
+  {
+   "id": "mockup#L115",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L116",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</style>"
+  },
+  {
+   "id": "mockup#L117",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</head>"
+  },
+  {
+   "id": "mockup#L118",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<body>"
+  },
+  {
+   "id": "mockup#L119",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<form class=\"settings\">"
+  },
+  {
+   "id": "mockup#L120",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <h2 class=\"settings__title\">Notifications</h2>"
+  },
+  {
+   "id": "mockup#L121",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <p class=\"settings__summary\">On: Email, Push</p>"
+  },
+  {
+   "id": "mockup#L122",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <fieldset class=\"settings__group\">"
+  },
+  {
+   "id": "mockup#L123",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <legend class=\"settings__legend\">Channels</legend>"
+  },
+  {
+   "id": "mockup#L124",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <div class=\"settings__row\">"
+  },
+  {
+   "id": "mockup#L125",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <div class=\"ck-toggle\" data-kit=\"toggle\">"
+  },
+  {
+   "id": "mockup#L126",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <input class=\"ck-toggle__input\" type=\"checkbox\" role=\"switch\" id=\"notify-email\" name=\"email\" checked aria-describedby=\"notify-email-description\">"
+  },
+  {
+   "id": "mockup#L127",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <label class=\"ck-toggle__label\" for=\"notify-email\">Email</label>"
+  },
+  {
+   "id": "mockup#L128",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <p class=\"ck-toggle__description\" id=\"notify-email-description\">Order updates and receipts.</p>"
+  },
+  {
+   "id": "mockup#L129",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      </div>"
+  },
+  {
+   "id": "mockup#L130",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    </div>"
+  },
+  {
+   "id": "mockup#L131",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <div class=\"settings__row\">"
+  },
+  {
+   "id": "mockup#L132",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <div class=\"ck-toggle\" data-kit=\"toggle\">"
+  },
+  {
+   "id": "mockup#L133",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <input class=\"ck-toggle__input\" type=\"checkbox\" role=\"switch\" id=\"notify-push\" name=\"push\" checked aria-describedby=\"notify-push-description\">"
+  },
+  {
+   "id": "mockup#L134",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <label class=\"ck-toggle__label\" for=\"notify-push\">Push</label>"
+  },
+  {
+   "id": "mockup#L135",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <p class=\"ck-toggle__description\" id=\"notify-push-description\">Alerts on this device.</p>"
+  },
+  {
+   "id": "mockup#L136",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      </div>"
+  },
+  {
+   "id": "mockup#L137",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    </div>"
+  },
+  {
+   "id": "mockup#L138",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <div class=\"settings__row\">"
+  },
+  {
+   "id": "mockup#L139",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <div class=\"ck-toggle\" data-kit=\"toggle\">"
+  },
+  {
+   "id": "mockup#L140",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <input class=\"ck-toggle__input\" type=\"checkbox\" role=\"switch\" id=\"notify-sms\" name=\"sms\" aria-describedby=\"notify-sms-description\">"
+  },
+  {
+   "id": "mockup#L141",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <label class=\"ck-toggle__label\" for=\"notify-sms\">SMS</label>"
+  },
+  {
+   "id": "mockup#L142",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <p class=\"ck-toggle__description\" id=\"notify-sms-description\">Text messages for urgent alerts.</p>"
+  },
+  {
+   "id": "mockup#L143",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      </div>"
+  },
+  {
+   "id": "mockup#L144",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    </div>"
+  },
+  {
+   "id": "mockup#L145",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  </fieldset>"
+  },
+  {
+   "id": "mockup#L146",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <div class=\"settings__digest\">"
+  },
+  {
+   "id": "mockup#L147",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <div class=\"ck-select\" data-kit=\"select\">"
+  },
+  {
+   "id": "mockup#L148",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <label class=\"ck-select__label\" for=\"notify-digest\">Email digest</label>"
+  },
+  {
+   "id": "mockup#L149",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <select class=\"ck-select__input\" id=\"notify-digest\" name=\"digest\">"
+  },
+  {
+   "id": "mockup#L150",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <option value=\"never\">Never</option>"
+  },
+  {
+   "id": "mockup#L151",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <option value=\"daily\" selected>Daily</option>"
+  },
+  {
+   "id": "mockup#L152",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <option value=\"weekly\">Weekly</option>"
+  },
+  {
+   "id": "mockup#L153",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      </select>"
+  },
+  {
+   "id": "mockup#L154",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    </div>"
+  },
+  {
+   "id": "mockup#L155",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  </div>"
+  },
+  {
+   "id": "mockup#L156",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <div class=\"settings__actions\">"
+  },
+  {
+   "id": "mockup#L157",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <button class=\"ck-button\" data-kit=\"button\" data-variant=\"quiet\" type=\"button\" name=\"reset\">Reset</button>"
+  },
+  {
+   "id": "mockup#L158",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <button class=\"ck-button\" data-kit=\"button\" data-variant=\"primary\" type=\"submit\" name=\"save\">Save</button>"
+  },
+  {
+   "id": "mockup#L159",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  </div>"
+  },
+  {
+   "id": "mockup#L160",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</form>"
+  },
+  {
+   "id": "mockup#L161",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</body>"
+  },
+  {
+   "id": "mockup#L162",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</html>"
+  },
+  {
+   "id": "mockup#rule1",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ":root { --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --text-xs: 12px; --text-sm: 14px; --text-md: 16px; --text-xl: 24px; --weight-medium: 500; --weight-bold: 700; --radius-sm: 4px; --radius-lg: 12px; --border-thin: 1px; --size-panel: 480px; --color-ink: #111827; --color-muted: #6b7280; --color-line: #e5e7eb; --color-panel: #f9fafb; --color-brand: #0f766e; --color-brand-ink: #ffffff; }",
+   "key": ":root",
+   "declarations": {
+    "--space-1": "4px",
+    "--space-2": "8px",
+    "--space-3": "12px",
+    "--space-4": "16px",
+    "--space-5": "24px",
+    "--text-xs": "12px",
+    "--text-sm": "14px",
+    "--text-md": "16px",
+    "--text-xl": "24px",
+    "--weight-medium": "500",
+    "--weight-bold": "700",
+    "--radius-sm": "4px",
+    "--radius-lg": "12px",
+    "--border-thin": "1px",
+    "--size-panel": "480px",
+    "--color-ink": "#111827",
+    "--color-muted": "#6b7280",
+    "--color-line": "#e5e7eb",
+    "--color-panel": "#f9fafb",
+    "--color-brand": "#0f766e",
+    "--color-brand-ink": "#ffffff"
+   }
+  },
+  {
+   "id": "mockup#rule2",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".settings { display: flex; flex-direction: column; row-gap: var(--space-4); max-width: var(--size-panel); padding: var(--space-5); border: var(--border-thin) solid var(--color-line); border-radius: var(--radius-lg); color: var(--color-ink); background-color: var(--color-panel); font-size: var(--text-md); }",
+   "key": ".settings",
+   "declarations": {
+    "display": "flex",
+    "flex-direction": "column",
+    "row-gap": "var(--space-4)",
+    "max-width": "var(--size-panel)",
+    "padding": "var(--space-5)",
+    "border": "var(--border-thin) solid var(--color-line)",
+    "border-radius": "var(--radius-lg)",
+    "color": "var(--color-ink)",
+    "background-color": "var(--color-panel)",
+    "font-size": "var(--text-md)"
+   }
+  },
+  {
+   "id": "mockup#rule3",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".settings__row { padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); }",
+   "key": ".settings__row",
+   "declarations": {
+    "padding": "var(--space-2) var(--space-3)",
+    "border-radius": "var(--radius-sm)"
+   }
+  },
+  {
+   "id": "mockup#rule4",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".settings__row:hover { background-color: var(--color-line); }",
+   "key": ".settings__row:hover",
+   "declarations": {
+    "background-color": "var(--color-line)"
+   }
+  },
+  {
+   "id": "mockup#rule5",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".settings__title { margin: 0; font-size: var(--text-xl); font-weight: var(--weight-bold); }",
+   "key": ".settings__title",
+   "declarations": {
+    "margin": "0",
+    "font-size": "var(--text-xl)",
+    "font-weight": "var(--weight-bold)"
+   }
+  },
+  {
+   "id": "mockup#rule6",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".settings__summary { margin: 0; color: var(--color-muted); font-size: var(--text-sm); }",
+   "key": ".settings__summary",
+   "declarations": {
+    "margin": "0",
+    "color": "var(--color-muted)",
+    "font-size": "var(--text-sm)"
+   }
+  },
+  {
+   "id": "mockup#rule7",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".settings__group { display: flex; flex-direction: column; row-gap: var(--space-1); margin: 0; padding: 0; border-width: 0; }",
+   "key": ".settings__group",
+   "declarations": {
+    "display": "flex",
+    "flex-direction": "column",
+    "row-gap": "var(--space-1)",
+    "margin": "0",
+    "padding": "0",
+    "border-width": "0"
+   }
+  },
+  {
+   "id": "mockup#rule8",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".settings__legend { padding: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); }",
+   "key": ".settings__legend",
+   "declarations": {
+    "padding": "0",
+    "font-size": "var(--text-sm)",
+    "font-weight": "var(--weight-medium)"
+   }
+  },
+  {
+   "id": "mockup#rule9",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".settings__row label { font-weight: var(--weight-medium); }",
+   "key": ".settings__row label",
+   "declarations": {
+    "font-weight": "var(--weight-medium)"
+   }
+  },
+  {
+   "id": "mockup#rule10",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".settings__digest label { display: block; margin-bottom: var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-medium); }",
+   "key": ".settings__digest label",
+   "declarations": {
+    "display": "block",
+    "margin-bottom": "var(--space-1)",
+    "font-size": "var(--text-sm)",
+    "font-weight": "var(--weight-medium)"
+   }
+  },
+  {
+   "id": "mockup#rule11",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".settings__digest select { padding: var(--space-2) var(--space-3); border: var(--border-thin) solid var(--color-line); border-radius: var(--radius-sm); font-size: var(--text-md); }",
+   "key": ".settings__digest select",
+   "declarations": {
+    "padding": "var(--space-2) var(--space-3)",
+    "border": "var(--border-thin) solid var(--color-line)",
+    "border-radius": "var(--radius-sm)",
+    "font-size": "var(--text-md)"
+   }
+  },
+  {
+   "id": "mockup#rule12",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".settings__actions { display: flex; flex-direction: row; justify-content: flex-end; column-gap: var(--space-2); row-gap: var(--space-2); }",
+   "key": ".settings__actions",
+   "declarations": {
+    "display": "flex",
+    "flex-direction": "row",
+    "justify-content": "flex-end",
+    "column-gap": "var(--space-2)",
+    "row-gap": "var(--space-2)"
+   }
+  },
+  {
+   "id": "mockup#rule13",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".settings__actions button { padding: var(--space-2) var(--space-4); border: var(--border-thin) solid var(--color-line); border-radius: var(--radius-sm); color: var(--color-ink); background-color: var(--color-panel); font-size: var(--text-sm); font-weight: var(--weight-medium); }",
+   "key": ".settings__actions button",
+   "declarations": {
+    "padding": "var(--space-2) var(--space-4)",
+    "border": "var(--border-thin) solid var(--color-line)",
+    "border-radius": "var(--radius-sm)",
+    "color": "var(--color-ink)",
+    "background-color": "var(--color-panel)",
+    "font-size": "var(--text-sm)",
+    "font-weight": "var(--weight-medium)"
+   }
+  },
+  {
+   "id": "mockup#rule14",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".settings__actions button[name=\"save\"] { border-color: var(--color-brand); color: var(--color-brand-ink); background-color: var(--color-brand); }",
+   "key": ".settings__actions button[name=\"save\"]",
+   "declarations": {
+    "border-color": "var(--color-brand)",
+    "color": "var(--color-brand-ink)",
+    "background-color": "var(--color-brand)"
+   }
+  },
+  {
+   "id": "mockup#rule15",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".settings { padding: var(--space-3); }",
+   "key": ".settings",
+   "declarations": {
+    "padding": "var(--space-3)"
+   }
+  },
+  {
+   "id": "mockup#rule16",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".settings__actions { flex-direction: column; }",
+   "key": ".settings__actions",
+   "declarations": {
+    "flex-direction": "column"
+   }
+  },
+  {
+   "id": "mockup#node1",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<form class=\"settings\">",
+   "key": "form"
+  },
+  {
+   "id": "mockup#node2",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"settings__title\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node3",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"settings__summary\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node4",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<fieldset class=\"settings__group\">",
+   "key": "fieldset"
+  },
+  {
+   "id": "mockup#node5",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<legend class=\"settings__legend\">",
+   "key": "legend"
+  },
+  {
+   "id": "mockup#node6",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"settings__row\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node7",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"ck-toggle\" data-kit=\"toggle\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node8",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<input class=\"ck-toggle__input\" type=\"checkbox\" role=\"switch\" id=\"notify-email\" name=\"email\" checked aria-describedby=\"notify-email-description\">",
+   "key": "input"
+  },
+  {
+   "id": "mockup#node9",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<label class=\"ck-toggle__label\" for=\"notify-email\">",
+   "key": "label"
+  },
+  {
+   "id": "mockup#node10",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"ck-toggle__description\" id=\"notify-email-description\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node11",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"settings__row\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node12",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"ck-toggle\" data-kit=\"toggle\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node13",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<input class=\"ck-toggle__input\" type=\"checkbox\" role=\"switch\" id=\"notify-push\" name=\"push\" checked aria-describedby=\"notify-push-description\">",
+   "key": "input"
+  },
+  {
+   "id": "mockup#node14",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<label class=\"ck-toggle__label\" for=\"notify-push\">",
+   "key": "label"
+  },
+  {
+   "id": "mockup#node15",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"ck-toggle__description\" id=\"notify-push-description\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node16",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"settings__row\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node17",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"ck-toggle\" data-kit=\"toggle\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node18",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<input class=\"ck-toggle__input\" type=\"checkbox\" role=\"switch\" id=\"notify-sms\" name=\"sms\" aria-describedby=\"notify-sms-description\">",
+   "key": "input"
+  },
+  {
+   "id": "mockup#node19",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<label class=\"ck-toggle__label\" for=\"notify-sms\">",
+   "key": "label"
+  },
+  {
+   "id": "mockup#node20",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"ck-toggle__description\" id=\"notify-sms-description\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node21",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"settings__digest\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node22",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"ck-select\" data-kit=\"select\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node23",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<label class=\"ck-select__label\" for=\"notify-digest\">",
+   "key": "label"
+  },
+  {
+   "id": "mockup#node24",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<select class=\"ck-select__input\" id=\"notify-digest\" name=\"digest\">",
+   "key": "select"
+  },
+  {
+   "id": "mockup#node25",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"settings__actions\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node26",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"ck-button\" data-kit=\"button\" data-variant=\"quiet\" type=\"button\" name=\"reset\">",
+   "key": "button"
+  },
+  {
+   "id": "mockup#node27",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"ck-button\" data-kit=\"button\" data-variant=\"primary\" type=\"submit\" name=\"save\">",
+   "key": "button"
+  },
+  {
+   "id": "tokens#L1",
+   "source": "tokens",
+   "kind": "line",
+   "text": ":root {"
+  },
+  {
+   "id": "tokens#L2",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-1: 4px;"
+  },
+  {
+   "id": "tokens#L3",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-2: 8px;"
+  },
+  {
+   "id": "tokens#L4",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-3: 12px;"
+  },
+  {
+   "id": "tokens#L5",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-4: 16px;"
+  },
+  {
+   "id": "tokens#L6",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-5: 24px;"
+  },
+  {
+   "id": "tokens#L7",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-xs: 12px;"
+  },
+  {
+   "id": "tokens#L8",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-sm: 14px;"
+  },
+  {
+   "id": "tokens#L9",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-md: 16px;"
+  },
+  {
+   "id": "tokens#L10",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-xl: 24px;"
+  },
+  {
+   "id": "tokens#L11",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-medium: 500;"
+  },
+  {
+   "id": "tokens#L12",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-bold: 700;"
+  },
+  {
+   "id": "tokens#L13",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-sm: 4px;"
+  },
+  {
+   "id": "tokens#L14",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-lg: 12px;"
+  },
+  {
+   "id": "tokens#L15",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --border-thin: 1px;"
+  },
+  {
+   "id": "tokens#L16",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --size-panel: 480px;"
+  },
+  {
+   "id": "tokens#L17",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-ink: #111827;"
+  },
+  {
+   "id": "tokens#L18",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-muted: #6b7280;"
+  },
+  {
+   "id": "tokens#L19",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-line: #e5e7eb;"
+  },
+  {
+   "id": "tokens#L20",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-panel: #f9fafb;"
+  },
+  {
+   "id": "tokens#L21",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-row-hover: #f3f4f6;"
+  },
+  {
+   "id": "tokens#L22",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-brand: #0f766e;"
+  },
+  {
+   "id": "tokens#L23",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-brand-ink: #ffffff;"
+  },
+  {
+   "id": "tokens#L24",
+   "source": "tokens",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "tokens#--space-1",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-1: 4px",
+   "key": "--space-1"
+  },
+  {
+   "id": "tokens#--space-2",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-2: 8px",
+   "key": "--space-2"
+  },
+  {
+   "id": "tokens#--space-3",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-3: 12px",
+   "key": "--space-3"
+  },
+  {
+   "id": "tokens#--space-4",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-4: 16px",
+   "key": "--space-4"
+  },
+  {
+   "id": "tokens#--space-5",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-5: 24px",
+   "key": "--space-5"
+  },
+  {
+   "id": "tokens#--text-xs",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-xs: 12px",
+   "key": "--text-xs"
+  },
+  {
+   "id": "tokens#--text-sm",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-sm: 14px",
+   "key": "--text-sm"
+  },
+  {
+   "id": "tokens#--text-md",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-md: 16px",
+   "key": "--text-md"
+  },
+  {
+   "id": "tokens#--text-xl",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-xl: 24px",
+   "key": "--text-xl"
+  },
+  {
+   "id": "tokens#--weight-medium",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-medium: 500",
+   "key": "--weight-medium"
+  },
+  {
+   "id": "tokens#--weight-bold",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-bold: 700",
+   "key": "--weight-bold"
+  },
+  {
+   "id": "tokens#--radius-sm",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-sm: 4px",
+   "key": "--radius-sm"
+  },
+  {
+   "id": "tokens#--radius-lg",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-lg: 12px",
+   "key": "--radius-lg"
+  },
+  {
+   "id": "tokens#--border-thin",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--border-thin: 1px",
+   "key": "--border-thin"
+  },
+  {
+   "id": "tokens#--size-panel",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--size-panel: 480px",
+   "key": "--size-panel"
+  },
+  {
+   "id": "tokens#--color-ink",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-ink: #111827",
+   "key": "--color-ink"
+  },
+  {
+   "id": "tokens#--color-muted",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-muted: #6b7280",
+   "key": "--color-muted"
+  },
+  {
+   "id": "tokens#--color-line",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-line: #e5e7eb",
+   "key": "--color-line"
+  },
+  {
+   "id": "tokens#--color-panel",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-panel: #f9fafb",
+   "key": "--color-panel"
+  },
+  {
+   "id": "tokens#--color-row-hover",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-row-hover: #f3f4f6",
+   "key": "--color-row-hover"
+  },
+  {
+   "id": "tokens#--color-brand",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-brand: #0f766e",
+   "key": "--color-brand"
+  },
+  {
+   "id": "tokens#--color-brand-ink",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-brand-ink: #ffffff",
+   "key": "--color-brand-ink"
+  }
+ ],
+ "digest": "sha256:5fbb1190978fc26e9cb0155d538bea974a3aa8ed4df0d95319505d274811fe01"
+}

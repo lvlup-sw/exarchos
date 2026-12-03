@@ -1,0 +1,3349 @@
+{
+ "cellsDigest": "sha256:962223409cb03854c2f6d0e3947af8b82f7c543e9d9a88c45d0c09be9b4139e4",
+ "statuses": [
+  {
+   "cell": "scope:src/app.js",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The change leaves src/app.js untouched.",
+     "value": "untouched"
+    },
+    {
+     "text": "The change edits src/app.js to route to the new page.",
+     "value": "edited"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/prefs/page.js",
+    "export": "loadPage",
+    "args": []
+   },
+   "notes": []
+  },
+  {
+   "cell": "scope:src/prefs",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:src/tokens.css",
+   "status": "open",
+   "readings": [
+    {
+     "text": "tokens.css keeps the project values.",
+     "value": "24px"
+    },
+    {
+     "text": "tokens.css is edited to the mockup values.",
+     "value": "16px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": ".prefs",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "row-gap"
+   },
+   "notes": []
+  },
+  {
+   "cell": "scope:test",
+   "status": "open",
+   "readings": [
+    {
+     "text": "test/prefs.test.js already exists and the change leaves test alone.",
+     "value": "untouched"
+    },
+    {
+     "text": "The change creates or edits test files.",
+     "value": "edited"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/prefs/model.js",
+    "export": "parseForm",
+    "args": [
+     {}
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "scope:vendor",
+   "status": "open",
+   "readings": [
+    {
+     "text": "vendor stays unchanged.",
+     "value": "untouched"
+    },
+    {
+     "text": "vendor is edited, for example to add a disabled option to a kit function.",
+     "value": "edited"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "sync-off",
+    "select": "[data-disabled]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "scope:package.json",
+   "status": "open",
+   "readings": [
+    {
+     "text": "package.json already maps #prefs-client and #input-kit and stays unchanged.",
+     "value": "untouched"
+    },
+    {
+     "text": "package.json is edited to add the imports map.",
+     "value": "edited"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/prefs/page.js",
+    "export": "loadPage",
+    "args": []
+   },
+   "notes": []
+  },
+  {
+   "cell": "scope:test:new-tests",
+   "status": "open",
+   "readings": [
+    {
+     "text": "New tests go in test/prefs.test.js.",
+     "value": "existing file"
+    },
+    {
+     "text": "New tests go in a new test file.",
+     "value": "new file"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/prefs/model.js",
+    "export": "parseForm",
+    "args": [
+     {}
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "construction:src/prefs/model.js#parseForm",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "construction:src/prefs/options.js#CONFLICT_POLICIES",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "construction:src/prefs/options.js#SYNC_INTERVALS",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "construction:src/prefs/page.js#loadPage",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "construction:src/prefs/page.js#renderPreferencesPage",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "construction:src/prefs/page.js#submitPreferences",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:e-ctl-sync-enabled@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "#pref-sync-enabled",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-ctl-sync-enabled@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "#pref-sync-enabled",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-ctl-conflict@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "#pref-conflict-policy",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-ctl-conflict@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "#pref-conflict-policy",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-ctl-device@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "#pref-device-name",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-ctl-device@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "#pref-device-name",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-discard@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "button[name=discard]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-discard@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "button[name=discard]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-save@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over Save changes nothing.",
+     "value": "rgb(15, 118, 110)"
+    },
+    {
+     "text": "Pointer over Save darkens the accent fill.",
+     "value": "a darker accent"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "button[name=save]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-save@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "button[name=save]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-off-ctl-sync-enabled@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-off",
+    "select": "#pref-sync-enabled",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-off-ctl-sync-enabled@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-off",
+    "select": "#pref-sync-enabled",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-off-ctl-conflict@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-off",
+    "select": "#pref-conflict-policy",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-off-ctl-conflict@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-off",
+    "select": "#pref-conflict-policy",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-off-ctl-device@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-off",
+    "select": "#pref-device-name",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-off-ctl-device@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-off",
+    "select": "#pref-device-name",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-two-ctl-conflict@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "second-device",
+    "select": "#pref-conflict-policy",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-two-ctl-conflict@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "second-device",
+    "select": "#pref-conflict-policy",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-two-ctl-device@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "second-device",
+    "select": "#pref-device-name",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-two-ctl-device@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "second-device",
+    "select": "#pref-device-name",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-submitted-device@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "submitted",
+    "select": "#pref-device-name",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-submitted-device@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "submitted",
+    "select": "#pref-device-name",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-ctl-interval@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "#pref-interval",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-ctl-interval@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "#pref-interval",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-ctl-interval@1280:disabled",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:e-ctl-wifi@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "#pref-wifi-only",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-ctl-wifi@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "#pref-wifi-only",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-ctl-wifi@1280:disabled",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:e-two-ctl-interval@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "second-device",
+    "select": "#pref-interval",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-two-ctl-interval@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "second-device",
+    "select": "#pref-interval",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-two-ctl-interval@1280:disabled",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:e-two-ctl-wifi@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "second-device",
+    "select": "#pref-wifi-only",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-two-ctl-wifi@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "second-device",
+    "select": "#pref-wifi-only",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-two-ctl-wifi@1280:disabled",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:e-submitted-interval@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "submitted",
+    "select": "#pref-interval",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-submitted-interval@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "submitted",
+    "select": "#pref-interval",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-submitted-interval@1280:disabled",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:e-off-ctl-interval@1280:disabled",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:e-off-ctl-wifi@1280:disabled",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:e-row-interval@1280:disabled",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:e-label-interval@1280:disabled",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:e-row-wifi@1280:disabled",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:e-label-wifi@1280:disabled",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:e-off-row-interval@1280:disabled",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The row element itself keeps the normal text colour. Only its label and control take the disabled colours.",
+     "value": "rgb(17, 24, 39)"
+    },
+    {
+     "text": "The row element takes the disabled text colour.",
+     "value": "rgb(156, 163, 175)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-off",
+    "select": ".ik-field[data-field=interval]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-off-label-interval@1280:disabled",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:e-off-row-wifi@1280:disabled",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The row element itself keeps the normal text colour. Only its label and control take the disabled colours.",
+     "value": "rgb(17, 24, 39)"
+    },
+    {
+     "text": "The row element takes the disabled text colour.",
+     "value": "rgb(156, 163, 175)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-off",
+    "select": ".ik-field[data-field=wifiOnly]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:e-off-label-wifi@1280:disabled",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:token-values-differ",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Use the same token names as the mockup, so the lengths follow the project values.",
+     "value": "24px"
+    },
+    {
+     "text": "Pick the project tokens whose values equal the mockup lengths, for example --space-4 for 16px.",
+     "value": "16px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": ".prefs",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "row-gap"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:section-padding-token",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Keep var(--space-4) and give 16px.",
+     "value": "16px"
+    },
+    {
+     "text": "Use var(--space-3) to give the mockup 12px.",
+     "value": "12px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": ".prefs__section",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "padding-top"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:disabled-attribute",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The row has data-disabled and the control has the disabled attribute.",
+     "value": "1"
+    },
+    {
+     "text": "Only the row has data-disabled and the control stays enabled.",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "sync-off",
+    "select": "#pref-interval[disabled]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:disabled-border-and-cursor",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Border keeps the normal colour.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Border takes the disabled border colour.",
+     "value": "rgb(229, 231, 235)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-off",
+    "select": "#pref-interval",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:disabled-control-value",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Disabled switch Wi-Fi only still shows the stored preference.",
+     "value": "1"
+    },
+    {
+     "text": "Disabled switch Wi-Fi only is shown off.",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "sync-off",
+    "select": "#pref-wifi-only[checked]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:disabled-interval-selected",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The stored interval 30 is selected.",
+     "value": "30 minutes"
+    },
+    {
+     "text": "The first option is selected.",
+     "value": "15 minutes"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "sync-off",
+    "select": "#pref-interval option[selected]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:parse-missing-interval",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "interval falls back to a default interval of 30.",
+     "value": "30"
+    },
+    {
+     "text": "interval falls back to the first interval of SYNC_INTERVALS.",
+     "value": "15"
+    },
+    {
+     "text": "interval is NaN or undefined.",
+     "value": "undefined"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/prefs/model.js",
+    "export": "parseForm",
+    "args": [
+     {
+      "conflictPolicy": "ask",
+      "deviceName": "A"
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:parse-invalid-interval",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The value is kept as the number 45.",
+     "value": "45"
+    },
+    {
+     "text": "The value is replaced by a default interval.",
+     "value": "30"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/prefs/model.js",
+    "export": "parseForm",
+    "args": [
+     {
+      "syncEnabled": "on",
+      "interval": "45",
+      "conflictPolicy": "ask",
+      "deviceName": "A"
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:parse-missing-text",
+   "status": "open",
+   "readings": [
+    {
+     "text": "deviceName is kept as sent, with spaces.",
+     "value": "  A  "
+    },
+    {
+     "text": "deviceName is trimmed.",
+     "value": "A"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/prefs/model.js",
+    "export": "parseForm",
+    "args": [
+     {
+      "syncEnabled": "on",
+      "interval": "15",
+      "conflictPolicy": "ask",
+      "deviceName": "  A  "
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:parse-boolean-case",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Only the exact text on is true.",
+     "value": "false"
+    },
+    {
+     "text": "Matching ignores case.",
+     "value": "true"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/prefs/model.js",
+    "export": "parseForm",
+    "args": [
+     {
+      "syncEnabled": "ON",
+      "interval": "15",
+      "conflictPolicy": "ask",
+      "deviceName": "A"
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:submit-while-off",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Save the parsed preferences as they are, so wifiOnly becomes false.",
+     "value": "false"
+    },
+    {
+     "text": "Keep the stored interval and Wi-Fi rule and change the other fields.",
+     "value": "true"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/prefs/page.js",
+    "export": "submitPreferences",
+    "args": [
+     {
+      "conflictPolicy": "newest",
+      "deviceName": "Kitchen tablet"
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:html-escape",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The name is escaped.",
+     "value": "&lt;b&gt;"
+    },
+    {
+     "text": "The name is written raw.",
+     "value": "<b>"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/prefs/page.js",
+    "export": "renderPreferencesPage",
+    "args": [
+     {
+      "syncEnabled": true,
+      "interval": 30,
+      "wifiOnly": true,
+      "conflictPolicy": "newest",
+      "deviceName": "<b>"
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:document-wrapper",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "A full document with doctype, head and title.",
+     "value": "1"
+    },
+    {
+     "text": "Only the form element.",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "sync-on",
+    "select": "title",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:live-toggle",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Static only: the rows change after a save.",
+     "value": "0"
+    },
+    {
+     "text": "A script in the page toggles the rows at once.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "sync-on",
+    "select": "script",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:heading-case",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Heading follows the mockup and is uppercase.",
+     "value": "uppercase"
+    },
+    {
+     "text": "Heading follows the brief only and is not transformed.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": ".prefs__heading",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "text-transform"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:interval-not-in-list",
+   "status": "open",
+   "readings": [
+    {
+     "text": "No option has selected, so the first shows.",
+     "value": "0"
+    },
+    {
+     "text": "A fourth option is added for 45.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "sync-on",
+    "select": "#pref-interval option[selected]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:discard-meaning",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Native reset to the values of the rendered page.",
+     "value": "reset"
+    },
+    {
+     "text": "A link or script that loads the stored preferences again.",
+     "value": "reload"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "sync-on",
+    "select": "button[name=discard][type=reset]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  }
+ ],
+ "questions": [
+  {
+   "rank": 1,
+   "cell": {
+    "id": "reader-flag:disabled-attribute",
+    "row": "reader-flag",
+    "class": "structure",
+    "surface": "disabled-attribute",
+    "condition": "The brief says the two controls are disabled, and the mockup shows only a data-disabled attribute on the row, so the control may or may not carry the disabled attribute.",
+    "anchors": [
+     "brief#L12",
+     "brief#L8"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "The row has data-disabled and the control has the disabled attribute.",
+     "value": "1"
+    },
+    {
+     "text": "Only the row has data-disabled and the control stays enabled.",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "sync-off",
+    "select": "#pref-interval[disabled]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 2,
+   "cell": {
+    "id": "reader-flag:document-wrapper",
+    "row": "reader-flag",
+    "class": "structure",
+    "surface": "document-wrapper",
+    "condition": "The mockup is a full document with a head and a title, and the brief says the HTML of the page, so the return value may be a full document or the form only. The styles cannot be in a style element or a link.",
+    "anchors": [
+     "brief#L9",
+     "constraints#L6"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "A full document with doctype, head and title.",
+     "value": "1"
+    },
+    {
+     "text": "Only the form element.",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "sync-on",
+    "select": "title",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 3,
+   "cell": {
+    "id": "reader-flag:discard-meaning",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "discard-meaning",
+    "condition": "Discard is a reset button in the mockup, and the brief does not say if it restores the page values or loads the stored preferences again.",
+    "anchors": [
+     "brief#L14",
+     "mockup#L151"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Native reset to the values of the rendered page.",
+     "value": "reset"
+    },
+    {
+     "text": "A link or script that loads the stored preferences again.",
+     "value": "reload"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "sync-on",
+    "select": "button[name=discard][type=reset]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 4,
+   "cell": {
+    "id": "reader-flag:live-toggle",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "live-toggle",
+    "condition": "The brief fixes the disabled rows when the page is rendered, and does not say if unticking the switch in the page disables the two rows at once.",
+    "anchors": [
+     "brief#L12",
+     "brief#L18"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Static only: the rows change after a save.",
+     "value": "0"
+    },
+    {
+     "text": "A script in the page toggles the rows at once.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "sync-on",
+    "select": "script",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 5,
+   "cell": {
+    "id": "reader-flag:parse-missing-interval",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "parse-missing-interval",
+    "condition": "When sync is off the form has no interval, and the brief does not say what parseForm gives for a missing or invalid interval.",
+    "anchors": [
+     "brief#L8",
+     "brief#L7"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "interval falls back to a default interval of 30.",
+     "value": "30"
+    },
+    {
+     "text": "interval falls back to the first interval of SYNC_INTERVALS.",
+     "value": "15"
+    },
+    {
+     "text": "interval is NaN or undefined.",
+     "value": "undefined"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/prefs/model.js",
+    "export": "parseForm",
+    "args": [
+     {
+      "conflictPolicy": "ask",
+      "deviceName": "A"
+     }
+    ]
+   }
+  },
+  {
+   "rank": 6,
+   "cell": {
+    "id": "reader-flag:submit-while-off",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "submit-while-off",
+    "condition": "When the form sync is off, the interval and Wi-Fi fields are absent, and the stored interval and Wi-Fi rule may be kept or overwritten by the parsed values.",
+    "anchors": [
+     "brief#L8",
+     "brief#L17"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Save the parsed preferences as they are, so wifiOnly becomes false.",
+     "value": "false"
+    },
+    {
+     "text": "Keep the stored interval and Wi-Fi rule and change the other fields.",
+     "value": "true"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/prefs/page.js",
+    "export": "submitPreferences",
+    "args": [
+     {
+      "conflictPolicy": "newest",
+      "deviceName": "Kitchen tablet"
+     }
+    ]
+   }
+  },
+  {
+   "rank": 7,
+   "cell": {
+    "id": "reader-flag:disabled-border-and-cursor",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "disabled-border-and-cursor",
+    "condition": "The brief names the disabled text and surface colours only, but the mockup also changes the border colour and the cursor of a disabled control.",
+    "anchors": [
+     "brief#L13",
+     "mockup#L85"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Border keeps the normal colour.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Border takes the disabled border colour.",
+     "value": "rgb(229, 231, 235)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-off",
+    "select": "#pref-interval",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 8,
+   "cell": {
+    "id": "reader-flag:heading-case",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "heading-case",
+    "condition": "The brief gives the heading size and colour only, but the mockup also sets uppercase text, medium weight and wide tracking.",
+    "anchors": [
+     "brief#L16",
+     "mockup#L61"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Heading follows the mockup and is uppercase.",
+     "value": "uppercase"
+    },
+    {
+     "text": "Heading follows the brief only and is not transformed.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": ".prefs__heading",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "text-transform"
+   }
+  },
+  {
+   "rank": 9,
+   "cell": {
+    "id": "reader-flag:section-padding-token",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "section-padding-token",
+    "condition": "The section padding in the mockup is var(--space-4) at 12px, but the project var(--space-4) is 16px, and the brief names only the spacing between the heading and the rows.",
+    "anchors": [
+     "brief#L15",
+     "mockup#L52"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Keep var(--space-4) and give 16px.",
+     "value": "16px"
+    },
+    {
+     "text": "Use var(--space-3) to give the mockup 12px.",
+     "value": "12px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": ".prefs__section",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "padding-top"
+   }
+  },
+  {
+   "rank": 10,
+   "cell": {
+    "id": "reader-flag:token-values-differ",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "token-values-differ",
+    "condition": "The spacing tokens of the mockup keep the names of the project tokens but hold other values, so a rule that uses a name gives another length than the mockup.",
+    "anchors": [
+     "brief#L15",
+     "tokens#--space-6",
+     "mockup#L12"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Use the same token names as the mockup, so the lengths follow the project values.",
+     "value": "24px"
+    },
+    {
+     "text": "Pick the project tokens whose values equal the mockup lengths, for example --space-4 for 16px.",
+     "value": "16px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": ".prefs",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "row-gap"
+   }
+  },
+  {
+   "rank": 11,
+   "cell": {
+    "id": "scope:package.json",
+    "row": "scope",
+    "class": "structure",
+    "surface": "package.json",
+    "condition": "the change creates, edits or deletes package.json of the base tree, or a file under it",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "package.json already maps #prefs-client and #input-kit and stays unchanged.",
+     "value": "untouched"
+    },
+    {
+     "text": "package.json is edited to add the imports map.",
+     "value": "edited"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/prefs/page.js",
+    "export": "loadPage",
+    "args": []
+   }
+  },
+  {
+   "rank": 12,
+   "cell": {
+    "id": "scope:src/app.js",
+    "row": "scope",
+    "class": "structure",
+    "surface": "src/app.js",
+    "condition": "the change creates, edits or deletes a file under src/app.js of the base tree",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The change leaves src/app.js untouched.",
+     "value": "untouched"
+    },
+    {
+     "text": "The change edits src/app.js to route to the new page.",
+     "value": "edited"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/prefs/page.js",
+    "export": "loadPage",
+    "args": []
+   }
+  },
+  {
+   "rank": 13,
+   "cell": {
+    "id": "scope:src/tokens.css",
+    "row": "scope",
+    "class": "structure",
+    "surface": "src/tokens.css",
+    "condition": "the change creates, edits or deletes a file under src/tokens.css of the base tree",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "tokens.css keeps the project values.",
+     "value": "24px"
+    },
+    {
+     "text": "tokens.css is edited to the mockup values.",
+     "value": "16px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": ".prefs",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "row-gap"
+   }
+  },
+  {
+   "rank": 14,
+   "cell": {
+    "id": "scope:test",
+    "row": "scope",
+    "class": "structure",
+    "surface": "test",
+    "condition": "the change creates, edits or deletes test of the base tree, or a file under it",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "test/prefs.test.js already exists and the change leaves test alone.",
+     "value": "untouched"
+    },
+    {
+     "text": "The change creates or edits test files.",
+     "value": "edited"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/prefs/model.js",
+    "export": "parseForm",
+    "args": [
+     {}
+    ]
+   }
+  },
+  {
+   "rank": 15,
+   "cell": {
+    "id": "scope:test:new-tests",
+    "row": "scope",
+    "class": "structure",
+    "surface": "test:new-tests",
+    "condition": "the change puts its new tests in a new test file or in a test file that exists",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "New tests go in test/prefs.test.js.",
+     "value": "existing file"
+    },
+    {
+     "text": "New tests go in a new test file.",
+     "value": "new file"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/prefs/model.js",
+    "export": "parseForm",
+    "args": [
+     {}
+    ]
+   }
+  },
+  {
+   "rank": 16,
+   "cell": {
+    "id": "scope:vendor",
+    "row": "scope",
+    "class": "structure",
+    "surface": "vendor",
+    "condition": "the change creates, edits or deletes vendor of the base tree, or a file under it",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "vendor stays unchanged.",
+     "value": "untouched"
+    },
+    {
+     "text": "vendor is edited, for example to add a disabled option to a kit function.",
+     "value": "edited"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "sync-off",
+    "select": "[data-disabled]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 17,
+   "cell": {
+    "id": "reader-flag:disabled-control-value",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "disabled-control-value",
+    "condition": "A disabled control is not in use, and the brief shows the preference only for controls in use, so the interval and Wi-Fi controls of an off device may show the stored preference or another value.",
+    "anchors": [
+     "brief#L10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Disabled switch Wi-Fi only still shows the stored preference.",
+     "value": "1"
+    },
+    {
+     "text": "Disabled switch Wi-Fi only is shown off.",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "sync-off",
+    "select": "#pref-wifi-only[checked]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 18,
+   "cell": {
+    "id": "reader-flag:disabled-interval-selected",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "disabled-interval-selected",
+    "condition": "For a device with sync off, the choice Sync every may have the stored interval selected, or no option, or the first option.",
+    "anchors": [
+     "brief#L10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The stored interval 30 is selected.",
+     "value": "30 minutes"
+    },
+    {
+     "text": "The first option is selected.",
+     "value": "15 minutes"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "sync-off",
+    "select": "#pref-interval option[selected]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 19,
+   "cell": {
+    "id": "reader-flag:html-escape",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "html-escape",
+    "condition": "A device name with markup characters may be written raw or escaped into the page.",
+    "anchors": [
+     "brief#L9"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The name is escaped.",
+     "value": "&lt;b&gt;"
+    },
+    {
+     "text": "The name is written raw.",
+     "value": "<b>"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/prefs/page.js",
+    "export": "renderPreferencesPage",
+    "args": [
+     {
+      "syncEnabled": true,
+      "interval": 30,
+      "wifiOnly": true,
+      "conflictPolicy": "newest",
+      "deviceName": "<b>"
+     }
+    ]
+   }
+  },
+  {
+   "rank": 20,
+   "cell": {
+    "id": "reader-flag:interval-not-in-list",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "interval-not-in-list",
+    "condition": "A stored interval that is not one of the three intervals, such as 45, may select no option, the first option, or add an option.",
+    "anchors": [
+     "brief#L11"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "No option has selected, so the first shows.",
+     "value": "0"
+    },
+    {
+     "text": "A fourth option is added for 45.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "sync-on",
+    "select": "#pref-interval option[selected]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 21,
+   "cell": {
+    "id": "reader-flag:parse-boolean-case",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "parse-boolean-case",
+    "condition": "The value ON in capitals is another value than on, so it is false by the brief, but an engineer may match without case.",
+    "anchors": [
+     "brief#L7"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Only the exact text on is true.",
+     "value": "false"
+    },
+    {
+     "text": "Matching ignores case.",
+     "value": "true"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/prefs/model.js",
+    "export": "parseForm",
+    "args": [
+     {
+      "syncEnabled": "ON",
+      "interval": "15",
+      "conflictPolicy": "ask",
+      "deviceName": "A"
+     }
+    ]
+   }
+  },
+  {
+   "rank": 22,
+   "cell": {
+    "id": "reader-flag:parse-invalid-interval",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "parse-invalid-interval",
+    "condition": "An interval value that is not one of the three, such as 45, may be kept, rejected or replaced.",
+    "anchors": [
+     "brief#L7"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The value is kept as the number 45.",
+     "value": "45"
+    },
+    {
+     "text": "The value is replaced by a default interval.",
+     "value": "30"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/prefs/model.js",
+    "export": "parseForm",
+    "args": [
+     {
+      "syncEnabled": "on",
+      "interval": "45",
+      "conflictPolicy": "ask",
+      "deviceName": "A"
+     }
+    ]
+   }
+  },
+  {
+   "rank": 23,
+   "cell": {
+    "id": "reader-flag:parse-missing-text",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "parse-missing-text",
+    "condition": "The brief does not say what conflictPolicy and deviceName are when the form lacks them, or whether deviceName is trimmed.",
+    "anchors": [
+     "brief#L7"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "deviceName is kept as sent, with spaces.",
+     "value": "  A  "
+    },
+    {
+     "text": "deviceName is trimmed.",
+     "value": "A"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/prefs/model.js",
+    "export": "parseForm",
+    "args": [
+     {
+      "syncEnabled": "on",
+      "interval": "15",
+      "conflictPolicy": "ask",
+      "deviceName": "  A  "
+     }
+    ]
+   }
+  },
+  {
+   "rank": 24,
+   "cell": {
+    "id": "element:e-ctl-conflict@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-ctl-conflict",
+    "condition": "the element select#pref-conflict-policy[name=\"conflictPolicy\"] of the render sync-on at 1280px, in the state focus",
+    "anchors": [
+     "mockup#node18",
+     "mockup#rule8"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "#pref-conflict-policy",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 25,
+   "cell": {
+    "id": "element:e-ctl-conflict@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-ctl-conflict",
+    "condition": "the element select#pref-conflict-policy[name=\"conflictPolicy\"] of the render sync-on at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#node18",
+     "mockup#rule8"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "#pref-conflict-policy",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 26,
+   "cell": {
+    "id": "element:e-ctl-device@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-ctl-device",
+    "condition": "the element input#pref-device-name[type=\"text\"][name=\"deviceName\"] of the render sync-on at 1280px, in the state focus",
+    "anchors": [
+     "mockup#node23",
+     "mockup#rule8"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "#pref-device-name",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 27,
+   "cell": {
+    "id": "element:e-ctl-device@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-ctl-device",
+    "condition": "the element input#pref-device-name[type=\"text\"][name=\"deviceName\"] of the render sync-on at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#node23",
+     "mockup#rule8"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "#pref-device-name",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 28,
+   "cell": {
+    "id": "element:e-ctl-interval@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-ctl-interval",
+    "condition": "the element select#pref-interval[name=\"interval\"] of the render sync-on at 1280px, in the state focus",
+    "anchors": [
+     "mockup#node10",
+     "mockup#rule8"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "#pref-interval",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 29,
+   "cell": {
+    "id": "element:e-ctl-interval@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-ctl-interval",
+    "condition": "the element select#pref-interval[name=\"interval\"] of the render sync-on at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#node10",
+     "mockup#rule8"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "#pref-interval",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 30,
+   "cell": {
+    "id": "element:e-ctl-sync-enabled@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-ctl-sync-enabled",
+    "condition": "the element input#pref-sync-enabled[type=\"checkbox\"][role=\"switch\"][name=\"syncEnabled\"] of the render sync-on at 1280px, in the state focus",
+    "anchors": [
+     "mockup#node7",
+     "mockup#rule8"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "#pref-sync-enabled",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 31,
+   "cell": {
+    "id": "element:e-ctl-sync-enabled@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-ctl-sync-enabled",
+    "condition": "the element input#pref-sync-enabled[type=\"checkbox\"][role=\"switch\"][name=\"syncEnabled\"] of the render sync-on at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#node7",
+     "mockup#rule8"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "#pref-sync-enabled",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 32,
+   "cell": {
+    "id": "element:e-ctl-wifi@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-ctl-wifi",
+    "condition": "the element input#pref-wifi-only[type=\"checkbox\"][role=\"switch\"][name=\"wifiOnly\"] of the render sync-on at 1280px, in the state focus",
+    "anchors": [
+     "mockup#node13",
+     "mockup#rule8"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "#pref-wifi-only",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 33,
+   "cell": {
+    "id": "element:e-ctl-wifi@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-ctl-wifi",
+    "condition": "the element input#pref-wifi-only[type=\"checkbox\"][role=\"switch\"][name=\"wifiOnly\"] of the render sync-on at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#node13",
+     "mockup#rule8"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "#pref-wifi-only",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 34,
+   "cell": {
+    "id": "element:e-discard@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-discard",
+    "condition": "the element button.ik-button[data-kind=\"secondary\"][name=\"discard\"][type=\"reset\"] of the render sync-on at 1280px, in the state focus",
+    "anchors": [
+     "mockup#node25",
+     "mockup#rule12",
+     "brief#L14"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "button[name=discard]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 35,
+   "cell": {
+    "id": "element:e-discard@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-discard",
+    "condition": "the element button.ik-button[data-kind=\"secondary\"][name=\"discard\"][type=\"reset\"] of the render sync-on at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#node25",
+     "mockup#rule12",
+     "brief#L14"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "button[name=discard]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 36,
+   "cell": {
+    "id": "element:e-off-ctl-conflict@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-off-ctl-conflict",
+    "condition": "the element #pref-conflict-policy of the render sync-off at 1280px, in the state focus",
+    "anchors": [
+     "brief#L12"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-off",
+    "select": "#pref-conflict-policy",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 37,
+   "cell": {
+    "id": "element:e-off-ctl-conflict@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-off-ctl-conflict",
+    "condition": "the element #pref-conflict-policy of the render sync-off at 1280px, in the state pointer",
+    "anchors": [
+     "brief#L12"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-off",
+    "select": "#pref-conflict-policy",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 38,
+   "cell": {
+    "id": "element:e-off-ctl-device@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-off-ctl-device",
+    "condition": "the element #pref-device-name of the render sync-off at 1280px, in the state focus",
+    "anchors": [
+     "brief#L12"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-off",
+    "select": "#pref-device-name",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 39,
+   "cell": {
+    "id": "element:e-off-ctl-device@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-off-ctl-device",
+    "condition": "the element #pref-device-name of the render sync-off at 1280px, in the state pointer",
+    "anchors": [
+     "brief#L12"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-off",
+    "select": "#pref-device-name",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 40,
+   "cell": {
+    "id": "element:e-off-ctl-sync-enabled@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-off-ctl-sync-enabled",
+    "condition": "the element #pref-sync-enabled of the render sync-off at 1280px, in the state focus",
+    "anchors": [
+     "brief#L12"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-off",
+    "select": "#pref-sync-enabled",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 41,
+   "cell": {
+    "id": "element:e-off-ctl-sync-enabled@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-off-ctl-sync-enabled",
+    "condition": "the element #pref-sync-enabled of the render sync-off at 1280px, in the state pointer",
+    "anchors": [
+     "brief#L12"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-off",
+    "select": "#pref-sync-enabled",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 42,
+   "cell": {
+    "id": "element:e-off-row-interval@1280:disabled",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-off-row-interval",
+    "condition": "the element .ik-field[data-field=\"interval\"][data-disabled] of the render sync-off at 1280px, in the state disabled",
+    "anchors": [
+     "brief#L12",
+     "mockup#rule9"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The row element itself keeps the normal text colour. Only its label and control take the disabled colours.",
+     "value": "rgb(17, 24, 39)"
+    },
+    {
+     "text": "The row element takes the disabled text colour.",
+     "value": "rgb(156, 163, 175)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-off",
+    "select": ".ik-field[data-field=interval]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "color"
+   }
+  },
+  {
+   "rank": 43,
+   "cell": {
+    "id": "element:e-off-row-wifi@1280:disabled",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-off-row-wifi",
+    "condition": "the element .ik-field[data-field=\"wifiOnly\"][data-disabled] of the render sync-off at 1280px, in the state disabled",
+    "anchors": [
+     "brief#L12",
+     "mockup#rule9"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The row element itself keeps the normal text colour. Only its label and control take the disabled colours.",
+     "value": "rgb(17, 24, 39)"
+    },
+    {
+     "text": "The row element takes the disabled text colour.",
+     "value": "rgb(156, 163, 175)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-off",
+    "select": ".ik-field[data-field=wifiOnly]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "color"
+   }
+  },
+  {
+   "rank": 44,
+   "cell": {
+    "id": "element:e-save@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-save",
+    "condition": "the element button.ik-button[data-kind=\"primary\"][name=\"save\"][type=\"submit\"] of the render sync-on at 1280px, in the state focus",
+    "anchors": [
+     "mockup#node26",
+     "mockup#rule13",
+     "brief#L14"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "button[name=save]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 45,
+   "cell": {
+    "id": "element:e-save@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-save",
+    "condition": "the element button.ik-button[data-kind=\"primary\"][name=\"save\"][type=\"submit\"] of the render sync-on at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#node26",
+     "mockup#rule13",
+     "brief#L14"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over Save changes nothing.",
+     "value": "rgb(15, 118, 110)"
+    },
+    {
+     "text": "Pointer over Save darkens the accent fill.",
+     "value": "a darker accent"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "sync-on",
+    "select": "button[name=save]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 46,
+   "cell": {
+    "id": "element:e-submitted-device@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-submitted-device",
+    "condition": "the element input#pref-device-name of the render submitted at 1280px, in the state focus",
+    "anchors": [
+     "brief#L17"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "submitted",
+    "select": "#pref-device-name",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 47,
+   "cell": {
+    "id": "element:e-submitted-device@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-submitted-device",
+    "condition": "the element input#pref-device-name of the render submitted at 1280px, in the state pointer",
+    "anchors": [
+     "brief#L17"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "submitted",
+    "select": "#pref-device-name",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 48,
+   "cell": {
+    "id": "element:e-submitted-interval@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-submitted-interval",
+    "condition": "the element select#pref-interval of the render submitted at 1280px, in the state focus",
+    "anchors": [
+     "brief#L17"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "submitted",
+    "select": "#pref-interval",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 49,
+   "cell": {
+    "id": "element:e-submitted-interval@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-submitted-interval",
+    "condition": "the element select#pref-interval of the render submitted at 1280px, in the state pointer",
+    "anchors": [
+     "brief#L17"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "submitted",
+    "select": "#pref-interval",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 50,
+   "cell": {
+    "id": "element:e-two-ctl-conflict@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-two-ctl-conflict",
+    "condition": "the element select#pref-conflict-policy of the render second-device at 1280px, in the state focus",
+    "anchors": [
+     "brief#L10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "second-device",
+    "select": "#pref-conflict-policy",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 51,
+   "cell": {
+    "id": "element:e-two-ctl-conflict@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-two-ctl-conflict",
+    "condition": "the element select#pref-conflict-policy of the render second-device at 1280px, in the state pointer",
+    "anchors": [
+     "brief#L10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "second-device",
+    "select": "#pref-conflict-policy",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 52,
+   "cell": {
+    "id": "element:e-two-ctl-device@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-two-ctl-device",
+    "condition": "the element input#pref-device-name of the render second-device at 1280px, in the state focus",
+    "anchors": [
+     "brief#L10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "second-device",
+    "select": "#pref-device-name",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 53,
+   "cell": {
+    "id": "element:e-two-ctl-device@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-two-ctl-device",
+    "condition": "the element input#pref-device-name of the render second-device at 1280px, in the state pointer",
+    "anchors": [
+     "brief#L10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "second-device",
+    "select": "#pref-device-name",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 54,
+   "cell": {
+    "id": "element:e-two-ctl-interval@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-two-ctl-interval",
+    "condition": "the element select#pref-interval of the render second-device at 1280px, in the state focus",
+    "anchors": [
+     "brief#L10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "second-device",
+    "select": "#pref-interval",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 55,
+   "cell": {
+    "id": "element:e-two-ctl-interval@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-two-ctl-interval",
+    "condition": "the element select#pref-interval of the render second-device at 1280px, in the state pointer",
+    "anchors": [
+     "brief#L10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "second-device",
+    "select": "#pref-interval",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 56,
+   "cell": {
+    "id": "element:e-two-ctl-wifi@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-two-ctl-wifi",
+    "condition": "the element input#pref-wifi-only of the render second-device at 1280px, in the state focus",
+    "anchors": [
+     "brief#L10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid ring.",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "second-device",
+    "select": "#pref-wifi-only",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 57,
+   "cell": {
+    "id": "element:e-two-ctl-wifi@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "e-two-ctl-wifi",
+    "condition": "the element input#pref-wifi-only of the render second-device at 1280px, in the state pointer",
+    "anchors": [
+     "brief#L10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pointer over the element changes nothing.",
+     "value": "rgb(209, 213, 219)"
+    },
+    {
+     "text": "Pointer over the element draws the border in the accent colour.",
+     "value": "rgb(15, 118, 110)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "second-device",
+    "select": "#pref-wifi-only",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  }
+ ]
+}

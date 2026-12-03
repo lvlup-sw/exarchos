@@ -1,0 +1,153 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/lib"
+  },
+  {
+   "cell": "scope:src/projects",
+   "quote": {
+    "anchor": "brief#L7",
+    "text": "`renderProjectList(projects)` in `src/projects/list.js` returns the HTML of the section."
+   }
+  },
+  {
+   "cell": "scope:src/tokens.css"
+  },
+  {
+   "cell": "scope:test"
+  },
+  {
+   "cell": "scope:vendor"
+  },
+  {
+   "cell": "scope:package.json"
+  },
+  {
+   "cell": "scope:test:new-tests"
+  },
+  {
+   "cell": "construction:src/lib/dates.js#formatDay",
+   "quote": {
+    "anchor": "constraints#L4",
+    "text": "Write each day with `formatDay` of `src/lib/dates.js`."
+   }
+  },
+  {
+   "cell": "construction:src/projects/list.js#renderProjectList"
+  },
+  {
+   "cell": "construction:src/projects/list.js#shortSummary",
+   "quote": {
+    "anchor": "brief#L11",
+    "text": "Each card shows its summary through this function."
+   }
+  },
+  {
+   "cell": "construction:src/projects/list.js#sortProjects"
+  },
+  {
+   "cell": "list:renderProjectList.projects:empty",
+   "quote": {
+    "anchor": "brief#L12",
+    "text": "With no project, the section shows the empty state and no list."
+   }
+  },
+  {
+   "cell": "list:renderProjectList.projects:one",
+   "quote": {
+    "anchor": "brief#L12",
+    "text": "With one project or more, the section shows no empty state."
+   }
+  },
+  {
+   "cell": "list:renderProjectList.projects:unknown"
+  },
+  {
+   "cell": "list:sortProjects.projects:empty"
+  },
+  {
+   "cell": "list:sortProjects.projects:one"
+  },
+  {
+   "cell": "list:sortProjects.projects:unknown"
+  },
+  {
+   "cell": "text:shortSummary.text:absent"
+  },
+  {
+   "cell": "text:shortSummary.text:blank"
+  },
+  {
+   "cell": "text:shortSummary.text:at-95",
+   "quote": {
+    "anchor": "brief#L11",
+    "text": "A summary of 96 characters or less stays whole."
+   }
+  },
+  {
+   "cell": "text:shortSummary.text:above-95"
+  },
+  {
+   "cell": "text:shortSummary.text:at-96"
+  },
+  {
+   "cell": "text:shortSummary.text:above-96",
+   "quote": {
+    "anchor": "brief#L11",
+    "text": "A longer summary becomes its first 95 characters and then the character `…`."
+   }
+  },
+  {
+   "cell": "element:sec@1280:empty"
+  },
+  {
+   "cell": "element:e-sec@1280:empty",
+   "quote": {
+    "anchor": "mockup#rule2",
+    "text": ".projects { color: var(--ink); }"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L107:0 open",
+   "quote": {
+    "anchor": "mockup#L107",
+    "text": "0 open"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L108:Mei Sato",
+   "quote": {
+    "anchor": "mockup#L108",
+    "text": "Mei Sato"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L123:12 open",
+   "quote": {
+    "anchor": "mockup#L123",
+    "text": "12 open"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L124:Priya Nair",
+   "quote": {
+    "anchor": "mockup#L124",
+    "text": "Priya Nair"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L139:3 open",
+   "quote": {
+    "anchor": "mockup#L139",
+    "text": "3 open"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L140:Daniel Osei",
+   "quote": {
+    "anchor": "mockup#L140",
+    "text": "Daniel Osei"
+   }
+  }
+ ]
+}

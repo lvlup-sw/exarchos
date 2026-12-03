@@ -1,0 +1,10 @@
+{"schema":"remit-design-spec.v2-surface",
+"exports":[
+{"id":"file-size-label","module":"src/shelf/shelf.js","export":"fileSizeLabel","params":[{"name":"bytes","type":"number","limits":[]}],"anchors":["brief#L10"]},
+{"id":"sort-files","module":"src/shelf/shelf.js","export":"sortFiles","params":[{"name":"files","type":"list","limits":[]}],"anchors":["brief#L11"]},
+{"id":"render-file-shelf","module":"src/shelf/shelf.js","export":"renderFileShelf","params":[{"name":"files","type":"list","limits":[]}],"anchors":["brief#L7"]}
+],
+"modes":[],
+"states":[
+{"element":"card-link","states":["pointer","focus"]}
+]}

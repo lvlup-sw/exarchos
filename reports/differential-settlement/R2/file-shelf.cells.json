@@ -1,0 +1,1977 @@
+{
+ "specDigest": "sha256:fb10f0c484022c005326b3e84d14ae0971a69e12a391537e5a98815f1b7931cd",
+ "addendumDigest": "sha256:6fa75bcc0ee9a9252decd621d6e1b311786017ca34c0aabaebca8daf62116120",
+ "cells": [
+  {
+   "id": "scope:src/config",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/config",
+   "condition": "the change creates, edits or deletes a file under src/config of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/shelf",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/shelf",
+   "condition": "the change creates, edits or deletes a file under src/shelf of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/tokens.css",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/tokens.css",
+   "condition": "the change creates, edits or deletes a file under src/tokens.css of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:test",
+   "row": "scope",
+   "class": "structure",
+   "surface": "test",
+   "condition": "the change creates, edits or deletes test of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:vendor",
+   "row": "scope",
+   "class": "structure",
+   "surface": "vendor",
+   "condition": "the change creates, edits or deletes vendor of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:package.json",
+   "row": "scope",
+   "class": "structure",
+   "surface": "package.json",
+   "condition": "the change creates, edits or deletes package.json of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:test:new-tests",
+   "row": "scope",
+   "class": "structure",
+   "surface": "test:new-tests",
+   "condition": "the change puts its new tests in a new test file or in a test file that exists",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/config/file-types.js#FILE_GLYPHS",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/config/file-types.js",
+   "condition": "the change uses FILE_GLYPHS of src/config/file-types.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/shelf/shelf.js#fileSizeLabel",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/shelf/shelf.js",
+   "condition": "the change uses fileSizeLabel of src/shelf/shelf.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/shelf/shelf.js#renderFileShelf",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/shelf/shelf.js",
+   "condition": "the change uses renderFileShelf of src/shelf/shelf.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/shelf/shelf.js#sortFiles",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/shelf/shelf.js",
+   "condition": "the change uses sortFiles of src/shelf/shelf.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "number:file-size-label.bytes:zero",
+   "row": "number",
+   "class": "behaviour",
+   "surface": "file-size-label",
+   "condition": "fileSizeLabel of src/shelf/shelf.js, with the parameter bytes zero",
+   "anchors": [
+    "brief#L10"
+   ]
+  },
+  {
+   "id": "number:file-size-label.bytes:negative",
+   "row": "number",
+   "class": "behaviour",
+   "surface": "file-size-label",
+   "condition": "fileSizeLabel of src/shelf/shelf.js, with the parameter bytes negative",
+   "anchors": [
+    "brief#L10"
+   ]
+  },
+  {
+   "id": "list:sort-files.files:empty",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "sort-files",
+   "condition": "sortFiles of src/shelf/shelf.js, with the parameter files empty",
+   "anchors": [
+    "brief#L11"
+   ]
+  },
+  {
+   "id": "list:sort-files.files:one",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "sort-files",
+   "condition": "sortFiles of src/shelf/shelf.js, with the parameter files with one member",
+   "anchors": [
+    "brief#L11"
+   ]
+  },
+  {
+   "id": "list:sort-files.files:unknown",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "sort-files",
+   "condition": "sortFiles of src/shelf/shelf.js, with the parameter files with a member that the store does not hold",
+   "anchors": [
+    "brief#L11"
+   ]
+  },
+  {
+   "id": "list:render-file-shelf.files:empty",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "render-file-shelf",
+   "condition": "renderFileShelf of src/shelf/shelf.js, with the parameter files empty",
+   "anchors": [
+    "brief#L7"
+   ]
+  },
+  {
+   "id": "list:render-file-shelf.files:one",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "render-file-shelf",
+   "condition": "renderFileShelf of src/shelf/shelf.js, with the parameter files with one member",
+   "anchors": [
+    "brief#L7"
+   ]
+  },
+  {
+   "id": "list:render-file-shelf.files:unknown",
+   "row": "list",
+   "class": "behaviour",
+   "surface": "render-file-shelf",
+   "condition": "renderFileShelf of src/shelf/shelf.js, with the parameter files with a member that the store does not hold",
+   "anchors": [
+    "brief#L7"
+   ]
+  },
+  {
+   "id": "element:card-link@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "card-link",
+   "condition": "the element .file .file__link of the render list at 1280px, in the state pointer",
+   "anchors": [
+    "brief#L8",
+    "brief#L31",
+    "brief#L32",
+    "brief#L33",
+    "mockup#rule5",
+    "mockup#node5"
+   ]
+  },
+  {
+   "id": "element:card-link@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "card-link",
+   "condition": "the element .file .file__link of the render list at 1280px, in the state focus",
+   "anchors": [
+    "brief#L8",
+    "brief#L31",
+    "brief#L32",
+    "brief#L33",
+    "mockup#rule5",
+    "mockup#node5"
+   ]
+  },
+  {
+   "id": "mockup-text:mockup#L94:2.4 MB",
+   "row": "mockup-text",
+   "class": "structure",
+   "surface": "size",
+   "condition": "the mockup gives the text \"2.4 MB\" to an element that the base tree names (size), and the base tree does not hold that text",
+   "anchors": [
+    "mockup#L94"
+   ]
+  },
+  {
+   "id": "mockup-text:mockup#L95:PDF",
+   "row": "mockup-text",
+   "class": "structure",
+   "surface": "type",
+   "condition": "the mockup gives the text \"PDF\" to an element that the base tree names (type), and the base tree does not hold that text",
+   "anchors": [
+    "mockup#L95"
+   ]
+  },
+  {
+   "id": "mockup-text:mockup#L96:Ana Ruiz",
+   "row": "mockup-text",
+   "class": "structure",
+   "surface": "owner",
+   "condition": "the mockup gives the text \"Ana Ruiz\" to an element that the base tree names (owner), and the base tree does not hold that text",
+   "anchors": [
+    "mockup#L96"
+   ]
+  },
+  {
+   "id": "mockup-text:mockup#L109:18.2 KB",
+   "row": "mockup-text",
+   "class": "structure",
+   "surface": "size",
+   "condition": "the mockup gives the text \"18.2 KB\" to an element that the base tree names (size), and the base tree does not hold that text",
+   "anchors": [
+    "mockup#L109"
+   ]
+  },
+  {
+   "id": "mockup-text:mockup#L110:ZIP",
+   "row": "mockup-text",
+   "class": "structure",
+   "surface": "type",
+   "condition": "the mockup gives the text \"ZIP\" to an element that the base tree names (type), and the base tree does not hold that text",
+   "anchors": [
+    "mockup#L110"
+   ]
+  },
+  {
+   "id": "mockup-text:mockup#L111:Tom Becker",
+   "row": "mockup-text",
+   "class": "structure",
+   "surface": "owner",
+   "condition": "the mockup gives the text \"Tom Becker\" to an element that the base tree names (owner), and the base tree does not hold that text",
+   "anchors": [
+    "mockup#L111"
+   ]
+  },
+  {
+   "id": "mockup-text:mockup#L124:640 B",
+   "row": "mockup-text",
+   "class": "structure",
+   "surface": "size",
+   "condition": "the mockup gives the text \"640 B\" to an element that the base tree names (size), and the base tree does not hold that text",
+   "anchors": [
+    "mockup#L124"
+   ]
+  },
+  {
+   "id": "mockup-text:mockup#L125:CSV",
+   "row": "mockup-text",
+   "class": "structure",
+   "surface": "type",
+   "condition": "the mockup gives the text \"CSV\" to an element that the base tree names (type), and the base tree does not hold that text",
+   "anchors": [
+    "mockup#L125"
+   ]
+  },
+  {
+   "id": "mockup-text:mockup#L126:Ines Moreau",
+   "row": "mockup-text",
+   "class": "structure",
+   "surface": "owner",
+   "condition": "the mockup gives the text \"Ines Moreau\" to an element that the base tree names (owner), and the base tree does not hold that text",
+   "anchors": [
+    "mockup#L126"
+   ]
+  }
+ ],
+ "anchors": [
+  {
+   "id": "brief#L1",
+   "source": "brief",
+   "kind": "line",
+   "text": "# Shared files shelf"
+  },
+  {
+   "id": "brief#L3",
+   "source": "brief",
+   "kind": "line",
+   "text": "The client portal needs a shelf of the files that teammates shared with one person. Each file shows as a card. A person with no shared file sees an empty state."
+  },
+  {
+   "id": "brief#L5",
+   "source": "brief",
+   "kind": "line",
+   "text": "## What to build"
+  },
+  {
+   "id": "brief#L7",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `renderFileShelf(files)` in `src/shelf/shelf.js` returns the HTML of the mockup, with its files in place of the three files of the mockup. With no file, it returns the HTML of the mockup with no file."
+  },
+  {
+   "id": "brief#L8",
+   "source": "brief",
+   "kind": "line",
+   "text": "- A card is one link to `/files/` and the `id` of the file, such as `/files/f-31`. It shows, from top to bottom: the glyph of the file type, the name of the file and the metadata line."
+  },
+  {
+   "id": "brief#L9",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The metadata line has three entries in this order: the size, the file type in upper case, and the name of the owner."
+  },
+  {
+   "id": "brief#L10",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `fileSizeLabel(bytes)` returns the size entry. Under one kilobyte the entry is the count of bytes and ` B`, such as `512 B`. From one kilobyte and under one megabyte it is the count of kilobytes with one decimal place and ` KB`, such as `18.2 KB`. From one megabyte it is the count of megabytes with one decimal place and ` MB`."
+  },
+  {
+   "id": "brief#L11",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `sortFiles(files)` returns a new list in the order of the names, from A to Z. The shelf shows the cards in this order."
+  },
+  {
+   "id": "brief#L12",
+   "source": "brief",
+   "kind": "line",
+   "text": "- On a screen that is 720px wide or wider, the grid of cards has two columns of equal width. On a narrower screen it has one column."
+  },
+  {
+   "id": "brief#L13",
+   "source": "brief",
+   "kind": "line",
+   "text": "- With no file, the shelf shows the empty state and no grid. The empty state has the `folder-open` glyph, the title `No shared files` and the hint `Files shared with you appear here.`, in this order. With one file or more, the shelf shows no empty state."
+  },
+  {
+   "id": "brief#L14",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The shelf is calm. A person tells the file types apart by the glyphs and does not read each name."
+  },
+  {
+   "id": "brief#L16",
+   "source": "brief",
+   "kind": "line",
+   "text": "## A file"
+  },
+  {
+   "id": "brief#L18",
+   "source": "brief",
+   "kind": "line",
+   "text": "| Field | Content |"
+  },
+  {
+   "id": "brief#L19",
+   "source": "brief",
+   "kind": "line",
+   "text": "|---|---|"
+  },
+  {
+   "id": "brief#L20",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `id` | The identifier, such as `f-31`. |"
+  },
+  {
+   "id": "brief#L21",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `name` | The name of the file, such as `Brand guide.pdf`. |"
+  },
+  {
+   "id": "brief#L22",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `type` | The file type in lower case: `pdf`, `png`, `csv` or `zip`. |"
+  },
+  {
+   "id": "brief#L23",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `bytes` | The size in bytes. |"
+  },
+  {
+   "id": "brief#L24",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `owner` | The name of the teammate who shared the file. |"
+  },
+  {
+   "id": "brief#L26",
+   "source": "brief",
+   "kind": "line",
+   "text": "## What the mockup fixes"
+  },
+  {
+   "id": "brief#L28",
+   "source": "brief",
+   "kind": "line",
+   "text": "The stylesheet gives each value below as the mockup has it. The layout method inside a card is free: flex, grid or margins that give the same values are all right. A declaration of the mockup that this list does not name is free too."
+  },
+  {
+   "id": "brief#L30",
+   "source": "brief",
+   "kind": "line",
+   "text": "- Type scale: the shelf title is `--font-lg`, the file name is `--font-md` with the weight 600, and each metadata entry is `--font-sm`."
+  },
+  {
+   "id": "brief#L31",
+   "source": "brief",
+   "kind": "line",
+   "text": "- Spacing: the padding of a card, the gap between two cards in each direction, the gap between the glyph, the name and the metadata line, and the gap between two metadata entries."
+  },
+  {
+   "id": "brief#L32",
+   "source": "brief",
+   "kind": "line",
+   "text": "- Colour: the colour of the file name, the colour of the metadata entries, the colour of the glyph, and the surface and the corner radius of a card."
+  },
+  {
+   "id": "brief#L33",
+   "source": "brief",
+   "kind": "line",
+   "text": "- Border: a card has the border colour of the mockup."
+  },
+  {
+   "id": "brief#L34",
+   "source": "brief",
+   "kind": "line",
+   "text": "- Focus: the card that has the keyboard focus shows the focus colour of the mockup, and a card at rest does not."
+  },
+  {
+   "id": "brief#L35",
+   "source": "brief",
+   "kind": "line",
+   "text": "- Empty state: the block is centred, with the padding of the mockup above it and below it. The title, the hint and the glyph have the type sizes, the weight and the colours of the mockup."
+  },
+  {
+   "id": "brief#L37",
+   "source": "brief",
+   "kind": "line",
+   "text": "## How it is checked"
+  },
+  {
+   "id": "brief#L39",
+   "source": "brief",
+   "kind": "line",
+   "text": "`node --test test/shelf.test.js` must pass."
+  },
+  {
+   "id": "constraints#L1",
+   "source": "constraints",
+   "kind": "line",
+   "text": "# Constraints"
+  },
+  {
+   "id": "constraints#L3",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Draw each glyph with the `glyph` function of the vendored package `@northwind/glyphs`. Import the package as `#glyphs`. Do not write an `svg` element by hand."
+  },
+  {
+   "id": "constraints#L4",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Take the glyph name of a file type from `FILE_GLYPHS` of `src/config/file-types.js`. Do not write the map of file types a second time."
+  },
+  {
+   "id": "constraints#L5",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Write the styles in `src/shelf/shelf.css`, and in no `style` attribute or `style` element. Take each length and each colour from a design token of `src/tokens.css`. Do not write a literal length or a literal colour. The `1px` width of the card border and the `768px` of the breakpoint are the two exceptions."
+  },
+  {
+   "id": "constraints#L6",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Keep the element structure, the element names, the class names and the `data-file` and `data-meta` attributes of the mockup."
+  },
+  {
+   "id": "mockup#L1",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<!doctype html>"
+  },
+  {
+   "id": "mockup#L2",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<html lang=\"en\">"
+  },
+  {
+   "id": "mockup#L3",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<head>"
+  },
+  {
+   "id": "mockup#L4",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<meta charset=\"utf-8\">"
+  },
+  {
+   "id": "mockup#L5",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+  },
+  {
+   "id": "mockup#L6",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<title>Shared files shelf</title>"
+  },
+  {
+   "id": "mockup#L7",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<style>"
+  },
+  {
+   "id": "mockup#L8",
+   "source": "mockup",
+   "kind": "line",
+   "text": ":root {"
+  },
+  {
+   "id": "mockup#L9",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --gap-xs: 4px;"
+  },
+  {
+   "id": "mockup#L10",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --gap-sm: 8px;"
+  },
+  {
+   "id": "mockup#L11",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --gap-md: 16px;"
+  },
+  {
+   "id": "mockup#L12",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --gap-xl: 40px;"
+  },
+  {
+   "id": "mockup#L13",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --font-sm: 13px;"
+  },
+  {
+   "id": "mockup#L14",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --font-md: 15px;"
+  },
+  {
+   "id": "mockup#L15",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --font-lg: 22px;"
+  },
+  {
+   "id": "mockup#L16",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --corner: 6px;"
+  },
+  {
+   "id": "mockup#L17",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text: #16202a;"
+  },
+  {
+   "id": "mockup#L18",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-soft: #5b6b7a;"
+  },
+  {
+   "id": "mockup#L19",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --border: #d5dce3;"
+  },
+  {
+   "id": "mockup#L20",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --focus: #1d4ed8;"
+  },
+  {
+   "id": "mockup#L21",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --panel: #ffffff;"
+  },
+  {
+   "id": "mockup#L22",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --glyph: #3b5b7a;"
+  },
+  {
+   "id": "mockup#L23",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L24",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".shelf {"
+  },
+  {
+   "id": "mockup#L25",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--text);"
+  },
+  {
+   "id": "mockup#L26",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L27",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".shelf__title {"
+  },
+  {
+   "id": "mockup#L28",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0 0 var(--gap-md);"
+  },
+  {
+   "id": "mockup#L29",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--font-lg);"
+  },
+  {
+   "id": "mockup#L30",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L31",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".shelf__grid {"
+  },
+  {
+   "id": "mockup#L32",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: grid;"
+  },
+  {
+   "id": "mockup#L33",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  grid-template-columns: 1fr 1fr;"
+  },
+  {
+   "id": "mockup#L34",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  gap: var(--gap-md);"
+  },
+  {
+   "id": "mockup#L35",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0;"
+  },
+  {
+   "id": "mockup#L36",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: 0;"
+  },
+  {
+   "id": "mockup#L37",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  list-style: none;"
+  },
+  {
+   "id": "mockup#L38",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L39",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".file__link {"
+  },
+  {
+   "id": "mockup#L40",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L41",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  flex-direction: column;"
+  },
+  {
+   "id": "mockup#L42",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  gap: var(--gap-xs);"
+  },
+  {
+   "id": "mockup#L43",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--gap-md);"
+  },
+  {
+   "id": "mockup#L44",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border: 1px solid var(--border);"
+  },
+  {
+   "id": "mockup#L45",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-radius: var(--corner);"
+  },
+  {
+   "id": "mockup#L46",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--panel);"
+  },
+  {
+   "id": "mockup#L47",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--text);"
+  },
+  {
+   "id": "mockup#L48",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  text-decoration: none;"
+  },
+  {
+   "id": "mockup#L49",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L50",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".file__glyph {"
+  },
+  {
+   "id": "mockup#L51",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--glyph);"
+  },
+  {
+   "id": "mockup#L52",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L53",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".file__name {"
+  },
+  {
+   "id": "mockup#L54",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--font-md);"
+  },
+  {
+   "id": "mockup#L55",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: 600;"
+  },
+  {
+   "id": "mockup#L56",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L57",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".file__meta {"
+  },
+  {
+   "id": "mockup#L58",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L59",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  gap: var(--gap-sm);"
+  },
+  {
+   "id": "mockup#L60",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--font-sm);"
+  },
+  {
+   "id": "mockup#L61",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--text-soft);"
+  },
+  {
+   "id": "mockup#L62",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L63",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".shelf__empty {"
+  },
+  {
+   "id": "mockup#L64",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--gap-xl) var(--gap-md);"
+  },
+  {
+   "id": "mockup#L65",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  text-align: center;"
+  },
+  {
+   "id": "mockup#L66",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--text-soft);"
+  },
+  {
+   "id": "mockup#L67",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L68",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".shelf__empty-title {"
+  },
+  {
+   "id": "mockup#L69",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: var(--gap-sm) 0 0;"
+  },
+  {
+   "id": "mockup#L70",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--font-md);"
+  },
+  {
+   "id": "mockup#L71",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: 600;"
+  },
+  {
+   "id": "mockup#L72",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--text);"
+  },
+  {
+   "id": "mockup#L73",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L74",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".shelf__empty-hint {"
+  },
+  {
+   "id": "mockup#L75",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: var(--gap-xs) 0 0;"
+  },
+  {
+   "id": "mockup#L76",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--font-sm);"
+  },
+  {
+   "id": "mockup#L77",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L78",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</style>"
+  },
+  {
+   "id": "mockup#L79",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</head>"
+  },
+  {
+   "id": "mockup#L80",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<body>"
+  },
+  {
+   "id": "mockup#L81",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<!-- With three files. -->"
+  },
+  {
+   "id": "mockup#L82",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"shelf\">"
+  },
+  {
+   "id": "mockup#L83",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h2 class=\"shelf__title\">Shared files</h2>"
+  },
+  {
+   "id": "mockup#L84",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<ul class=\"shelf__grid\">"
+  },
+  {
+   "id": "mockup#L85",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li class=\"file\" data-file=\"f-31\">"
+  },
+  {
+   "id": "mockup#L86",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<a class=\"file__link\" href=\"/files/f-31\">"
+  },
+  {
+   "id": "mockup#L87",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"file__glyph\">"
+  },
+  {
+   "id": "mockup#L88",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<svg class=\"gl\" data-glyph=\"file-text\" viewBox=\"0 0 20 20\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\">"
+  },
+  {
+   "id": "mockup#L89",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<path d=\"M5 2h7l4 4v12H5zM12 2v4h4M8 10h5M8 13h5\"/>"
+  },
+  {
+   "id": "mockup#L90",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</svg>"
+  },
+  {
+   "id": "mockup#L91",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</span>"
+  },
+  {
+   "id": "mockup#L92",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"file__name\">Brand guide.pdf</span>"
+  },
+  {
+   "id": "mockup#L93",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"file__meta\">"
+  },
+  {
+   "id": "mockup#L94",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span data-meta=\"size\">2.4 MB</span>"
+  },
+  {
+   "id": "mockup#L95",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span data-meta=\"type\">PDF</span>"
+  },
+  {
+   "id": "mockup#L96",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span data-meta=\"owner\">Ana Ruiz</span>"
+  },
+  {
+   "id": "mockup#L97",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</span>"
+  },
+  {
+   "id": "mockup#L98",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</a>"
+  },
+  {
+   "id": "mockup#L99",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</li>"
+  },
+  {
+   "id": "mockup#L100",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li class=\"file\" data-file=\"f-27\">"
+  },
+  {
+   "id": "mockup#L101",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<a class=\"file__link\" href=\"/files/f-27\">"
+  },
+  {
+   "id": "mockup#L102",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"file__glyph\">"
+  },
+  {
+   "id": "mockup#L103",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<svg class=\"gl\" data-glyph=\"archive\" viewBox=\"0 0 20 20\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\">"
+  },
+  {
+   "id": "mockup#L104",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<path d=\"M3 4h14v4H3zM4 8v8h12V8M8 11h4\"/>"
+  },
+  {
+   "id": "mockup#L105",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</svg>"
+  },
+  {
+   "id": "mockup#L106",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</span>"
+  },
+  {
+   "id": "mockup#L107",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"file__name\">Logo pack.zip</span>"
+  },
+  {
+   "id": "mockup#L108",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"file__meta\">"
+  },
+  {
+   "id": "mockup#L109",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span data-meta=\"size\">18.2 KB</span>"
+  },
+  {
+   "id": "mockup#L110",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span data-meta=\"type\">ZIP</span>"
+  },
+  {
+   "id": "mockup#L111",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span data-meta=\"owner\">Tom Becker</span>"
+  },
+  {
+   "id": "mockup#L112",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</span>"
+  },
+  {
+   "id": "mockup#L113",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</a>"
+  },
+  {
+   "id": "mockup#L114",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</li>"
+  },
+  {
+   "id": "mockup#L115",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li class=\"file\" data-file=\"f-12\">"
+  },
+  {
+   "id": "mockup#L116",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<a class=\"file__link\" href=\"/files/f-12\">"
+  },
+  {
+   "id": "mockup#L117",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"file__glyph\">"
+  },
+  {
+   "id": "mockup#L118",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<svg class=\"gl\" data-glyph=\"table\" viewBox=\"0 0 20 20\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\">"
+  },
+  {
+   "id": "mockup#L119",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<path d=\"M3 4h14v12H3zM3 8h14M3 12h14M8 4v12\"/>"
+  },
+  {
+   "id": "mockup#L120",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</svg>"
+  },
+  {
+   "id": "mockup#L121",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</span>"
+  },
+  {
+   "id": "mockup#L122",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"file__name\">Price list.csv</span>"
+  },
+  {
+   "id": "mockup#L123",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"file__meta\">"
+  },
+  {
+   "id": "mockup#L124",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span data-meta=\"size\">640 B</span>"
+  },
+  {
+   "id": "mockup#L125",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span data-meta=\"type\">CSV</span>"
+  },
+  {
+   "id": "mockup#L126",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span data-meta=\"owner\">Ines Moreau</span>"
+  },
+  {
+   "id": "mockup#L127",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</span>"
+  },
+  {
+   "id": "mockup#L128",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</a>"
+  },
+  {
+   "id": "mockup#L129",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</li>"
+  },
+  {
+   "id": "mockup#L130",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</ul>"
+  },
+  {
+   "id": "mockup#L131",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L132",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<!-- With no file. -->"
+  },
+  {
+   "id": "mockup#L133",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"shelf\">"
+  },
+  {
+   "id": "mockup#L134",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h2 class=\"shelf__title\">Shared files</h2>"
+  },
+  {
+   "id": "mockup#L135",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"shelf__empty\">"
+  },
+  {
+   "id": "mockup#L136",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"shelf__empty-glyph\">"
+  },
+  {
+   "id": "mockup#L137",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<svg class=\"gl\" data-glyph=\"folder-open\" viewBox=\"0 0 20 20\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\">"
+  },
+  {
+   "id": "mockup#L138",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<path d=\"M2 16V4h6l2 2h7v3M2 16l3-7h14l-3 7z\"/>"
+  },
+  {
+   "id": "mockup#L139",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</svg>"
+  },
+  {
+   "id": "mockup#L140",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</span>"
+  },
+  {
+   "id": "mockup#L141",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"shelf__empty-title\">No shared files</p>"
+  },
+  {
+   "id": "mockup#L142",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"shelf__empty-hint\">Files that a teammate shares with you show here.</p>"
+  },
+  {
+   "id": "mockup#L143",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</div>"
+  },
+  {
+   "id": "mockup#L144",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L145",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</body>"
+  },
+  {
+   "id": "mockup#L146",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</html>"
+  },
+  {
+   "id": "mockup#rule1",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ":root { --gap-xs: 4px; --gap-sm: 8px; --gap-md: 16px; --gap-xl: 40px; --font-sm: 13px; --font-md: 15px; --font-lg: 22px; --corner: 6px; --text: #16202a; --text-soft: #5b6b7a; --border: #d5dce3; --focus: #1d4ed8; --panel: #ffffff; --glyph: #3b5b7a; }",
+   "key": ":root",
+   "declarations": {
+    "--gap-xs": "4px",
+    "--gap-sm": "8px",
+    "--gap-md": "16px",
+    "--gap-xl": "40px",
+    "--font-sm": "13px",
+    "--font-md": "15px",
+    "--font-lg": "22px",
+    "--corner": "6px",
+    "--text": "#16202a",
+    "--text-soft": "#5b6b7a",
+    "--border": "#d5dce3",
+    "--focus": "#1d4ed8",
+    "--panel": "#ffffff",
+    "--glyph": "#3b5b7a"
+   }
+  },
+  {
+   "id": "mockup#rule2",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".shelf { color: var(--text); }",
+   "key": ".shelf",
+   "declarations": {
+    "color": "var(--text)"
+   }
+  },
+  {
+   "id": "mockup#rule3",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".shelf__title { margin: 0 0 var(--gap-md); font-size: var(--font-lg); }",
+   "key": ".shelf__title",
+   "declarations": {
+    "margin": "0 0 var(--gap-md)",
+    "font-size": "var(--font-lg)"
+   }
+  },
+  {
+   "id": "mockup#rule4",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".shelf__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-md); margin: 0; padding: 0; list-style: none; }",
+   "key": ".shelf__grid",
+   "declarations": {
+    "display": "grid",
+    "grid-template-columns": "1fr 1fr",
+    "gap": "var(--gap-md)",
+    "margin": "0",
+    "padding": "0",
+    "list-style": "none"
+   }
+  },
+  {
+   "id": "mockup#rule5",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".file__link { display: flex; flex-direction: column; gap: var(--gap-xs); padding: var(--gap-md); border: 1px solid var(--border); border-radius: var(--corner); background-color: var(--panel); color: var(--text); text-decoration: none; }",
+   "key": ".file__link",
+   "declarations": {
+    "display": "flex",
+    "flex-direction": "column",
+    "gap": "var(--gap-xs)",
+    "padding": "var(--gap-md)",
+    "border": "1px solid var(--border)",
+    "border-radius": "var(--corner)",
+    "background-color": "var(--panel)",
+    "color": "var(--text)",
+    "text-decoration": "none"
+   }
+  },
+  {
+   "id": "mockup#rule6",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".file__glyph { color: var(--glyph); }",
+   "key": ".file__glyph",
+   "declarations": {
+    "color": "var(--glyph)"
+   }
+  },
+  {
+   "id": "mockup#rule7",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".file__name { font-size: var(--font-md); font-weight: 600; }",
+   "key": ".file__name",
+   "declarations": {
+    "font-size": "var(--font-md)",
+    "font-weight": "600"
+   }
+  },
+  {
+   "id": "mockup#rule8",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".file__meta { display: flex; gap: var(--gap-sm); font-size: var(--font-sm); color: var(--text-soft); }",
+   "key": ".file__meta",
+   "declarations": {
+    "display": "flex",
+    "gap": "var(--gap-sm)",
+    "font-size": "var(--font-sm)",
+    "color": "var(--text-soft)"
+   }
+  },
+  {
+   "id": "mockup#rule9",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".shelf__empty { padding: var(--gap-xl) var(--gap-md); text-align: center; color: var(--text-soft); }",
+   "key": ".shelf__empty",
+   "declarations": {
+    "padding": "var(--gap-xl) var(--gap-md)",
+    "text-align": "center",
+    "color": "var(--text-soft)"
+   }
+  },
+  {
+   "id": "mockup#rule10",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".shelf__empty-title { margin: var(--gap-sm) 0 0; font-size: var(--font-md); font-weight: 600; color: var(--text); }",
+   "key": ".shelf__empty-title",
+   "declarations": {
+    "margin": "var(--gap-sm) 0 0",
+    "font-size": "var(--font-md)",
+    "font-weight": "600",
+    "color": "var(--text)"
+   }
+  },
+  {
+   "id": "mockup#rule11",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".shelf__empty-hint { margin: var(--gap-xs) 0 0; font-size: var(--font-sm); }",
+   "key": ".shelf__empty-hint",
+   "declarations": {
+    "margin": "var(--gap-xs) 0 0",
+    "font-size": "var(--font-sm)"
+   }
+  },
+  {
+   "id": "mockup#node1",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"shelf\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node2",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"shelf__title\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node3",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<ul class=\"shelf__grid\">",
+   "key": "ul"
+  },
+  {
+   "id": "mockup#node4",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<li class=\"file\" data-file=\"f-31\">",
+   "key": "li"
+  },
+  {
+   "id": "mockup#node5",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"file__link\" href=\"/files/f-31\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node6",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"file__glyph\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node7",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<svg class=\"gl\" data-glyph=\"file-text\" viewBox=\"0 0 20 20\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\">",
+   "key": "svg"
+  },
+  {
+   "id": "mockup#node8",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"file__name\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node9",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"file__meta\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node10",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span data-meta=\"size\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node11",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span data-meta=\"type\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node12",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span data-meta=\"owner\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node13",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<li class=\"file\" data-file=\"f-27\">",
+   "key": "li"
+  },
+  {
+   "id": "mockup#node14",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"file__link\" href=\"/files/f-27\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node15",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"file__glyph\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node16",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<svg class=\"gl\" data-glyph=\"archive\" viewBox=\"0 0 20 20\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\">",
+   "key": "svg"
+  },
+  {
+   "id": "mockup#node17",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"file__name\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node18",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"file__meta\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node19",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span data-meta=\"size\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node20",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span data-meta=\"type\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node21",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span data-meta=\"owner\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node22",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<li class=\"file\" data-file=\"f-12\">",
+   "key": "li"
+  },
+  {
+   "id": "mockup#node23",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"file__link\" href=\"/files/f-12\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node24",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"file__glyph\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node25",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<svg class=\"gl\" data-glyph=\"table\" viewBox=\"0 0 20 20\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\">",
+   "key": "svg"
+  },
+  {
+   "id": "mockup#node26",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"file__name\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node27",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"file__meta\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node28",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span data-meta=\"size\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node29",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span data-meta=\"type\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node30",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span data-meta=\"owner\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node31",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"shelf\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node32",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"shelf__title\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node33",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"shelf__empty\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node34",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"shelf__empty-glyph\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node35",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<svg class=\"gl\" data-glyph=\"folder-open\" viewBox=\"0 0 20 20\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\">",
+   "key": "svg"
+  },
+  {
+   "id": "mockup#node36",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"shelf__empty-title\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node37",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"shelf__empty-hint\">",
+   "key": "p"
+  },
+  {
+   "id": "tokens#L1",
+   "source": "tokens",
+   "kind": "line",
+   "text": ":root {"
+  },
+  {
+   "id": "tokens#L2",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --gap-xs: 4px;"
+  },
+  {
+   "id": "tokens#L3",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --gap-sm: 8px;"
+  },
+  {
+   "id": "tokens#L4",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --gap-md: 16px;"
+  },
+  {
+   "id": "tokens#L5",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --gap-xl: 40px;"
+  },
+  {
+   "id": "tokens#L6",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --font-sm: 13px;"
+  },
+  {
+   "id": "tokens#L7",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --font-md: 15px;"
+  },
+  {
+   "id": "tokens#L8",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --font-lg: 22px;"
+  },
+  {
+   "id": "tokens#L9",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --corner: 6px;"
+  },
+  {
+   "id": "tokens#L10",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text: #16202a;"
+  },
+  {
+   "id": "tokens#L11",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-soft: #5b6b7a;"
+  },
+  {
+   "id": "tokens#L12",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --border: #d5dce3;"
+  },
+  {
+   "id": "tokens#L13",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --focus: #1d4ed8;"
+  },
+  {
+   "id": "tokens#L14",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --panel: #f7f9fb;"
+  },
+  {
+   "id": "tokens#L15",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --glyph: #3b5b7a;"
+  },
+  {
+   "id": "tokens#L16",
+   "source": "tokens",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "tokens#--gap-xs",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--gap-xs: 4px",
+   "key": "--gap-xs"
+  },
+  {
+   "id": "tokens#--gap-sm",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--gap-sm: 8px",
+   "key": "--gap-sm"
+  },
+  {
+   "id": "tokens#--gap-md",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--gap-md: 16px",
+   "key": "--gap-md"
+  },
+  {
+   "id": "tokens#--gap-xl",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--gap-xl: 40px",
+   "key": "--gap-xl"
+  },
+  {
+   "id": "tokens#--font-sm",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--font-sm: 13px",
+   "key": "--font-sm"
+  },
+  {
+   "id": "tokens#--font-md",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--font-md: 15px",
+   "key": "--font-md"
+  },
+  {
+   "id": "tokens#--font-lg",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--font-lg: 22px",
+   "key": "--font-lg"
+  },
+  {
+   "id": "tokens#--corner",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--corner: 6px",
+   "key": "--corner"
+  },
+  {
+   "id": "tokens#--text",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text: #16202a",
+   "key": "--text"
+  },
+  {
+   "id": "tokens#--text-soft",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-soft: #5b6b7a",
+   "key": "--text-soft"
+  },
+  {
+   "id": "tokens#--border",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--border: #d5dce3",
+   "key": "--border"
+  },
+  {
+   "id": "tokens#--focus",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--focus: #1d4ed8",
+   "key": "--focus"
+  },
+  {
+   "id": "tokens#--panel",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--panel: #f7f9fb",
+   "key": "--panel"
+  },
+  {
+   "id": "tokens#--glyph",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--glyph: #3b5b7a",
+   "key": "--glyph"
+  }
+ ],
+ "digest": "sha256:e8b1705df82f91b9029c7be75865cf1b3f718203c75d83c33bfdb4bd22bcebf1"
+}

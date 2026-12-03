@@ -1,0 +1,133 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/config"
+  },
+  {
+   "cell": "scope:src/settings",
+   "quote": {
+    "anchor": "brief#L7",
+    "text": "`normalizeSettings(input)` in `src/settings/model.js`"
+   }
+  },
+  {
+   "cell": "scope:src/tokens.css"
+  },
+  {
+   "cell": "scope:test"
+  },
+  {
+   "cell": "scope:vendor"
+  },
+  {
+   "cell": "scope:package.json"
+  },
+  {
+   "cell": "scope:test:new-tests"
+  },
+  {
+   "cell": "construction:src/config/frequencies.js#FREQUENCIES",
+   "quote": {
+    "anchor": "constraints#L5",
+    "text": "The digest choice shows the choices of `FREQUENCIES` in `src/config/frequencies.js`."
+   }
+  },
+  {
+   "cell": "construction:src/settings/model.js#normalizeSettings"
+  },
+  {
+   "cell": "construction:src/settings/model.js#summaryLine"
+  },
+  {
+   "cell": "construction:src/settings/view.js#renderSettings"
+  },
+  {
+   "cell": "element:e-row@1280:pointer"
+  },
+  {
+   "cell": "element:e-row-hover@1280:pointer"
+  },
+  {
+   "cell": "element:e-row-label@1280:pointer",
+   "quote": {
+    "anchor": "mockup#rule9",
+    "text": "font-weight: var(--weight-medium)"
+   }
+  },
+  {
+   "cell": "element:e-toggle-email@1280:pointer"
+  },
+  {
+   "cell": "element:e-toggle-email@1280:focus"
+  },
+  {
+   "cell": "element:e-toggle-push@1280:pointer"
+  },
+  {
+   "cell": "element:e-toggle-push@1280:focus"
+  },
+  {
+   "cell": "element:e-toggle-sms@1280:pointer"
+  },
+  {
+   "cell": "element:e-toggle-sms@1280:focus"
+  },
+  {
+   "cell": "element:e-digest-label@1280:pointer",
+   "quote": {
+    "anchor": "mockup#rule10",
+    "text": "display: block; margin-bottom: var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-medium);"
+   }
+  },
+  {
+   "cell": "element:e-digest-select@1280:pointer",
+   "quote": {
+    "anchor": "mockup#rule11",
+    "text": "padding: var(--space-2) var(--space-3); border: var(--border-thin) solid var(--color-line); border-radius: var(--radius-sm); font-size: var(--text-md);"
+   }
+  },
+  {
+   "cell": "element:e-digest-select@1280:focus"
+  },
+  {
+   "cell": "element:e-digest-select-other@1280:pointer",
+   "quote": {
+    "anchor": "mockup#rule11",
+    "text": "padding: var(--space-2) var(--space-3); border: var(--border-thin) solid var(--color-line); border-radius: var(--radius-sm); font-size: var(--text-md);"
+   }
+  },
+  {
+   "cell": "element:e-digest-select-other@1280:focus"
+  },
+  {
+   "cell": "element:e-reset@1280:pointer"
+  },
+  {
+   "cell": "element:e-reset@1280:focus"
+  },
+  {
+   "cell": "element:e-save@1280:pointer",
+   "quote": {
+    "anchor": "mockup#rule14",
+    "text": "border-color: var(--color-brand); color: var(--color-brand-ink); background-color: var(--color-brand);"
+   }
+  },
+  {
+   "cell": "element:e-save@1280:focus"
+  },
+  {
+   "cell": "mockup-text:mockup#L128:Order updates and receipts.",
+   "quote": {
+    "anchor": "brief#L22",
+    "text": "Order updates and receipts."
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L142:Text messages for urgent alerts.",
+   "quote": {
+    "anchor": "brief#L24",
+    "text": "Text messages for urgent alerts."
+   }
+  }
+ ]
+}

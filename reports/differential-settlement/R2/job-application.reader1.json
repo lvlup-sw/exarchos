@@ -1,0 +1,1113 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/apply",
+   "quote": {
+    "anchor": "constraints#L6",
+    "text": "Write the page styles in `src/apply/page.css`."
+   }
+  },
+  {
+   "cell": "scope:src/config",
+   "quote": {
+    "anchor": "constraints#L4",
+    "text": "Read the steps from `STEPS` of `src/config/steps.js`"
+   }
+  },
+  {
+   "cell": "scope:src/tokens.css",
+   "readings": [
+    {
+     "text": "The change adds a token for 20px to src/tokens.css and the form uses it",
+     "value": "20px"
+    },
+    {
+     "text": "The change leaves src/tokens.css alone and uses the nearest token --sp-600",
+     "value": "24px"
+    },
+    {
+     "text": "The change leaves src/tokens.css alone and uses --sp-400",
+     "value": "16px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "about",
+    "select": ".apply__form",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "row-gap"
+   }
+  },
+  {
+   "cell": "scope:test",
+   "readings": [
+    {
+     "text": "The change adds tests to test/apply.test.js or another test file",
+     "value": "1"
+    },
+    {
+     "text": "The change leaves test/ alone and only makes test/apply.test.js pass",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/apply/form.js",
+    "export": "stepToFix",
+    "args": [
+     {
+      "fullName": "Ada",
+      "email": "ada@example.com",
+      "years": "3"
+     }
+    ]
+   }
+  },
+  {
+   "cell": "scope:vendor",
+   "quote": {
+    "anchor": "constraints#L3",
+    "text": "the vendored package `@acme/input-check`"
+   }
+  },
+  {
+   "cell": "scope:package.json",
+   "readings": [
+    {
+     "text": "The change adds an imports entry for #input-check to package.json",
+     "value": "string result"
+    },
+    {
+     "text": "The alias #input-check already resolves, so package.json stays",
+     "value": "string result"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/apply/form.js",
+    "export": "stepErrors",
+    "args": [
+     "about",
+     {
+      "fullName": "",
+      "email": "ada@example.com"
+     }
+    ]
+   }
+  },
+  {
+   "cell": "scope:test:new-tests",
+   "readings": [
+    {
+     "text": "New tests go in the existing test/apply.test.js",
+     "value": "existing file"
+    },
+    {
+     "text": "New tests go in a new test file",
+     "value": "new file"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/apply/form.js",
+    "export": "stepToFix",
+    "args": [
+     {}
+    ]
+   }
+  },
+  {
+   "cell": "construction:src/apply/form.js#stepErrors",
+   "quote": {
+    "anchor": "brief#L20",
+    "text": "`stepErrors(stepId, values)` in `src/apply/form.js` returns the errors of one step"
+   }
+  },
+  {
+   "cell": "construction:src/apply/form.js#stepToFix",
+   "quote": {
+    "anchor": "brief#L23",
+    "text": "`stepToFix(values)` in `src/apply/form.js` returns the id of the step with an error"
+   }
+  },
+  {
+   "cell": "construction:src/apply/page.js#renderStep",
+   "quote": {
+    "anchor": "brief#L24",
+    "text": "`renderStep({ stepId, values, submitted })` in `src/apply/page.js` returns the HTML of one step."
+   }
+  },
+  {
+   "cell": "construction:src/config/steps.js#STEPS",
+   "quote": {
+    "anchor": "constraints#L4",
+    "text": "Do not write the list of steps or its length a second time."
+   }
+  },
+  {
+   "cell": "text:stepErrors.stepId:absent",
+   "readings": [
+    {
+     "text": "It returns [] because no step matches",
+     "value": "[]"
+    },
+    {
+     "text": "It throws a TypeError",
+     "value": "throws"
+    },
+    {
+     "text": "It returns the errors of every step",
+     "value": "[{field:fullName},...]"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/apply/form.js",
+    "export": "stepErrors",
+    "args": []
+   }
+  },
+  {
+   "cell": "text:stepErrors.stepId:blank",
+   "readings": [
+    {
+     "text": "It returns [] because no step matches",
+     "value": "[]"
+    },
+    {
+     "text": "It throws an error for an unknown step",
+     "value": "throws"
+    },
+    {
+     "text": "It returns the errors of every step",
+     "value": "[{field:fullName},...]"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/apply/form.js",
+    "export": "stepErrors",
+    "args": [
+     "   ",
+     {}
+    ]
+   }
+  },
+  {
+   "cell": "element:group-error@1280:error",
+   "quote": {
+    "anchor": "brief#L27",
+    "text": "Its group has `data-state=\"error\"`, a left border of 4px in the error colour and 12px of padding on the left."
+   }
+  },
+  {
+   "cell": "element:group-ok@1280:error",
+   "quote": {
+    "anchor": "brief#L28",
+    "text": "A field with no error does not show the error state."
+   }
+  },
+  {
+   "cell": "element:group-unsubmitted@1280:error",
+   "quote": {
+    "anchor": "brief#L28",
+    "text": "When `submitted` is false, the page shows no error state and no problem list."
+   }
+  },
+  {
+   "cell": "element:input-error@1280:pointer",
+   "readings": [
+    {
+     "text": "Hover changes nothing on the input border",
+     "value": "rgb(212, 53, 28)"
+    },
+    {
+     "text": "Hover darkens the border to the text colour",
+     "value": "rgb(17, 17, 17)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "about-errors",
+    "select": ".apply__group[data-field=\"fullName\"] .apply__input",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:input-error@1280:focus",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid outline",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "about-errors",
+    "select": ".apply__group[data-field=\"fullName\"] .apply__input",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:input-error@1280:error",
+   "quote": {
+    "anchor": "mockup#rule11",
+    "text": ".apply__input[aria-invalid=\"true\"] { border-color: var(--tone-error); }"
+   }
+  },
+  {
+   "cell": "element:input-ok@1280:pointer",
+   "readings": [
+    {
+     "text": "Hover changes nothing",
+     "value": "rgb(177, 180, 182)"
+    },
+    {
+     "text": "Hover darkens the border to the text colour",
+     "value": "rgb(17, 17, 17)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "about-errors",
+    "select": ".apply__group[data-field=\"email\"] .apply__input",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:input-ok@1280:focus",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid outline",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "about-errors",
+    "select": ".apply__group[data-field=\"email\"] .apply__input",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:input-ok@1280:error",
+   "readings": [
+    {
+     "text": "The border keeps the suggested border colour",
+     "value": "rgb(177, 180, 182)"
+    },
+    {
+     "text": "The border uses the text colour",
+     "value": "rgb(17, 17, 17)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "about-errors",
+    "select": ".apply__group[data-field=\"email\"] .apply__input",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:btn-back@1280:pointer",
+   "readings": [
+    {
+     "text": "Hover changes nothing",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "Hover darkens the background",
+     "value": "rgb(235, 235, 235)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "about-errors",
+    "select": ".apply__nav button[name=\"back\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:btn-next@1280:pointer",
+   "readings": [
+    {
+     "text": "Hover changes nothing",
+     "value": "rgb(0, 112, 60)"
+    },
+    {
+     "text": "Hover darkens the background",
+     "value": "rgb(0, 80, 43)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "about-errors",
+    "select": ".apply__nav button[name=\"next\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:btn-next-hover@1280:pointer",
+   "readings": [
+    {
+     "text": "Hover changes nothing",
+     "value": "rgb(0, 112, 60)"
+    },
+    {
+     "text": "Hover darkens the background",
+     "value": "rgb(0, 80, 43)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "about-errors",
+    "select": ".apply__nav button[name=\"next\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:btn-back@1280:focus",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid outline",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "about-errors",
+    "select": ".apply__nav button[name=\"back\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:btn-next@1280:focus",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid outline",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "about-errors",
+    "select": ".apply__nav button[name=\"next\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:btn-next-focus@1280:pointer",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid outline",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "about-errors",
+    "select": ".apply__nav button[name=\"next\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:btn-next-hover@1280:focus",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid outline",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "about-errors",
+    "select": ".apply__nav button[name=\"next\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:btn-next-focus@1280:focus",
+   "readings": [
+    {
+     "text": "Focus shows the browser default outline",
+     "value": "auto"
+    },
+    {
+     "text": "Focus shows a custom solid outline",
+     "value": "solid"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "about-errors",
+    "select": ".apply__nav button[name=\"next\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule5:row-gap",
+   "conflict": [
+    {
+     "anchor": "mockup#rule5",
+     "text": "row-gap: 20px"
+    },
+    {
+     "anchor": "constraints#L6",
+     "text": "Do not write literal lengths or colours."
+    }
+   ]
+  }
+ ],
+ "flags": [
+  {
+   "id": "message-position",
+   "condition": "The brief puts the error message below the input, the mockup puts it between the label and the input.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "brief#L27",
+     "text": "The message is below the input"
+    },
+    {
+     "anchor": "mockup#L118",
+     "text": "<p class=\"apply__message\" id=\"apply-fullName-error\">Enter your full name</p>"
+    }
+   ],
+   "readings": [
+    {
+     "text": "The message follows the input",
+     "value": "1"
+    },
+    {
+     "text": "The message sits before the input as in the mockup",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "about-errors",
+    "select": ".apply__input + .apply__message",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "summary-wrapper-empty",
+   "condition": "With no error the wrapper .apply__summary may stay as an empty element or be left out.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "brief#L28",
+     "text": "A step with no error shows no problem list."
+    }
+   ],
+   "readings": [
+    {
+     "text": "No .apply__summary element at all",
+     "value": "0"
+    },
+    {
+     "text": "An empty .apply__summary wrapper stays",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "about-valid",
+    "select": ".apply__summary",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "summary-source",
+   "condition": "The problem list comes from the package, but the brief and constraints name no builder for it.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "brief#L26",
+     "text": "the page shows the problem list of the package between the title and the form"
+    }
+   ],
+   "readings": [
+    {
+     "text": "The page writes the mockup markup of the summary by hand",
+     "value": "hand-written"
+    },
+    {
+     "text": "The page calls a summary builder of the package",
+     "value": "package output"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "about-errors",
+    "select": ".ic-summary li",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "progress-text",
+   "condition": "The progress line text is only given as an example.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "brief#L25",
+     "text": "the progress line, such as `Step 1 of 3`"
+    }
+   ],
+   "readings": [
+    {
+     "text": "The text is exactly Step 1 of 3",
+     "value": "Step 1 of 3"
+    },
+    {
+     "text": "The text adds the step label, such as Step 1 of 3: About you",
+     "value": "Step 1 of 3: About you"
+    }
+   ],
+   "example": {
+    "kind": "text",
+    "render": "about",
+    "select": ".apply__progress",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "note-control",
+   "condition": "The note field may be a single-line input or a multi-line textarea, and the mockup shows only text and email inputs.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "brief#L16",
+     "text": "| `message` | `note` | Why do you want this role? | 500 characters or fewer: `Your answer must be 500 characters or fewer` |"
+    }
+   ],
+   "readings": [
+    {
+     "text": "note is a textarea",
+     "value": "1"
+    },
+    {
+     "text": "note is an input of type text",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "message",
+    "select": "textarea",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "back-on-first-step",
+   "condition": "The brief shows two buttons on every page and does not say what Back does on step 1.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L25",
+     "text": "the two buttons. Back comes before Next."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Back is present and enabled",
+     "value": "0"
+    },
+    {
+     "text": "Back is present and disabled",
+     "value": "1"
+    },
+    {
+     "text": "Back is left out on step 1",
+     "value": "0 and no button"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "about",
+    "select": ".apply__nav button[name=\"back\"][disabled]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "breakpoint-edge",
+   "condition": "The media rule at 480px does not say whether exactly 480px is narrow or wide.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L29",
+     "text": "On a narrow screen the page has 16px around it"
+    },
+    {
+     "anchor": "constraints#L6",
+     "text": "The one exception is the `480px` of the media rule."
+    }
+   ],
+   "readings": [
+    {
+     "text": "max-width: 480px is narrow, so 480px gets 16px",
+     "value": "16px"
+    },
+    {
+     "text": "max-width: 479px is narrow, so 480px gets 32px",
+     "value": "32px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "about",
+    "select": ".apply",
+    "viewportWidth": 480,
+    "state": "none",
+    "property": "padding-left"
+   }
+  },
+  {
+   "id": "stack-button-width",
+   "condition": "When the buttons stack the brief does not say whether they fill the width.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L29",
+     "text": "the two buttons stack in one column"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Buttons keep their natural width",
+     "value": "auto-width"
+    },
+    {
+     "text": "Buttons fill the full width",
+     "value": "full width"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "about",
+    "select": ".apply__nav button[name=\"next\"]",
+    "viewportWidth": 375,
+    "state": "none",
+    "property": "width"
+   }
+  },
+  {
+   "id": "years-negative",
+   "condition": "The years rule gives no minimum, so a negative whole number may pass or fail.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L15",
+     "text": "a whole number, 50 at most"
+    }
+   ],
+   "readings": [
+    {
+     "text": "-1 passes because only the maximum is checked",
+     "value": "[]"
+    },
+    {
+     "text": "-1 fails with the whole number message",
+     "value": "[years error]"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/apply/form.js",
+    "export": "stepErrors",
+    "args": [
+     "experience",
+     {
+      "years": "-1"
+     }
+    ]
+   }
+  },
+  {
+   "id": "years-decimal-form",
+   "condition": "A value such as 10.0 or 1e1 is numerically whole but not written as a whole number.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L21",
+     "text": "`years` takes whole years only, and 50 is the most that passes."
+    }
+   ],
+   "readings": [
+    {
+     "text": "10.0 passes as a whole number",
+     "value": "[]"
+    },
+    {
+     "text": "10.0 fails because it is not written as digits",
+     "value": "[years error]"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/apply/form.js",
+    "export": "stepErrors",
+    "args": [
+     "experience",
+     {
+      "years": "10.0"
+     }
+    ]
+   }
+  },
+  {
+   "id": "years-blank-space",
+   "condition": "A value of only spaces may count as missing or as present.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L15",
+     "text": "required: `Enter your years of experience`"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Spaces count as missing: required message",
+     "value": "Enter your years of experience"
+    },
+    {
+     "text": "Spaces count as present: whole number message",
+     "value": "Enter your years of experience as a whole number, 50 at most"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/apply/form.js",
+    "export": "stepErrors",
+    "args": [
+     "experience",
+     {
+      "years": "  "
+     }
+    ]
+   }
+  },
+  {
+   "id": "name-blank-space",
+   "condition": "A full name of only spaces may count as missing.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L13",
+     "text": "required: `Enter your full name`"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Spaces count as missing: error",
+     "value": "[fullName error]"
+    },
+    {
+     "text": "Spaces count as present: no error",
+     "value": "[]"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/apply/form.js",
+    "export": "stepErrors",
+    "args": [
+     "about",
+     {
+      "fullName": "   ",
+      "email": "ada@example.com"
+     }
+    ]
+   }
+  },
+  {
+   "id": "note-length-unit",
+   "condition": "The 500 character limit may count UTF-16 units or code points.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L16",
+     "text": "500 characters or fewer"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Counted as code points: 251 characters pass",
+     "value": "[]"
+    },
+    {
+     "text": "Counted as UTF-16 units: 502 units fail",
+     "value": "[note error]"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/apply/form.js",
+    "export": "stepErrors",
+    "args": [
+     "message",
+     {
+      "note": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+     }
+    ]
+   }
+  },
+  {
+   "id": "note-message-calm",
+   "condition": "The note message starts with Your answer must be, which may read as blaming, against the rule that no message blames the person.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L30",
+     "text": "no error message blames the person"
+    },
+    {
+     "anchor": "brief#L16",
+     "text": "`Your answer must be 500 characters or fewer`"
+    }
+   ],
+   "readings": [
+    {
+     "text": "The table message is used verbatim",
+     "value": "Your answer must be 500 characters or fewer"
+    },
+    {
+     "text": "The message is reworded to a calm form",
+     "value": "reworded"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/apply/form.js",
+    "export": "stepErrors",
+    "args": [
+     "message",
+     {
+      "note": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+     }
+    ]
+   }
+  },
+  {
+   "id": "steptofix-order",
+   "condition": "When several steps have an error the brief does not say which id returns.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L23",
+     "text": "returns the id of the step with an error that the person goes back to"
+    }
+   ],
+   "readings": [
+    {
+     "text": "The first step in STEPS order",
+     "value": "about"
+    },
+    {
+     "text": "The last step in STEPS order",
+     "value": "experience"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/apply/form.js",
+    "export": "stepToFix",
+    "args": [
+     {
+      "note": "ok"
+     }
+    ]
+   }
+  },
+  {
+   "id": "unknown-step-render",
+   "condition": "renderStep for an id that is not in STEPS has no defined result.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L24",
+     "text": "returns the HTML of one step"
+    }
+   ],
+   "readings": [
+    {
+     "text": "It throws",
+     "value": "throws"
+    },
+    {
+     "text": "It returns an empty string",
+     "value": "empty"
+    },
+    {
+     "text": "It renders the first step",
+     "value": "About you"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/apply/page.js",
+    "export": "renderStep",
+    "args": [
+     {
+      "stepId": "nope",
+      "values": {},
+      "submitted": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "value-escaping",
+   "condition": "Values with markup characters may be written raw or escaped into the value attribute.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L123",
+     "text": "value=\"ada@example.com\""
+    }
+   ],
+   "readings": [
+    {
+     "text": "Characters are escaped: &lt;b&gt;",
+     "value": "&lt;b&gt;"
+    },
+    {
+     "text": "Characters go in raw: <b>",
+     "value": "<b>"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/apply/page.js",
+    "export": "renderStep",
+    "args": [
+     {
+      "stepId": "about",
+      "values": {
+       "fullName": "<b>"
+      },
+      "submitted": false
+     }
+    ]
+   }
+  },
+  {
+   "id": "summary-links-focus",
+   "condition": "The summary is a role alert with tabindex -1, but the brief does not say if focus moves to it after Next.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "mockup#L108",
+     "text": "<div class=\"ic-summary\" data-kit=\"summary\" role=\"alert\" tabindex=\"-1\">"
+    }
+   ],
+   "readings": [
+    {
+     "text": "The markup only carries tabindex and focus is left to the page script",
+     "value": "no autofocus"
+    },
+    {
+     "text": "The HTML sets autofocus on the summary",
+     "value": "autofocus"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "about-errors",
+    "select": ".ic-summary[autofocus]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "other-literals",
+   "condition": "The mockup type sizes, corner radius and button padding are a suggestion, yet constraints demand tokens for them.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L40",
+     "text": "The type sizes, the button colours, the padding of a button, the border of an input with no error and each corner radius of the mockup are a suggestion."
+    },
+    {
+     "anchor": "constraints#L6",
+     "text": "Use the design tokens of `src/tokens.css` for spacing, type, lines and colour."
+    }
+   ],
+   "readings": [
+    {
+     "text": "The page keeps the mockup tokens exactly",
+     "value": "6px"
+    },
+    {
+     "text": "The page picks other tokens such as --sp-100",
+     "value": "4px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "about",
+    "select": ".apply__input",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "border-top-left-radius"
+   }
+  }
+ ]
+}

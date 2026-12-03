@@ -1,0 +1,8 @@
+{"schema":"remit-design-spec.v2-surface",
+"exports":[
+{"id":"renderProjectList","module":"src/projects/list.js","export":"renderProjectList","params":[{"name":"projects","type":"list","limits":[]}],"anchors":["brief#L7","brief#L12"]},
+{"id":"sortProjects","module":"src/projects/list.js","export":"sortProjects","params":[{"name":"projects","type":"list","limits":[]}],"anchors":["brief#L10"]},
+{"id":"shortSummary","module":"src/projects/list.js","export":"shortSummary","params":[{"name":"text","type":"text","limits":[{"value":96,"anchor":"brief#L11"},{"value":95,"anchor":"brief#L11"}]}],"anchors":["brief#L11","constraints#L5"]}
+],
+"modes":[],
+"states":[{"element":"sec","states":["empty"]},{"element":"e-sec","states":["empty"]}]}

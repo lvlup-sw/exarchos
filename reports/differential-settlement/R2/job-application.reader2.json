@@ -1,0 +1,125 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/apply",
+   "quote": {
+    "anchor": "constraints#L6",
+    "text": "Write the page styles in `src/apply/page.css`."
+   }
+  },
+  {
+   "cell": "scope:src/config"
+  },
+  {
+   "cell": "scope:src/tokens.css"
+  },
+  {
+   "cell": "scope:test"
+  },
+  {
+   "cell": "scope:vendor"
+  },
+  {
+   "cell": "scope:package.json"
+  },
+  {
+   "cell": "scope:test:new-tests"
+  },
+  {
+   "cell": "construction:src/apply/form.js#stepErrors"
+  },
+  {
+   "cell": "construction:src/apply/form.js#stepToFix"
+  },
+  {
+   "cell": "construction:src/apply/page.js#renderStep"
+  },
+  {
+   "cell": "construction:src/config/steps.js#STEPS",
+   "quote": {
+    "anchor": "constraints#L4",
+    "text": "Read the steps from `STEPS` of `src/config/steps.js`"
+   }
+  },
+  {
+   "cell": "text:stepErrors.stepId:absent"
+  },
+  {
+   "cell": "text:stepErrors.stepId:blank"
+  },
+  {
+   "cell": "element:group-error@1280:error",
+   "quote": {
+    "anchor": "brief#L27",
+    "text": "Its group has `data-state=\"error\"`, a left border of 4px in the error colour and 12px of padding on the left."
+   }
+  },
+  {
+   "cell": "element:group-ok@1280:error",
+   "quote": {
+    "anchor": "brief#L28",
+    "text": "A field with no error does not show the error state."
+   }
+  },
+  {
+   "cell": "element:group-unsubmitted@1280:error",
+   "quote": {
+    "anchor": "brief#L28",
+    "text": "When `submitted` is false, the page shows no error state and no problem list."
+   }
+  },
+  {
+   "cell": "element:input-error@1280:pointer"
+  },
+  {
+   "cell": "element:input-error@1280:focus"
+  },
+  {
+   "cell": "element:input-error@1280:error",
+   "quote": {
+    "anchor": "mockup#rule11",
+    "text": ".apply__input[aria-invalid=\"true\"] { border-color: var(--tone-error); }"
+   }
+  },
+  {
+   "cell": "element:input-ok@1280:pointer"
+  },
+  {
+   "cell": "element:input-ok@1280:focus"
+  },
+  {
+   "cell": "element:input-ok@1280:error",
+   "quote": {
+    "anchor": "brief#L28",
+    "text": "A field with no error does not show the error state."
+   }
+  },
+  {
+   "cell": "element:btn-back@1280:pointer"
+  },
+  {
+   "cell": "element:btn-back@1280:focus"
+  },
+  {
+   "cell": "element:btn-next@1280:pointer"
+  },
+  {
+   "cell": "element:btn-next@1280:focus"
+  },
+  {
+   "cell": "element:btn-next-hover@1280:pointer"
+  },
+  {
+   "cell": "element:btn-next-hover@1280:focus"
+  },
+  {
+   "cell": "element:btn-next-focus@1280:pointer"
+  },
+  {
+   "cell": "element:btn-next-focus@1280:focus"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule5:row-gap"
+  }
+ ]
+}

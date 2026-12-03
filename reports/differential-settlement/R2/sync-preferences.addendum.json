@@ -1,0 +1,239 @@
+{
+ "schema": "remit-design-spec.v2-surface",
+ "exports": [
+  {
+   "id": "parse-form",
+   "module": "src/prefs/model.js",
+   "export": "parseForm",
+   "params": [
+    {
+     "name": "form",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "brief#L7"
+   ]
+  },
+  {
+   "id": "render-page",
+   "module": "src/prefs/page.js",
+   "export": "renderPreferencesPage",
+   "params": [
+    {
+     "name": "prefs",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "brief#L9"
+   ]
+  },
+  {
+   "id": "load-page",
+   "module": "src/prefs/page.js",
+   "export": "loadPage",
+   "params": [],
+   "anchors": [
+    "brief#L17"
+   ]
+  },
+  {
+   "id": "submit-prefs",
+   "module": "src/prefs/page.js",
+   "export": "submitPreferences",
+   "params": [
+    {
+     "name": "form",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "brief#L17"
+   ]
+  }
+ ],
+ "modes": [],
+ "states": [
+  {
+   "element": "e-ctl-sync-enabled",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  },
+  {
+   "element": "e-ctl-conflict",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  },
+  {
+   "element": "e-ctl-device",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  },
+  {
+   "element": "e-discard",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  },
+  {
+   "element": "e-save",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  },
+  {
+   "element": "e-off-ctl-sync-enabled",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  },
+  {
+   "element": "e-off-ctl-conflict",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  },
+  {
+   "element": "e-off-ctl-device",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  },
+  {
+   "element": "e-two-ctl-conflict",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  },
+  {
+   "element": "e-two-ctl-device",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  },
+  {
+   "element": "e-submitted-device",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  },
+  {
+   "element": "e-ctl-interval",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "e-ctl-wifi",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "e-two-ctl-interval",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "e-two-ctl-wifi",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "e-submitted-interval",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "e-off-ctl-interval",
+   "states": [
+    "disabled"
+   ]
+  },
+  {
+   "element": "e-off-ctl-wifi",
+   "states": [
+    "disabled"
+   ]
+  },
+  {
+   "element": "e-row-interval",
+   "states": [
+    "disabled"
+   ]
+  },
+  {
+   "element": "e-label-interval",
+   "states": [
+    "disabled"
+   ]
+  },
+  {
+   "element": "e-row-wifi",
+   "states": [
+    "disabled"
+   ]
+  },
+  {
+   "element": "e-label-wifi",
+   "states": [
+    "disabled"
+   ]
+  },
+  {
+   "element": "e-off-row-interval",
+   "states": [
+    "disabled"
+   ]
+  },
+  {
+   "element": "e-off-label-interval",
+   "states": [
+    "disabled"
+   ]
+  },
+  {
+   "element": "e-off-row-wifi",
+   "states": [
+    "disabled"
+   ]
+  },
+  {
+   "element": "e-off-label-wifi",
+   "states": [
+    "disabled"
+   ]
+  }
+ ]
+}

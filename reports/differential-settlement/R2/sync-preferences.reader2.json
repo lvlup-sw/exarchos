@@ -1,0 +1,244 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/app.js"
+  },
+  {
+   "cell": "scope:src/prefs",
+   "quote": {
+    "anchor": "brief#L7",
+    "text": "`parseForm(form)` in `src/prefs/model.js`"
+   }
+  },
+  {
+   "cell": "scope:src/tokens.css"
+  },
+  {
+   "cell": "scope:test"
+  },
+  {
+   "cell": "scope:vendor"
+  },
+  {
+   "cell": "scope:package.json"
+  },
+  {
+   "cell": "scope:test:new-tests"
+  },
+  {
+   "cell": "construction:src/prefs/model.js#parseForm"
+  },
+  {
+   "cell": "construction:src/prefs/options.js#CONFLICT_POLICIES",
+   "quote": {
+    "anchor": "brief#L11",
+    "text": "the three policies of `CONFLICT_POLICIES`"
+   }
+  },
+  {
+   "cell": "construction:src/prefs/options.js#SYNC_INTERVALS",
+   "quote": {
+    "anchor": "brief#L11",
+    "text": "the three intervals of `SYNC_INTERVALS`"
+   }
+  },
+  {
+   "cell": "construction:src/prefs/page.js#loadPage"
+  },
+  {
+   "cell": "construction:src/prefs/page.js#renderPreferencesPage"
+  },
+  {
+   "cell": "construction:src/prefs/page.js#submitPreferences"
+  },
+  {
+   "cell": "element:e-ctl-sync-enabled@1280:pointer"
+  },
+  {
+   "cell": "element:e-ctl-sync-enabled@1280:focus"
+  },
+  {
+   "cell": "element:e-ctl-conflict@1280:pointer"
+  },
+  {
+   "cell": "element:e-ctl-conflict@1280:focus"
+  },
+  {
+   "cell": "element:e-ctl-device@1280:pointer"
+  },
+  {
+   "cell": "element:e-ctl-device@1280:focus"
+  },
+  {
+   "cell": "element:e-discard@1280:pointer"
+  },
+  {
+   "cell": "element:e-discard@1280:focus"
+  },
+  {
+   "cell": "element:e-save@1280:pointer"
+  },
+  {
+   "cell": "element:e-save@1280:focus"
+  },
+  {
+   "cell": "element:e-off-ctl-sync-enabled@1280:pointer"
+  },
+  {
+   "cell": "element:e-off-ctl-sync-enabled@1280:focus"
+  },
+  {
+   "cell": "element:e-off-ctl-conflict@1280:pointer"
+  },
+  {
+   "cell": "element:e-off-ctl-conflict@1280:focus"
+  },
+  {
+   "cell": "element:e-off-ctl-device@1280:pointer"
+  },
+  {
+   "cell": "element:e-off-ctl-device@1280:focus"
+  },
+  {
+   "cell": "element:e-two-ctl-conflict@1280:pointer"
+  },
+  {
+   "cell": "element:e-two-ctl-conflict@1280:focus"
+  },
+  {
+   "cell": "element:e-two-ctl-device@1280:pointer"
+  },
+  {
+   "cell": "element:e-two-ctl-device@1280:focus"
+  },
+  {
+   "cell": "element:e-submitted-device@1280:pointer"
+  },
+  {
+   "cell": "element:e-submitted-device@1280:focus"
+  },
+  {
+   "cell": "element:e-ctl-interval@1280:pointer"
+  },
+  {
+   "cell": "element:e-ctl-interval@1280:focus"
+  },
+  {
+   "cell": "element:e-ctl-interval@1280:disabled",
+   "quote": {
+    "anchor": "brief#L12",
+    "text": "When sync is on, no control is disabled."
+   }
+  },
+  {
+   "cell": "element:e-ctl-wifi@1280:pointer"
+  },
+  {
+   "cell": "element:e-ctl-wifi@1280:focus"
+  },
+  {
+   "cell": "element:e-ctl-wifi@1280:disabled",
+   "quote": {
+    "anchor": "brief#L12",
+    "text": "When sync is on, no control is disabled."
+   }
+  },
+  {
+   "cell": "element:e-two-ctl-interval@1280:pointer"
+  },
+  {
+   "cell": "element:e-two-ctl-interval@1280:focus"
+  },
+  {
+   "cell": "element:e-two-ctl-interval@1280:disabled",
+   "quote": {
+    "anchor": "brief#L12",
+    "text": "When sync is on, no control is disabled."
+   }
+  },
+  {
+   "cell": "element:e-two-ctl-wifi@1280:pointer"
+  },
+  {
+   "cell": "element:e-two-ctl-wifi@1280:focus"
+  },
+  {
+   "cell": "element:e-two-ctl-wifi@1280:disabled",
+   "quote": {
+    "anchor": "brief#L12",
+    "text": "When sync is on, no control is disabled."
+   }
+  },
+  {
+   "cell": "element:e-submitted-interval@1280:pointer"
+  },
+  {
+   "cell": "element:e-submitted-interval@1280:focus"
+  },
+  {
+   "cell": "element:e-submitted-interval@1280:disabled"
+  },
+  {
+   "cell": "element:e-off-ctl-interval@1280:disabled",
+   "quote": {
+    "anchor": "brief#L13",
+    "text": "`--color-text-disabled` for its label and for the text of its control, and `--color-surface-disabled` for the surface of its control"
+   }
+  },
+  {
+   "cell": "element:e-off-ctl-wifi@1280:disabled",
+   "quote": {
+    "anchor": "brief#L13",
+    "text": "`--color-text-disabled` for its label and for the text of its control, and `--color-surface-disabled` for the surface of its control"
+   }
+  },
+  {
+   "cell": "element:e-row-interval@1280:disabled",
+   "quote": {
+    "anchor": "brief#L13",
+    "text": "A row that is not disabled keeps its normal colours."
+   }
+  },
+  {
+   "cell": "element:e-label-interval@1280:disabled",
+   "quote": {
+    "anchor": "brief#L13",
+    "text": "A row that is not disabled keeps its normal colours."
+   }
+  },
+  {
+   "cell": "element:e-row-wifi@1280:disabled",
+   "quote": {
+    "anchor": "brief#L13",
+    "text": "A row that is not disabled keeps its normal colours."
+   }
+  },
+  {
+   "cell": "element:e-label-wifi@1280:disabled",
+   "quote": {
+    "anchor": "brief#L13",
+    "text": "A row that is not disabled keeps its normal colours."
+   }
+  },
+  {
+   "cell": "element:e-off-row-interval@1280:disabled"
+  },
+  {
+   "cell": "element:e-off-label-interval@1280:disabled",
+   "quote": {
+    "anchor": "brief#L13",
+    "text": "`--color-text-disabled` for its label"
+   }
+  },
+  {
+   "cell": "element:e-off-row-wifi@1280:disabled"
+  },
+  {
+   "cell": "element:e-off-label-wifi@1280:disabled",
+   "quote": {
+    "anchor": "brief#L13",
+    "text": "`--color-text-disabled` for its label"
+   }
+  }
+ ]
+}

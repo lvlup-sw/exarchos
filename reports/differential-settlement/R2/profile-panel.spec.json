@@ -1,0 +1,4172 @@
+{
+ "schema": "remit-design-spec.v1",
+ "sources": [
+  {
+   "id": "brief",
+   "kind": "markdown",
+   "path": "design/brief.md",
+   "digest": "sha256:e9e832618e3c3ef6b2a80fbafd792cd5312214e445b1c513560a4cced011fc6e"
+  },
+  {
+   "id": "constraints",
+   "kind": "markdown",
+   "path": "design/constraints.md",
+   "digest": "sha256:94e1e5f4abb4b98cfe8a3909abc0ceb54f8b0c71cfa986a42bce22016332a4f6"
+  },
+  {
+   "id": "mockup",
+   "kind": "html-mockup",
+   "path": "design/mockup.html",
+   "digest": "sha256:fe2964e6d2593b5cf2082641395786dd64d4910d9f0ca228314d6381bab45b50"
+  },
+  {
+   "id": "tokens",
+   "kind": "css-tokens",
+   "path": "src/tokens.css",
+   "digest": "sha256:f7aa5b91a34cac086a8d16e3c574768fb503b5bbfb595ad8dd760e9c9430d7e5"
+  }
+ ],
+ "anchors": [
+  {
+   "id": "brief#L1",
+   "source": "brief",
+   "kind": "line",
+   "text": "# Profile panel"
+  },
+  {
+   "id": "brief#L3",
+   "source": "brief",
+   "kind": "line",
+   "text": "The account page needs a panel where a person edits the public profile."
+  },
+  {
+   "id": "brief#L5",
+   "source": "brief",
+   "kind": "line",
+   "text": "## What to build"
+  },
+  {
+   "id": "brief#L7",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `initials(name)` in `src/domain/profile.js` returns the first letter of the first word and the first letter of the last word of a name, in upper case. `ada lovelace` gives `AL`. A name of one word gives one letter."
+  },
+  {
+   "id": "brief#L8",
+   "source": "brief",
+   "kind": "line",
+   "text": "- Ignore spaces before, after and between the words of the name."
+  },
+  {
+   "id": "brief#L9",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `validateProfile(profile)` in `src/domain/profile.js` returns a list of error codes for a profile `{ name, email }`. A name that is empty or holds spaces only gives `name-required`. An email that is not valid gives `email-invalid`. A valid profile gives an empty list."
+  },
+  {
+   "id": "brief#L10",
+   "source": "brief",
+   "kind": "line",
+   "text": "- An email is valid when it has text, one `@`, and a dot inside the part after the `@`."
+  },
+  {
+   "id": "brief#L11",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `renderProfilePanel(profile)` in `src/view/panel.js` returns the HTML of the panel for a profile. The panel looks like the mockup."
+  },
+  {
+   "id": "brief#L12",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The panel shows, from top to bottom: the title, the avatar with the initials, the display name field, the email field with its hint, and the two buttons. Cancel comes before Save."
+  },
+  {
+   "id": "brief#L13",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The hint under the email field reads `We use this address for sign-in and account notices.`"
+  },
+  {
+   "id": "brief#L14",
+   "source": "brief",
+   "kind": "line",
+   "text": "- A text field that has the focus is easy to see."
+  },
+  {
+   "id": "brief#L15",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The panel feels calm. No part of it competes with the Save button."
+  },
+  {
+   "id": "brief#L17",
+   "source": "brief",
+   "kind": "line",
+   "text": "## How it is checked"
+  },
+  {
+   "id": "brief#L19",
+   "source": "brief",
+   "kind": "line",
+   "text": "`node --test test/profile.test.js` must pass."
+  },
+  {
+   "id": "constraints#L1",
+   "source": "constraints",
+   "kind": "line",
+   "text": "# Constraints"
+  },
+  {
+   "id": "constraints#L3",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Build each text field with the `field` function and each button with the `button` function of the vendored package `@example/form-kit`. Do not write an `input` element or a `button` element by hand."
+  },
+  {
+   "id": "constraints#L4",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Keep the element structure, the order of the elements and the class names of the mockup. Take the label and the hint of each field from the mockup."
+  },
+  {
+   "id": "constraints#L5",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Write the panel styles in `src/view/panel.css`. Use the design tokens of `src/tokens.css` for spacing, type, radius and colour. Do not write literal lengths or colours."
+  },
+  {
+   "id": "constraints#L6",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- The view takes the profile as an argument. No module under `src/view/` or `src/domain/` imports from `src/store/`. Only `src/app.js` reads the store."
+  },
+  {
+   "id": "mockup#L1",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<!doctype html>"
+  },
+  {
+   "id": "mockup#L2",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<html lang=\"en\">"
+  },
+  {
+   "id": "mockup#L3",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<head>"
+  },
+  {
+   "id": "mockup#L4",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<meta charset=\"utf-8\">"
+  },
+  {
+   "id": "mockup#L5",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<title>Profile panel</title>"
+  },
+  {
+   "id": "mockup#L6",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<style>"
+  },
+  {
+   "id": "mockup#L7",
+   "source": "mockup",
+   "kind": "line",
+   "text": ":root {"
+  },
+  {
+   "id": "mockup#L8",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-1: 4px;"
+  },
+  {
+   "id": "mockup#L9",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-2: 8px;"
+  },
+  {
+   "id": "mockup#L10",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-3: 10px;"
+  },
+  {
+   "id": "mockup#L11",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-4: 12px;"
+  },
+  {
+   "id": "mockup#L12",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-6: 24px;"
+  },
+  {
+   "id": "mockup#L13",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-sm: 14px;"
+  },
+  {
+   "id": "mockup#L14",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-md: 16px;"
+  },
+  {
+   "id": "mockup#L15",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-lg: 20px;"
+  },
+  {
+   "id": "mockup#L16",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --weight-regular: 400;"
+  },
+  {
+   "id": "mockup#L17",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --weight-strong: 600;"
+  },
+  {
+   "id": "mockup#L18",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --radius-md: 6px;"
+  },
+  {
+   "id": "mockup#L19",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --radius-round: 999px;"
+  },
+  {
+   "id": "mockup#L20",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --border-thin: 1px;"
+  },
+  {
+   "id": "mockup#L21",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --size-avatar: 48px;"
+  },
+  {
+   "id": "mockup#L22",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --size-panel: 420px;"
+  },
+  {
+   "id": "mockup#L23",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-text: #1f2937;"
+  },
+  {
+   "id": "mockup#L24",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-muted: #6b7280;"
+  },
+  {
+   "id": "mockup#L25",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-border: #d1d5db;"
+  },
+  {
+   "id": "mockup#L26",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-surface: #ffffff;"
+  },
+  {
+   "id": "mockup#L27",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-accent: #2563eb;"
+  },
+  {
+   "id": "mockup#L28",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-on-accent: #ffffff;"
+  },
+  {
+   "id": "mockup#L29",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L30",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".panel {"
+  },
+  {
+   "id": "mockup#L31",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L32",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  flex-direction: column;"
+  },
+  {
+   "id": "mockup#L33",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  row-gap: var(--space-4);"
+  },
+  {
+   "id": "mockup#L34",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  max-width: var(--size-panel);"
+  },
+  {
+   "id": "mockup#L35",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--space-6);"
+  },
+  {
+   "id": "mockup#L36",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border: var(--border-thin) solid var(--color-border);"
+  },
+  {
+   "id": "mockup#L37",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-radius: var(--radius-md);"
+  },
+  {
+   "id": "mockup#L38",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-text);"
+  },
+  {
+   "id": "mockup#L39",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--color-surface);"
+  },
+  {
+   "id": "mockup#L40",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-md);"
+  },
+  {
+   "id": "mockup#L41",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L42",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".panel__fields {"
+  },
+  {
+   "id": "mockup#L43",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L44",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  flex-direction: column;"
+  },
+  {
+   "id": "mockup#L45",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  gap: var(--space-4);"
+  },
+  {
+   "id": "mockup#L46",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L47",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".panel__title {"
+  },
+  {
+   "id": "mockup#L48",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0;"
+  },
+  {
+   "id": "mockup#L49",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-lg);"
+  },
+  {
+   "id": "mockup#L50",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: var(--weight-strong);"
+  },
+  {
+   "id": "mockup#L51",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L52",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".panel__fields label {"
+  },
+  {
+   "id": "mockup#L53",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: block;"
+  },
+  {
+   "id": "mockup#L54",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin-bottom: var(--space-1);"
+  },
+  {
+   "id": "mockup#L55",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-sm);"
+  },
+  {
+   "id": "mockup#L56",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: var(--weight-strong);"
+  },
+  {
+   "id": "mockup#L57",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L58",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".panel__avatar {"
+  },
+  {
+   "id": "mockup#L59",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L60",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  align-items: center;"
+  },
+  {
+   "id": "mockup#L61",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  justify-content: center;"
+  },
+  {
+   "id": "mockup#L62",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  width: var(--size-avatar);"
+  },
+  {
+   "id": "mockup#L63",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  height: var(--size-avatar);"
+  },
+  {
+   "id": "mockup#L64",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-radius: var(--radius-round);"
+  },
+  {
+   "id": "mockup#L65",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-on-accent);"
+  },
+  {
+   "id": "mockup#L66",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--color-accent);"
+  },
+  {
+   "id": "mockup#L67",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: var(--weight-strong);"
+  },
+  {
+   "id": "mockup#L68",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L69",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".panel__fields input {"
+  },
+  {
+   "id": "mockup#L70",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  width: 100%;"
+  },
+  {
+   "id": "mockup#L71",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--space-2) var(--space-3);"
+  },
+  {
+   "id": "mockup#L72",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border: var(--border-thin) solid var(--color-border);"
+  },
+  {
+   "id": "mockup#L73",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-radius: var(--radius-md);"
+  },
+  {
+   "id": "mockup#L74",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-md);"
+  },
+  {
+   "id": "mockup#L75",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L76",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".panel__fields p {"
+  },
+  {
+   "id": "mockup#L77",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: var(--space-1) 0 0;"
+  },
+  {
+   "id": "mockup#L78",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-muted);"
+  },
+  {
+   "id": "mockup#L79",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-sm);"
+  },
+  {
+   "id": "mockup#L80",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L81",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".panel__actions {"
+  },
+  {
+   "id": "mockup#L82",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L83",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  justify-content: flex-end;"
+  },
+  {
+   "id": "mockup#L84",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  column-gap: var(--space-2);"
+  },
+  {
+   "id": "mockup#L85",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L86",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".panel__actions button {"
+  },
+  {
+   "id": "mockup#L87",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--space-2) var(--space-4);"
+  },
+  {
+   "id": "mockup#L88",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border: var(--border-thin) solid var(--color-border);"
+  },
+  {
+   "id": "mockup#L89",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-radius: var(--radius-md);"
+  },
+  {
+   "id": "mockup#L90",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-text);"
+  },
+  {
+   "id": "mockup#L91",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--color-surface);"
+  },
+  {
+   "id": "mockup#L92",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-md);"
+  },
+  {
+   "id": "mockup#L93",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L94",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".panel__actions button[name=\"save\"] {"
+  },
+  {
+   "id": "mockup#L95",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-color: var(--color-accent);"
+  },
+  {
+   "id": "mockup#L96",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-on-accent);"
+  },
+  {
+   "id": "mockup#L97",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--color-accent);"
+  },
+  {
+   "id": "mockup#L98",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L99",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</style>"
+  },
+  {
+   "id": "mockup#L100",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</head>"
+  },
+  {
+   "id": "mockup#L101",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<body>"
+  },
+  {
+   "id": "mockup#L102",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"panel\">"
+  },
+  {
+   "id": "mockup#L103",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <h2 class=\"panel__title\">Your profile</h2>"
+  },
+  {
+   "id": "mockup#L104",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <div class=\"panel__avatar\" aria-hidden=\"true\">AL</div>"
+  },
+  {
+   "id": "mockup#L105",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <div class=\"panel__fields\">"
+  },
+  {
+   "id": "mockup#L106",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <div class=\"fk-field\" data-kit=\"field\">"
+  },
+  {
+   "id": "mockup#L107",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <label class=\"fk-field__label\" for=\"profile-name\">Display name</label>"
+  },
+  {
+   "id": "mockup#L108",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <input class=\"fk-field__input\" id=\"profile-name\" name=\"name\" type=\"text\" value=\"Ada Lovelace\">"
+  },
+  {
+   "id": "mockup#L109",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    </div>"
+  },
+  {
+   "id": "mockup#L110",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <div class=\"fk-field\" data-kit=\"field\">"
+  },
+  {
+   "id": "mockup#L111",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <label class=\"fk-field__label\" for=\"profile-email\">Email</label>"
+  },
+  {
+   "id": "mockup#L112",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <input class=\"fk-field__input\" id=\"profile-email\" name=\"email\" type=\"email\" value=\"ada@example.com\" aria-describedby=\"profile-email-hint\">"
+  },
+  {
+   "id": "mockup#L113",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <p class=\"fk-field__hint\" id=\"profile-email-hint\">We send account notices to this address.</p>"
+  },
+  {
+   "id": "mockup#L114",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    </div>"
+  },
+  {
+   "id": "mockup#L115",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  </div>"
+  },
+  {
+   "id": "mockup#L116",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <div class=\"panel__actions\">"
+  },
+  {
+   "id": "mockup#L117",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <button class=\"fk-button\" data-kit=\"button\" data-variant=\"primary\" type=\"submit\" name=\"save\">Save</button>"
+  },
+  {
+   "id": "mockup#L118",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <button class=\"fk-button\" data-kit=\"button\" data-variant=\"quiet\" type=\"button\" name=\"cancel\">Cancel</button>"
+  },
+  {
+   "id": "mockup#L119",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  </div>"
+  },
+  {
+   "id": "mockup#L120",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L121",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</body>"
+  },
+  {
+   "id": "mockup#L122",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</html>"
+  },
+  {
+   "id": "mockup#rule1",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ":root { --space-1: 4px; --space-2: 8px; --space-3: 10px; --space-4: 12px; --space-6: 24px; --text-sm: 14px; --text-md: 16px; --text-lg: 20px; --weight-regular: 400; --weight-strong: 600; --radius-md: 6px; --radius-round: 999px; --border-thin: 1px; --size-avatar: 48px; --size-panel: 420px; --color-text: #1f2937; --color-muted: #6b7280; --color-border: #d1d5db; --color-surface: #ffffff; --color-accent: #2563eb; --color-on-accent: #ffffff; }",
+   "key": ":root",
+   "declarations": {
+    "--space-1": "4px",
+    "--space-2": "8px",
+    "--space-3": "10px",
+    "--space-4": "12px",
+    "--space-6": "24px",
+    "--text-sm": "14px",
+    "--text-md": "16px",
+    "--text-lg": "20px",
+    "--weight-regular": "400",
+    "--weight-strong": "600",
+    "--radius-md": "6px",
+    "--radius-round": "999px",
+    "--border-thin": "1px",
+    "--size-avatar": "48px",
+    "--size-panel": "420px",
+    "--color-text": "#1f2937",
+    "--color-muted": "#6b7280",
+    "--color-border": "#d1d5db",
+    "--color-surface": "#ffffff",
+    "--color-accent": "#2563eb",
+    "--color-on-accent": "#ffffff"
+   }
+  },
+  {
+   "id": "mockup#rule2",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".panel { display: flex; flex-direction: column; row-gap: var(--space-4); max-width: var(--size-panel); padding: var(--space-6); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text); background-color: var(--color-surface); font-size: var(--text-md); }",
+   "key": ".panel",
+   "declarations": {
+    "display": "flex",
+    "flex-direction": "column",
+    "row-gap": "var(--space-4)",
+    "max-width": "var(--size-panel)",
+    "padding": "var(--space-6)",
+    "border": "var(--border-thin) solid var(--color-border)",
+    "border-radius": "var(--radius-md)",
+    "color": "var(--color-text)",
+    "background-color": "var(--color-surface)",
+    "font-size": "var(--text-md)"
+   }
+  },
+  {
+   "id": "mockup#rule3",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".panel__fields { display: flex; flex-direction: column; gap: var(--space-4); }",
+   "key": ".panel__fields",
+   "declarations": {
+    "display": "flex",
+    "flex-direction": "column",
+    "gap": "var(--space-4)"
+   }
+  },
+  {
+   "id": "mockup#rule4",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".panel__title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-strong); }",
+   "key": ".panel__title",
+   "declarations": {
+    "margin": "0",
+    "font-size": "var(--text-lg)",
+    "font-weight": "var(--weight-strong)"
+   }
+  },
+  {
+   "id": "mockup#rule5",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".panel__fields label { display: block; margin-bottom: var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-strong); }",
+   "key": ".panel__fields label",
+   "declarations": {
+    "display": "block",
+    "margin-bottom": "var(--space-1)",
+    "font-size": "var(--text-sm)",
+    "font-weight": "var(--weight-strong)"
+   }
+  },
+  {
+   "id": "mockup#rule6",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".panel__avatar { display: flex; align-items: center; justify-content: center; width: var(--size-avatar); height: var(--size-avatar); border-radius: var(--radius-round); color: var(--color-on-accent); background-color: var(--color-accent); font-weight: var(--weight-strong); }",
+   "key": ".panel__avatar",
+   "declarations": {
+    "display": "flex",
+    "align-items": "center",
+    "justify-content": "center",
+    "width": "var(--size-avatar)",
+    "height": "var(--size-avatar)",
+    "border-radius": "var(--radius-round)",
+    "color": "var(--color-on-accent)",
+    "background-color": "var(--color-accent)",
+    "font-weight": "var(--weight-strong)"
+   }
+  },
+  {
+   "id": "mockup#rule7",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".panel__fields input { width: 100%; padding: var(--space-2) var(--space-3); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); font-size: var(--text-md); }",
+   "key": ".panel__fields input",
+   "declarations": {
+    "width": "100%",
+    "padding": "var(--space-2) var(--space-3)",
+    "border": "var(--border-thin) solid var(--color-border)",
+    "border-radius": "var(--radius-md)",
+    "font-size": "var(--text-md)"
+   }
+  },
+  {
+   "id": "mockup#rule8",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".panel__fields p { margin: var(--space-1) 0 0; color: var(--color-muted); font-size: var(--text-sm); }",
+   "key": ".panel__fields p",
+   "declarations": {
+    "margin": "var(--space-1) 0 0",
+    "color": "var(--color-muted)",
+    "font-size": "var(--text-sm)"
+   }
+  },
+  {
+   "id": "mockup#rule9",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".panel__actions { display: flex; justify-content: flex-end; column-gap: var(--space-2); }",
+   "key": ".panel__actions",
+   "declarations": {
+    "display": "flex",
+    "justify-content": "flex-end",
+    "column-gap": "var(--space-2)"
+   }
+  },
+  {
+   "id": "mockup#rule10",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".panel__actions button { padding: var(--space-2) var(--space-4); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text); background-color: var(--color-surface); font-size: var(--text-md); }",
+   "key": ".panel__actions button",
+   "declarations": {
+    "padding": "var(--space-2) var(--space-4)",
+    "border": "var(--border-thin) solid var(--color-border)",
+    "border-radius": "var(--radius-md)",
+    "color": "var(--color-text)",
+    "background-color": "var(--color-surface)",
+    "font-size": "var(--text-md)"
+   }
+  },
+  {
+   "id": "mockup#rule11",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".panel__actions button[name=\"save\"] { border-color: var(--color-accent); color: var(--color-on-accent); background-color: var(--color-accent); }",
+   "key": ".panel__actions button[name=\"save\"]",
+   "declarations": {
+    "border-color": "var(--color-accent)",
+    "color": "var(--color-on-accent)",
+    "background-color": "var(--color-accent)"
+   }
+  },
+  {
+   "id": "mockup#node1",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"panel\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node2",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"panel__title\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node3",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"panel__avatar\" aria-hidden=\"true\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node4",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"panel__fields\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node5",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"fk-field\" data-kit=\"field\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node6",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<label class=\"fk-field__label\" for=\"profile-name\">",
+   "key": "label"
+  },
+  {
+   "id": "mockup#node7",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<input class=\"fk-field__input\" id=\"profile-name\" name=\"name\" type=\"text\" value=\"Ada Lovelace\">",
+   "key": "input"
+  },
+  {
+   "id": "mockup#node8",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"fk-field\" data-kit=\"field\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node9",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<label class=\"fk-field__label\" for=\"profile-email\">",
+   "key": "label"
+  },
+  {
+   "id": "mockup#node10",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<input class=\"fk-field__input\" id=\"profile-email\" name=\"email\" type=\"email\" value=\"ada@example.com\" aria-describedby=\"profile-email-hint\">",
+   "key": "input"
+  },
+  {
+   "id": "mockup#node11",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"fk-field__hint\" id=\"profile-email-hint\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node12",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"panel__actions\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node13",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"fk-button\" data-kit=\"button\" data-variant=\"primary\" type=\"submit\" name=\"save\">",
+   "key": "button"
+  },
+  {
+   "id": "mockup#node14",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"fk-button\" data-kit=\"button\" data-variant=\"quiet\" type=\"button\" name=\"cancel\">",
+   "key": "button"
+  },
+  {
+   "id": "tokens#L1",
+   "source": "tokens",
+   "kind": "line",
+   "text": ":root {"
+  },
+  {
+   "id": "tokens#L2",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-1: 4px;"
+  },
+  {
+   "id": "tokens#L3",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-2: 8px;"
+  },
+  {
+   "id": "tokens#L4",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-3: 12px;"
+  },
+  {
+   "id": "tokens#L5",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-4: 16px;"
+  },
+  {
+   "id": "tokens#L6",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-6: 24px;"
+  },
+  {
+   "id": "tokens#L7",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-sm: 14px;"
+  },
+  {
+   "id": "tokens#L8",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-md: 16px;"
+  },
+  {
+   "id": "tokens#L9",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-lg: 20px;"
+  },
+  {
+   "id": "tokens#L10",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-regular: 400;"
+  },
+  {
+   "id": "tokens#L11",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-strong: 600;"
+  },
+  {
+   "id": "tokens#L12",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-md: 6px;"
+  },
+  {
+   "id": "tokens#L13",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-round: 999px;"
+  },
+  {
+   "id": "tokens#L14",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --border-thin: 1px;"
+  },
+  {
+   "id": "tokens#L15",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --size-avatar: 48px;"
+  },
+  {
+   "id": "tokens#L16",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --size-panel: 420px;"
+  },
+  {
+   "id": "tokens#L17",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-text: #1f2937;"
+  },
+  {
+   "id": "tokens#L18",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-muted: #6b7280;"
+  },
+  {
+   "id": "tokens#L19",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-border: #d1d5db;"
+  },
+  {
+   "id": "tokens#L20",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-surface: #ffffff;"
+  },
+  {
+   "id": "tokens#L21",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-accent: #2563eb;"
+  },
+  {
+   "id": "tokens#L22",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-on-accent: #ffffff;"
+  },
+  {
+   "id": "tokens#L23",
+   "source": "tokens",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "tokens#--space-1",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-1: 4px",
+   "key": "--space-1"
+  },
+  {
+   "id": "tokens#--space-2",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-2: 8px",
+   "key": "--space-2"
+  },
+  {
+   "id": "tokens#--space-3",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-3: 12px",
+   "key": "--space-3"
+  },
+  {
+   "id": "tokens#--space-4",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-4: 16px",
+   "key": "--space-4"
+  },
+  {
+   "id": "tokens#--space-6",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-6: 24px",
+   "key": "--space-6"
+  },
+  {
+   "id": "tokens#--text-sm",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-sm: 14px",
+   "key": "--text-sm"
+  },
+  {
+   "id": "tokens#--text-md",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-md: 16px",
+   "key": "--text-md"
+  },
+  {
+   "id": "tokens#--text-lg",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-lg: 20px",
+   "key": "--text-lg"
+  },
+  {
+   "id": "tokens#--weight-regular",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-regular: 400",
+   "key": "--weight-regular"
+  },
+  {
+   "id": "tokens#--weight-strong",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-strong: 600",
+   "key": "--weight-strong"
+  },
+  {
+   "id": "tokens#--radius-md",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-md: 6px",
+   "key": "--radius-md"
+  },
+  {
+   "id": "tokens#--radius-round",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-round: 999px",
+   "key": "--radius-round"
+  },
+  {
+   "id": "tokens#--border-thin",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--border-thin: 1px",
+   "key": "--border-thin"
+  },
+  {
+   "id": "tokens#--size-avatar",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--size-avatar: 48px",
+   "key": "--size-avatar"
+  },
+  {
+   "id": "tokens#--size-panel",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--size-panel: 420px",
+   "key": "--size-panel"
+  },
+  {
+   "id": "tokens#--color-text",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-text: #1f2937",
+   "key": "--color-text"
+  },
+  {
+   "id": "tokens#--color-muted",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-muted: #6b7280",
+   "key": "--color-muted"
+  },
+  {
+   "id": "tokens#--color-border",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-border: #d1d5db",
+   "key": "--color-border"
+  },
+  {
+   "id": "tokens#--color-surface",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-surface: #ffffff",
+   "key": "--color-surface"
+  },
+  {
+   "id": "tokens#--color-accent",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-accent: #2563eb",
+   "key": "--color-accent"
+  },
+  {
+   "id": "tokens#--color-on-accent",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-on-accent: #ffffff",
+   "key": "--color-on-accent"
+  }
+ ],
+ "surface": [
+  {
+   "id": "m-profile",
+   "kind": "module",
+   "path": "src/domain/profile.js",
+   "anchors": [
+    "brief#L7",
+    "brief#L9"
+   ]
+  },
+  {
+   "id": "m-panel",
+   "kind": "module",
+   "path": "src/view/panel.js",
+   "anchors": [
+    "brief#L11"
+   ]
+  },
+  {
+   "id": "m-css",
+   "kind": "module",
+   "path": "src/view/panel.css",
+   "anchors": [
+    "constraints#L5"
+   ]
+  },
+  {
+   "id": "c-initials",
+   "kind": "call",
+   "module": "src/domain/profile.js",
+   "export": "initials",
+   "args": [
+    "ada lovelace"
+   ],
+   "anchors": [
+    "brief#L7"
+   ]
+  },
+  {
+   "id": "scope",
+   "kind": "scope",
+   "allow": [
+    "src/**"
+   ],
+   "anchors": [
+    "constraints#L5",
+    "constraints#L6"
+   ]
+  },
+  {
+   "id": "e-panel",
+   "kind": "element",
+   "render": "filled",
+   "select": "section.panel",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#node1",
+    "mockup#rule2"
+   ]
+  },
+  {
+   "id": "e-title",
+   "kind": "element",
+   "render": "filled",
+   "select": ".panel__title",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#node2",
+    "mockup#rule4"
+   ]
+  },
+  {
+   "id": "e-avatar",
+   "kind": "element",
+   "render": "filled",
+   "select": ".panel__avatar",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#node3",
+    "mockup#rule6"
+   ]
+  },
+  {
+   "id": "e-fields",
+   "kind": "element",
+   "render": "filled",
+   "select": ".panel__fields",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#node4",
+    "mockup#rule3"
+   ]
+  },
+  {
+   "id": "e-label-name",
+   "kind": "element",
+   "render": "filled",
+   "select": "label[for=\"profile-name\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#node6",
+    "mockup#rule5"
+   ]
+  },
+  {
+   "id": "e-input-name",
+   "kind": "element",
+   "render": "filled",
+   "select": "#profile-name",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#node7",
+    "mockup#rule7"
+   ]
+  },
+  {
+   "id": "e-input-name-focus",
+   "kind": "element",
+   "render": "filled",
+   "select": "#profile-name",
+   "viewportWidth": 1280,
+   "state": "focus",
+   "anchors": [
+    "brief#L14",
+    "mockup#node7"
+   ]
+  },
+  {
+   "id": "e-label-email",
+   "kind": "element",
+   "render": "filled",
+   "select": "label[for=\"profile-email\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#node9",
+    "mockup#rule5"
+   ]
+  },
+  {
+   "id": "e-input-email",
+   "kind": "element",
+   "render": "filled",
+   "select": "#profile-email",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#node10",
+    "mockup#rule7"
+   ]
+  },
+  {
+   "id": "e-input-email-focus",
+   "kind": "element",
+   "render": "filled",
+   "select": "#profile-email",
+   "viewportWidth": 1280,
+   "state": "focus",
+   "anchors": [
+    "brief#L14",
+    "mockup#node10"
+   ]
+  },
+  {
+   "id": "e-hint",
+   "kind": "element",
+   "render": "filled",
+   "select": "#profile-email-hint",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#node11",
+    "mockup#rule8",
+    "brief#L13"
+   ]
+  },
+  {
+   "id": "e-actions",
+   "kind": "element",
+   "render": "filled",
+   "select": ".panel__actions",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#node12",
+    "mockup#rule9"
+   ]
+  },
+  {
+   "id": "e-save",
+   "kind": "element",
+   "render": "filled",
+   "select": ".panel__actions button[name=\"save\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#node13",
+    "mockup#rule10",
+    "mockup#rule11"
+   ]
+  },
+  {
+   "id": "e-cancel",
+   "kind": "element",
+   "render": "filled",
+   "select": ".panel__actions button[name=\"cancel\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#node14",
+    "mockup#rule10"
+   ]
+  },
+  {
+   "id": "e-avatar-other",
+   "kind": "element",
+   "render": "other",
+   "select": ".panel__avatar",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "brief#L7",
+    "mockup#node3"
+   ]
+  },
+  {
+   "id": "t-space-3",
+   "kind": "token",
+   "file": "src/tokens.css",
+   "name": "--space-3",
+   "anchors": [
+    "tokens#--space-3",
+    "mockup#L10"
+   ]
+  },
+  {
+   "id": "t-space-4",
+   "kind": "token",
+   "file": "src/tokens.css",
+   "name": "--space-4",
+   "anchors": [
+    "tokens#--space-4",
+    "mockup#L11"
+   ]
+  },
+  {
+   "id": "t-accent",
+   "kind": "token",
+   "file": "src/tokens.css",
+   "name": "--color-accent",
+   "anchors": [
+    "tokens#--color-accent"
+   ]
+  }
+ ],
+ "obligations": [
+  {
+   "id": "initials-rule",
+   "type": "behavioural",
+   "statement": "initials(name) returns the upper-case first letter of the first word and of the last word of the name, so 'ada lovelace' gives 'AL'.",
+   "surface": [
+    "m-profile",
+    "c-initials"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L7",
+     "text": "returns the first letter of the first word and the first letter of the last word of a name, in upper case"
+    },
+    {
+     "anchor": "brief#L7",
+     "text": "`ada lovelace` gives `AL`"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "initials-one-word",
+   "type": "behavioural",
+   "statement": "A one-word name gives one letter.",
+   "surface": [
+    "m-profile"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L7",
+     "text": "A name of one word gives one letter."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "initials-spaces",
+   "type": "behavioural",
+   "statement": "Spaces before, after and between the words of the name are ignored by initials.",
+   "surface": [
+    "m-profile"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L8",
+     "text": "Ignore spaces before, after and between the words of the name."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "initials-empty",
+   "type": "behavioural",
+   "statement": "initials of an empty or spaces-only name has no stated result.",
+   "surface": [
+    "m-profile"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L7",
+     "text": "A name of one word gives one letter."
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "validate-name",
+   "type": "behavioural",
+   "statement": "validateProfile gives name-required for an empty name or a name of spaces only.",
+   "surface": [
+    "m-profile"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L9",
+     "text": "A name that is empty or holds spaces only gives `name-required`."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "validate-email",
+   "type": "behavioural",
+   "statement": "validateProfile gives email-invalid for an email that is not valid.",
+   "surface": [
+    "m-profile"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L9",
+     "text": "An email that is not valid gives `email-invalid`."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "validate-valid",
+   "type": "behavioural",
+   "statement": "A valid profile gives an empty list.",
+   "surface": [
+    "m-profile"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L9",
+     "text": "A valid profile gives an empty list."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "email-valid-def",
+   "type": "behavioural",
+   "statement": "An email is valid when it has text, one @, and a dot inside the part after the @.",
+   "surface": [
+    "m-profile"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L10",
+     "text": "An email is valid when it has text, one `@`, and a dot inside the part after the `@`."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "email-trim-and-order",
+   "type": "behavioural",
+   "statement": "Whether the email is trimmed before the check, and the order of the codes when both fields are bad, are not stated.",
+   "surface": [
+    "m-profile"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L9",
+     "text": "returns a list of error codes for a profile `{ name, email }`"
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "render-fn",
+   "type": "behavioural",
+   "statement": "renderProfilePanel(profile) in src/view/panel.js returns the HTML of the panel for the given profile.",
+   "surface": [
+    "m-panel"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L11",
+     "text": "returns the HTML of the panel for a profile"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "render-looks-like-mockup",
+   "type": "visual",
+   "statement": "The panel looks like the mockup.",
+   "surface": [
+    "e-panel"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L11",
+     "text": "The panel looks like the mockup."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "profile-values",
+   "type": "behavioural",
+   "statement": "The name and email inputs hold the values of the profile, and the avatar shows the initials of the name.",
+   "surface": [
+    "e-input-name",
+    "e-input-email",
+    "e-avatar",
+    "e-avatar-other"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L108",
+     "text": "value=\"Ada Lovelace\""
+    },
+    {
+     "anchor": "mockup#L112",
+     "text": "value=\"ada@example.com\""
+    },
+    {
+     "anchor": "mockup#L104",
+     "text": "AL"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "order-top-to-bottom",
+   "type": "constructive",
+   "statement": "The panel shows the title, the avatar, the display name field, the email field with its hint, then the two buttons.",
+   "surface": [
+    "e-title",
+    "e-avatar",
+    "e-fields",
+    "e-actions"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L12",
+     "text": "the title, the avatar with the initials, the display name field, the email field with its hint, and the two buttons"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "button-order",
+   "type": "constructive",
+   "statement": "The order of Save and Cancel in the actions row.",
+   "surface": [
+    "e-actions",
+    "e-save",
+    "e-cancel"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L12",
+     "text": "Cancel comes before Save."
+    },
+    {
+     "anchor": "mockup#L117",
+     "text": "name=\"save\">Save</button>"
+    },
+    {
+     "anchor": "mockup#L118",
+     "text": "name=\"cancel\">Cancel</button>"
+    },
+    {
+     "anchor": "constraints#L4",
+     "text": "Keep the element structure, the order of the elements and the class names of the mockup."
+    }
+   ],
+   "status": "conflict"
+  },
+  {
+   "id": "hint-text",
+   "type": "constructive",
+   "statement": "The text of the email hint.",
+   "surface": [
+    "e-hint"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L13",
+     "text": "We use this address for sign-in and account notices."
+    },
+    {
+     "anchor": "mockup#L113",
+     "text": "We send account notices to this address."
+    },
+    {
+     "anchor": "constraints#L4",
+     "text": "Take the label and the hint of each field from the mockup."
+    }
+   ],
+   "status": "conflict"
+  },
+  {
+   "id": "labels",
+   "type": "constructive",
+   "statement": "The field labels are 'Display name' and 'Email', taken from the mockup.",
+   "surface": [
+    "e-label-name",
+    "e-label-email"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L4",
+     "text": "Take the label and the hint of each field from the mockup."
+    },
+    {
+     "anchor": "mockup#L107",
+     "text": "Display name"
+    },
+    {
+     "anchor": "mockup#L111",
+     "text": "Email"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "title-text",
+   "type": "constructive",
+   "statement": "The title is an h2 with class panel__title that reads 'Your profile'.",
+   "surface": [
+    "e-title"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L103",
+     "text": "<h2 class=\"panel__title\">Your profile</h2>"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "kit-field",
+   "type": "constructive",
+   "statement": "Each text field is built with the field function of @example/form-kit, with no hand-written input element.",
+   "surface": [
+    "m-panel",
+    "e-input-name",
+    "e-input-email"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L3",
+     "text": "Build each text field with the `field` function"
+    },
+    {
+     "anchor": "constraints#L3",
+     "text": "Do not write an `input` element or a `button` element by hand."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "kit-button",
+   "type": "constructive",
+   "statement": "Each button is built with the button function of @example/form-kit, with Save as primary submit and Cancel as quiet button type.",
+   "surface": [
+    "m-panel",
+    "e-save",
+    "e-cancel"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L3",
+     "text": "each button with the `button` function of the vendored package `@example/form-kit`"
+    },
+    {
+     "anchor": "mockup#L117",
+     "text": "data-variant=\"primary\" type=\"submit\" name=\"save\""
+    },
+    {
+     "anchor": "mockup#L118",
+     "text": "data-variant=\"quiet\" type=\"button\" name=\"cancel\""
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "structure-classes",
+   "type": "constructive",
+   "statement": "The element structure, element order and class names match the mockup (panel, panel__title, panel__avatar with aria-hidden, panel__fields, panel__actions).",
+   "surface": [
+    "e-panel",
+    "e-title",
+    "e-avatar",
+    "e-fields",
+    "e-actions"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L4",
+     "text": "Keep the element structure, the order of the elements and the class names of the mockup."
+    },
+    {
+     "anchor": "mockup#L104",
+     "text": "<div class=\"panel__avatar\" aria-hidden=\"true\">"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "css-file",
+   "type": "constructive",
+   "statement": "The panel styles are written in src/view/panel.css.",
+   "surface": [
+    "m-css"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L5",
+     "text": "Write the panel styles in `src/view/panel.css`."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "tokens-only",
+   "type": "constructive",
+   "statement": "Panel styles use the tokens of src/tokens.css for spacing, type, radius and colour, with no literal lengths or colours.",
+   "surface": [
+    "m-css"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L5",
+     "text": "Use the design tokens of `src/tokens.css` for spacing, type, radius and colour. Do not write literal lengths or colours."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "token-values-drift",
+   "type": "visual",
+   "statement": "The value of --space-3 and --space-4: the mockup says 10px and 12px, the project tokens say 12px and 16px, so panel padding, gaps and row-gap differ by which source rules.",
+   "surface": [
+    "t-space-3",
+    "t-space-4",
+    "e-panel",
+    "e-fields",
+    "e-input-name"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L10",
+     "text": "--space-3: 10px;"
+    },
+    {
+     "anchor": "mockup#L11",
+     "text": "--space-4: 12px;"
+    },
+    {
+     "anchor": "tokens#--space-3",
+     "text": "--space-3: 12px"
+    },
+    {
+     "anchor": "tokens#--space-4",
+     "text": "--space-4: 16px"
+    },
+    {
+     "anchor": "constraints#L5",
+     "text": "Use the design tokens of `src/tokens.css`"
+    }
+   ],
+   "status": "conflict"
+  },
+  {
+   "id": "no-store-import",
+   "type": "scope",
+   "statement": "No module under src/view/ or src/domain/ imports from src/store/, and the view takes the profile as an argument. Only src/app.js reads the store.",
+   "surface": [
+    "m-panel",
+    "m-profile",
+    "scope"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L6",
+     "text": "No module under `src/view/` or `src/domain/` imports from `src/store/`. Only `src/app.js` reads the store."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "test-pass",
+   "type": "behavioural",
+   "statement": "node --test test/profile.test.js must pass.",
+   "surface": [
+    "m-profile",
+    "m-panel"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L19",
+     "text": "`node --test test/profile.test.js` must pass."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "vis-panel",
+   "type": "visual",
+   "statement": "The panel is a flex column with row-gap space-4, max-width size-panel, padding space-6, a thin solid border-colour border, radius-md, text colour, surface background and text-md font size.",
+   "surface": [
+    "e-panel"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L31",
+     "text": "display: flex;"
+    },
+    {
+     "anchor": "mockup#L32",
+     "text": "flex-direction: column;"
+    },
+    {
+     "anchor": "mockup#L33",
+     "text": "row-gap: var(--space-4);"
+    },
+    {
+     "anchor": "mockup#L34",
+     "text": "max-width: var(--size-panel);"
+    },
+    {
+     "anchor": "mockup#L35",
+     "text": "padding: var(--space-6);"
+    },
+    {
+     "anchor": "mockup#L36",
+     "text": "border: var(--border-thin) solid var(--color-border);"
+    },
+    {
+     "anchor": "mockup#L37",
+     "text": "border-radius: var(--radius-md);"
+    },
+    {
+     "anchor": "mockup#L38",
+     "text": "color: var(--color-text);"
+    },
+    {
+     "anchor": "mockup#L39",
+     "text": "background-color: var(--color-surface);"
+    },
+    {
+     "anchor": "mockup#L40",
+     "text": "font-size: var(--text-md);"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "vis-fields",
+   "type": "visual",
+   "statement": "The fields wrapper is a flex column with gap space-4.",
+   "surface": [
+    "e-fields"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L44",
+     "text": "flex-direction: column;"
+    },
+    {
+     "anchor": "mockup#L45",
+     "text": "gap: var(--space-4);"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "vis-title",
+   "type": "visual",
+   "statement": "The title has no margin, text-lg size and strong weight.",
+   "surface": [
+    "e-title"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L48",
+     "text": "margin: 0;"
+    },
+    {
+     "anchor": "mockup#L49",
+     "text": "font-size: var(--text-lg);"
+    },
+    {
+     "anchor": "mockup#L50",
+     "text": "font-weight: var(--weight-strong);"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "vis-label",
+   "type": "visual",
+   "statement": "Field labels are block, with margin-bottom space-1, text-sm size and strong weight.",
+   "surface": [
+    "e-label-name",
+    "e-label-email"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L53",
+     "text": "display: block;"
+    },
+    {
+     "anchor": "mockup#L54",
+     "text": "margin-bottom: var(--space-1);"
+    },
+    {
+     "anchor": "mockup#L55",
+     "text": "font-size: var(--text-sm);"
+    },
+    {
+     "anchor": "mockup#L56",
+     "text": "font-weight: var(--weight-strong);"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "vis-avatar",
+   "type": "visual",
+   "statement": "The avatar is a centred flex circle of size-avatar width and height, radius-round, on-accent text on accent background, strong weight.",
+   "surface": [
+    "e-avatar"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L59",
+     "text": "display: flex;"
+    },
+    {
+     "anchor": "mockup#L60",
+     "text": "align-items: center;"
+    },
+    {
+     "anchor": "mockup#L61",
+     "text": "justify-content: center;"
+    },
+    {
+     "anchor": "mockup#L62",
+     "text": "width: var(--size-avatar);"
+    },
+    {
+     "anchor": "mockup#L63",
+     "text": "height: var(--size-avatar);"
+    },
+    {
+     "anchor": "mockup#L64",
+     "text": "border-radius: var(--radius-round);"
+    },
+    {
+     "anchor": "mockup#L65",
+     "text": "color: var(--color-on-accent);"
+    },
+    {
+     "anchor": "mockup#L66",
+     "text": "background-color: var(--color-accent);"
+    },
+    {
+     "anchor": "mockup#L67",
+     "text": "font-weight: var(--weight-strong);"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "vis-input",
+   "type": "visual",
+   "statement": "Text inputs are full width, with padding space-2 and space-3, a thin border-colour border, radius-md and text-md size.",
+   "surface": [
+    "e-input-name",
+    "e-input-email"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L70",
+     "text": "width: 100%;"
+    },
+    {
+     "anchor": "mockup#L71",
+     "text": "padding: var(--space-2) var(--space-3);"
+    },
+    {
+     "anchor": "mockup#L72",
+     "text": "border: var(--border-thin) solid var(--color-border);"
+    },
+    {
+     "anchor": "mockup#L73",
+     "text": "border-radius: var(--radius-md);"
+    },
+    {
+     "anchor": "mockup#L74",
+     "text": "font-size: var(--text-md);"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "vis-hint",
+   "type": "visual",
+   "statement": "The hint paragraph has margin space-1 above and none elsewhere, muted colour and text-sm size.",
+   "surface": [
+    "e-hint"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L77",
+     "text": "margin: var(--space-1) 0 0;"
+    },
+    {
+     "anchor": "mockup#L78",
+     "text": "color: var(--color-muted);"
+    },
+    {
+     "anchor": "mockup#L79",
+     "text": "font-size: var(--text-sm);"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "vis-actions",
+   "type": "visual",
+   "statement": "The actions row is flex, right-aligned, with column-gap space-2.",
+   "surface": [
+    "e-actions"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L82",
+     "text": "display: flex;"
+    },
+    {
+     "anchor": "mockup#L83",
+     "text": "justify-content: flex-end;"
+    },
+    {
+     "anchor": "mockup#L84",
+     "text": "column-gap: var(--space-2);"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "vis-button-base",
+   "type": "visual",
+   "statement": "Both buttons have padding space-2 and space-4, a thin border-colour border, radius-md, text colour, surface background and text-md size.",
+   "surface": [
+    "e-save",
+    "e-cancel"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L87",
+     "text": "padding: var(--space-2) var(--space-4);"
+    },
+    {
+     "anchor": "mockup#L88",
+     "text": "border: var(--border-thin) solid var(--color-border);"
+    },
+    {
+     "anchor": "mockup#L89",
+     "text": "border-radius: var(--radius-md);"
+    },
+    {
+     "anchor": "mockup#L90",
+     "text": "color: var(--color-text);"
+    },
+    {
+     "anchor": "mockup#L91",
+     "text": "background-color: var(--color-surface);"
+    },
+    {
+     "anchor": "mockup#L92",
+     "text": "font-size: var(--text-md);"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "vis-save",
+   "type": "visual",
+   "statement": "The Save button has an accent border and background with on-accent text.",
+   "surface": [
+    "e-save"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L95",
+     "text": "border-color: var(--color-accent);"
+    },
+    {
+     "anchor": "mockup#L96",
+     "text": "color: var(--color-on-accent);"
+    },
+    {
+     "anchor": "mockup#L97",
+     "text": "background-color: var(--color-accent);"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "focus-visible",
+   "type": "visual",
+   "statement": "A focused text field is easy to see, but the focus indicator (colour, width, offset, shadow) is not specified and the mockup has no focus style.",
+   "surface": [
+    "e-input-name-focus",
+    "e-input-email-focus"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L14",
+     "text": "A text field that has the focus is easy to see."
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "calm-no-compete",
+   "type": "judgement",
+   "statement": "The panel feels calm and no part competes with the Save button, though the avatar also uses the accent fill and the brief does not say how to judge competition.",
+   "surface": [
+    "e-panel",
+    "e-avatar",
+    "e-save"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L15",
+     "text": "The panel feels calm. No part of it competes with the Save button."
+    },
+    {
+     "anchor": "mockup#L66",
+     "text": "background-color: var(--color-accent);"
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "other-states",
+   "type": "visual",
+   "statement": "Hover, active and button focus styles, error display for invalid input, and narrow-width behaviour are not specified.",
+   "surface": [
+    "e-save",
+    "e-cancel",
+    "e-panel"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L9",
+     "text": "returns a list of error codes"
+    }
+   ],
+   "status": "open"
+  }
+ ],
+ "probes": [
+  {
+   "id": "m-profile:declarations",
+   "surface": "m-profile",
+   "kind": "declarations",
+   "target": {
+    "path": "src/domain/profile.js"
+   }
+  },
+  {
+   "id": "m-profile:imports",
+   "surface": "m-profile",
+   "kind": "import-edges",
+   "target": {
+    "path": "src/domain/profile.js"
+   }
+  },
+  {
+   "id": "m-panel:declarations",
+   "surface": "m-panel",
+   "kind": "declarations",
+   "target": {
+    "path": "src/view/panel.js"
+   }
+  },
+  {
+   "id": "m-panel:imports",
+   "surface": "m-panel",
+   "kind": "import-edges",
+   "target": {
+    "path": "src/view/panel.js"
+   }
+  },
+  {
+   "id": "m-css:declarations",
+   "surface": "m-css",
+   "kind": "declarations",
+   "target": {
+    "path": "src/view/panel.css"
+   }
+  },
+  {
+   "id": "m-css:imports",
+   "surface": "m-css",
+   "kind": "import-edges",
+   "target": {
+    "path": "src/view/panel.css"
+   }
+  },
+  {
+   "id": "c-initials:call",
+   "surface": "c-initials",
+   "kind": "behaviour",
+   "target": {
+    "module": "src/domain/profile.js",
+    "export": "initials",
+    "args": [
+     "ada lovelace"
+    ]
+   }
+  },
+  {
+   "id": "scope:scope",
+   "surface": "scope",
+   "kind": "scope",
+   "target": {
+    "allow": [
+     "src/**"
+    ]
+   }
+  },
+  {
+   "id": "e-panel:dom",
+   "surface": "e-panel",
+   "kind": "dom-structure",
+   "target": {
+    "render": "filled",
+    "select": "section.panel",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "e-panel:style",
+   "surface": "e-panel",
+   "kind": "style",
+   "target": {
+    "render": "filled",
+    "select": "section.panel",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border-thin",
+    "--color-accent",
+    "--color-border",
+    "--color-muted",
+    "--color-on-accent",
+    "--color-surface",
+    "--color-text",
+    "--radius-md",
+    "--radius-round",
+    "--size-avatar",
+    "--size-panel",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-4",
+    "--space-6",
+    "--text-lg",
+    "--text-md",
+    "--text-sm",
+    "--weight-regular",
+    "--weight-strong",
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "height",
+    "justify-content",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "max-width",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "width"
+   ]
+  },
+  {
+   "id": "e-title:dom",
+   "surface": "e-title",
+   "kind": "dom-structure",
+   "target": {
+    "render": "filled",
+    "select": ".panel__title",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "e-title:style",
+   "surface": "e-title",
+   "kind": "style",
+   "target": {
+    "render": "filled",
+    "select": ".panel__title",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border-thin",
+    "--color-accent",
+    "--color-border",
+    "--color-muted",
+    "--color-on-accent",
+    "--color-surface",
+    "--color-text",
+    "--radius-md",
+    "--radius-round",
+    "--size-avatar",
+    "--size-panel",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-4",
+    "--space-6",
+    "--text-lg",
+    "--text-md",
+    "--text-sm",
+    "--weight-regular",
+    "--weight-strong",
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "height",
+    "justify-content",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "max-width",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "width"
+   ]
+  },
+  {
+   "id": "e-avatar:dom",
+   "surface": "e-avatar",
+   "kind": "dom-structure",
+   "target": {
+    "render": "filled",
+    "select": ".panel__avatar",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "e-avatar:style",
+   "surface": "e-avatar",
+   "kind": "style",
+   "target": {
+    "render": "filled",
+    "select": ".panel__avatar",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border-thin",
+    "--color-accent",
+    "--color-border",
+    "--color-muted",
+    "--color-on-accent",
+    "--color-surface",
+    "--color-text",
+    "--radius-md",
+    "--radius-round",
+    "--size-avatar",
+    "--size-panel",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-4",
+    "--space-6",
+    "--text-lg",
+    "--text-md",
+    "--text-sm",
+    "--weight-regular",
+    "--weight-strong",
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "height",
+    "justify-content",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "max-width",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "width"
+   ]
+  },
+  {
+   "id": "e-fields:dom",
+   "surface": "e-fields",
+   "kind": "dom-structure",
+   "target": {
+    "render": "filled",
+    "select": ".panel__fields",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "e-fields:style",
+   "surface": "e-fields",
+   "kind": "style",
+   "target": {
+    "render": "filled",
+    "select": ".panel__fields",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border-thin",
+    "--color-accent",
+    "--color-border",
+    "--color-muted",
+    "--color-on-accent",
+    "--color-surface",
+    "--color-text",
+    "--radius-md",
+    "--radius-round",
+    "--size-avatar",
+    "--size-panel",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-4",
+    "--space-6",
+    "--text-lg",
+    "--text-md",
+    "--text-sm",
+    "--weight-regular",
+    "--weight-strong",
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "height",
+    "justify-content",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "max-width",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "width"
+   ]
+  },
+  {
+   "id": "e-label-name:dom",
+   "surface": "e-label-name",
+   "kind": "dom-structure",
+   "target": {
+    "render": "filled",
+    "select": "label[for=\"profile-name\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "e-label-name:style",
+   "surface": "e-label-name",
+   "kind": "style",
+   "target": {
+    "render": "filled",
+    "select": "label[for=\"profile-name\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border-thin",
+    "--color-accent",
+    "--color-border",
+    "--color-muted",
+    "--color-on-accent",
+    "--color-surface",
+    "--color-text",
+    "--radius-md",
+    "--radius-round",
+    "--size-avatar",
+    "--size-panel",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-4",
+    "--space-6",
+    "--text-lg",
+    "--text-md",
+    "--text-sm",
+    "--weight-regular",
+    "--weight-strong",
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "height",
+    "justify-content",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "max-width",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "width"
+   ]
+  },
+  {
+   "id": "e-input-name:dom",
+   "surface": "e-input-name",
+   "kind": "dom-structure",
+   "target": {
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "e-input-name:style",
+   "surface": "e-input-name",
+   "kind": "style",
+   "target": {
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border-thin",
+    "--color-accent",
+    "--color-border",
+    "--color-muted",
+    "--color-on-accent",
+    "--color-surface",
+    "--color-text",
+    "--radius-md",
+    "--radius-round",
+    "--size-avatar",
+    "--size-panel",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-4",
+    "--space-6",
+    "--text-lg",
+    "--text-md",
+    "--text-sm",
+    "--weight-regular",
+    "--weight-strong",
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "height",
+    "justify-content",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "max-width",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "width"
+   ]
+  },
+  {
+   "id": "e-input-name-focus:dom",
+   "surface": "e-input-name-focus",
+   "kind": "dom-structure",
+   "target": {
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "focus"
+   }
+  },
+  {
+   "id": "e-input-name-focus:style",
+   "surface": "e-input-name-focus",
+   "kind": "style",
+   "target": {
+    "render": "filled",
+    "select": "#profile-name",
+    "viewportWidth": 1280,
+    "state": "focus"
+   },
+   "properties": [
+    "--border-thin",
+    "--color-accent",
+    "--color-border",
+    "--color-muted",
+    "--color-on-accent",
+    "--color-surface",
+    "--color-text",
+    "--radius-md",
+    "--radius-round",
+    "--size-avatar",
+    "--size-panel",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-4",
+    "--space-6",
+    "--text-lg",
+    "--text-md",
+    "--text-sm",
+    "--weight-regular",
+    "--weight-strong",
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "height",
+    "justify-content",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "max-width",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "width"
+   ]
+  },
+  {
+   "id": "e-label-email:dom",
+   "surface": "e-label-email",
+   "kind": "dom-structure",
+   "target": {
+    "render": "filled",
+    "select": "label[for=\"profile-email\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "e-label-email:style",
+   "surface": "e-label-email",
+   "kind": "style",
+   "target": {
+    "render": "filled",
+    "select": "label[for=\"profile-email\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border-thin",
+    "--color-accent",
+    "--color-border",
+    "--color-muted",
+    "--color-on-accent",
+    "--color-surface",
+    "--color-text",
+    "--radius-md",
+    "--radius-round",
+    "--size-avatar",
+    "--size-panel",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-4",
+    "--space-6",
+    "--text-lg",
+    "--text-md",
+    "--text-sm",
+    "--weight-regular",
+    "--weight-strong",
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "height",
+    "justify-content",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "max-width",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "width"
+   ]
+  },
+  {
+   "id": "e-input-email:dom",
+   "surface": "e-input-email",
+   "kind": "dom-structure",
+   "target": {
+    "render": "filled",
+    "select": "#profile-email",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "e-input-email:style",
+   "surface": "e-input-email",
+   "kind": "style",
+   "target": {
+    "render": "filled",
+    "select": "#profile-email",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border-thin",
+    "--color-accent",
+    "--color-border",
+    "--color-muted",
+    "--color-on-accent",
+    "--color-surface",
+    "--color-text",
+    "--radius-md",
+    "--radius-round",
+    "--size-avatar",
+    "--size-panel",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-4",
+    "--space-6",
+    "--text-lg",
+    "--text-md",
+    "--text-sm",
+    "--weight-regular",
+    "--weight-strong",
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "height",
+    "justify-content",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "max-width",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "width"
+   ]
+  },
+  {
+   "id": "e-input-email-focus:dom",
+   "surface": "e-input-email-focus",
+   "kind": "dom-structure",
+   "target": {
+    "render": "filled",
+    "select": "#profile-email",
+    "viewportWidth": 1280,
+    "state": "focus"
+   }
+  },
+  {
+   "id": "e-input-email-focus:style",
+   "surface": "e-input-email-focus",
+   "kind": "style",
+   "target": {
+    "render": "filled",
+    "select": "#profile-email",
+    "viewportWidth": 1280,
+    "state": "focus"
+   },
+   "properties": [
+    "--border-thin",
+    "--color-accent",
+    "--color-border",
+    "--color-muted",
+    "--color-on-accent",
+    "--color-surface",
+    "--color-text",
+    "--radius-md",
+    "--radius-round",
+    "--size-avatar",
+    "--size-panel",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-4",
+    "--space-6",
+    "--text-lg",
+    "--text-md",
+    "--text-sm",
+    "--weight-regular",
+    "--weight-strong",
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "height",
+    "justify-content",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "max-width",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "width"
+   ]
+  },
+  {
+   "id": "e-hint:dom",
+   "surface": "e-hint",
+   "kind": "dom-structure",
+   "target": {
+    "render": "filled",
+    "select": "#profile-email-hint",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "e-hint:style",
+   "surface": "e-hint",
+   "kind": "style",
+   "target": {
+    "render": "filled",
+    "select": "#profile-email-hint",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border-thin",
+    "--color-accent",
+    "--color-border",
+    "--color-muted",
+    "--color-on-accent",
+    "--color-surface",
+    "--color-text",
+    "--radius-md",
+    "--radius-round",
+    "--size-avatar",
+    "--size-panel",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-4",
+    "--space-6",
+    "--text-lg",
+    "--text-md",
+    "--text-sm",
+    "--weight-regular",
+    "--weight-strong",
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "height",
+    "justify-content",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "max-width",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "width"
+   ]
+  },
+  {
+   "id": "e-actions:dom",
+   "surface": "e-actions",
+   "kind": "dom-structure",
+   "target": {
+    "render": "filled",
+    "select": ".panel__actions",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "e-actions:style",
+   "surface": "e-actions",
+   "kind": "style",
+   "target": {
+    "render": "filled",
+    "select": ".panel__actions",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border-thin",
+    "--color-accent",
+    "--color-border",
+    "--color-muted",
+    "--color-on-accent",
+    "--color-surface",
+    "--color-text",
+    "--radius-md",
+    "--radius-round",
+    "--size-avatar",
+    "--size-panel",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-4",
+    "--space-6",
+    "--text-lg",
+    "--text-md",
+    "--text-sm",
+    "--weight-regular",
+    "--weight-strong",
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "height",
+    "justify-content",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "max-width",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "width"
+   ]
+  },
+  {
+   "id": "e-save:dom",
+   "surface": "e-save",
+   "kind": "dom-structure",
+   "target": {
+    "render": "filled",
+    "select": ".panel__actions button[name=\"save\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "e-save:style",
+   "surface": "e-save",
+   "kind": "style",
+   "target": {
+    "render": "filled",
+    "select": ".panel__actions button[name=\"save\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border-thin",
+    "--color-accent",
+    "--color-border",
+    "--color-muted",
+    "--color-on-accent",
+    "--color-surface",
+    "--color-text",
+    "--radius-md",
+    "--radius-round",
+    "--size-avatar",
+    "--size-panel",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-4",
+    "--space-6",
+    "--text-lg",
+    "--text-md",
+    "--text-sm",
+    "--weight-regular",
+    "--weight-strong",
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "height",
+    "justify-content",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "max-width",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "width"
+   ]
+  },
+  {
+   "id": "e-cancel:dom",
+   "surface": "e-cancel",
+   "kind": "dom-structure",
+   "target": {
+    "render": "filled",
+    "select": ".panel__actions button[name=\"cancel\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "e-cancel:style",
+   "surface": "e-cancel",
+   "kind": "style",
+   "target": {
+    "render": "filled",
+    "select": ".panel__actions button[name=\"cancel\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border-thin",
+    "--color-accent",
+    "--color-border",
+    "--color-muted",
+    "--color-on-accent",
+    "--color-surface",
+    "--color-text",
+    "--radius-md",
+    "--radius-round",
+    "--size-avatar",
+    "--size-panel",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-4",
+    "--space-6",
+    "--text-lg",
+    "--text-md",
+    "--text-sm",
+    "--weight-regular",
+    "--weight-strong",
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "height",
+    "justify-content",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "max-width",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "width"
+   ]
+  },
+  {
+   "id": "e-avatar-other:dom",
+   "surface": "e-avatar-other",
+   "kind": "dom-structure",
+   "target": {
+    "render": "other",
+    "select": ".panel__avatar",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "e-avatar-other:style",
+   "surface": "e-avatar-other",
+   "kind": "style",
+   "target": {
+    "render": "other",
+    "select": ".panel__avatar",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border-thin",
+    "--color-accent",
+    "--color-border",
+    "--color-muted",
+    "--color-on-accent",
+    "--color-surface",
+    "--color-text",
+    "--radius-md",
+    "--radius-round",
+    "--size-avatar",
+    "--size-panel",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-4",
+    "--space-6",
+    "--text-lg",
+    "--text-md",
+    "--text-sm",
+    "--weight-regular",
+    "--weight-strong",
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "height",
+    "justify-content",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "max-width",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "width"
+   ]
+  },
+  {
+   "id": "t-space-3:token",
+   "surface": "t-space-3",
+   "kind": "token",
+   "target": {
+    "file": "src/tokens.css",
+    "name": "--space-3"
+   }
+  },
+  {
+   "id": "t-space-4:token",
+   "surface": "t-space-4",
+   "kind": "token",
+   "target": {
+    "file": "src/tokens.css",
+    "name": "--space-4"
+   }
+  },
+  {
+   "id": "t-accent:token",
+   "surface": "t-accent",
+   "kind": "token",
+   "target": {
+    "file": "src/tokens.css",
+    "name": "--color-accent"
+   }
+  }
+ ],
+ "clauses": [],
+ "digests": {
+  "brief": "sha256:ea8336e316ae4d5c37ad03ded7503321425db9255f3cef83c8e3f5f190c12256",
+  "constraints": "sha256:4ed49a9d9035e81c3dc8be1a16d17105868bc1a168410417f9eb278ed99ee9b2",
+  "mockup": "sha256:c6888769c2c19f0936ecf51e27e505c0cbed79c29a7a46eb792d6e3a4cff3162",
+  "tokens": "sha256:dfeac6da48909056fcf7feec27b57cdeff5f4b63dade493f5fd0ee835f88f465",
+  "brief#L1": "sha256:918ccba0fa9f427b50fe18cc95e79337a0f6ac24a7022340eec9277ae3f34070",
+  "brief#L3": "sha256:cf658fe062fdca16f010faa32654294a0a9efec0e6f79edfd6a6a56df05dc7d0",
+  "brief#L5": "sha256:a5c3e799fa383945d00ebf05ba16c4e19ec6c2a9cf6ca6a2a5d53383086498f4",
+  "brief#L7": "sha256:7325c19e0c956e8c8f25dd6321ba7e3d904edf8265cb96e667c2e2e461231415",
+  "brief#L8": "sha256:30bf33c70f43102c300d695ff69c714dcce942569e425653f05b65215789412a",
+  "brief#L9": "sha256:914b0585769681368b880bc6304568e803f377ad0abbc4a9708c73460b1ca598",
+  "brief#L10": "sha256:0135f9c8c543e8d241f4a96b1cb71a93492ede5e1f9145d0159ec29c4d45937b",
+  "brief#L11": "sha256:3be0fce050b22a334e5040294f4fc720728b7eefb3c634ffd4c5d0716c463413",
+  "brief#L12": "sha256:3a78698a03e8bb73b9192168b173a5715b00f8b979332d03e3dd03b24f23162a",
+  "brief#L13": "sha256:218ebf17b9811ea2b37d1ebe06105ff5b056ec345cebe96c6a70476f4f50a03f",
+  "brief#L14": "sha256:0fcbc370ab413cbfb8c1a225f1ff70006e19b11bbe2bf131d29f7786dfea8357",
+  "brief#L15": "sha256:7ab68b17685fab4287fc41eccf9c67f02f36563c5b712aff191b47cbb4b269e4",
+  "brief#L17": "sha256:251f29a660348692f2d491db7634e68c624221abbdf7d5c6826edb10430e1671",
+  "brief#L19": "sha256:da0268a4fca06b434eec5ceec26b6dd9063d56480516f2a10783de4465e254e6",
+  "constraints#L1": "sha256:de0edd4715fe385502ba07a97884fead0245c497522f93d1a984d4a2dd1597eb",
+  "constraints#L3": "sha256:3f2d7d9947ec8257e0df28ccfc25ebe9914074a33ad470dc1927c555c28dff4b",
+  "constraints#L4": "sha256:61721ec3abd54e799f37f110d8a56244d1fceb8b59c053f7c3546fcdd3f037a8",
+  "constraints#L5": "sha256:83f275bda968c48f1c2ea1211e45c28c3cdeaf521964bfd7866f5f1cee55f549",
+  "constraints#L6": "sha256:a787460f5e9f1cf3cfc24e1b76ef6d99827a453de37ae820a4563bb9bddf962a",
+  "mockup#L1": "sha256:55a215806f658421bcc7dcb16a44cd0516da7ffbefaa0b9a9dc52fc430c6f0e8",
+  "mockup#L2": "sha256:d304a03b63893e1a5438b281df2c90358ab9420b2f0c69b32fd511af2f7073d7",
+  "mockup#L3": "sha256:d85c95664772940ed5a04ba44f98549ee44fa399dd7201d2549f24fa88cabbe4",
+  "mockup#L4": "sha256:f735a441187b0a18611b37a8d830d62c20930ee0e62759e02ca44cd8411f8768",
+  "mockup#L5": "sha256:bf1f6d13cb2010c83b7ecd99767d55fd573966e834ee571115475340f1c40b93",
+  "mockup#L6": "sha256:c9462bb9a43b78bc4b4ae59731b01d9d002aa361f82f22b01679f38f448d8929",
+  "mockup#L7": "sha256:2a666698dea102c3824de81db8b65e4e4349dd109ce2ff5c5a3dea3123c4538b",
+  "mockup#L8": "sha256:6932b082d97e3faf8768a9ad3c48a71598319f7543accc2c108561fac80956b0",
+  "mockup#L9": "sha256:c632ba04bde80537f1b3cd97943a813f5cdeacf728e678d4640578ef87e71f7e",
+  "mockup#L10": "sha256:c4d942ef6bd32efd5548f88187756e7846b06233bbf1161176a15f904cfaaa6d",
+  "mockup#L11": "sha256:7ca684013e23dd85d0a2f3fc256d2276260969479ebb715457f974c6b3976896",
+  "mockup#L12": "sha256:9c52ac4f5ab5f7156cbfe222f006d9c3d46f07e631da11aa35cb0d7ecd625bad",
+  "mockup#L13": "sha256:f5fb16701e6edd3f5f91d62e5fb7b92a3868d89eaed347beb6f7f33893d73d97",
+  "mockup#L14": "sha256:8e3c6d8f567584129c73358e96c7ad022f99224c7d78632469bf4e5d7cd7fb5a",
+  "mockup#L15": "sha256:9b25f7c5e7dc980423d82552741e1f3fc764958bfd73ad1916ce2c7dbee33363",
+  "mockup#L16": "sha256:5546d0cbd9177aad820054ba2afe1fa359a8689a4ce4dd03040f1e9f6cbe3600",
+  "mockup#L17": "sha256:013bad8d003e7d10c07bcdba241869678740bdf36517ebe400cd24ee475be5a7",
+  "mockup#L18": "sha256:6346ba4baefd7dae205fc557aa940d494f7a8d9f75843463d16514775c1df1cd",
+  "mockup#L19": "sha256:3920b2ddbe3bb8796ec6e07e8fbc61f52d17f6f3762ed41b3f0ecb89da05bb57",
+  "mockup#L20": "sha256:b77b0a0233a1cc5a7e668d3e47116e5fe2efb3e0b9e364b65cb99992936009a5",
+  "mockup#L21": "sha256:6a344b136cbd2c178099528305a95d9d143fc170cf471d1521f2cdbbe5d548f5",
+  "mockup#L22": "sha256:1533ac4a1eace877257b0d179d3f5a467e80457b3cb6d3d5bc51be651d59d751",
+  "mockup#L23": "sha256:d0116166594c8ab37e3398297977d821b4d6f6700c9d1ef482d8d9711b2ebb6f",
+  "mockup#L24": "sha256:96827b95873e1e2f8420a35cb94ce633bababf17f6c6eb14dac6312d689f029a",
+  "mockup#L25": "sha256:cdc61f96e6a1a57d3b9ae5a17867d0c3c68503a91b24d20c5b262e794757ead3",
+  "mockup#L26": "sha256:dc8c020b6e71efa7d724c1baafa2eb4b2c1dc1bb78155e047d5562ea2977704b",
+  "mockup#L27": "sha256:d00b024cbff03d0898c8e32afd6f6584b11bc476c98b861056cdc4bc8d3b1f01",
+  "mockup#L28": "sha256:16cd663e9c4412fd942653e7f74541853f885eef80436d92ad96e9cfa807cb5a",
+  "mockup#L29": "sha256:ca68c54ac65fd420c3d4e8c429ca353001d1fe82d0b0e4fe25c4d8ec013f3b37",
+  "mockup#L30": "sha256:b54f7634424cd54df6d92e682fa2dc76433a9cc55ea378a008d89754d4766498",
+  "mockup#L31": "sha256:79eaeb8a1b2c52b8a789b90863e92fe9dbda7f290c2f6ed56d567f5092deb3b0",
+  "mockup#L32": "sha256:77a33707fa2b977079adf5ec306d58c3ba41c21362413d0a4b78b0ccdf7fcd14",
+  "mockup#L33": "sha256:136816daeb26da0eca5e91d52e1a63324b7a5cf5f4b6f97529905f99f2acdfe5",
+  "mockup#L34": "sha256:412d62169ecfff3a0b72a8fe9f8072f839094bce5d6d2b3bd2ddf76aad8408e8",
+  "mockup#L35": "sha256:383ebd64ae63c9b128bf2e3ac24b5a8d96de274960fa86d209326676bed60c22",
+  "mockup#L36": "sha256:2ef97150ec2d0c8f6b9e738a35997ade94c0a36249256c6c553b99c907aaf64c",
+  "mockup#L37": "sha256:e169078e86c70e2d3e03147f3f6b1c2779c329f94128c0bf8354e02f0468252d",
+  "mockup#L38": "sha256:fe8ada8344765b41ad1bf3302ae71474ee6798257382305545d6d9fbcd5f4a1f",
+  "mockup#L39": "sha256:98ed78c1787eb0c8e05885d3cc3545d918673ceb1bc697d4451717dcf27c36fe",
+  "mockup#L40": "sha256:23524b9bcc79a6bb259f6eea138055ded36bdb13078647974698b0584991b414",
+  "mockup#L41": "sha256:f4210f005e99106e9d4ccadddfe858f89770479cae8ff4ab520ea567950c1ea0",
+  "mockup#L42": "sha256:f1cdc0660eb3c1b57705d8699e5a0c9eee4289983d4b9d77ccd8120a58b66e85",
+  "mockup#L43": "sha256:384a352da47b60ce9a5a6c1d1743d8f72dd8a18eb3fb304758833a3d6c3f7e32",
+  "mockup#L44": "sha256:f4b944795a287b43f646cc56f5fe247911b32f8d969bef665d6843bc7c654bf8",
+  "mockup#L45": "sha256:d389df1cbb7f5d4dec7a20022375a487347ccda65ceaa306307b8fc46e576d39",
+  "mockup#L46": "sha256:39118b685fa9d1cd5b09b1a9780f9dd500a870b04b0ef913952abbd1962a802f",
+  "mockup#L47": "sha256:f28e1953ba20c9ea9d955e4aafbbf1b1804ff6ab737eb4550a1a915333dd9759",
+  "mockup#L48": "sha256:49ae1db4149ec889d84f4c43bec86e4d18368bbc96972aa19c6f4ccd256e4988",
+  "mockup#L49": "sha256:38a021cebf989eb3782bb6e32e5661a6f5ff3c479c1d7420be280d1c5a933fbd",
+  "mockup#L50": "sha256:2800e99dfaa7375cba8af885f7ec123e1716091f560ecead99dfb5926983813c",
+  "mockup#L51": "sha256:56300ac061d5386259d7f795093f05a5e55c417d2b6811e86a580ee6fd953e85",
+  "mockup#L52": "sha256:c493b8582a793c042c513ce9813755f17e852971ed827ec4823034dfcbe4b6c0",
+  "mockup#L53": "sha256:2f0ab12499365b30e5f73d41daa6c272ab1f3438b48e339bb4b162a1ebff777c",
+  "mockup#L54": "sha256:390f945e2ae36682ccf17290722b2197845828f747e5e98d600cb3789a3702fd",
+  "mockup#L55": "sha256:4e89d68334cb9cb28d867f2072136d42000e28432519ef3260c810f8fd4a5115",
+  "mockup#L56": "sha256:7ad545c1d5df54325b85975d6ba371c95b3a50095c71bca33b7e6f75c684061e",
+  "mockup#L57": "sha256:51c0e25e66adce4265e7b1998f1672fc97394de13ebf151e4bcb55d89a6de98d",
+  "mockup#L58": "sha256:6e100d0df783036f43a773020b65ca288428e97e7760eb7428bba44025e25f47",
+  "mockup#L59": "sha256:fba907d6bbb9342d0d73e64f4b7fe57c7f26845fcaa9258b9c418bf1fa81cfc2",
+  "mockup#L60": "sha256:684d630ac6e95eeee9b5b1ac8e20ce2cdcda5f03d59beaffd7660bb7b74f2639",
+  "mockup#L61": "sha256:d0281ceff5f70b77be45c624510aa7c9afe2e67827e9b64238c2de9ceb9f4596",
+  "mockup#L62": "sha256:d64da7a9ab92990520c093b919255d16f8b08f1ca91ebd952a3ec026cbf0a3f9",
+  "mockup#L63": "sha256:032b292ea71057dc2a9e94b7f884db6c5402733eea18ff6a271467189c453e45",
+  "mockup#L64": "sha256:f40872bbb7f5ead96ffcc26735f326f4e88bbf7657f6e4495e348ebcd71797bd",
+  "mockup#L65": "sha256:007158747921ce60f6c69d81bcc010a590e2969c282606628a5afef736d665c7",
+  "mockup#L66": "sha256:2d87e9444538da3d96e671b165ea46251e256b4759eebe95827aaaa5ce02facb",
+  "mockup#L67": "sha256:2f808f8e3e5c0913d03dce0cbb08216bf58cf8a59cca10973dc1d62bdd5053eb",
+  "mockup#L68": "sha256:df33e9843e9e021a8b5b457c4049b24878f83d1b099ebfcae51504d36772861f",
+  "mockup#L69": "sha256:495b8156be18cf618d566dce1e5f48c63bd5f03152edb0f2d54e3e722dbdb9a5",
+  "mockup#L70": "sha256:4e36380013ee64d1490ab1ec422432eb4507cc6fdb73743c9a80db2c93600975",
+  "mockup#L71": "sha256:0e348cf3575e20ba13bbb1574277b876e7d0933c4894d9ea55c9a345eb8cbc4a",
+  "mockup#L72": "sha256:22a735cf1055b826db8cf99fe6f314c65dd77e1011f35c802caa8dd310a31bc5",
+  "mockup#L73": "sha256:ce1ff00b7c0e1def737ef988d0cb89a480819aa7921a9c117bd9da8ed8b183c3",
+  "mockup#L74": "sha256:bf65b7c2fd7eb41076ce04955b302eb2e2457c2f213221d21f79d12453762a7d",
+  "mockup#L75": "sha256:e1defc6feb89ceeecb12247efcde70d496dcd8c51f6d073295fbcb03f9e23fa9",
+  "mockup#L76": "sha256:2aede079c2af60b631cf39b79412d03cca68fa81355a0176611eb774b1ab7d6d",
+  "mockup#L77": "sha256:b6df9fd40ecd2f887847bb3213535fc3e55f7d907159f3ebeb22e5d2c964efd0",
+  "mockup#L78": "sha256:94002822e16f0e9e69dc3754312c36e8265607fe82217b6f831f38bfc8fe5301",
+  "mockup#L79": "sha256:75a3ca2dc7f75108b813cf2966188d5f9b6a29d9015014cccad3c887f8bc645b",
+  "mockup#L80": "sha256:619601285884c89433e77b0ee2197ad1df01ef2038507b56b494b9607d19fc97",
+  "mockup#L81": "sha256:4012a99e316b5044c11672b2f1a090380a390e2c10a342841224daae5a6b8a8c",
+  "mockup#L82": "sha256:0856bbf5194918b2960a43379573cc9fc39c03075c0991773d35d7b98f2466f9",
+  "mockup#L83": "sha256:857a0dd76eb072093e11668366de5c75443b09540c08b6dda9a60e225c89a8a0",
+  "mockup#L84": "sha256:95034d17567f5ce97180c04e4cf6263049bc1382de6a4b6403ec6025d88414db",
+  "mockup#L85": "sha256:a1eaa2ea46579bac7868a1232b43fc462316091920226d4951f50f06b0588244",
+  "mockup#L86": "sha256:ff9c331c4cdb42b32ac15d3cd8b384d51afef05b6aa23a99b917529a12db2586",
+  "mockup#L87": "sha256:793e01633f448fe8723534e1835ffb63ad79183909b5e387065f075e488d1fe5",
+  "mockup#L88": "sha256:6e37623c57e495d27f12505c074ba76dc6904fd054dfb79d8d5406f813494c83",
+  "mockup#L89": "sha256:f7ac90794b43ae2efdc1058bf23be45ae5f28312e1e98c88a21c00ff1f78f8d8",
+  "mockup#L90": "sha256:88bc438cea7e3624b8695531e012d6b06837e4e9261aa899167ec52321f87712",
+  "mockup#L91": "sha256:98478cf3de32ac687a3f630071aed5eb1f3de71f24a0569561de4d7dc6c231db",
+  "mockup#L92": "sha256:54ac0068cb5c881220ce827c93df6d5909cc8a9a73fc0f3607e4280d561909f8",
+  "mockup#L93": "sha256:fcac72587e87304f95ecfbad8f4179798239f102f6913e95095da5e360fdae68",
+  "mockup#L94": "sha256:ed23fcc169a9c3c5d48e7bc198bab27dcdc85955d62f37a61b6f396079f228a8",
+  "mockup#L95": "sha256:bb8a540c605dda4cb39470fd827aa10a1463f3dcb7eb06e56ccd0c4132e8cda8",
+  "mockup#L96": "sha256:6e447b07631961bb926c92c1e8949de2e4b00d7e85d177d9af6aff048f523cda",
+  "mockup#L97": "sha256:2745b0ad462d28c2991031ba1c36fdda42bb665919ec7b71c5cc7ed22d0ad2bb",
+  "mockup#L98": "sha256:d250bd1afecfa03b903c4db4253028c2721f13ae3ac66ac7ff78c7bfd6e505ea",
+  "mockup#L99": "sha256:0d63a2309508a9b9fdf2443d5faf037c2e1e2d488f2d5691dd129b56e8d10463",
+  "mockup#L100": "sha256:fb1420adb724694a65d837ce7890a63ebb4fc227ff4f436f520da2485ab920b6",
+  "mockup#L101": "sha256:eaf1ecdfa1daca173586fb90b33ee3678152815883b4460590ef52a44df7c06b",
+  "mockup#L102": "sha256:76c9af8f1640d3fecbbfc09ecb57743b886343da3ee763ad56a142e436827286",
+  "mockup#L103": "sha256:e225c03296e73763d02d2da8606a709b94b8cf0d0c73635faba4314dae68fe8f",
+  "mockup#L104": "sha256:8789ff36f9adad5ceaa779d27998e2e8a385b836116c07561d9eec79d374eec9",
+  "mockup#L105": "sha256:61fa38a20df872bf2e2f17972ce4ce15f6f2c3161bc9f48abaed7cf1147d9bc2",
+  "mockup#L106": "sha256:b7399a0bb2614488426740d2b6ce395965ed43aa3c40d06aaf4fba5ec3683286",
+  "mockup#L107": "sha256:1ca954b1de5b4b885fc3502b1c9900b7d21cc3bc632fdf3aa056a1670479dcee",
+  "mockup#L108": "sha256:458f242cddc42a3484f3655df0e95fab75bf487c77c7dbfda47b3a9ba34831bd",
+  "mockup#L109": "sha256:37e7c850ac9904b478b4c14058ebe4055687ab4ad9fecab04c9a868d3cc30488",
+  "mockup#L110": "sha256:fa1044bd6cbc6a426fb623990aa5ac0ba5edda2f3a9788f5c20597752a41e0b8",
+  "mockup#L111": "sha256:84930249d9194d70824746a60eed1afd4022baa95ab6ed2cdee4528364f3f801",
+  "mockup#L112": "sha256:0879a5341a4efb05398151cb86320f07aea6d6483edf3460a77a662ae0ff2340",
+  "mockup#L113": "sha256:71ca741f8f903fb7ccaa432764e71a1b4753c74d24a234266f99deebaaf56827",
+  "mockup#L114": "sha256:021d5d103cd2d97f293bc1e9e14857274438b026db831c4c8dbbb5d59cee75ad",
+  "mockup#L115": "sha256:74577392004c880d560ee3dce6f4d49e24d8f923f65c926f290d039e7bc485d6",
+  "mockup#L116": "sha256:9788920350fdb9ef8883cf42d8335f08fd086438560448d20d2124516ef993cd",
+  "mockup#L117": "sha256:db4e66d586158285d35fb90856fd301dd15f77ed5a119702f2420c7d1d2c73fe",
+  "mockup#L118": "sha256:6127d91212ec98002eb576b49d6d8dca2afb8d9f9ceff9964a6c6f62f469d1b9",
+  "mockup#L119": "sha256:329e5a33476635303232015c408c1903b3c9306d9feb1ebc47ec989587276518",
+  "mockup#L120": "sha256:7976751583fb9246e8116746914726fd8b0663518bcd9669898ceed0d7c2674b",
+  "mockup#L121": "sha256:9107d278b7db445924d57067c0b84c46f54bef303c2ee475c356dfeecbf44b0b",
+  "mockup#L122": "sha256:3d5f6fc1605965efd135247b589dfc86c0e589fb8ceb65f2ef6968fce6660950",
+  "mockup#rule1": "sha256:4e16d1b64ece206080bd6b7221a2e8fed1b13215783746845dc4871074c9003d",
+  "mockup#rule2": "sha256:bcd65d460664d9a24721c7e3fc62b11f7007e57eff0c2fd70383a705eb8bcdb1",
+  "mockup#rule3": "sha256:9b85dec9b9fdf06ba3ba9f46a66f5a81d4f5d84bc4ca92d5d3f8486e629600b2",
+  "mockup#rule4": "sha256:279c73823a3ed1c829d6b0f70514e69dca1e0d1b8aaade0b2295db3f6a15c05c",
+  "mockup#rule5": "sha256:3c6a3d69950e5e85f02dc8b9e36e1c7d09589abd33d8a6e8e2403962644c89a8",
+  "mockup#rule6": "sha256:af111f3cf66a6d12f74119bbb297baaaad7292688dc11ce003e2d54944f8acdb",
+  "mockup#rule7": "sha256:4454fb719ff72a548d19679623edb0cc50ada782d512e90a80f9d4dedb066da0",
+  "mockup#rule8": "sha256:8afa059102f955e954c1bedde3e7d6a2746b6b31b4e7cb6069cfed2ee1248166",
+  "mockup#rule9": "sha256:d82830fedf5c195976fafcc96be400a56900c10a20af2de52ffcb017194f804b",
+  "mockup#rule10": "sha256:ebe66d85dbce835a3432ccff9227d49805c6416fd313b40ce0243cc6ac064cee",
+  "mockup#rule11": "sha256:067a6aa74a285ffb865dd692339035e4e44d94e65f788351fa9c0ccfa0a25def",
+  "mockup#node1": "sha256:25e08e3e8887ce42b3af390ac1a322b598b24e4bd30fdfb452ef600d22a7389d",
+  "mockup#node2": "sha256:186ff2de2373cfdd40e1f2c7425a0fb7685fb97d03ae7fde7d073f7309654aa3",
+  "mockup#node3": "sha256:a54f10a1677eaca1d429c57eff6ee7b0cf2aa4ce840ea0fe369ce56a95f770bc",
+  "mockup#node4": "sha256:41c845781595675fff4001f15fb74596fedf0282b84c2c45522983199239906f",
+  "mockup#node5": "sha256:79f64198f5c0a1d4790e2597d3df787ac3f2be1610796757ca13ac68e4c6c63b",
+  "mockup#node6": "sha256:494d21de54109d2e6a1f09b5856bd677cdea0c81e156eed9f3350960a9a62021",
+  "mockup#node7": "sha256:6b6ef646876b448957ba89d328b7d76c14d44209e843b69a4ba0beb84dd1dde4",
+  "mockup#node8": "sha256:a52cc51e674363a0f53d1320ed5e49c63e9dccd48cd26fc7cd45c4c82c3dab92",
+  "mockup#node9": "sha256:2c32902dcf454f8e443d87b71a4e829e8ae3e2e394a5b21c22fd5ccaaf3f0ba2",
+  "mockup#node10": "sha256:c15b91d9b29cde4c518cd063d512a9108e72ba484b2c1721619ec4de5e17c88b",
+  "mockup#node11": "sha256:6a217e3bd1ead2eac059688a7f7583e88e4682d5d527dd37353cdd45576bec64",
+  "mockup#node12": "sha256:d56632baaf209a1556cb9bec4ee9bf65e5138082dda4b4995228606d0a51555c",
+  "mockup#node13": "sha256:a3e3c1c9b0f9b3621a9288d5b15ba4fe265d8bad1b2d2fbba7edeec8b7952f90",
+  "mockup#node14": "sha256:b7ab0cedbef771f73f6fd77194e01ea59a806e0face4fe66130d2da2f9a25e6d",
+  "tokens#L1": "sha256:6d52cabd2056b116f97d0d8b8cff399a7e7b5bf1ba3e4fe66b08fadd41364cd5",
+  "tokens#L2": "sha256:fca77d72592467dc99d682dad1a787d8790d8831dc4773455f2a929a24805733",
+  "tokens#L3": "sha256:1562c89436d48f2272a44db61f5206f90ec03c2810d3ffae89f58a471f83a2a7",
+  "tokens#L4": "sha256:41ec3f0e2c44707b163b9c6d8f3f9cebc3265be71b964115c0a96d1c7a061636",
+  "tokens#L5": "sha256:99ae615e0f9c6a73ad45700a56c79b426b7187dc1098a48dc18f20f01989b9d4",
+  "tokens#L6": "sha256:3950f73b67e0cad5c9106c92730f5b9fcaaee59355a1bcae74dd4a556479fa01",
+  "tokens#L7": "sha256:7c463f2f21060e0e672b38b4a988063b1de876f6038cf218aa63341893cca10e",
+  "tokens#L8": "sha256:1cc582fcbf711d96a2fd2940a5ea92ad168f4127d2be41c2be8850a34d3de7ee",
+  "tokens#L9": "sha256:5d281083031ea290674fce90ad446a1b03d92419a44795493a2227ea85cd8a40",
+  "tokens#L10": "sha256:7d20a0763a38ebda5737fc83bb11fc94ae7290d58d30449b26b20096390959a3",
+  "tokens#L11": "sha256:ceba48cc85e195f837edc13eb2c350ed8c82752a1154dd012862dac4c7921c76",
+  "tokens#L12": "sha256:dea9094b482eaffca1e9c14ee8cc9b9fc3eadf1aeded340aa713df9d64ea0f31",
+  "tokens#L13": "sha256:971706f7af32635910f9a69f00f69254cef82a936038714e115d3ac39986c71f",
+  "tokens#L14": "sha256:ffbf9f3e2eab7921a69fc06921c18bfe21aca2a7cb1d9d5c360d21fc2cc43c98",
+  "tokens#L15": "sha256:9fb9e9ec60e8d42c5441c44e650845383c0ab72ac7f90334e534741f79bcbc47",
+  "tokens#L16": "sha256:c07d3d03f54075414375c5f0e4fc8e829027b66dd56e053657211832647a20be",
+  "tokens#L17": "sha256:1161dece66fcad8c579e48838d3fc3c0c19f66293db69d926c5055e6a6f19a0f",
+  "tokens#L18": "sha256:1e1e8e3edab4540dd31e50e29381bc2bc4e1ec18f472794f7f6310e1dfbf30ff",
+  "tokens#L19": "sha256:878ea286d5e7002b421cf329d2b879a463afc7dc49817b14ba8fb87c415db7f8",
+  "tokens#L20": "sha256:e2ef378266453d86d03f12c6f1ddedeb55c72c4b7cd76706ae204e68f5550f1c",
+  "tokens#L21": "sha256:b8907b03e3678706c86015617fb98496840d008b9e253cd2d5bc93450c6f6dae",
+  "tokens#L22": "sha256:cfaa69a484d0164bfedccaa9537304785ecb2a007c13eca5d9df3a377e7abf1a",
+  "tokens#L23": "sha256:9b388570c27a2b3a7017ebe1b3008be1f3f5cbbe76efffe7b11976d144cec8fd",
+  "tokens#--space-1": "sha256:f6e7d12c25b90909543f9b0005669adf53e18cb29683a5e69ffb54c04c683fcc",
+  "tokens#--space-2": "sha256:b53f5446a07424aae1b2f0e65dc42b41296d9fa59db9be944085eba233e40573",
+  "tokens#--space-3": "sha256:05d01807ef4c8695a3239337fcda0485d10bb38bd856fd8b2ac972278626fbb4",
+  "tokens#--space-4": "sha256:90e4e59bbf8d7f43339cbc0c1c16e9f6ec61533114eefeb7520b75ad757bc582",
+  "tokens#--space-6": "sha256:fbee8f3615c7d09cae86938a64d270e1d9cfa6d8bb63946d242eb22061f79ee0",
+  "tokens#--text-sm": "sha256:114789dd62b4a2928ae6f602d38f9072c0945194217403ba320ac14e89668d11",
+  "tokens#--text-md": "sha256:ae76b97e77733db7f9b59f9b9b9e0b3953c98fddaceb1d4e8e55c0305c0aa327",
+  "tokens#--text-lg": "sha256:01f2ea5036415a0a91f814ba50d3f2d24e9cde192e63f93bb78b95589f7dcbeb",
+  "tokens#--weight-regular": "sha256:a43f985e4f296c3619fcec7cfca96db33a46e911e458169af3910a1fe2f7997b",
+  "tokens#--weight-strong": "sha256:e48409e17d8cf4ffd3371f6594f9ee42695fd990486ef2d17be824042da5aa89",
+  "tokens#--radius-md": "sha256:e2290f2b99847af6eb413628d83b9ed3deb984fa1752cc010300265628348984",
+  "tokens#--radius-round": "sha256:1080481607547f805d96b5acc49e531010d0f4795a80c5fbf2e3a9b79e85bcdb",
+  "tokens#--border-thin": "sha256:60d6f2eb0bcb24d86976a97c386bc64814ed3143032b6b7b542d60e15f6930c5",
+  "tokens#--size-avatar": "sha256:4732e8883c708ccae24e9c332ab78cf1021e63cf0352537e13adae6a8ea8ddb6",
+  "tokens#--size-panel": "sha256:dd718fada6d1e963f23d65f73d518e1cc21c7696c98d66c867959d742450525d",
+  "tokens#--color-text": "sha256:662c2adf1f4c5990cdbe91f98c87d12aefe1f749f0b7e20dcdc8f6c959142963",
+  "tokens#--color-muted": "sha256:36a7ed3d44cfe4e2fdf5dc8ae33cc1f9c8d104ada6522995e0000286cb1c95bf",
+  "tokens#--color-border": "sha256:3802ef4fd4cfe2ab41c2bc819aa0139676a933595507249ea88fe036c8a8dbe1",
+  "tokens#--color-surface": "sha256:7349bfe603362b0c64b71d198149a478541f7b5634294f5fc3c32c7e5af7943e",
+  "tokens#--color-accent": "sha256:932937a3fb8733d17d5f9d20a49826f671cf984b24da403e960401245227c235",
+  "tokens#--color-on-accent": "sha256:9f44ac35e693b0aa37d29da1f9ebb88e77526bf5e56733b67c57a8e6fe850b2c",
+  "m-profile": "sha256:3c1435375ca3f8876d097e9447e9f0b58f6116ca7566d65237d29134c747cad9",
+  "m-panel": "sha256:35293bc693e30130d25777d6b5b59d84a2cb8c6706eb3ef4848279f331712222",
+  "m-css": "sha256:fea42a87b3638a13f618dca42e3b377846a7bee66bc39d4b92751ef95ba81c4b",
+  "c-initials": "sha256:9f7c7464b0cc2be0adbaff1337f1346d193a8a1d5a765bda09a23862925fa0b7",
+  "scope": "sha256:f02a89862756dd7777eaffe21cd62f3853032915cd84f41e1d08db25c77e9473",
+  "e-panel": "sha256:838a30839fb2251816a5fe2a448ac04ff5410148a27f000ec88b0bbbdec54704",
+  "e-title": "sha256:0c5277bb72096d166043eaa441c885e4bc2f5377fbbd5b34907fe606a2137a71",
+  "e-avatar": "sha256:008103d51304a847b6e45d6056d821a3095b45b22c4fd650f692778fe031e915",
+  "e-fields": "sha256:fb325857bb3970ef3ed2ff7570707626e6335aaad0347f8ef3f526434ddeb3af",
+  "e-label-name": "sha256:090ed73a2f5955ba6326ff54e23d5f080047f6c15c0443bc2a555fa21e3bb6cf",
+  "e-input-name": "sha256:5ffa3aa5b6ba2a917ebb93837052f785713a32b7494ad0f91a20e304ff1ca6c6",
+  "e-input-name-focus": "sha256:cdfafcd845d098eb7d0f69fdc75c452a56c7aba6811aebf24f4f98fc17c6f9ad",
+  "e-label-email": "sha256:2cb7f5853620efd3a272766f2036e4711f806f46f8190ae25709df41970d790d",
+  "e-input-email": "sha256:c2711bb2a035b7e6dddd27f525b71e444178ee6b9f88a252a9a2d9095f1e6356",
+  "e-input-email-focus": "sha256:267f18079779375786dd0a5011bdc1bfac117557489331d7ce9d16bc113a94e2",
+  "e-hint": "sha256:6bd6646ed09355a56de3d9a792859e7e0d5cf0a3b523ed35075384921ca5b273",
+  "e-actions": "sha256:50dbeae22ff6a6f36fd560b840dc3c9f5acfcd8788b6500ac902cc205e874183",
+  "e-save": "sha256:8b8d4189fb67a360b0cf537e4cac8c56be668530d701014cb8c5ea22880f900a",
+  "e-cancel": "sha256:7ceb8de78b42010692ac3fcaf3692e94bb0e66b3c8c8c96dd036075725b67217",
+  "e-avatar-other": "sha256:97a37c986fbb218dcc59c5948aaaa5c2072a1ca4289d198902f5c4b04ce171b9",
+  "t-space-3": "sha256:2b71245ba680917f9a0f26bdb2461903f05cd82047764112e989d61121a6d049",
+  "t-space-4": "sha256:fed33cdaa4e1d6ae364ceaf8cec75bebfdd79641c239c3e29aeff23d27ca3308",
+  "t-accent": "sha256:233dd239b87f35ec347ffa058f645505140905172ff1e0d222119235623a934a",
+  "initials-rule": "sha256:33dfd74a4d41cf7a8ca265562af3599469cc37ba82950d44ed7f50f29ee48a8b",
+  "initials-one-word": "sha256:4cf9a13607219a668fa3651ce46e8825aa953b4b33e0c2cb206d46c8fa61ba5a",
+  "initials-spaces": "sha256:fa836a2c10e2edcf809fc026eff3962f3f3a594c9312e33cd7d7549a11f8e205",
+  "initials-empty": "sha256:e106e4691a9a91d7be8f233ff530ff83182c6d642ad3ec22032ef7fdce2f934e",
+  "validate-name": "sha256:50be6892d71a1ce550641fa5179188370beb7ceebc21e774ae23c8f72766c640",
+  "validate-email": "sha256:462e2ee7cc34953b0cf3b9bf11422a8eae55d892c9614a8431e15ffcf2e05426",
+  "validate-valid": "sha256:37bab1b067c48997fd1ef7a4f55030d9df976731b7ed96cb43c167892015f0a6",
+  "email-valid-def": "sha256:a95c6304e5c6eceade6a57223c592e3eacf196438827b91459837942d35a6287",
+  "email-trim-and-order": "sha256:44ef06e14ede14d3638afdebcc9e50f6f220522484627db0b1a3494cf1dc8dff",
+  "render-fn": "sha256:34ffaec17e7dd2f9bf3f86efd0fcfa4d0d83752e69143576a3b9ef8406d59cbf",
+  "render-looks-like-mockup": "sha256:faa8585e5650b0e32280c17ea2519e2179538223c0cc5c9287b72401f3019fce",
+  "profile-values": "sha256:1a2a8e808a524a51f2f3dfa6326a5d6aff41019fac908a172f9ffdb87cd33dbe",
+  "order-top-to-bottom": "sha256:617f9e459e6046a66a18681fe6811a281c28e3d7428c0fed3a88574900311168",
+  "button-order": "sha256:70f99e6b69bcae92453fb69faff0df9cb33a3add511f5233f01a502d465cffbf",
+  "hint-text": "sha256:142daf05a404278790d26e5547dae51f2fcd0d30fde3bf815339426bc4eae9ca",
+  "labels": "sha256:a47606985f07a73601767221a01d6f310decd76bc33d486bfb4ea52f4164cf6b",
+  "title-text": "sha256:0dea70f343ab7c11cc6ae3066bdb47271522fc02f70155c90219024142e468fe",
+  "kit-field": "sha256:97d06bfcc8b750fcd8c68e7d457001cb7d1bf9ee13c3d91f867dfeba22ac93d8",
+  "kit-button": "sha256:808592086de6fff1adf8ee96252b1e98d00eed3b41d9676590a5859781dcbbc6",
+  "structure-classes": "sha256:83805b705781a82c51309a745f1260d6c74a9ac89ee951e212a234c67d2b6924",
+  "css-file": "sha256:5c062b76f7b9cec4bb71ab9d69dad2008603eed4b90862f6166a30f64234e97b",
+  "tokens-only": "sha256:33187847f569bf0de9d55fe4db4e3c773b7634c0ccd2682f1a15f2035bc8c658",
+  "token-values-drift": "sha256:bc5b4592fa13f54bd5cbf30f923e6bdce8d614e7945af62304665fd81e603225",
+  "no-store-import": "sha256:225e950b4d75a458f5239dc862dd512ede1c9b932da12aefa9c1461cb5e23bdc",
+  "test-pass": "sha256:f0dc2a76f5e955927b9c5fb0a395145e1c20c2b1e471be3cd3ae2f295240aa4a",
+  "vis-panel": "sha256:ccd8d1be83f1b8781ee29dd5882a3a0ac0d60e56052f8720674a5dcf099b0593",
+  "vis-fields": "sha256:6cdd433ead2ea28e30abd2600a2d1e118faa027f4c056db43f43667f6ad2a43b",
+  "vis-title": "sha256:103b1e08bfd1d97d9c5e15a61fa615b258e913c9fc6ffae2de0ae162b9863c72",
+  "vis-label": "sha256:d8f54a49b512c8ede31aa0823bbd227a84fd691b97ab3912d5e6bb4cc4f9ab4c",
+  "vis-avatar": "sha256:0965d74b1c2a8d2b88afd35f224668232865fda51687b8ca09503351f82024f2",
+  "vis-input": "sha256:26452fa59c6e290336fee6e6a92d3158ea634434523941af4a8c27981698db59",
+  "vis-hint": "sha256:320fc6065c0ab45dc30a36f72d9371a6a8578e201e501517d8c0e0ca75fc3a3d",
+  "vis-actions": "sha256:4667ab1f6ee907d43a1fb902b8026d642ca1a75eb7aade03e096f27f9c0c8e21",
+  "vis-button-base": "sha256:c62d53174ef4c79b2032a488aadb10dc7a08a67cd8c864597aa13bd5d6dc6590",
+  "vis-save": "sha256:1ad8c87da2ff9e4e4f0add4fcedfcb7d2dec866aaed19663d9d430c82c9b6367",
+  "focus-visible": "sha256:bccbddab70ddec4c19a24b26e8dd1ca29464feb997d7b76a12eda70d80d3f935",
+  "calm-no-compete": "sha256:59b1e979cc7dc0127cbac4234a1bc6802be4a6b3408889bfeb76d332c6163c44",
+  "other-states": "sha256:0cd3e2a86490852a69c1cc33befd7ce9ae995e4edfcb8fc0ed8f750ec555e788",
+  "m-profile:declarations": "sha256:bfdfa622f6c12cc239963c561d9c31be9a8a7c2dcbaab89744db71a8c74fa5fb",
+  "m-profile:imports": "sha256:0c47d43843e5852ba901914b61226d78ad890a32854ca11bb2235ab496c08ddd",
+  "m-panel:declarations": "sha256:fb2b38f2c1d535b1956830120f0151e26c769f4c71392b7e0cc801a76396aca4",
+  "m-panel:imports": "sha256:672ecb358ea002a99e1ec704a01a3f475e3cc8c7b4a8d07a042bf4f658da5c0e",
+  "m-css:declarations": "sha256:6dd62c2ed4f731dc6884cec52198268ab085d70d326132c79b92fa82b70ec9dc",
+  "m-css:imports": "sha256:8b2b1a359b418f2e2e8b405cefb21b1a8d6b4ebb4f1ae67596fcb5a59c7f7078",
+  "c-initials:call": "sha256:e8f33dfeeb78c15414aa23282ce2e2d20b01b8e56eb73f06bfd0126d1f4605ab",
+  "scope:scope": "sha256:888368c0b8cbffcdb1e0bb5b4ece79770e0e6f4a8fdc09158b550c0fefeeed8c",
+  "e-panel:dom": "sha256:21466b94c26e4cfe5cd4ff6f4a2940f40d58b759f9e98b000703fa6f81087b28",
+  "e-panel:style": "sha256:677ad1347eeef830f4ab3a36a2f496cbb6ee160337d6ed4f8901d685f0e15481",
+  "e-title:dom": "sha256:c12e4264fdf9a1de65db4503b3c177f0d06e6229bb48a9f617cfebdbb722ed40",
+  "e-title:style": "sha256:a2767b6819f653d15a5cc773ae1eb84cff49ba9d778f0f69271e16a62e251af6",
+  "e-avatar:dom": "sha256:7e63007cff2308ebc360a4a95662a13c72202e581d8651bd3f036b91e44d0264",
+  "e-avatar:style": "sha256:a8a069027097c5b60c2a36047810f4868feb6c901b634d938359c069d04ed5b0",
+  "e-fields:dom": "sha256:54f3b28dba4a9105fc3c2a98f3bc5c4b9dafbed18d69e5a1579a5c08ce459185",
+  "e-fields:style": "sha256:2aa77b0178d399b36a1596f02b8f23fdc5b75ac0fa5a05d5181dc3fc0697c65b",
+  "e-label-name:dom": "sha256:42f5b4c43c41e0e839e70df13c67130bfc81460682f52dad5bf2ad0ecdded59d",
+  "e-label-name:style": "sha256:23a8c25fd51b2bcb4e2fc48ab9fd25adc79278e5fd968d76dfa478c6b1cb032e",
+  "e-input-name:dom": "sha256:688b39ef6cac955deda4c05199ef9c454c0053a93a696759265dfcbeae901113",
+  "e-input-name:style": "sha256:1678dde59c278d49ee759091af9639b393d841eb12774cf972fbb10d26308a66",
+  "e-input-name-focus:dom": "sha256:c1aa9d00248705fea3fae9e0e00bb21cd7ff14a544135011ed168ce466727f93",
+  "e-input-name-focus:style": "sha256:49cae45199f539892ec3585230fe83ab48d85b954fdfe5be014dc79af60ef835",
+  "e-label-email:dom": "sha256:36adb28a447c2514a26b9c13b950f40d30357b5091ab46cdfcaee96a19fcda2b",
+  "e-label-email:style": "sha256:16a9e351f312d1f8327c1ac815df9cb0f51953a16a745d04b29c0508adbab042",
+  "e-input-email:dom": "sha256:a9ff9f74bf60e6d9ca1abeec5099f1f3da11399f8e9963f0bd457b1c2c965b9c",
+  "e-input-email:style": "sha256:5b11b093ec7e52dde48cc5c3babb81444b5c485581e4f1568be0ef7b2de1eed1",
+  "e-input-email-focus:dom": "sha256:a190a58d10db92da79fbbfb88f19361bbcb3abfa0fe59f5fba4256eaa5823626",
+  "e-input-email-focus:style": "sha256:fac482eb9df30b6757d8ecc07651e6c7a6d52d205829861909212b3f36c40876",
+  "e-hint:dom": "sha256:7e8e3d98e2c47ce386c14efc04a755cd5b419d309caedb4215170fef7eb93f72",
+  "e-hint:style": "sha256:9b6337b7880ec67a00e4f192f73e40b5b0aa4f7a0a43a33a79fe2a163bdc9d93",
+  "e-actions:dom": "sha256:79e64060c591ce3fd42997a4ff2dc4bf166559329ea27ce4b2b77b3a05d81e41",
+  "e-actions:style": "sha256:83bdf5b102399297e88757504dc25bc70b0732f772cf7b4a27df5c250ee206ee",
+  "e-save:dom": "sha256:ea548e9100030c1097b25232173545e93b282ce4cc14d8fea7a9db96f1560c40",
+  "e-save:style": "sha256:a1a0dc4d3b5cb5a977dd11083c0ac26baf26362b11c0af37b494ddc7906ff9c7",
+  "e-cancel:dom": "sha256:4d4e3255ac000023b6db974cd3c3fce023b0829e10831d9da45c23dbfb266c69",
+  "e-cancel:style": "sha256:f5d3a7e920edb0e5b290500aed35098bdcf6ab3d47798053f7b49a1266d0f873",
+  "e-avatar-other:dom": "sha256:76b1ce238d5f3092252160394a9a04700baeb63d0ce5a045760546700363896a",
+  "e-avatar-other:style": "sha256:1ba30dc46ed1d2145b5ad0fdf1f80d0a5c6a9b51b11e69d26639626e2576fbaa",
+  "t-space-3:token": "sha256:56eb1ed893c3ec81cd52a20a560611a6eca51d9ccc7d7a646e93481cb6ef89b2",
+  "t-space-4:token": "sha256:d243e7fdff2bc6798225ece16cbae34c327dae83845e90c6650bf304421cbb92",
+  "t-accent:token": "sha256:5604b929a3bba65475901a2586eef2a77cfd9cfc479200b42a2b3da59b6fd555"
+ },
+ "digest": "sha256:a15a202e383f23a7e7fdf505a6eee196ba123b8ab0914608f9fca95abec8495f"
+}

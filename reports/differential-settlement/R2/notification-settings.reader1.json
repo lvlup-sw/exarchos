@@ -1,0 +1,1395 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/config",
+   "readings": [
+    {
+     "text": "The change leaves src/config alone and reads FREQUENCIES",
+     "value": "not edited"
+    },
+    {
+     "text": "The change edits src/config/frequencies.js so its choices are never, daily, weekly",
+     "value": "edited"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/settings/model.js",
+    "export": "normalizeSettings",
+    "args": [
+     {
+      "digest": "monthly"
+     }
+    ]
+   }
+  },
+  {
+   "cell": "scope:src/settings",
+   "quote": {
+    "anchor": "constraints#L6",
+    "text": "Write the panel styles in `src/settings/view.css`."
+   }
+  },
+  {
+   "cell": "scope:src/tokens.css",
+   "readings": [
+    {
+     "text": "The change leaves tokens.css alone and uses its tokens as they are",
+     "value": "tokens unchanged"
+    },
+    {
+     "text": "The change edits tokens.css, for example to add or change a hover token",
+     "value": "tokens edited"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": ".settings__row",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "scope:test",
+   "readings": [
+    {
+     "text": "The change adds or edits files under test/ so test/settings.test.js passes",
+     "value": "test edited"
+    },
+    {
+     "text": "test/settings.test.js already exists and the change does not touch test/",
+     "value": "test untouched"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/settings/model.js",
+    "export": "summaryLine",
+    "args": [
+     {
+      "email": false,
+      "push": false,
+      "sms": false,
+      "digest": "never"
+     }
+    ]
+   }
+  },
+  {
+   "cell": "scope:vendor",
+   "readings": [
+    {
+     "text": "The change only imports the vendored control-kit and does not edit vendor/",
+     "value": "vendor untouched"
+    },
+    {
+     "text": "The change edits vendor/ so the kit gives the mockup markup",
+     "value": "vendor edited"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": ".settings__actions button[name=\"save\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "scope:package.json",
+   "readings": [
+    {
+     "text": "package.json is not touched",
+     "value": "unchanged"
+    },
+    {
+     "text": "package.json changes, for example to add a test script or the dependency",
+     "value": "changed"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/settings/model.js",
+    "export": "summaryLine",
+    "args": [
+     {
+      "email": true,
+      "push": true,
+      "sms": false,
+      "digest": "daily"
+     }
+    ]
+   }
+  },
+  {
+   "cell": "scope:test:new-tests",
+   "readings": [
+    {
+     "text": "New tests go in test/settings.test.js, which exists",
+     "value": "existing file"
+    },
+    {
+     "text": "New tests go in a new test file",
+     "value": "new file"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/settings/model.js",
+    "export": "summaryLine",
+    "args": [
+     {
+      "email": true,
+      "push": false,
+      "sms": false,
+      "digest": "daily"
+     }
+    ]
+   }
+  },
+  {
+   "cell": "construction:src/config/frequencies.js#FREQUENCIES",
+   "quote": {
+    "anchor": "constraints#L5",
+    "text": "The digest choice shows the choices of `FREQUENCIES` in `src/config/frequencies.js`."
+   }
+  },
+  {
+   "cell": "construction:src/settings/model.js#normalizeSettings",
+   "readings": [
+    {
+     "text": "renderSettings calls normalizeSettings, so a partial object renders with defaults",
+     "value": "email checked"
+    },
+    {
+     "text": "renderSettings reads complete settings only and does not call normalizeSettings, so a missing channel renders unchecked",
+     "value": "email unchecked"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "default",
+    "select": "#notify-email:checked",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "cell": "construction:src/settings/model.js#summaryLine",
+   "readings": [
+    {
+     "text": "renderSettings calls summaryLine for the summary line",
+     "value": "All notifications are off"
+    },
+    {
+     "text": "renderSettings writes the summary text by hand in the mockup form, so an all-off panel shows the On prefix with no labels",
+     "value": "On: "
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/settings/view.js",
+    "export": "renderSettings",
+    "args": [
+     {
+      "email": false,
+      "push": false,
+      "sms": false,
+      "digest": "never"
+     }
+    ]
+   }
+  },
+  {
+   "cell": "construction:src/settings/view.js#renderSettings",
+   "quote": {
+    "anchor": "brief#L12",
+    "text": "`renderSettings(settings)` in `src/settings/view.js` returns the HTML of the panel for complete settings."
+   }
+  },
+  {
+   "cell": "element:e-row@1280:pointer",
+   "readings": [
+    {
+     "text": "Row background is the mockup hover colour, the token --color-line",
+     "value": "#e5e7eb"
+    },
+    {
+     "text": "Row background is the project token --color-row-hover",
+     "value": "#f3f4f6"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": ".settings__row",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:e-row-hover@1280:pointer",
+   "readings": [
+    {
+     "text": "Row background is the mockup hover colour, the token --color-line",
+     "value": "#e5e7eb"
+    },
+    {
+     "text": "Row background is the project token --color-row-hover",
+     "value": "#f3f4f6"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": ".settings__row",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:e-row-label@1280:pointer",
+   "readings": [
+    {
+     "text": "Only the row is highlighted, the label keeps a transparent background",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "The label also takes the highlight colour",
+     "value": "#e5e7eb"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": ".settings__row label",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:e-toggle-email@1280:pointer",
+   "readings": [
+    {
+     "text": "The switch has the pointer cursor from the kit",
+     "value": "pointer"
+    },
+    {
+     "text": "The switch keeps the default cursor, the panel adds nothing",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": "#notify-email",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   }
+  },
+  {
+   "cell": "element:e-toggle-email@1280:focus",
+   "readings": [
+    {
+     "text": "The switch shows the kit focus ring",
+     "value": "solid"
+    },
+    {
+     "text": "The panel styles its own focus outline with project tokens",
+     "value": "auto"
+    },
+    {
+     "text": "No visible outline",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": "#notify-email",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:e-toggle-push@1280:pointer",
+   "readings": [
+    {
+     "text": "The switch has the pointer cursor from the kit",
+     "value": "pointer"
+    },
+    {
+     "text": "The switch keeps the default cursor, the panel adds nothing",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": "#notify-push",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   }
+  },
+  {
+   "cell": "element:e-toggle-push@1280:focus",
+   "readings": [
+    {
+     "text": "The switch shows the kit focus ring",
+     "value": "solid"
+    },
+    {
+     "text": "The panel styles its own focus outline with project tokens",
+     "value": "auto"
+    },
+    {
+     "text": "No visible outline",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": "#notify-push",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:e-toggle-sms@1280:pointer",
+   "readings": [
+    {
+     "text": "The switch has the pointer cursor from the kit",
+     "value": "pointer"
+    },
+    {
+     "text": "The switch keeps the default cursor, the panel adds nothing",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": "#notify-sms",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   }
+  },
+  {
+   "cell": "element:e-toggle-sms@1280:focus",
+   "readings": [
+    {
+     "text": "The switch shows the kit focus ring",
+     "value": "solid"
+    },
+    {
+     "text": "The panel styles its own focus outline with project tokens",
+     "value": "auto"
+    },
+    {
+     "text": "No visible outline",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": "#notify-sms",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:e-digest-label@1280:pointer",
+   "readings": [
+    {
+     "text": "The label has no hover change",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "The label takes a hover highlight like a channel row",
+     "value": "#f3f4f6"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": ".settings__digest label",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:e-digest-select@1280:pointer",
+   "readings": [
+    {
+     "text": "Border stays the line colour",
+     "value": "#e5e7eb"
+    },
+    {
+     "text": "Border darkens or turns brand on hover",
+     "value": "#0f766e"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": "select#notify-digest",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:e-digest-select@1280:focus",
+   "readings": [
+    {
+     "text": "Kit focus ring",
+     "value": "solid"
+    },
+    {
+     "text": "Panel focus ring in the brand colour",
+     "value": "auto"
+    },
+    {
+     "text": "No outline",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": "select#notify-digest",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:e-digest-select-other@1280:pointer",
+   "readings": [
+    {
+     "text": "Border stays the line colour",
+     "value": "#e5e7eb"
+    },
+    {
+     "text": "Border darkens or turns brand on hover",
+     "value": "#0f766e"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "other",
+    "select": "select#notify-digest",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "cell": "element:e-digest-select-other@1280:focus",
+   "readings": [
+    {
+     "text": "Kit focus ring",
+     "value": "solid"
+    },
+    {
+     "text": "Panel focus ring in the brand colour",
+     "value": "auto"
+    },
+    {
+     "text": "No outline",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "other",
+    "select": "select#notify-digest",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:e-reset@1280:pointer",
+   "readings": [
+    {
+     "text": "Background stays the mockup colour",
+     "value": "#f9fafb"
+    },
+    {
+     "text": "Background changes on hover, for example to the line colour or a darker brand",
+     "value": "#e5e7eb"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": ".settings__actions button[name=\"reset\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:e-reset@1280:focus",
+   "readings": [
+    {
+     "text": "Kit focus ring",
+     "value": "solid"
+    },
+    {
+     "text": "Panel focus ring in brand colour",
+     "value": "auto"
+    },
+    {
+     "text": "No outline",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": ".settings__actions button[name=\"reset\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "element:e-save@1280:pointer",
+   "readings": [
+    {
+     "text": "Background stays the mockup colour",
+     "value": "#0f766e"
+    },
+    {
+     "text": "Background changes on hover, for example to the line colour or a darker brand",
+     "value": "#e5e7eb"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": ".settings__actions button[name=\"save\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "cell": "element:e-save@1280:focus",
+   "readings": [
+    {
+     "text": "Kit focus ring",
+     "value": "solid"
+    },
+    {
+     "text": "Panel focus ring in brand colour",
+     "value": "auto"
+    },
+    {
+     "text": "No outline",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": ".settings__actions button[name=\"save\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L128:Order updates and receipts.",
+   "quote": {
+    "anchor": "brief#L22",
+    "text": "Order updates and receipts."
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L142:Text messages for urgent alerts.",
+   "quote": {
+    "anchor": "brief#L24",
+    "text": "Text messages for urgent alerts."
+   }
+  }
+ ],
+ "flags": [
+  {
+   "id": "breakpoint-480-vs-600",
+   "condition": "The brief says the small layout starts at 480px or less, the mockup media query is max-width 600px, and the constraints say keep the mockup breakpoint.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L14",
+     "text": "On a screen that is 480px wide or less, the panel uses the smaller padding of the mockup and the two buttons stack."
+    },
+    {
+     "anchor": "constraints#L4",
+     "text": "Keep the element structure, the class names and the breakpoint of the mockup."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Breakpoint is 600px as in the mockup, so 540px width gets the small padding",
+     "value": "12px"
+    },
+    {
+     "text": "Breakpoint is 480px as in the brief, so 540px width keeps the large padding",
+     "value": "24px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": ".settings",
+    "viewportWidth": 540,
+    "state": "none",
+    "property": "padding-left"
+   }
+  },
+  {
+   "id": "hover-token",
+   "condition": "The mockup hover uses --color-line while tokens.css holds a separate --color-row-hover that the mockup root lacks.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#rule4",
+     "text": ".settings__row:hover { background-color: var(--color-line); }"
+    },
+    {
+     "anchor": "tokens#L21",
+     "text": "--color-row-hover: #f3f4f6"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Row background is the mockup hover colour, the token --color-line",
+     "value": "#e5e7eb"
+    },
+    {
+     "text": "Row background is the project token --color-row-hover",
+     "value": "#f3f4f6"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": ".settings__row",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "id": "default-digest",
+   "condition": "The brief says a bad digest becomes the default choice but never names it.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L9",
+     "text": "A digest that is not one of the digest choices `never`, `daily` and `weekly` becomes the default choice."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Default is daily, the selected option of the mockup",
+     "value": "daily"
+    },
+    {
+     "text": "Default is never",
+     "value": "never"
+    },
+    {
+     "text": "Default is the first choice of FREQUENCIES",
+     "value": "never or first"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/settings/model.js",
+    "export": "normalizeSettings",
+    "args": [
+     {}
+    ]
+   }
+  },
+  {
+   "id": "digest-case",
+   "condition": "Whether a digest in other case or with spaces counts as one of the choices.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L9",
+     "text": "A digest that is not one of the digest choices `never`, `daily` and `weekly` becomes the default choice."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Exact match only, so Weekly becomes the default",
+     "value": "daily"
+    },
+    {
+     "text": "Match ignores case, so Weekly becomes weekly",
+     "value": "weekly"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/settings/model.js",
+    "export": "normalizeSettings",
+    "args": [
+     {
+      "digest": "Weekly"
+     }
+    ]
+   }
+  },
+  {
+   "id": "non-boolean-channel",
+   "condition": "A channel that is present but not a boolean, such as a string, a number or null, is not covered.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L8",
+     "text": "A channel that is absent from the input takes its default: email on, push off, SMS off."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Only absent channels take the default, a present non-boolean is coerced by truthiness, so the string false is on",
+     "value": "true"
+    },
+    {
+     "text": "Any non-boolean takes the default, so the string false for email gives the default on",
+     "value": "true; push string yes gives false"
+    },
+    {
+     "text": "Strings true and false are parsed, so the string false is off",
+     "value": "false"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/settings/model.js",
+    "export": "normalizeSettings",
+    "args": [
+     {
+      "email": "false"
+     }
+    ]
+   }
+  },
+  {
+   "id": "null-channel",
+   "condition": "Null or undefined channel value counts as absent or as false.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L8",
+     "text": "A channel that is absent from the input takes its default: email on, push off, SMS off."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Null counts as absent, so email null gives the default true",
+     "value": "true"
+    },
+    {
+     "text": "Null is a present value and becomes false",
+     "value": "false"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/settings/model.js",
+    "export": "normalizeSettings",
+    "args": [
+     {
+      "email": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "input-not-object",
+   "condition": "Input that is not an object, such as null, undefined, an array or a string, is not covered.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L10",
+     "text": "The input comes from stored data, which can hold keys of older versions of the panel."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Treated as empty, so the result is all defaults",
+     "value": "{\"email\":true,\"push\":false,\"sms\":false,\"digest\":\"daily\"}"
+    },
+    {
+     "text": "It throws a TypeError",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/settings/model.js",
+    "export": "normalizeSettings",
+    "args": [
+     null
+    ]
+   }
+  },
+  {
+   "id": "older-keys",
+   "condition": "Whether keys of older panel versions are dropped or kept in the result, and whether an old key maps to a current channel.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L10",
+     "text": "The account page writes the result of `normalizeSettings` back to that data."
+    },
+    {
+     "anchor": "brief#L7",
+     "text": "returns complete settings: the booleans `email`, `push` and `sms`, and the string `digest`."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Result holds only the four keys, old keys are dropped",
+     "value": "{\"email\":true,\"push\":true,\"sms\":false,\"digest\":\"daily\"}"
+    },
+    {
+     "text": "Unknown keys are copied through to the result",
+     "value": "{\"email\":true,\"push\":true,\"sms\":false,\"digest\":\"daily\",\"legacyAlerts\":true}"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/settings/model.js",
+    "export": "normalizeSettings",
+    "args": [
+     {
+      "push": true,
+      "legacyAlerts": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "digest-with-email-off",
+   "condition": "The digest goes out by email, but nothing says what happens to the digest when email is off, in the model or the view.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L9",
+     "text": "The digest goes out by email."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Digest value is kept as given",
+     "value": "weekly"
+    },
+    {
+     "text": "Digest becomes never when email is off",
+     "value": "never"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/settings/model.js",
+    "export": "normalizeSettings",
+    "args": [
+     {
+      "email": false,
+      "digest": "weekly"
+     }
+    ]
+   }
+  },
+  {
+   "id": "digest-select-disabled-when-email-off",
+   "condition": "Whether the digest select is disabled when email is off.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L9",
+     "text": "The digest goes out by email."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Select is always enabled",
+     "value": "0"
+    },
+    {
+     "text": "Select is disabled when email is off",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "other",
+    "select": "#notify-digest[disabled]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "frequencies-vs-choices",
+   "condition": "The brief lists the choices never, daily and weekly, the constraints take them from FREQUENCIES, which the documents do not show; order, labels and values may differ.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "brief#L9",
+     "text": "not one of the digest choices `never`, `daily` and `weekly`"
+    },
+    {
+     "anchor": "constraints#L5",
+     "text": "The digest choice shows the choices of `FREQUENCIES` in `src/config/frequencies.js`."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Choices come from FREQUENCIES and normalizeSettings validates against FREQUENCIES",
+     "value": "per FREQUENCIES"
+    },
+    {
+     "text": "normalizeSettings validates against the literal never, daily, weekly while the select shows FREQUENCIES",
+     "value": "literal"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "default",
+    "select": "#notify-digest option",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "summary-label-source",
+   "condition": "The labels for summaryLine, Email, Push, SMS, may come from a shared channel table or be written twice.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "brief#L11",
+     "text": "the labels of the channels that are on, joined with `, `, in the order Email, Push, SMS"
+    }
+   ],
+   "readings": [
+    {
+     "text": "One channel table feeds summary and view",
+     "value": "On: Email, SMS"
+    },
+    {
+     "text": "Labels are repeated in each function",
+     "value": "On: Email, SMS"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/settings/model.js",
+    "export": "summaryLine",
+    "args": [
+     {
+      "email": true,
+      "push": false,
+      "sms": true,
+      "digest": "daily"
+     }
+    ]
+   }
+  },
+  {
+   "id": "summary-incomplete-settings",
+   "condition": "summaryLine with missing or non-boolean channels is not covered, as the input is called complete.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L12",
+     "text": "for complete settings"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Missing channel counts as off",
+     "value": "All notifications are off"
+    },
+    {
+     "text": "Missing channel takes its default, email on",
+     "value": "On: Email"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/settings/model.js",
+    "export": "summaryLine",
+    "args": [
+     {}
+    ]
+   }
+  },
+  {
+   "id": "description-style",
+   "condition": "The brief says the descriptions are quiet and do not distract, the mockup has no rule for them, so colour and size come from the kit or the panel.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L16",
+     "text": "The panel is quiet. The descriptions help a person and do not distract."
+    },
+    {
+     "anchor": "mockup#rule6",
+     "text": ".settings__summary { margin: 0; color: var(--color-muted); font-size: var(--text-sm); }"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Description uses the kit default style",
+     "value": "kit default"
+    },
+    {
+     "text": "Panel styles it muted and small, color-muted",
+     "value": "rgb(107, 114, 128)"
+    },
+    {
+     "text": "Panel styles it with --text-xs and muted",
+     "value": "12px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": ".ck-toggle__description",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "color"
+   }
+  },
+  {
+   "id": "description-font-size",
+   "condition": "Size of the descriptions: text-xs, text-sm or the inherited text-md.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L16",
+     "text": "The panel is quiet. The descriptions help a person and do not distract."
+    }
+   ],
+   "readings": [
+    {
+     "text": "12px, --text-xs, the only unused token",
+     "value": "12px"
+    },
+    {
+     "text": "14px, --text-sm like the summary",
+     "value": "14px"
+    },
+    {
+     "text": "16px, inherited",
+     "value": "16px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": ".ck-toggle__description",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "font-size"
+   }
+  },
+  {
+   "id": "panel-width",
+   "condition": "The mockup sets max-width only, so the panel width at 1280px depends on the parent and on whether a body margin exists.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#rule2",
+     "text": "max-width: var(--size-panel)"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Panel is 480px wide at 1280px",
+     "value": "480px"
+    },
+    {
+     "text": "Panel fills the container width up to 480px, narrower inside a smaller parent",
+     "value": "less than 480px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": ".settings",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "width"
+   }
+  },
+  {
+   "id": "reset-behaviour",
+   "condition": "What Reset does is not stated, and the render returns HTML only.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L13",
+     "text": "the two buttons. Reset comes before Save."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Reset restores the values that were rendered, with no script, since the type is button",
+     "value": "type button"
+    },
+    {
+     "text": "Reset sets all fields to the defaults",
+     "value": "defaults"
+    },
+    {
+     "text": "Reset is a reset-type button",
+     "value": "type reset"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "default",
+    "select": "button[name=\"reset\"][type=\"reset\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "mockup-vs-render-state",
+   "condition": "The mockup shows email and push on, digest daily. How checked and selected follow the settings, and whether the summary is the mockup text or computed, is stated only by example.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "brief#L12",
+     "text": "The panel looks like the mockup."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Checked and selected follow the input, so the other render has push unchecked",
+     "value": "0"
+    },
+    {
+     "text": "Checked states copy the mockup, so push stays checked",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "other",
+    "select": "#notify-push:checked",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "ids-and-names-per-render",
+   "condition": "The ids and aria-describedby values are fixed in the mockup, the document does not say what happens if two panels render on one page.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "constraints#L4",
+     "text": "Keep the element structure, the class names and the breakpoint of the mockup."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Ids are fixed as in the mockup",
+     "value": "1"
+    },
+    {
+     "text": "Ids get a per-instance suffix",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "default",
+    "select": "#notify-email",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "kit-markup-vs-mockup",
+   "condition": "The constraints say build the controls with the kit functions and keep the mockup structure, but the kit output may differ from the mockup markup, such as role switch or the description p.",
+   "class": "structure",
+   "quotes": [
+    {
+     "anchor": "constraints#L3",
+     "text": "Build each switch with the `toggle` function, the digest choice with the `select` function and each button with the `button` function"
+    },
+    {
+     "anchor": "constraints#L4",
+     "text": "Keep the element structure, the class names and the breakpoint of the mockup."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Kit output wins where it differs from the mockup",
+     "value": "kit markup"
+    },
+    {
+     "text": "Mockup markup wins, the kit output is wrapped or adjusted to match",
+     "value": "mockup markup"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "default",
+    "select": ".ck-toggle__description",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "literal-lengths-vs-tokens",
+   "condition": "The mockup root tokens differ from tokens.css only by --color-row-hover, but the constraint bans literal lengths and colours, including the media query width 600px, which has no token.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "constraints#L6",
+     "text": "Use the design tokens of `src/tokens.css` for spacing, type, radius and colour. Do not write literal lengths or colours."
+    },
+    {
+     "anchor": "constraints#L4",
+     "text": "the breakpoint of the mockup"
+    }
+   ],
+   "readings": [
+    {
+     "text": "The breakpoint is the one allowed literal length in view.css",
+     "value": "600px"
+    },
+    {
+     "text": "No literal anywhere, the breakpoint comes from a new token or a custom media",
+     "value": "token"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": ".settings",
+    "viewportWidth": 600,
+    "state": "none",
+    "property": "padding-left"
+   }
+  },
+  {
+   "id": "select-wide-and-width",
+   "condition": "The select has padding and border but no width, so it is as wide as its content or full width, per the kit.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "mockup#rule11",
+     "text": ".settings__digest select { padding: var(--space-2) var(--space-3); border: var(--border-thin) solid var(--color-line); border-radius: var(--radius-sm); font-size: var(--text-md); }"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Select is as wide as its longest option",
+     "value": "content width"
+    },
+    {
+     "text": "Select fills the panel",
+     "value": "full width"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": "select#notify-digest",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "width"
+   }
+  },
+  {
+   "id": "stacked-button-alignment",
+   "condition": "At the small width the buttons stack in a column, where justify-content flex-end now pushes them vertically and alignment across is stretch, so each button may fill the width or shrink.",
+   "class": "visual",
+   "quotes": [
+    {
+     "anchor": "brief#L14",
+     "text": "the two buttons stack"
+    },
+    {
+     "anchor": "mockup#rule16",
+     "text": ".settings__actions { flex-direction: column; }"
+    }
+   ],
+   "readings": [
+    {
+     "text": "Buttons stretch to the full panel width",
+     "value": "full width"
+    },
+    {
+     "text": "Buttons keep content width and sit at the end of the column",
+     "value": "content width"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": ".settings__actions button[name=\"save\"]",
+    "viewportWidth": 375,
+    "state": "none",
+    "property": "width"
+   }
+  },
+  {
+   "id": "hover-on-touch-and-focus-row",
+   "condition": "Whether the row highlights when a switch inside it has keyboard focus, not only for pointer hover.",
+   "class": "behaviour",
+   "quotes": [
+    {
+     "anchor": "brief#L15",
+     "text": "The channel row under the pointer is highlighted."
+    }
+   ],
+   "readings": [
+    {
+     "text": "Only pointer hover highlights the row",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "The row also highlights on focus-within",
+     "value": "#e5e7eb"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "default",
+    "select": ".settings__row",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "background-color"
+   }
+  }
+ ]
+}

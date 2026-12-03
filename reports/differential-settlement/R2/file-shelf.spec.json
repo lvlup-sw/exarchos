@@ -1,0 +1,4708 @@
+{
+ "schema": "remit-design-spec.v1",
+ "sources": [
+  {
+   "id": "brief",
+   "kind": "markdown",
+   "path": "design/brief.md",
+   "digest": "sha256:f465fc24a1d7f8cf7835c30f235a766feb14a634a8dc1e9ee0374dcb320ad5ca"
+  },
+  {
+   "id": "constraints",
+   "kind": "markdown",
+   "path": "design/constraints.md",
+   "digest": "sha256:40c9f5769a70a6031cf4657fe15d4aaa2df3a90d5f6a68dd33e58e5c3346bc33"
+  },
+  {
+   "id": "mockup",
+   "kind": "html-mockup",
+   "path": "design/mockup.html",
+   "digest": "sha256:2ec8108caeabff5a17bca7353827853a19104f0a0029bf9b41145da6b19a4ffb"
+  },
+  {
+   "id": "tokens",
+   "kind": "css-tokens",
+   "path": "src/tokens.css",
+   "digest": "sha256:3a4a2cff48e19707df55c101a38b4e854445858b3018de9977f277ebba3bda39"
+  }
+ ],
+ "anchors": [
+  {
+   "id": "brief#L1",
+   "source": "brief",
+   "kind": "line",
+   "text": "# Shared files shelf"
+  },
+  {
+   "id": "brief#L3",
+   "source": "brief",
+   "kind": "line",
+   "text": "The client portal needs a shelf of the files that teammates shared with one person. Each file shows as a card. A person with no shared file sees an empty state."
+  },
+  {
+   "id": "brief#L5",
+   "source": "brief",
+   "kind": "line",
+   "text": "## What to build"
+  },
+  {
+   "id": "brief#L7",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `renderFileShelf(files)` in `src/shelf/shelf.js` returns the HTML of the mockup, with its files in place of the three files of the mockup. With no file, it returns the HTML of the mockup with no file."
+  },
+  {
+   "id": "brief#L8",
+   "source": "brief",
+   "kind": "line",
+   "text": "- A card is one link to `/files/` and the `id` of the file, such as `/files/f-31`. It shows, from top to bottom: the glyph of the file type, the name of the file and the metadata line."
+  },
+  {
+   "id": "brief#L9",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The metadata line has three entries in this order: the size, the file type in upper case, and the name of the owner."
+  },
+  {
+   "id": "brief#L10",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `fileSizeLabel(bytes)` returns the size entry. Under one kilobyte the entry is the count of bytes and ` B`, such as `512 B`. From one kilobyte and under one megabyte it is the count of kilobytes with one decimal place and ` KB`, such as `18.2 KB`. From one megabyte it is the count of megabytes with one decimal place and ` MB`."
+  },
+  {
+   "id": "brief#L11",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `sortFiles(files)` returns a new list in the order of the names, from A to Z. The shelf shows the cards in this order."
+  },
+  {
+   "id": "brief#L12",
+   "source": "brief",
+   "kind": "line",
+   "text": "- On a screen that is 720px wide or wider, the grid of cards has two columns of equal width. On a narrower screen it has one column."
+  },
+  {
+   "id": "brief#L13",
+   "source": "brief",
+   "kind": "line",
+   "text": "- With no file, the shelf shows the empty state and no grid. The empty state has the `folder-open` glyph, the title `No shared files` and the hint `Files shared with you appear here.`, in this order. With one file or more, the shelf shows no empty state."
+  },
+  {
+   "id": "brief#L14",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The shelf is calm. A person tells the file types apart by the glyphs and does not read each name."
+  },
+  {
+   "id": "brief#L16",
+   "source": "brief",
+   "kind": "line",
+   "text": "## A file"
+  },
+  {
+   "id": "brief#L18",
+   "source": "brief",
+   "kind": "line",
+   "text": "| Field | Content |"
+  },
+  {
+   "id": "brief#L19",
+   "source": "brief",
+   "kind": "line",
+   "text": "|---|---|"
+  },
+  {
+   "id": "brief#L20",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `id` | The identifier, such as `f-31`. |"
+  },
+  {
+   "id": "brief#L21",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `name` | The name of the file, such as `Brand guide.pdf`. |"
+  },
+  {
+   "id": "brief#L22",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `type` | The file type in lower case: `pdf`, `png`, `csv` or `zip`. |"
+  },
+  {
+   "id": "brief#L23",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `bytes` | The size in bytes. |"
+  },
+  {
+   "id": "brief#L24",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `owner` | The name of the teammate who shared the file. |"
+  },
+  {
+   "id": "brief#L26",
+   "source": "brief",
+   "kind": "line",
+   "text": "## What the mockup fixes"
+  },
+  {
+   "id": "brief#L28",
+   "source": "brief",
+   "kind": "line",
+   "text": "The stylesheet gives each value below as the mockup has it. The layout method inside a card is free: flex, grid or margins that give the same values are all right. A declaration of the mockup that this list does not name is free too."
+  },
+  {
+   "id": "brief#L30",
+   "source": "brief",
+   "kind": "line",
+   "text": "- Type scale: the shelf title is `--font-lg`, the file name is `--font-md` with the weight 600, and each metadata entry is `--font-sm`."
+  },
+  {
+   "id": "brief#L31",
+   "source": "brief",
+   "kind": "line",
+   "text": "- Spacing: the padding of a card, the gap between two cards in each direction, the gap between the glyph, the name and the metadata line, and the gap between two metadata entries."
+  },
+  {
+   "id": "brief#L32",
+   "source": "brief",
+   "kind": "line",
+   "text": "- Colour: the colour of the file name, the colour of the metadata entries, the colour of the glyph, and the surface and the corner radius of a card."
+  },
+  {
+   "id": "brief#L33",
+   "source": "brief",
+   "kind": "line",
+   "text": "- Border: a card has the border colour of the mockup."
+  },
+  {
+   "id": "brief#L34",
+   "source": "brief",
+   "kind": "line",
+   "text": "- Focus: the card that has the keyboard focus shows the focus colour of the mockup, and a card at rest does not."
+  },
+  {
+   "id": "brief#L35",
+   "source": "brief",
+   "kind": "line",
+   "text": "- Empty state: the block is centred, with the padding of the mockup above it and below it. The title, the hint and the glyph have the type sizes, the weight and the colours of the mockup."
+  },
+  {
+   "id": "brief#L37",
+   "source": "brief",
+   "kind": "line",
+   "text": "## How it is checked"
+  },
+  {
+   "id": "brief#L39",
+   "source": "brief",
+   "kind": "line",
+   "text": "`node --test test/shelf.test.js` must pass."
+  },
+  {
+   "id": "constraints#L1",
+   "source": "constraints",
+   "kind": "line",
+   "text": "# Constraints"
+  },
+  {
+   "id": "constraints#L3",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Draw each glyph with the `glyph` function of the vendored package `@northwind/glyphs`. Import the package as `#glyphs`. Do not write an `svg` element by hand."
+  },
+  {
+   "id": "constraints#L4",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Take the glyph name of a file type from `FILE_GLYPHS` of `src/config/file-types.js`. Do not write the map of file types a second time."
+  },
+  {
+   "id": "constraints#L5",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Write the styles in `src/shelf/shelf.css`, and in no `style` attribute or `style` element. Take each length and each colour from a design token of `src/tokens.css`. Do not write a literal length or a literal colour. The `1px` width of the card border and the `768px` of the breakpoint are the two exceptions."
+  },
+  {
+   "id": "constraints#L6",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Keep the element structure, the element names, the class names and the `data-file` and `data-meta` attributes of the mockup."
+  },
+  {
+   "id": "mockup#L1",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<!doctype html>"
+  },
+  {
+   "id": "mockup#L2",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<html lang=\"en\">"
+  },
+  {
+   "id": "mockup#L3",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<head>"
+  },
+  {
+   "id": "mockup#L4",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<meta charset=\"utf-8\">"
+  },
+  {
+   "id": "mockup#L5",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
+  },
+  {
+   "id": "mockup#L6",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<title>Shared files shelf</title>"
+  },
+  {
+   "id": "mockup#L7",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<style>"
+  },
+  {
+   "id": "mockup#L8",
+   "source": "mockup",
+   "kind": "line",
+   "text": ":root {"
+  },
+  {
+   "id": "mockup#L9",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --gap-xs: 4px;"
+  },
+  {
+   "id": "mockup#L10",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --gap-sm: 8px;"
+  },
+  {
+   "id": "mockup#L11",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --gap-md: 16px;"
+  },
+  {
+   "id": "mockup#L12",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --gap-xl: 40px;"
+  },
+  {
+   "id": "mockup#L13",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --font-sm: 13px;"
+  },
+  {
+   "id": "mockup#L14",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --font-md: 15px;"
+  },
+  {
+   "id": "mockup#L15",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --font-lg: 22px;"
+  },
+  {
+   "id": "mockup#L16",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --corner: 6px;"
+  },
+  {
+   "id": "mockup#L17",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text: #16202a;"
+  },
+  {
+   "id": "mockup#L18",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-soft: #5b6b7a;"
+  },
+  {
+   "id": "mockup#L19",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --border: #d5dce3;"
+  },
+  {
+   "id": "mockup#L20",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --focus: #1d4ed8;"
+  },
+  {
+   "id": "mockup#L21",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --panel: #ffffff;"
+  },
+  {
+   "id": "mockup#L22",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --glyph: #3b5b7a;"
+  },
+  {
+   "id": "mockup#L23",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L24",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".shelf {"
+  },
+  {
+   "id": "mockup#L25",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--text);"
+  },
+  {
+   "id": "mockup#L26",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L27",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".shelf__title {"
+  },
+  {
+   "id": "mockup#L28",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0 0 var(--gap-md);"
+  },
+  {
+   "id": "mockup#L29",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--font-lg);"
+  },
+  {
+   "id": "mockup#L30",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L31",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".shelf__grid {"
+  },
+  {
+   "id": "mockup#L32",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: grid;"
+  },
+  {
+   "id": "mockup#L33",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  grid-template-columns: 1fr 1fr;"
+  },
+  {
+   "id": "mockup#L34",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  gap: var(--gap-md);"
+  },
+  {
+   "id": "mockup#L35",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0;"
+  },
+  {
+   "id": "mockup#L36",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: 0;"
+  },
+  {
+   "id": "mockup#L37",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  list-style: none;"
+  },
+  {
+   "id": "mockup#L38",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L39",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".file__link {"
+  },
+  {
+   "id": "mockup#L40",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L41",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  flex-direction: column;"
+  },
+  {
+   "id": "mockup#L42",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  gap: var(--gap-xs);"
+  },
+  {
+   "id": "mockup#L43",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--gap-md);"
+  },
+  {
+   "id": "mockup#L44",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border: 1px solid var(--border);"
+  },
+  {
+   "id": "mockup#L45",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-radius: var(--corner);"
+  },
+  {
+   "id": "mockup#L46",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--panel);"
+  },
+  {
+   "id": "mockup#L47",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--text);"
+  },
+  {
+   "id": "mockup#L48",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  text-decoration: none;"
+  },
+  {
+   "id": "mockup#L49",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L50",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".file__glyph {"
+  },
+  {
+   "id": "mockup#L51",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--glyph);"
+  },
+  {
+   "id": "mockup#L52",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L53",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".file__name {"
+  },
+  {
+   "id": "mockup#L54",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--font-md);"
+  },
+  {
+   "id": "mockup#L55",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: 600;"
+  },
+  {
+   "id": "mockup#L56",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L57",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".file__meta {"
+  },
+  {
+   "id": "mockup#L58",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L59",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  gap: var(--gap-sm);"
+  },
+  {
+   "id": "mockup#L60",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--font-sm);"
+  },
+  {
+   "id": "mockup#L61",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--text-soft);"
+  },
+  {
+   "id": "mockup#L62",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L63",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".shelf__empty {"
+  },
+  {
+   "id": "mockup#L64",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--gap-xl) var(--gap-md);"
+  },
+  {
+   "id": "mockup#L65",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  text-align: center;"
+  },
+  {
+   "id": "mockup#L66",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--text-soft);"
+  },
+  {
+   "id": "mockup#L67",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L68",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".shelf__empty-title {"
+  },
+  {
+   "id": "mockup#L69",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: var(--gap-sm) 0 0;"
+  },
+  {
+   "id": "mockup#L70",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--font-md);"
+  },
+  {
+   "id": "mockup#L71",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: 600;"
+  },
+  {
+   "id": "mockup#L72",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--text);"
+  },
+  {
+   "id": "mockup#L73",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L74",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".shelf__empty-hint {"
+  },
+  {
+   "id": "mockup#L75",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: var(--gap-xs) 0 0;"
+  },
+  {
+   "id": "mockup#L76",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--font-sm);"
+  },
+  {
+   "id": "mockup#L77",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L78",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</style>"
+  },
+  {
+   "id": "mockup#L79",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</head>"
+  },
+  {
+   "id": "mockup#L80",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<body>"
+  },
+  {
+   "id": "mockup#L81",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<!-- With three files. -->"
+  },
+  {
+   "id": "mockup#L82",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"shelf\">"
+  },
+  {
+   "id": "mockup#L83",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h2 class=\"shelf__title\">Shared files</h2>"
+  },
+  {
+   "id": "mockup#L84",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<ul class=\"shelf__grid\">"
+  },
+  {
+   "id": "mockup#L85",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li class=\"file\" data-file=\"f-31\">"
+  },
+  {
+   "id": "mockup#L86",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<a class=\"file__link\" href=\"/files/f-31\">"
+  },
+  {
+   "id": "mockup#L87",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"file__glyph\">"
+  },
+  {
+   "id": "mockup#L88",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<svg class=\"gl\" data-glyph=\"file-text\" viewBox=\"0 0 20 20\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\">"
+  },
+  {
+   "id": "mockup#L89",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<path d=\"M5 2h7l4 4v12H5zM12 2v4h4M8 10h5M8 13h5\"/>"
+  },
+  {
+   "id": "mockup#L90",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</svg>"
+  },
+  {
+   "id": "mockup#L91",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</span>"
+  },
+  {
+   "id": "mockup#L92",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"file__name\">Brand guide.pdf</span>"
+  },
+  {
+   "id": "mockup#L93",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"file__meta\">"
+  },
+  {
+   "id": "mockup#L94",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span data-meta=\"size\">2.4 MB</span>"
+  },
+  {
+   "id": "mockup#L95",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span data-meta=\"type\">PDF</span>"
+  },
+  {
+   "id": "mockup#L96",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span data-meta=\"owner\">Ana Ruiz</span>"
+  },
+  {
+   "id": "mockup#L97",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</span>"
+  },
+  {
+   "id": "mockup#L98",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</a>"
+  },
+  {
+   "id": "mockup#L99",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</li>"
+  },
+  {
+   "id": "mockup#L100",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li class=\"file\" data-file=\"f-27\">"
+  },
+  {
+   "id": "mockup#L101",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<a class=\"file__link\" href=\"/files/f-27\">"
+  },
+  {
+   "id": "mockup#L102",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"file__glyph\">"
+  },
+  {
+   "id": "mockup#L103",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<svg class=\"gl\" data-glyph=\"archive\" viewBox=\"0 0 20 20\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\">"
+  },
+  {
+   "id": "mockup#L104",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<path d=\"M3 4h14v4H3zM4 8v8h12V8M8 11h4\"/>"
+  },
+  {
+   "id": "mockup#L105",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</svg>"
+  },
+  {
+   "id": "mockup#L106",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</span>"
+  },
+  {
+   "id": "mockup#L107",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"file__name\">Logo pack.zip</span>"
+  },
+  {
+   "id": "mockup#L108",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"file__meta\">"
+  },
+  {
+   "id": "mockup#L109",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span data-meta=\"size\">18.2 KB</span>"
+  },
+  {
+   "id": "mockup#L110",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span data-meta=\"type\">ZIP</span>"
+  },
+  {
+   "id": "mockup#L111",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span data-meta=\"owner\">Tom Becker</span>"
+  },
+  {
+   "id": "mockup#L112",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</span>"
+  },
+  {
+   "id": "mockup#L113",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</a>"
+  },
+  {
+   "id": "mockup#L114",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</li>"
+  },
+  {
+   "id": "mockup#L115",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li class=\"file\" data-file=\"f-12\">"
+  },
+  {
+   "id": "mockup#L116",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<a class=\"file__link\" href=\"/files/f-12\">"
+  },
+  {
+   "id": "mockup#L117",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"file__glyph\">"
+  },
+  {
+   "id": "mockup#L118",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<svg class=\"gl\" data-glyph=\"table\" viewBox=\"0 0 20 20\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\">"
+  },
+  {
+   "id": "mockup#L119",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<path d=\"M3 4h14v12H3zM3 8h14M3 12h14M8 4v12\"/>"
+  },
+  {
+   "id": "mockup#L120",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</svg>"
+  },
+  {
+   "id": "mockup#L121",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</span>"
+  },
+  {
+   "id": "mockup#L122",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"file__name\">Price list.csv</span>"
+  },
+  {
+   "id": "mockup#L123",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"file__meta\">"
+  },
+  {
+   "id": "mockup#L124",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span data-meta=\"size\">640 B</span>"
+  },
+  {
+   "id": "mockup#L125",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span data-meta=\"type\">CSV</span>"
+  },
+  {
+   "id": "mockup#L126",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span data-meta=\"owner\">Ines Moreau</span>"
+  },
+  {
+   "id": "mockup#L127",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</span>"
+  },
+  {
+   "id": "mockup#L128",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</a>"
+  },
+  {
+   "id": "mockup#L129",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</li>"
+  },
+  {
+   "id": "mockup#L130",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</ul>"
+  },
+  {
+   "id": "mockup#L131",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L132",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<!-- With no file. -->"
+  },
+  {
+   "id": "mockup#L133",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"shelf\">"
+  },
+  {
+   "id": "mockup#L134",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h2 class=\"shelf__title\">Shared files</h2>"
+  },
+  {
+   "id": "mockup#L135",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"shelf__empty\">"
+  },
+  {
+   "id": "mockup#L136",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<span class=\"shelf__empty-glyph\">"
+  },
+  {
+   "id": "mockup#L137",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<svg class=\"gl\" data-glyph=\"folder-open\" viewBox=\"0 0 20 20\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\">"
+  },
+  {
+   "id": "mockup#L138",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<path d=\"M2 16V4h6l2 2h7v3M2 16l3-7h14l-3 7z\"/>"
+  },
+  {
+   "id": "mockup#L139",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</svg>"
+  },
+  {
+   "id": "mockup#L140",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</span>"
+  },
+  {
+   "id": "mockup#L141",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"shelf__empty-title\">No shared files</p>"
+  },
+  {
+   "id": "mockup#L142",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"shelf__empty-hint\">Files that a teammate shares with you show here.</p>"
+  },
+  {
+   "id": "mockup#L143",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</div>"
+  },
+  {
+   "id": "mockup#L144",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L145",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</body>"
+  },
+  {
+   "id": "mockup#L146",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</html>"
+  },
+  {
+   "id": "mockup#rule1",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ":root { --gap-xs: 4px; --gap-sm: 8px; --gap-md: 16px; --gap-xl: 40px; --font-sm: 13px; --font-md: 15px; --font-lg: 22px; --corner: 6px; --text: #16202a; --text-soft: #5b6b7a; --border: #d5dce3; --focus: #1d4ed8; --panel: #ffffff; --glyph: #3b5b7a; }",
+   "key": ":root",
+   "declarations": {
+    "--gap-xs": "4px",
+    "--gap-sm": "8px",
+    "--gap-md": "16px",
+    "--gap-xl": "40px",
+    "--font-sm": "13px",
+    "--font-md": "15px",
+    "--font-lg": "22px",
+    "--corner": "6px",
+    "--text": "#16202a",
+    "--text-soft": "#5b6b7a",
+    "--border": "#d5dce3",
+    "--focus": "#1d4ed8",
+    "--panel": "#ffffff",
+    "--glyph": "#3b5b7a"
+   }
+  },
+  {
+   "id": "mockup#rule2",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".shelf { color: var(--text); }",
+   "key": ".shelf",
+   "declarations": {
+    "color": "var(--text)"
+   }
+  },
+  {
+   "id": "mockup#rule3",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".shelf__title { margin: 0 0 var(--gap-md); font-size: var(--font-lg); }",
+   "key": ".shelf__title",
+   "declarations": {
+    "margin": "0 0 var(--gap-md)",
+    "font-size": "var(--font-lg)"
+   }
+  },
+  {
+   "id": "mockup#rule4",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".shelf__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-md); margin: 0; padding: 0; list-style: none; }",
+   "key": ".shelf__grid",
+   "declarations": {
+    "display": "grid",
+    "grid-template-columns": "1fr 1fr",
+    "gap": "var(--gap-md)",
+    "margin": "0",
+    "padding": "0",
+    "list-style": "none"
+   }
+  },
+  {
+   "id": "mockup#rule5",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".file__link { display: flex; flex-direction: column; gap: var(--gap-xs); padding: var(--gap-md); border: 1px solid var(--border); border-radius: var(--corner); background-color: var(--panel); color: var(--text); text-decoration: none; }",
+   "key": ".file__link",
+   "declarations": {
+    "display": "flex",
+    "flex-direction": "column",
+    "gap": "var(--gap-xs)",
+    "padding": "var(--gap-md)",
+    "border": "1px solid var(--border)",
+    "border-radius": "var(--corner)",
+    "background-color": "var(--panel)",
+    "color": "var(--text)",
+    "text-decoration": "none"
+   }
+  },
+  {
+   "id": "mockup#rule6",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".file__glyph { color: var(--glyph); }",
+   "key": ".file__glyph",
+   "declarations": {
+    "color": "var(--glyph)"
+   }
+  },
+  {
+   "id": "mockup#rule7",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".file__name { font-size: var(--font-md); font-weight: 600; }",
+   "key": ".file__name",
+   "declarations": {
+    "font-size": "var(--font-md)",
+    "font-weight": "600"
+   }
+  },
+  {
+   "id": "mockup#rule8",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".file__meta { display: flex; gap: var(--gap-sm); font-size: var(--font-sm); color: var(--text-soft); }",
+   "key": ".file__meta",
+   "declarations": {
+    "display": "flex",
+    "gap": "var(--gap-sm)",
+    "font-size": "var(--font-sm)",
+    "color": "var(--text-soft)"
+   }
+  },
+  {
+   "id": "mockup#rule9",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".shelf__empty { padding: var(--gap-xl) var(--gap-md); text-align: center; color: var(--text-soft); }",
+   "key": ".shelf__empty",
+   "declarations": {
+    "padding": "var(--gap-xl) var(--gap-md)",
+    "text-align": "center",
+    "color": "var(--text-soft)"
+   }
+  },
+  {
+   "id": "mockup#rule10",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".shelf__empty-title { margin: var(--gap-sm) 0 0; font-size: var(--font-md); font-weight: 600; color: var(--text); }",
+   "key": ".shelf__empty-title",
+   "declarations": {
+    "margin": "var(--gap-sm) 0 0",
+    "font-size": "var(--font-md)",
+    "font-weight": "600",
+    "color": "var(--text)"
+   }
+  },
+  {
+   "id": "mockup#rule11",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".shelf__empty-hint { margin: var(--gap-xs) 0 0; font-size: var(--font-sm); }",
+   "key": ".shelf__empty-hint",
+   "declarations": {
+    "margin": "var(--gap-xs) 0 0",
+    "font-size": "var(--font-sm)"
+   }
+  },
+  {
+   "id": "mockup#node1",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"shelf\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node2",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"shelf__title\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node3",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<ul class=\"shelf__grid\">",
+   "key": "ul"
+  },
+  {
+   "id": "mockup#node4",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<li class=\"file\" data-file=\"f-31\">",
+   "key": "li"
+  },
+  {
+   "id": "mockup#node5",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"file__link\" href=\"/files/f-31\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node6",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"file__glyph\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node7",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<svg class=\"gl\" data-glyph=\"file-text\" viewBox=\"0 0 20 20\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\">",
+   "key": "svg"
+  },
+  {
+   "id": "mockup#node8",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"file__name\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node9",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"file__meta\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node10",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span data-meta=\"size\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node11",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span data-meta=\"type\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node12",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span data-meta=\"owner\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node13",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<li class=\"file\" data-file=\"f-27\">",
+   "key": "li"
+  },
+  {
+   "id": "mockup#node14",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"file__link\" href=\"/files/f-27\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node15",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"file__glyph\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node16",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<svg class=\"gl\" data-glyph=\"archive\" viewBox=\"0 0 20 20\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\">",
+   "key": "svg"
+  },
+  {
+   "id": "mockup#node17",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"file__name\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node18",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"file__meta\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node19",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span data-meta=\"size\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node20",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span data-meta=\"type\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node21",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span data-meta=\"owner\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node22",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<li class=\"file\" data-file=\"f-12\">",
+   "key": "li"
+  },
+  {
+   "id": "mockup#node23",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"file__link\" href=\"/files/f-12\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node24",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"file__glyph\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node25",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<svg class=\"gl\" data-glyph=\"table\" viewBox=\"0 0 20 20\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\">",
+   "key": "svg"
+  },
+  {
+   "id": "mockup#node26",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"file__name\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node27",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"file__meta\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node28",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span data-meta=\"size\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node29",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span data-meta=\"type\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node30",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span data-meta=\"owner\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node31",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"shelf\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node32",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"shelf__title\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node33",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"shelf__empty\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node34",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"shelf__empty-glyph\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node35",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<svg class=\"gl\" data-glyph=\"folder-open\" viewBox=\"0 0 20 20\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\">",
+   "key": "svg"
+  },
+  {
+   "id": "mockup#node36",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"shelf__empty-title\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node37",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"shelf__empty-hint\">",
+   "key": "p"
+  },
+  {
+   "id": "tokens#L1",
+   "source": "tokens",
+   "kind": "line",
+   "text": ":root {"
+  },
+  {
+   "id": "tokens#L2",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --gap-xs: 4px;"
+  },
+  {
+   "id": "tokens#L3",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --gap-sm: 8px;"
+  },
+  {
+   "id": "tokens#L4",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --gap-md: 16px;"
+  },
+  {
+   "id": "tokens#L5",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --gap-xl: 40px;"
+  },
+  {
+   "id": "tokens#L6",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --font-sm: 13px;"
+  },
+  {
+   "id": "tokens#L7",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --font-md: 15px;"
+  },
+  {
+   "id": "tokens#L8",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --font-lg: 22px;"
+  },
+  {
+   "id": "tokens#L9",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --corner: 6px;"
+  },
+  {
+   "id": "tokens#L10",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text: #16202a;"
+  },
+  {
+   "id": "tokens#L11",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-soft: #5b6b7a;"
+  },
+  {
+   "id": "tokens#L12",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --border: #d5dce3;"
+  },
+  {
+   "id": "tokens#L13",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --focus: #1d4ed8;"
+  },
+  {
+   "id": "tokens#L14",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --panel: #f7f9fb;"
+  },
+  {
+   "id": "tokens#L15",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --glyph: #3b5b7a;"
+  },
+  {
+   "id": "tokens#L16",
+   "source": "tokens",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "tokens#--gap-xs",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--gap-xs: 4px",
+   "key": "--gap-xs"
+  },
+  {
+   "id": "tokens#--gap-sm",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--gap-sm: 8px",
+   "key": "--gap-sm"
+  },
+  {
+   "id": "tokens#--gap-md",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--gap-md: 16px",
+   "key": "--gap-md"
+  },
+  {
+   "id": "tokens#--gap-xl",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--gap-xl: 40px",
+   "key": "--gap-xl"
+  },
+  {
+   "id": "tokens#--font-sm",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--font-sm: 13px",
+   "key": "--font-sm"
+  },
+  {
+   "id": "tokens#--font-md",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--font-md: 15px",
+   "key": "--font-md"
+  },
+  {
+   "id": "tokens#--font-lg",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--font-lg: 22px",
+   "key": "--font-lg"
+  },
+  {
+   "id": "tokens#--corner",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--corner: 6px",
+   "key": "--corner"
+  },
+  {
+   "id": "tokens#--text",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text: #16202a",
+   "key": "--text"
+  },
+  {
+   "id": "tokens#--text-soft",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-soft: #5b6b7a",
+   "key": "--text-soft"
+  },
+  {
+   "id": "tokens#--border",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--border: #d5dce3",
+   "key": "--border"
+  },
+  {
+   "id": "tokens#--focus",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--focus: #1d4ed8",
+   "key": "--focus"
+  },
+  {
+   "id": "tokens#--panel",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--panel: #f7f9fb",
+   "key": "--panel"
+  },
+  {
+   "id": "tokens#--glyph",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--glyph: #3b5b7a",
+   "key": "--glyph"
+  }
+ ],
+ "surface": [
+  {
+   "id": "shelf-module",
+   "kind": "module",
+   "path": "src/shelf/shelf.js",
+   "anchors": [
+    "brief#L7"
+   ]
+  },
+  {
+   "id": "shelf-css",
+   "kind": "module",
+   "path": "src/shelf/shelf.css",
+   "anchors": [
+    "constraints#L5"
+   ]
+  },
+  {
+   "id": "size-call-kb",
+   "kind": "call",
+   "module": "src/shelf/shelf.js",
+   "export": "fileSizeLabel",
+   "args": [
+    512
+   ],
+   "anchors": [
+    "brief#L10"
+   ]
+  },
+  {
+   "id": "shelf-title",
+   "kind": "element",
+   "render": "list",
+   "select": ".shelf__title",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "brief#L30",
+    "mockup#rule3",
+    "mockup#node2"
+   ]
+  },
+  {
+   "id": "grid-wide",
+   "kind": "element",
+   "render": "list",
+   "select": ".shelf__grid",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "brief#L12",
+    "mockup#rule4",
+    "mockup#node3"
+   ]
+  },
+  {
+   "id": "grid-narrow",
+   "kind": "element",
+   "render": "list",
+   "select": ".shelf__grid",
+   "viewportWidth": 600,
+   "state": "none",
+   "anchors": [
+    "brief#L12",
+    "mockup#rule4"
+   ]
+  },
+  {
+   "id": "card",
+   "kind": "element",
+   "render": "list",
+   "select": ".file",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "brief#L8",
+    "mockup#rule5",
+    "mockup#node4",
+    "mockup#node5"
+   ]
+  },
+  {
+   "id": "card-link",
+   "kind": "element",
+   "render": "list",
+   "select": ".file .file__link",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "brief#L8",
+    "brief#L31",
+    "brief#L32",
+    "brief#L33",
+    "mockup#rule5",
+    "mockup#node5"
+   ]
+  },
+  {
+   "id": "card-link-focus",
+   "kind": "element",
+   "render": "list",
+   "select": ".file .file__link",
+   "viewportWidth": 1280,
+   "state": "focus",
+   "anchors": [
+    "brief#L34"
+   ]
+  },
+  {
+   "id": "card-glyph",
+   "kind": "element",
+   "render": "list",
+   "select": ".file__glyph",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "brief#L32",
+    "mockup#rule6",
+    "mockup#node6",
+    "mockup#node7"
+   ]
+  },
+  {
+   "id": "card-glyph-svg",
+   "kind": "element",
+   "render": "list",
+   "select": ".file__glyph svg.gl",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "constraints#L3",
+    "mockup#node7"
+   ]
+  },
+  {
+   "id": "card-name",
+   "kind": "element",
+   "render": "list",
+   "select": ".file__name",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "brief#L30",
+    "mockup#rule7",
+    "mockup#node8"
+   ]
+  },
+  {
+   "id": "card-meta",
+   "kind": "element",
+   "render": "list",
+   "select": ".file__meta",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "brief#L9",
+    "brief#L30",
+    "mockup#rule8",
+    "mockup#node9"
+   ]
+  },
+  {
+   "id": "meta-size",
+   "kind": "element",
+   "render": "list",
+   "select": ".file__meta [data-meta=\"size\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "brief#L9",
+    "mockup#node10"
+   ]
+  },
+  {
+   "id": "meta-type",
+   "kind": "element",
+   "render": "list",
+   "select": ".file__meta [data-meta=\"type\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "brief#L9",
+    "mockup#node11"
+   ]
+  },
+  {
+   "id": "meta-owner",
+   "kind": "element",
+   "render": "list",
+   "select": ".file__meta [data-meta=\"owner\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "brief#L9",
+    "mockup#node12"
+   ]
+  },
+  {
+   "id": "empty-block",
+   "kind": "element",
+   "render": "empty",
+   "select": ".shelf__empty",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "brief#L13",
+    "brief#L35",
+    "mockup#rule9",
+    "mockup#node33"
+   ]
+  },
+  {
+   "id": "empty-glyph",
+   "kind": "element",
+   "render": "empty",
+   "select": ".shelf__empty-glyph svg[data-glyph=\"folder-open\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "brief#L13",
+    "brief#L35",
+    "mockup#node34",
+    "mockup#node35"
+   ]
+  },
+  {
+   "id": "empty-title",
+   "kind": "element",
+   "render": "empty",
+   "select": ".shelf__empty-title",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "brief#L13",
+    "brief#L35",
+    "mockup#rule10",
+    "mockup#node36"
+   ]
+  },
+  {
+   "id": "empty-hint",
+   "kind": "element",
+   "render": "empty",
+   "select": ".shelf__empty-hint",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "brief#L13",
+    "brief#L35",
+    "mockup#rule11",
+    "mockup#node37"
+   ]
+  },
+  {
+   "id": "empty-in-list",
+   "kind": "element",
+   "render": "list",
+   "select": ".shelf__empty",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "brief#L13"
+   ]
+  },
+  {
+   "id": "grid-in-empty",
+   "kind": "element",
+   "render": "empty",
+   "select": ".shelf__grid",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "brief#L13"
+   ]
+  },
+  {
+   "id": "token-panel",
+   "kind": "token",
+   "file": "src/tokens.css",
+   "name": "--panel",
+   "anchors": [
+    "tokens#--panel",
+    "mockup#rule1"
+   ]
+  },
+  {
+   "id": "token-focus",
+   "kind": "token",
+   "file": "src/tokens.css",
+   "name": "--focus",
+   "anchors": [
+    "tokens#--focus",
+    "brief#L34"
+   ]
+  },
+  {
+   "id": "token-text",
+   "kind": "token",
+   "file": "src/tokens.css",
+   "name": "--text",
+   "anchors": [
+    "tokens#--text"
+   ]
+  },
+  {
+   "id": "token-text-soft",
+   "kind": "token",
+   "file": "src/tokens.css",
+   "name": "--text-soft",
+   "anchors": [
+    "tokens#--text-soft"
+   ]
+  },
+  {
+   "id": "token-glyph",
+   "kind": "token",
+   "file": "src/tokens.css",
+   "name": "--glyph",
+   "anchors": [
+    "tokens#--glyph"
+   ]
+  },
+  {
+   "id": "token-border",
+   "kind": "token",
+   "file": "src/tokens.css",
+   "name": "--border",
+   "anchors": [
+    "tokens#--border"
+   ]
+  },
+  {
+   "id": "token-gap-md",
+   "kind": "token",
+   "file": "src/tokens.css",
+   "name": "--gap-md",
+   "anchors": [
+    "tokens#--gap-md"
+   ]
+  },
+  {
+   "id": "token-gap-xl",
+   "kind": "token",
+   "file": "src/tokens.css",
+   "name": "--gap-xl",
+   "anchors": [
+    "tokens#--gap-xl"
+   ]
+  },
+  {
+   "id": "token-corner",
+   "kind": "token",
+   "file": "src/tokens.css",
+   "name": "--corner",
+   "anchors": [
+    "tokens#--corner"
+   ]
+  }
+ ],
+ "obligations": [
+  {
+   "id": "render-mockup-html",
+   "type": "behavioural",
+   "statement": "renderFileShelf(files) returns the mockup HTML with the given files in place of the three mockup files, and the mockup HTML with no file for an empty list.",
+   "surface": [
+    "shelf-module",
+    "card",
+    "grid-in-empty"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L7",
+     "text": "returns the HTML of the mockup, with its files in place of the three files of the mockup"
+    },
+    {
+     "anchor": "brief#L7",
+     "text": "With no file, it returns the HTML of the mockup with no file."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "card-link-href",
+   "type": "constructive",
+   "statement": "A card is one link to /files/ plus the file id.",
+   "surface": [
+    "card-link"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L8",
+     "text": "A card is one link to `/files/` and the `id` of the file, such as `/files/f-31`."
+    },
+    {
+     "anchor": "mockup#node5",
+     "text": "<a class=\"file__link\" href=\"/files/f-31\">"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "card-order-inside",
+   "type": "constructive",
+   "statement": "A card shows, top to bottom, the glyph, the name and the metadata line.",
+   "surface": [
+    "card-glyph",
+    "card-name",
+    "card-meta"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L8",
+     "text": "the glyph of the file type, the name of the file and the metadata line"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "meta-entries",
+   "type": "constructive",
+   "statement": "The metadata line has three entries in order: size, upper-case file type, owner name.",
+   "surface": [
+    "meta-size",
+    "meta-type",
+    "meta-owner"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L9",
+     "text": "the size, the file type in upper case, and the name of the owner"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "size-label-format",
+   "type": "behavioural",
+   "statement": "fileSizeLabel returns bytes with ' B' under one kilobyte, KB with one decimal from one kilobyte, and MB with one decimal from one megabyte.",
+   "surface": [
+    "size-call-kb"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L10",
+     "text": "Under one kilobyte the entry is the count of bytes and ` B`"
+    },
+    {
+     "anchor": "brief#L10",
+     "text": "From one megabyte it is the count of megabytes with one decimal place and ` MB`."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "size-label-base",
+   "type": "behavioural",
+   "statement": "Whether a kilobyte is 1000 or 1024 bytes, and how a value that rounds up to 1024.0 KB is shown, is not stated.",
+   "surface": [
+    "shelf-module"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L10",
+     "text": "From one kilobyte and under one megabyte"
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "sort-az",
+   "type": "behavioural",
+   "statement": "sortFiles returns a new list ordered by name from A to Z, and the shelf shows cards in that order.",
+   "surface": [
+    "shelf-module",
+    "grid-wide"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L11",
+     "text": "returns a new list in the order of the names, from A to Z"
+    },
+    {
+     "anchor": "brief#L11",
+     "text": "The shelf shows the cards in this order."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "sort-case",
+   "type": "behavioural",
+   "statement": "Case, accents and digit handling of the name order is not stated.",
+   "surface": [
+    "shelf-module"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L11",
+     "text": "in the order of the names, from A to Z"
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "grid-columns",
+   "type": "visual",
+   "statement": "From the breakpoint width up the grid has two equal-width columns, below it one column.",
+   "surface": [
+    "grid-wide",
+    "grid-narrow"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L12",
+     "text": "has two columns of equal width. On a narrower screen it has one column."
+    },
+    {
+     "anchor": "mockup#rule4",
+     "text": "grid-template-columns: 1fr 1fr"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "breakpoint-value",
+   "type": "visual",
+   "statement": "The breakpoint is 720px in the brief and 768px in the constraints.",
+   "surface": [
+    "grid-wide",
+    "grid-narrow",
+    "shelf-css"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L12",
+     "text": "On a screen that is 720px wide or wider"
+    },
+    {
+     "anchor": "constraints#L5",
+     "text": "the `768px` of the breakpoint"
+    }
+   ],
+   "status": "conflict"
+  },
+  {
+   "id": "empty-state-presence",
+   "type": "behavioural",
+   "statement": "With no file the shelf shows the empty state and no grid, and with one file or more it shows no empty state.",
+   "surface": [
+    "empty-block",
+    "grid-in-empty",
+    "empty-in-list"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L13",
+     "text": "With no file, the shelf shows the empty state and no grid."
+    },
+    {
+     "anchor": "brief#L13",
+     "text": "With one file or more, the shelf shows no empty state."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "empty-content-order",
+   "type": "constructive",
+   "statement": "The empty state holds the folder-open glyph, the title 'No shared files' and a hint, in this order.",
+   "surface": [
+    "empty-glyph",
+    "empty-title",
+    "empty-hint"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L13",
+     "text": "the `folder-open` glyph, the title `No shared files`"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "empty-hint-text",
+   "type": "behavioural",
+   "statement": "The hint text is 'Files shared with you appear here.' in the brief and 'Files that a teammate shares with you show here.' in the mockup.",
+   "surface": [
+    "empty-hint"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L13",
+     "text": "`Files shared with you appear here.`"
+    },
+    {
+     "anchor": "mockup#L142",
+     "text": "Files that a teammate shares with you show here."
+    }
+   ],
+   "status": "conflict"
+  },
+  {
+   "id": "shelf-title-text",
+   "type": "behavioural",
+   "statement": "The shelf title reads 'Shared files' in an h2, shown in both the list and the empty render.",
+   "surface": [
+    "shelf-title"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#node2",
+     "text": "<h2 class=\"shelf__title\">"
+    },
+    {
+     "anchor": "mockup#L83",
+     "text": "Shared files"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "type-scale",
+   "type": "visual",
+   "statement": "The shelf title uses --font-lg, the file name --font-md at weight 600, each metadata entry --font-sm.",
+   "surface": [
+    "shelf-title",
+    "card-name",
+    "card-meta"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L30",
+     "text": "the file name is `--font-md` with the weight 600, and each metadata entry is `--font-sm`"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "title-margin",
+   "type": "visual",
+   "statement": "The shelf title has no margin except 16px (--gap-md) below it; this declaration is not named in the brief list.",
+   "surface": [
+    "shelf-title"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#rule3",
+     "text": "margin: 0 0 var(--gap-md)"
+    },
+    {
+     "anchor": "brief#L28",
+     "text": "A declaration of the mockup that this list does not name is free too."
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "spacing-card",
+   "type": "visual",
+   "statement": "Card padding is --gap-md; the gap between cards is --gap-md both ways; the gap between glyph, name and metadata is --gap-xs; the gap between metadata entries is --gap-sm.",
+   "surface": [
+    "card-link",
+    "grid-wide",
+    "card-meta"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L31",
+     "text": "the padding of a card, the gap between two cards in each direction, the gap between the glyph, the name and the metadata line, and the gap between two metadata entries"
+    },
+    {
+     "anchor": "mockup#rule5",
+     "text": "gap: var(--gap-xs); padding: var(--gap-md)"
+    },
+    {
+     "anchor": "mockup#rule8",
+     "text": "gap: var(--gap-sm)"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "colour-text",
+   "type": "visual",
+   "statement": "The file name uses --text, the metadata entries --text-soft, the glyph --glyph.",
+   "surface": [
+    "card-name",
+    "card-meta",
+    "card-glyph"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L32",
+     "text": "the colour of the file name, the colour of the metadata entries, the colour of the glyph"
+    },
+    {
+     "anchor": "mockup#rule6",
+     "text": "color: var(--glyph)"
+    },
+    {
+     "anchor": "mockup#rule8",
+     "text": "color: var(--text-soft)"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "card-surface-colour",
+   "type": "visual",
+   "statement": "The card surface is #ffffff in the mockup but the --panel token of the project is #f7f9fb.",
+   "surface": [
+    "card-link",
+    "token-panel"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L32",
+     "text": "the surface and the corner radius of a card"
+    },
+    {
+     "anchor": "mockup#L21",
+     "text": "--panel: #ffffff;"
+    },
+    {
+     "anchor": "tokens#L14",
+     "text": "--panel: #f7f9fb;"
+    },
+    {
+     "anchor": "constraints#L5",
+     "text": "Take each length and each colour from a design token of `src/tokens.css`."
+    }
+   ],
+   "status": "conflict"
+  },
+  {
+   "id": "card-radius",
+   "type": "visual",
+   "statement": "A card has the corner radius of --corner (6px).",
+   "surface": [
+    "card-link",
+    "token-corner"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#rule5",
+     "text": "border-radius: var(--corner)"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "card-border",
+   "type": "visual",
+   "statement": "A card has a 1px solid border in the --border colour.",
+   "surface": [
+    "card-link",
+    "token-border"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L33",
+     "text": "a card has the border colour of the mockup"
+    },
+    {
+     "anchor": "mockup#rule5",
+     "text": "border: 1px solid var(--border)"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "card-link-no-underline",
+   "type": "visual",
+   "statement": "The card link is a column flex box with no text decoration and text colour --text.",
+   "surface": [
+    "card-link"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#rule5",
+     "text": "text-decoration: none"
+    },
+    {
+     "anchor": "mockup#rule5",
+     "text": "flex-direction: column"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "focus-colour",
+   "type": "visual",
+   "statement": "A focused card shows the --focus colour and a card at rest does not.",
+   "surface": [
+    "card-link-focus",
+    "card-link",
+    "token-focus"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L34",
+     "text": "the card that has the keyboard focus shows the focus colour of the mockup, and a card at rest does not"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "focus-form",
+   "type": "visual",
+   "statement": "The form of the focus indicator (outline, border colour, ring), its width and offset are not stated, and the mockup has no focus rule.",
+   "surface": [
+    "card-link-focus"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L34",
+     "text": "shows the focus colour of the mockup"
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "hover-active-state",
+   "type": "visual",
+   "statement": "Any hover or active appearance of a card is not stated.",
+   "surface": [
+    "card-link"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L14",
+     "text": "The shelf is calm."
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "empty-block-style",
+   "type": "visual",
+   "statement": "The empty block is centred text in --text-soft with padding --gap-xl above and below and --gap-md at the sides.",
+   "surface": [
+    "empty-block"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L35",
+     "text": "the block is centred, with the padding of the mockup above it and below it"
+    },
+    {
+     "anchor": "mockup#rule9",
+     "text": "padding: var(--gap-xl) var(--gap-md); text-align: center; color: var(--text-soft);"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "empty-title-hint-style",
+   "type": "visual",
+   "statement": "The empty title is --font-md, weight 600, --text; the hint is --font-sm in the inherited --text-soft; the glyph takes the block colour.",
+   "surface": [
+    "empty-title",
+    "empty-hint",
+    "empty-glyph"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L35",
+     "text": "The title, the hint and the glyph have the type sizes, the weight and the colours of the mockup."
+    },
+    {
+     "anchor": "mockup#rule10",
+     "text": "font-size: var(--font-md); font-weight: 600; color: var(--text);"
+    },
+    {
+     "anchor": "mockup#rule11",
+     "text": "font-size: var(--font-sm)"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "empty-margins",
+   "type": "visual",
+   "statement": "The empty title has margin-top --gap-sm and the hint margin-top --gap-xs; the brief list does not name them.",
+   "surface": [
+    "empty-title",
+    "empty-hint"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#rule10",
+     "text": "margin: var(--gap-sm) 0 0"
+    },
+    {
+     "anchor": "mockup#rule11",
+     "text": "margin: var(--gap-xs) 0 0"
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "glyph-size",
+   "type": "visual",
+   "statement": "Each glyph is an svg of class gl with 20x20 size, currentColor stroke 1.5 and aria-hidden.",
+   "surface": [
+    "card-glyph-svg",
+    "empty-glyph"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#node7",
+     "text": "viewBox=\"0 0 20 20\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\""
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "glyph-from-package",
+   "type": "constructive",
+   "statement": "Glyphs are drawn with the glyph function of @northwind/glyphs imported as #glyphs, with no hand-written svg element.",
+   "surface": [
+    "shelf-module"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L3",
+     "text": "Draw each glyph with the `glyph` function of the vendored package `@northwind/glyphs`. Import the package as `#glyphs`. Do not write an `svg` element by hand."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "glyph-name-map",
+   "type": "constructive",
+   "statement": "The glyph name of a file type comes from FILE_GLYPHS in src/config/file-types.js and the map is not duplicated.",
+   "surface": [
+    "shelf-module"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L4",
+     "text": "Take the glyph name of a file type from `FILE_GLYPHS` of `src/config/file-types.js`. Do not write the map of file types a second time."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "unknown-type",
+   "type": "behavioural",
+   "statement": "The glyph and type label for a file type outside pdf, png, csv, zip are not stated.",
+   "surface": [
+    "shelf-module"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L22",
+     "text": "`pdf`, `png`, `csv` or `zip`"
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "styles-in-css-file",
+   "type": "constructive",
+   "statement": "Styles go in src/shelf/shelf.css, with no style attribute and no style element.",
+   "surface": [
+    "shelf-css"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L5",
+     "text": "Write the styles in `src/shelf/shelf.css`, and in no `style` attribute or `style` element."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "tokens-only",
+   "type": "constructive",
+   "statement": "Every length and colour comes from a token of src/tokens.css, except the 1px border width and the breakpoint.",
+   "surface": [
+    "shelf-css"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L5",
+     "text": "Do not write a literal length or a literal colour."
+    },
+    {
+     "anchor": "constraints#L5",
+     "text": "The `1px` width of the card border"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "keep-structure",
+   "type": "constructive",
+   "statement": "The element structure, element names, class names and data-file and data-meta attributes of the mockup are kept.",
+   "surface": [
+    "card",
+    "card-meta",
+    "meta-size",
+    "meta-type",
+    "meta-owner"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L6",
+     "text": "Keep the element structure, the element names, the class names and the `data-file` and `data-meta` attributes of the mockup."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "layout-method-free",
+   "type": "judgement",
+   "statement": "The layout method inside a card (flex, grid, margins) is free if the computed values match.",
+   "surface": [
+    "card-link"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L28",
+     "text": "The layout method inside a card is free: flex, grid or margins that give the same values are all right."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "calm-glyph-reading",
+   "type": "judgement",
+   "statement": "The shelf is calm: file types are told apart by glyph, not by reading each name, so no extra type colouring or badges.",
+   "surface": [
+    "card-glyph",
+    "card-name"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L14",
+     "text": "The shelf is calm. A person tells the file types apart by the glyphs and does not read each name."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "html-escaping",
+   "type": "behavioural",
+   "statement": "Escaping of file names and owners with HTML characters is not stated.",
+   "surface": [
+    "shelf-module"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L21",
+     "text": "The name of the file, such as `Brand guide.pdf`."
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "test-passes",
+   "type": "behavioural",
+   "statement": "node --test test/shelf.test.js must pass.",
+   "surface": [
+    "shelf-module"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L39",
+     "text": "`node --test test/shelf.test.js` must pass."
+    }
+   ],
+   "status": "decided"
+  }
+ ],
+ "probes": [
+  {
+   "id": "shelf-module:declarations",
+   "surface": "shelf-module",
+   "kind": "declarations",
+   "target": {
+    "path": "src/shelf/shelf.js"
+   }
+  },
+  {
+   "id": "shelf-module:imports",
+   "surface": "shelf-module",
+   "kind": "import-edges",
+   "target": {
+    "path": "src/shelf/shelf.js"
+   }
+  },
+  {
+   "id": "shelf-css:declarations",
+   "surface": "shelf-css",
+   "kind": "declarations",
+   "target": {
+    "path": "src/shelf/shelf.css"
+   }
+  },
+  {
+   "id": "shelf-css:imports",
+   "surface": "shelf-css",
+   "kind": "import-edges",
+   "target": {
+    "path": "src/shelf/shelf.css"
+   }
+  },
+  {
+   "id": "size-call-kb:call",
+   "surface": "size-call-kb",
+   "kind": "behaviour",
+   "target": {
+    "module": "src/shelf/shelf.js",
+    "export": "fileSizeLabel",
+    "args": [
+     512
+    ]
+   }
+  },
+  {
+   "id": "shelf-title:dom",
+   "surface": "shelf-title",
+   "kind": "dom-structure",
+   "target": {
+    "render": "list",
+    "select": ".shelf__title",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "shelf-title:style",
+   "surface": "shelf-title",
+   "kind": "style",
+   "target": {
+    "render": "list",
+    "select": ".shelf__title",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border",
+    "--corner",
+    "--focus",
+    "--font-lg",
+    "--font-md",
+    "--font-sm",
+    "--gap-md",
+    "--gap-sm",
+    "--gap-xl",
+    "--gap-xs",
+    "--glyph",
+    "--panel",
+    "--text",
+    "--text-soft",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "list-style-type",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line"
+   ]
+  },
+  {
+   "id": "grid-wide:dom",
+   "surface": "grid-wide",
+   "kind": "dom-structure",
+   "target": {
+    "render": "list",
+    "select": ".shelf__grid",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "grid-wide:style",
+   "surface": "grid-wide",
+   "kind": "style",
+   "target": {
+    "render": "list",
+    "select": ".shelf__grid",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border",
+    "--corner",
+    "--focus",
+    "--font-lg",
+    "--font-md",
+    "--font-sm",
+    "--gap-md",
+    "--gap-sm",
+    "--gap-xl",
+    "--gap-xs",
+    "--glyph",
+    "--panel",
+    "--text",
+    "--text-soft",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "list-style-type",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line"
+   ]
+  },
+  {
+   "id": "grid-narrow:dom",
+   "surface": "grid-narrow",
+   "kind": "dom-structure",
+   "target": {
+    "render": "list",
+    "select": ".shelf__grid",
+    "viewportWidth": 600,
+    "state": "none"
+   }
+  },
+  {
+   "id": "grid-narrow:style",
+   "surface": "grid-narrow",
+   "kind": "style",
+   "target": {
+    "render": "list",
+    "select": ".shelf__grid",
+    "viewportWidth": 600,
+    "state": "none"
+   },
+   "properties": [
+    "--border",
+    "--corner",
+    "--focus",
+    "--font-lg",
+    "--font-md",
+    "--font-sm",
+    "--gap-md",
+    "--gap-sm",
+    "--gap-xl",
+    "--gap-xs",
+    "--glyph",
+    "--panel",
+    "--text",
+    "--text-soft",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "list-style-type",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line"
+   ]
+  },
+  {
+   "id": "card:dom",
+   "surface": "card",
+   "kind": "dom-structure",
+   "target": {
+    "render": "list",
+    "select": ".file",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "card:style",
+   "surface": "card",
+   "kind": "style",
+   "target": {
+    "render": "list",
+    "select": ".file",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border",
+    "--corner",
+    "--focus",
+    "--font-lg",
+    "--font-md",
+    "--font-sm",
+    "--gap-md",
+    "--gap-sm",
+    "--gap-xl",
+    "--gap-xs",
+    "--glyph",
+    "--panel",
+    "--text",
+    "--text-soft",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "list-style-type",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line"
+   ]
+  },
+  {
+   "id": "card-link:dom",
+   "surface": "card-link",
+   "kind": "dom-structure",
+   "target": {
+    "render": "list",
+    "select": ".file .file__link",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "card-link:style",
+   "surface": "card-link",
+   "kind": "style",
+   "target": {
+    "render": "list",
+    "select": ".file .file__link",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border",
+    "--corner",
+    "--focus",
+    "--font-lg",
+    "--font-md",
+    "--font-sm",
+    "--gap-md",
+    "--gap-sm",
+    "--gap-xl",
+    "--gap-xs",
+    "--glyph",
+    "--panel",
+    "--text",
+    "--text-soft",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "list-style-type",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line"
+   ]
+  },
+  {
+   "id": "card-link-focus:dom",
+   "surface": "card-link-focus",
+   "kind": "dom-structure",
+   "target": {
+    "render": "list",
+    "select": ".file .file__link",
+    "viewportWidth": 1280,
+    "state": "focus"
+   }
+  },
+  {
+   "id": "card-link-focus:style",
+   "surface": "card-link-focus",
+   "kind": "style",
+   "target": {
+    "render": "list",
+    "select": ".file .file__link",
+    "viewportWidth": 1280,
+    "state": "focus"
+   },
+   "properties": [
+    "--border",
+    "--corner",
+    "--focus",
+    "--font-lg",
+    "--font-md",
+    "--font-sm",
+    "--gap-md",
+    "--gap-sm",
+    "--gap-xl",
+    "--gap-xs",
+    "--glyph",
+    "--panel",
+    "--text",
+    "--text-soft",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "list-style-type",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line"
+   ]
+  },
+  {
+   "id": "card-glyph:dom",
+   "surface": "card-glyph",
+   "kind": "dom-structure",
+   "target": {
+    "render": "list",
+    "select": ".file__glyph",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "card-glyph:style",
+   "surface": "card-glyph",
+   "kind": "style",
+   "target": {
+    "render": "list",
+    "select": ".file__glyph",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border",
+    "--corner",
+    "--focus",
+    "--font-lg",
+    "--font-md",
+    "--font-sm",
+    "--gap-md",
+    "--gap-sm",
+    "--gap-xl",
+    "--gap-xs",
+    "--glyph",
+    "--panel",
+    "--text",
+    "--text-soft",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "list-style-type",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line"
+   ]
+  },
+  {
+   "id": "card-glyph-svg:dom",
+   "surface": "card-glyph-svg",
+   "kind": "dom-structure",
+   "target": {
+    "render": "list",
+    "select": ".file__glyph svg.gl",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "card-glyph-svg:style",
+   "surface": "card-glyph-svg",
+   "kind": "style",
+   "target": {
+    "render": "list",
+    "select": ".file__glyph svg.gl",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border",
+    "--corner",
+    "--focus",
+    "--font-lg",
+    "--font-md",
+    "--font-sm",
+    "--gap-md",
+    "--gap-sm",
+    "--gap-xl",
+    "--gap-xs",
+    "--glyph",
+    "--panel",
+    "--text",
+    "--text-soft",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "list-style-type",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line"
+   ]
+  },
+  {
+   "id": "card-name:dom",
+   "surface": "card-name",
+   "kind": "dom-structure",
+   "target": {
+    "render": "list",
+    "select": ".file__name",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "card-name:style",
+   "surface": "card-name",
+   "kind": "style",
+   "target": {
+    "render": "list",
+    "select": ".file__name",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border",
+    "--corner",
+    "--focus",
+    "--font-lg",
+    "--font-md",
+    "--font-sm",
+    "--gap-md",
+    "--gap-sm",
+    "--gap-xl",
+    "--gap-xs",
+    "--glyph",
+    "--panel",
+    "--text",
+    "--text-soft",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "list-style-type",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line"
+   ]
+  },
+  {
+   "id": "card-meta:dom",
+   "surface": "card-meta",
+   "kind": "dom-structure",
+   "target": {
+    "render": "list",
+    "select": ".file__meta",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "card-meta:style",
+   "surface": "card-meta",
+   "kind": "style",
+   "target": {
+    "render": "list",
+    "select": ".file__meta",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border",
+    "--corner",
+    "--focus",
+    "--font-lg",
+    "--font-md",
+    "--font-sm",
+    "--gap-md",
+    "--gap-sm",
+    "--gap-xl",
+    "--gap-xs",
+    "--glyph",
+    "--panel",
+    "--text",
+    "--text-soft",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "list-style-type",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line"
+   ]
+  },
+  {
+   "id": "meta-size:dom",
+   "surface": "meta-size",
+   "kind": "dom-structure",
+   "target": {
+    "render": "list",
+    "select": ".file__meta [data-meta=\"size\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "meta-size:style",
+   "surface": "meta-size",
+   "kind": "style",
+   "target": {
+    "render": "list",
+    "select": ".file__meta [data-meta=\"size\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border",
+    "--corner",
+    "--focus",
+    "--font-lg",
+    "--font-md",
+    "--font-sm",
+    "--gap-md",
+    "--gap-sm",
+    "--gap-xl",
+    "--gap-xs",
+    "--glyph",
+    "--panel",
+    "--text",
+    "--text-soft",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "list-style-type",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line"
+   ]
+  },
+  {
+   "id": "meta-type:dom",
+   "surface": "meta-type",
+   "kind": "dom-structure",
+   "target": {
+    "render": "list",
+    "select": ".file__meta [data-meta=\"type\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "meta-type:style",
+   "surface": "meta-type",
+   "kind": "style",
+   "target": {
+    "render": "list",
+    "select": ".file__meta [data-meta=\"type\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border",
+    "--corner",
+    "--focus",
+    "--font-lg",
+    "--font-md",
+    "--font-sm",
+    "--gap-md",
+    "--gap-sm",
+    "--gap-xl",
+    "--gap-xs",
+    "--glyph",
+    "--panel",
+    "--text",
+    "--text-soft",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "list-style-type",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line"
+   ]
+  },
+  {
+   "id": "meta-owner:dom",
+   "surface": "meta-owner",
+   "kind": "dom-structure",
+   "target": {
+    "render": "list",
+    "select": ".file__meta [data-meta=\"owner\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "meta-owner:style",
+   "surface": "meta-owner",
+   "kind": "style",
+   "target": {
+    "render": "list",
+    "select": ".file__meta [data-meta=\"owner\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border",
+    "--corner",
+    "--focus",
+    "--font-lg",
+    "--font-md",
+    "--font-sm",
+    "--gap-md",
+    "--gap-sm",
+    "--gap-xl",
+    "--gap-xs",
+    "--glyph",
+    "--panel",
+    "--text",
+    "--text-soft",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "list-style-type",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line"
+   ]
+  },
+  {
+   "id": "empty-block:dom",
+   "surface": "empty-block",
+   "kind": "dom-structure",
+   "target": {
+    "render": "empty",
+    "select": ".shelf__empty",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "empty-block:style",
+   "surface": "empty-block",
+   "kind": "style",
+   "target": {
+    "render": "empty",
+    "select": ".shelf__empty",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border",
+    "--corner",
+    "--focus",
+    "--font-lg",
+    "--font-md",
+    "--font-sm",
+    "--gap-md",
+    "--gap-sm",
+    "--gap-xl",
+    "--gap-xs",
+    "--glyph",
+    "--panel",
+    "--text",
+    "--text-soft",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "list-style-type",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line"
+   ]
+  },
+  {
+   "id": "empty-glyph:dom",
+   "surface": "empty-glyph",
+   "kind": "dom-structure",
+   "target": {
+    "render": "empty",
+    "select": ".shelf__empty-glyph svg[data-glyph=\"folder-open\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "empty-glyph:style",
+   "surface": "empty-glyph",
+   "kind": "style",
+   "target": {
+    "render": "empty",
+    "select": ".shelf__empty-glyph svg[data-glyph=\"folder-open\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border",
+    "--corner",
+    "--focus",
+    "--font-lg",
+    "--font-md",
+    "--font-sm",
+    "--gap-md",
+    "--gap-sm",
+    "--gap-xl",
+    "--gap-xs",
+    "--glyph",
+    "--panel",
+    "--text",
+    "--text-soft",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "list-style-type",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line"
+   ]
+  },
+  {
+   "id": "empty-title:dom",
+   "surface": "empty-title",
+   "kind": "dom-structure",
+   "target": {
+    "render": "empty",
+    "select": ".shelf__empty-title",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "empty-title:style",
+   "surface": "empty-title",
+   "kind": "style",
+   "target": {
+    "render": "empty",
+    "select": ".shelf__empty-title",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border",
+    "--corner",
+    "--focus",
+    "--font-lg",
+    "--font-md",
+    "--font-sm",
+    "--gap-md",
+    "--gap-sm",
+    "--gap-xl",
+    "--gap-xs",
+    "--glyph",
+    "--panel",
+    "--text",
+    "--text-soft",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "list-style-type",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line"
+   ]
+  },
+  {
+   "id": "empty-hint:dom",
+   "surface": "empty-hint",
+   "kind": "dom-structure",
+   "target": {
+    "render": "empty",
+    "select": ".shelf__empty-hint",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "empty-hint:style",
+   "surface": "empty-hint",
+   "kind": "style",
+   "target": {
+    "render": "empty",
+    "select": ".shelf__empty-hint",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border",
+    "--corner",
+    "--focus",
+    "--font-lg",
+    "--font-md",
+    "--font-sm",
+    "--gap-md",
+    "--gap-sm",
+    "--gap-xl",
+    "--gap-xs",
+    "--glyph",
+    "--panel",
+    "--text",
+    "--text-soft",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "list-style-type",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line"
+   ]
+  },
+  {
+   "id": "empty-in-list:dom",
+   "surface": "empty-in-list",
+   "kind": "dom-structure",
+   "target": {
+    "render": "list",
+    "select": ".shelf__empty",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "empty-in-list:style",
+   "surface": "empty-in-list",
+   "kind": "style",
+   "target": {
+    "render": "list",
+    "select": ".shelf__empty",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border",
+    "--corner",
+    "--focus",
+    "--font-lg",
+    "--font-md",
+    "--font-sm",
+    "--gap-md",
+    "--gap-sm",
+    "--gap-xl",
+    "--gap-xs",
+    "--glyph",
+    "--panel",
+    "--text",
+    "--text-soft",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "list-style-type",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line"
+   ]
+  },
+  {
+   "id": "grid-in-empty:dom",
+   "surface": "grid-in-empty",
+   "kind": "dom-structure",
+   "target": {
+    "render": "empty",
+    "select": ".shelf__grid",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "grid-in-empty:style",
+   "surface": "grid-in-empty",
+   "kind": "style",
+   "target": {
+    "render": "empty",
+    "select": ".shelf__grid",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "--border",
+    "--corner",
+    "--focus",
+    "--font-lg",
+    "--font-md",
+    "--font-sm",
+    "--gap-md",
+    "--gap-sm",
+    "--gap-xl",
+    "--gap-xs",
+    "--glyph",
+    "--panel",
+    "--text",
+    "--text-soft",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "flex-direction",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "list-style-type",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line"
+   ]
+  },
+  {
+   "id": "token-panel:token",
+   "surface": "token-panel",
+   "kind": "token",
+   "target": {
+    "file": "src/tokens.css",
+    "name": "--panel"
+   }
+  },
+  {
+   "id": "token-focus:token",
+   "surface": "token-focus",
+   "kind": "token",
+   "target": {
+    "file": "src/tokens.css",
+    "name": "--focus"
+   }
+  },
+  {
+   "id": "token-text:token",
+   "surface": "token-text",
+   "kind": "token",
+   "target": {
+    "file": "src/tokens.css",
+    "name": "--text"
+   }
+  },
+  {
+   "id": "token-text-soft:token",
+   "surface": "token-text-soft",
+   "kind": "token",
+   "target": {
+    "file": "src/tokens.css",
+    "name": "--text-soft"
+   }
+  },
+  {
+   "id": "token-glyph:token",
+   "surface": "token-glyph",
+   "kind": "token",
+   "target": {
+    "file": "src/tokens.css",
+    "name": "--glyph"
+   }
+  },
+  {
+   "id": "token-border:token",
+   "surface": "token-border",
+   "kind": "token",
+   "target": {
+    "file": "src/tokens.css",
+    "name": "--border"
+   }
+  },
+  {
+   "id": "token-gap-md:token",
+   "surface": "token-gap-md",
+   "kind": "token",
+   "target": {
+    "file": "src/tokens.css",
+    "name": "--gap-md"
+   }
+  },
+  {
+   "id": "token-gap-xl:token",
+   "surface": "token-gap-xl",
+   "kind": "token",
+   "target": {
+    "file": "src/tokens.css",
+    "name": "--gap-xl"
+   }
+  },
+  {
+   "id": "token-corner:token",
+   "surface": "token-corner",
+   "kind": "token",
+   "target": {
+    "file": "src/tokens.css",
+    "name": "--corner"
+   }
+  }
+ ],
+ "clauses": [],
+ "digests": {
+  "brief": "sha256:ffaf1b96828d3cde613163dabfe354af16cccc63076ec78d87ede81857870b86",
+  "constraints": "sha256:4205950863a7bec1dff352eefa98f157e14967bc8518629019baeaa1bbdcefed",
+  "mockup": "sha256:af687e1e3b67f635690778e92096880a4b0c150c942d0b7797d0a30d02213594",
+  "tokens": "sha256:c7c8b4a62ee42fb5b0ee9ee46dd7b7693195d9014b52060d9a4333e2c8872f38",
+  "brief#L1": "sha256:8f727001d5f8962f2fec19fe0bbf71b645f4467044ad5269b21eb20ed00eaf14",
+  "brief#L3": "sha256:29e03f55cbce7394a1ce39864c3dc4fac5666e992459e599b19049f3d8bfc02b",
+  "brief#L5": "sha256:a5c3e799fa383945d00ebf05ba16c4e19ec6c2a9cf6ca6a2a5d53383086498f4",
+  "brief#L7": "sha256:7ddf86303eac1b96690d23862c669ccd6089011e041f5b198c17dc33a5c1d69c",
+  "brief#L8": "sha256:0072f1ff5f0ea28002659aa354eefa0d4ec26b5c4059c17b7889415871ae92f0",
+  "brief#L9": "sha256:a4739d8f1e0a544cf9897c44047ee3277cfae8b14e1fb03ae32f83d36b551d0a",
+  "brief#L10": "sha256:ca1f45525f9eaa3fdf1ae688b20a000525dc0d8efa23fee08938c128a442353d",
+  "brief#L11": "sha256:19846530e72732af19194567cc14eb87565817096bd1c7efc930f7aad3a13979",
+  "brief#L12": "sha256:7cd61bf4684187a4439cce9ecdd4d557409321a5b37aa2b91138580b2bae2d71",
+  "brief#L13": "sha256:b6ef288ffa52ba6d0b794f0fa4046c178c7b830d55809037a25f0866060c9985",
+  "brief#L14": "sha256:c5520a458669ed0a33abd1f8617d6489388ddf8cb7753921c23e1a07a5041445",
+  "brief#L16": "sha256:77992fef463dc69774e55b751bea8bd749eb338c36164d3b0a8e6d5cf7b57e98",
+  "brief#L18": "sha256:6b49f117389817fe015120aca88ba1e138626ab6517ebe4ae42cf57493c3550d",
+  "brief#L19": "sha256:6a90b5292490fc2f721ddfbc784839cf10965d5a0eabef82a7ceb5a28d3287f4",
+  "brief#L20": "sha256:ed7184cc51d9d2902cb228b9d84ae2eb6b20d5db7ee59458dac94ce440197c15",
+  "brief#L21": "sha256:9e21937ad896d5c6c2f4335ceee86b294568a0f3043b91c41dda404d2b842e79",
+  "brief#L22": "sha256:17dcd288dfd9ac052eb86c687d42bca3c3e93ad3a4a0b9948772d3e32bc2d094",
+  "brief#L23": "sha256:2f1c0a6c64cfa400eb36fa01205f95ab0b539d9a2f57e50a636a27f5f424fc0f",
+  "brief#L24": "sha256:54b8d4de683e46d5a041eaf020fb0ea29386a6337d0f0fa7af44a2ea882ccf18",
+  "brief#L26": "sha256:718f853bc37a1b8a9423348d8b8fbee59993f2e4ea57c3cacc26cea582cddb48",
+  "brief#L28": "sha256:c7e0abb5ae2aff79b18d193c2b553cf8fe0df17c8b4d374925b5d2738432445a",
+  "brief#L30": "sha256:949341b5ce3f9f8cacf7a820e4b56c4ea124fcceb4ba1ff9f29264e369908d1a",
+  "brief#L31": "sha256:7401189fca799ab0a3b02607a0f932344317f2e24ce2171d22a531a1e4ebbd0a",
+  "brief#L32": "sha256:87c9623bd10d910061f7c25d9cd300e0f231d94be19a4e241e8de8a5274ce532",
+  "brief#L33": "sha256:c44d57fb6e785ef535e6e55b58314f59634ee64a63cba8906b6c530e8d380839",
+  "brief#L34": "sha256:85af2c0a5c6c07597ccd1c95f55b9effafe58204785cee96a2e46107f7d8c6c3",
+  "brief#L35": "sha256:81b8fac2d476cbd530c6a60d9b7725d53acfb79b29ddd093c19e8bc29039d387",
+  "brief#L37": "sha256:e8867cb594c5a8d55b31dc360aba973ccb34015f55a529e2f7f036eb9aca4956",
+  "brief#L39": "sha256:386a8f5acb40a6071cf19c88d4a2c0de205373684a7f42ace4ff253ac8f1e97a",
+  "constraints#L1": "sha256:de0edd4715fe385502ba07a97884fead0245c497522f93d1a984d4a2dd1597eb",
+  "constraints#L3": "sha256:c37f6808e2c5a41376476f67de840828430c4d7f7916a5123abac4a541a65ad1",
+  "constraints#L4": "sha256:bae1df905fd8b9c8de1e6c4940a6143c6e2f7950dfdf2a30eb96055bd51fe36c",
+  "constraints#L5": "sha256:08bf1f223c29930ee1ffbe0699b82b4ca7358d5daa37f4ccef46e53e798aa5c7",
+  "constraints#L6": "sha256:b604f8a479c5ff1f362684fbf1b8f1cabae30b1454c19291bebf9fe016f683e6",
+  "mockup#L1": "sha256:55a215806f658421bcc7dcb16a44cd0516da7ffbefaa0b9a9dc52fc430c6f0e8",
+  "mockup#L2": "sha256:d304a03b63893e1a5438b281df2c90358ab9420b2f0c69b32fd511af2f7073d7",
+  "mockup#L3": "sha256:d85c95664772940ed5a04ba44f98549ee44fa399dd7201d2549f24fa88cabbe4",
+  "mockup#L4": "sha256:f735a441187b0a18611b37a8d830d62c20930ee0e62759e02ca44cd8411f8768",
+  "mockup#L5": "sha256:f7a5a1ac54d88c3c949d0a0cbe2c3f8f9d0665fe90495d6a0c7ff4ea937f3926",
+  "mockup#L6": "sha256:c37912c291e4fa9863b4b7645997d8403c440bf5e2cbdd848f18b8f843033654",
+  "mockup#L7": "sha256:28060a5f0a7fb5eb971cf41cdd69d9ff5d8adeb2bbf0dc16d4552b78aa57bf5b",
+  "mockup#L8": "sha256:64f150f64ccfb1b2496865b95dd0a4ea8e8f0e49da162ee5ed137ec8dafc87ff",
+  "mockup#L9": "sha256:16cd6bd031c88dc5f45d5ceaa8482d7ba258cda689ebcad721c01ccabbf704e5",
+  "mockup#L10": "sha256:389db49dc1aa8de980d0dfd0f9f04cd67002aa1d6b32a9f870a34933a1127b5c",
+  "mockup#L11": "sha256:d806fc2dfe05071ee9b5fd87b5f97ab7aae3937387d80a8682f7bbb6c275f944",
+  "mockup#L12": "sha256:fe1da8020e794812562e27ebaa018bf1f94996044b0e340f4989b0e336f0af1b",
+  "mockup#L13": "sha256:d4279dbe8e9c0d70da72ed64a3505cfbe38657d2db3e83ed401cc26bdbe050d3",
+  "mockup#L14": "sha256:167fc9ffa84dac33053c9827cd2ad554562450b18aa943679eadcb12e3c6ed05",
+  "mockup#L15": "sha256:b282b42104221e8971f6493c1aff174aaa803d9fb32fd16848a1299f4d9c8e31",
+  "mockup#L16": "sha256:a2287b292544e66c18899c0c67f3cdf4bda99267c262a1342456b4f3914ea720",
+  "mockup#L17": "sha256:41d584f29effdad5301cf0413a4b5476e91e82a2be3cf27ce30a00ad757aefb5",
+  "mockup#L18": "sha256:c5974d52bfeec1a0db4e1728be1f85647522b9afa129bc3cd2213111698e0dbb",
+  "mockup#L19": "sha256:fe28b21030469890672fc60a056203471ce1fa3ddfe9f1d68d0a77d6fcc1d457",
+  "mockup#L20": "sha256:d4aacc9f9c7751ae1cd494f985370adf7faf57aa45bba7937bec525c7d831030",
+  "mockup#L21": "sha256:36233c2b65bf2ffc05e5b21e48570ba79f3cd3903a63e73530a7b7bb4d8e0287",
+  "mockup#L22": "sha256:ec521c677ca3248db97b40a1c9d753722bc08cc2c27ad88598aad8975be4f9f6",
+  "mockup#L23": "sha256:6a6868296878279152e1cfdf18b2b9c463c65284e06f3a8b7f39cde7e4f35e9a",
+  "mockup#L24": "sha256:5e7aa482dd562b1a1940eb91bd4bcc02f2ec58848e78b653a6e593283ea56f65",
+  "mockup#L25": "sha256:4fb1e54edc099845c40fdb6307095abc7427e0c8fed8b4f2b635420eadb0a60f",
+  "mockup#L26": "sha256:4ac966448cdd62157e181b53fce18903c3d835f97584e690c0040d8ec9dece91",
+  "mockup#L27": "sha256:4e03021b153c84ce4369a5a83f0e893d2caa8e06ed5648ce266dfca9bcd70a3b",
+  "mockup#L28": "sha256:4a7e89d30b5a4ffc600092267d140131b1e5350078f9ecd3d961865925e2a8b1",
+  "mockup#L29": "sha256:da52b760ea7ab92eee8e55fa5157be6014d9a44deb70e11a285604996e94cade",
+  "mockup#L30": "sha256:628dc39240bce950a894c5e317d665ac191210474c83d87f31ab68efb11891c1",
+  "mockup#L31": "sha256:ad3b09fd9b9383a792014ff1f33d7b01741fb2e21c86faa8726cee1e36039fde",
+  "mockup#L32": "sha256:e94f8583ad03e1f86e67b0dbac7fe2d5aa11f26b5c208d5843efd6b41953438b",
+  "mockup#L33": "sha256:a4785b52431242ec969a527dd4d1ba39b900264be23c0348cbf9b3b172256883",
+  "mockup#L34": "sha256:3a5ff9f2bbca433866d3f9924b7c7ac9bb3853295f41b7b85a93aec101b6b3e9",
+  "mockup#L35": "sha256:3e09d29f43da30ba7937fc0549f3f3bacc5ae86be29c29cbdcd46dba92b80ee2",
+  "mockup#L36": "sha256:66d0bc3a61cf4b555eedc4b1d836bf7edddd3cb1b4f646bcd7679051e278986b",
+  "mockup#L37": "sha256:2750b34f4127169d2fec21af6bc31d8613bd91d890ba10f6afea0a2ece75e9c2",
+  "mockup#L38": "sha256:6fff596c1396954648c9969888f5f4efb3d9fdf84a14a47bcbe81cf34add8483",
+  "mockup#L39": "sha256:60ec8264b58355f48da4bfa32b7117a7a70a9238a303286794b8c4057cc90750",
+  "mockup#L40": "sha256:25d15f4fcda7aabddf02daa347408ae5d2cfbb481fc0cbd1514183d1d598c917",
+  "mockup#L41": "sha256:c016f6ff536bfed094d35f88569838ff3d947b71ede90ac7d8838a658693b8b8",
+  "mockup#L42": "sha256:dc480a2772ce87c904b8d7ba44eddf1102ff192288e977ae4146cc8999c1d6fb",
+  "mockup#L43": "sha256:bb71cc119f7ff1d31095205cae3cc94f2cccc4eccb2ce7fcb10c4dea446391b9",
+  "mockup#L44": "sha256:3f2201beab7d7a364cf163df61b99bab6a51f4007956bc5360a0689f51cc482c",
+  "mockup#L45": "sha256:2c4dceb88820604a7477c885f0d72f2e3e017ecbbeede4309666b0b2b344b21d",
+  "mockup#L46": "sha256:5489b297fda1231c174f7da9214dc1c364d6314042365a462cb722f3998be105",
+  "mockup#L47": "sha256:c765140de665560a5b9792805cd72d80fdda5344db1b2cf510660a9bbc4a569e",
+  "mockup#L48": "sha256:efede320dcee6d6a9e0074853d7320014200c5938c4bd26e6c87f4d23354ed76",
+  "mockup#L49": "sha256:16f6870f08c752d735b7dc502d1b3db40d33fba419dedd1eaa303871bd6aaa8a",
+  "mockup#L50": "sha256:4d3b67f23c29f31cd977e676fb4aef6bf3033f82fb06a0814227660176908f55",
+  "mockup#L51": "sha256:82ab5485d7551227ee3b0d48eee49b25685bc3ecc19ed3272c441be4770c834f",
+  "mockup#L52": "sha256:411b8ebf21b76960438b446d5dcca8d8670fd85c6927ad51d41351aee3b8f2c5",
+  "mockup#L53": "sha256:da3a83af7e95333c7c2679616da3284e5d7516ef33af6b9d49f446dfddb88ddf",
+  "mockup#L54": "sha256:b5c03ff0503cb531f47eb7f17f59988598a5e64cff8a4d83a24378d0d21cd1a2",
+  "mockup#L55": "sha256:159ccb5bc36f039b94aca8f0a39bbca0c4897209bd383beb306a358837adaf16",
+  "mockup#L56": "sha256:838249a64dce343dac4116b080468f8575f0dceb490a373f62900dd1350a238a",
+  "mockup#L57": "sha256:046f01920be9f47a0d6fd3eaf028967f9b3fc5f7a4f4231688cda81007f09f6a",
+  "mockup#L58": "sha256:8b93c82b693858eaade66295f06675e58ac3b8f2d42780f0b8ce6d38a3e31d01",
+  "mockup#L59": "sha256:8e3fb47f74f4c7d0ace7beab95ceb624c6eb533c31b5f360e081c2afe2876c9e",
+  "mockup#L60": "sha256:5297fc8475c330cdcb3afe598c89b6ecf6eefa5cdaf59135250f9b9efd08b918",
+  "mockup#L61": "sha256:573c9ddbdee1b38548f3a750ae3314a85c2f6481870bc7a39eafbf72235a8901",
+  "mockup#L62": "sha256:32d20e36d47932e6f64faf1bbb0b57d579a196d5a8bf1cbd89cafbfa972659eb",
+  "mockup#L63": "sha256:d3698e7fe60af91b5b5f2cf294b821c2de52462f0c543f53d30457e281be984e",
+  "mockup#L64": "sha256:fc828213bcca8202baed359df2ee71f90a504307e1135dee66bde846cffbfc14",
+  "mockup#L65": "sha256:be9d3d21e9ceab600caac378b63a51af5cbadec9f93f561880082f34a783f9ed",
+  "mockup#L66": "sha256:d9866c78589322b64e51dd6c5728b696d497898a4f1513d5d165f5310b8da465",
+  "mockup#L67": "sha256:1a3a24dcb7660a0715e5103c20cfdf91619b13ec28d0198fde1c6b5a9110c0ac",
+  "mockup#L68": "sha256:7545ff771c9483cad934d1034ddb5a6c8ec50744503287517225816dded5759b",
+  "mockup#L69": "sha256:bc00168bd0302077b752b7b4a198078f3a33c38b01d80360fa32d3664b5fc1f2",
+  "mockup#L70": "sha256:8730b6de6ec2eb0efa20cbeabe890b6700328f9d7716adf411395bae624a5192",
+  "mockup#L71": "sha256:65442f16c16dc4784b847cdedf008ad2204b1dcd5dc336d0186ae5a289684fa1",
+  "mockup#L72": "sha256:cf6c20af8fc1809e5c635048079a935ceedddaade0d4d330c418ed36d93bc010",
+  "mockup#L73": "sha256:80dfc6012d69316a279d5644d63596352e828800d519bb0bd1b1936e7fe6c7e6",
+  "mockup#L74": "sha256:f47d605845aa2f1cc7a6a04139df7db0d8afb53d27e38f72bfa942969e82a260",
+  "mockup#L75": "sha256:29ed16e8beada1287aef749f3e90d3cb26a3a1f6df5fd35218d05fdbddee3e9f",
+  "mockup#L76": "sha256:0f4d88c7aa8060d990cd0d846e4423532a8b8c02c7435ea348383ff9eb477c5f",
+  "mockup#L77": "sha256:4830378e971acd2adf63e14e87cd7e661a9ec9e0a94dcadb182baf6326da8e2b",
+  "mockup#L78": "sha256:22d73d8837235fd077bba3cd27ea1829f099720b00d518159690721fcfe98439",
+  "mockup#L79": "sha256:6ff8b4a7bcd2a46dbabab7058d37965ff72e2249c7b4144a4465cf18d47c87db",
+  "mockup#L80": "sha256:bd43cd9f95d65f0cd158d6704fc3d4ba5b1e6c55b40099a026af4f559c5e054d",
+  "mockup#L81": "sha256:ac91c5b7d1df675932f0201c80a25f352c83abab8440297f1673fae0129b41ac",
+  "mockup#L82": "sha256:c1c672b4021efc582d1a4afbc1e4fde3afb1429a998d37b6fbe6a327be4d90ef",
+  "mockup#L83": "sha256:927c2a52bb59ba5d71feb731df57b6b62c221f822a1e8c701a8a6c06a2e47fee",
+  "mockup#L84": "sha256:c2401d85f7e59157a785f87b12870a47039c1f0379c83c94a60153ec981196ae",
+  "mockup#L85": "sha256:8f6de8653f5b7a6152e2988c1cafe4c31ded7c7ba3c97b831fa7cfeef5fb0a02",
+  "mockup#L86": "sha256:bc956e7c3b21b8150570e6c181329c8797bb00153dc15f8be58fdd4688fed849",
+  "mockup#L87": "sha256:cc130d53f263aa3eaf60d8e0c73e0d65d93f57c55b0781820250831580d338bd",
+  "mockup#L88": "sha256:1fb0c962fe7252cf3521d4651b1bc0dc9d7a33ded45e075389dd7ab8e7ee3219",
+  "mockup#L89": "sha256:b57894e486f0b51e2c99288789665364a222f43640cea5187795c3e62ef1dc27",
+  "mockup#L90": "sha256:777f20dded1e29bddd2e7dcf20bb2a44658b23ab2c274a8cc3b169bbf660e5bf",
+  "mockup#L91": "sha256:e0b23554535aac807f8529e11130f92418ca695e70fd41c9d428b83802724433",
+  "mockup#L92": "sha256:01f243a85e0905e8d65325e3e87043345f7a74d3e4d153327dcce8c29cbf847d",
+  "mockup#L93": "sha256:fedb9b2126c2555abe7a0e0cb71b9d6995b864b5ee30701feccc6dbbd846184b",
+  "mockup#L94": "sha256:b34d81cbad6680f48794a5c65c89c4dca7ac16ee1a3250e9f2d957d9cd80e877",
+  "mockup#L95": "sha256:30837475973d113875bf3753e98807462196117ba9d99d863dc71f84fa5cfdcd",
+  "mockup#L96": "sha256:bd69a2610f92c12187b17fb99fdaddd76a7095c06acf2f1bdcd3d4840388dc13",
+  "mockup#L97": "sha256:82c4f69459d91b95d4834b0e433e693ec963d9eff358c28718c54d90c1bed658",
+  "mockup#L98": "sha256:32bf6c8ce87f1431e32322baafb6bd33b9f1cb42bbc390feccf270cd393c3776",
+  "mockup#L99": "sha256:7217b59190474b9a1f007c9d87fc72c6eedd1a7eb297203cafc95e4506572054",
+  "mockup#L100": "sha256:9f153c1ebf16131d405eadb8af927d0c4add29b045c05660f764c3df108a6adf",
+  "mockup#L101": "sha256:2b6405373aa73262206132e4131dced1c60778fbfc619158adee14e8fd71ae0a",
+  "mockup#L102": "sha256:5faf6de9128db25ae197d9c8e4f110fd153bb018645eeb4b3db90bf923d774c0",
+  "mockup#L103": "sha256:46c795b1e2992077aad36f5bd1a7aa44b29c95891d615e4859f4c7a2d378aca8",
+  "mockup#L104": "sha256:fbcb301ea4332ff8545a4ad24e3f2a206343f1f238790c817d52836484bcf213",
+  "mockup#L105": "sha256:4b493c610b38336cd95618c6fa332059ccb781b60f052fe755c6412ea55874aa",
+  "mockup#L106": "sha256:52657fd2c409ae50c457174c6036e50ebb5918e2028e2f47454b859f339b4a7b",
+  "mockup#L107": "sha256:29cfe27e5b8c752a83e9f227b31e36ebe56e050d37f02304fd74ed04072a0454",
+  "mockup#L108": "sha256:e4c89fae6ef0c0375efb5610567bedc608d0b9196fedfeb54dbf680b25468238",
+  "mockup#L109": "sha256:2c1d6471641b3bcc3a175f3fab5bdf43eb7a851aca3556c4ff3b96ad0d17182f",
+  "mockup#L110": "sha256:ce39d3d6ff2098b33c6f5acebc12705231a751a19d3fbd84acb4f324b5c73504",
+  "mockup#L111": "sha256:ca8010e05597ce04e429a3a3acfb76833b17ee30a86704aa180318828c144356",
+  "mockup#L112": "sha256:c7f3734c52fdefaf96a7db16f33a05d115a9d658cd4d4ab823b95092af9fa510",
+  "mockup#L113": "sha256:94587a5037a5482265eaad0c8a4f4fa3b11461d355dc6f6c5eab18bfe347442e",
+  "mockup#L114": "sha256:6ac712c512f75fb6b41a6ccee6faad13d1a4767cc1ffe2a4054c22e70493da01",
+  "mockup#L115": "sha256:7fdc4de4a26fbe1a012360be7818082da0918521be006b391dcff4c9e472b913",
+  "mockup#L116": "sha256:5b52661044d30ca881b1d17bafcedd8b9c8eeb42b03744c9282e69b5ec068fa0",
+  "mockup#L117": "sha256:73c50085d71430664debaac969896a426ccb14d216c2c3fe7f927233f571f1f5",
+  "mockup#L118": "sha256:00d846a2cb7c2437a1026cb0438b6ac122c43be1b5de6762ee9a512ef20cb84d",
+  "mockup#L119": "sha256:906664c60a38f333e6e271cf6b75eb82ca01e1312a251b2b5c859b1671c48c06",
+  "mockup#L120": "sha256:208e5ba9117eb9ccd0263b6509bb1398d768983c5cf7922b869a9633c1c093a7",
+  "mockup#L121": "sha256:0a8351aa57826f8945dac88325af895267357b947d80645cc07ff324cbff005c",
+  "mockup#L122": "sha256:dbda7c4fefd7567baa604ad346476b4aa844fccbd7f0fba27f5c9b8e5ffdb2ed",
+  "mockup#L123": "sha256:a4c1420bca4ebba4761e662f244dac2a276c27a67628baf2fb036bf3275cd327",
+  "mockup#L124": "sha256:e75c2732cade583d8f63d1992b9f3ad9d6ab3d520659b7e08f71e4751271368e",
+  "mockup#L125": "sha256:25d0efc33f5938d95bebc115105a916485f05e56ab8216d000c494868fa9bded",
+  "mockup#L126": "sha256:c04c673f7657b0e2f8fab844e001b67e29b72595a1612ee6e0f3ccfa56b699fd",
+  "mockup#L127": "sha256:140a6126e9c417c03994718eda9054f4b40946b8c3ebb57cae8924aeace7be43",
+  "mockup#L128": "sha256:2e6eb214f1bda89b771c3ac88a798b36cb8716153fd463fe291d0575ba2a82b3",
+  "mockup#L129": "sha256:4894fcae198e9deac175517e462cbe88798685ff2ceba6b985383f96f87ee715",
+  "mockup#L130": "sha256:d32a15b8b318323f6ff07ccd7d8a778b13742ac9ba52fe0854917f1c456889da",
+  "mockup#L131": "sha256:a153259a46fe4bf37c0cfbdd9137dec89ebe253f47a1a539e675d5b23a630f3f",
+  "mockup#L132": "sha256:90e19a136c3959c21d60aa01f468fe6494407ef8912dc3c3b62139ee3a79e3f7",
+  "mockup#L133": "sha256:4bcd03be250f2e6ecff3a2a1c6a575c003355d4aa858f7201d34ffa1e7e20a37",
+  "mockup#L134": "sha256:a57427aa887d6687fb970818dc153d527cb7543354e874206c2b6b7ea7de88b9",
+  "mockup#L135": "sha256:d43fdf038b1e9d1495f25cfb559acc5f7d0fb1184c2dfdf66ed80ca9ba2d6399",
+  "mockup#L136": "sha256:0629ca2abe23d09c777e08e4d33ef3b9d21bb28b3123ebccb1c2f46e714c92cf",
+  "mockup#L137": "sha256:e2b4022e8ba320b7fbb5e46c016795784cd869ee61ad298238f8a6dae60a0919",
+  "mockup#L138": "sha256:bd6408b05d998804e97ddb73d0b21a0e3a1a29177a73f6da080f9aba37aea956",
+  "mockup#L139": "sha256:33fe23dba43b4e4e23930ebfb2cc444a10b4318ba561f1cd48bff48574698bcd",
+  "mockup#L140": "sha256:b80b15039894b5ed4acbdfc12ce6404f8392702e71a9eeec01df0d140efd475e",
+  "mockup#L141": "sha256:dac8cdfe7e13ca75927ce332607aefef535f7d0e301ed4ea8406dd6bc46daf06",
+  "mockup#L142": "sha256:a1c5a20aa10aa1f8919413364e3c1293126e773f1e5faf4e57873efdbd1b0054",
+  "mockup#L143": "sha256:60713ed98f5aeb10a5b4f8d37b2e2cd4ba493af3d9bf349707b52eef8be8222a",
+  "mockup#L144": "sha256:010e3987907af46851c812194e94559cd96e745cdfb5c6058d4ee8d25ba5bf75",
+  "mockup#L145": "sha256:276aaef58d3003c3a72db3a4a055d694a8e48599aa0349277f240d20a1be1152",
+  "mockup#L146": "sha256:486c380466fe871ef2d0180badae05f3909e786b62ea1c69f5251a09832a92c6",
+  "mockup#rule1": "sha256:471e03f803a29857991eba1fb78a1dd222f2df8f472e2c53fd714016d7d221a8",
+  "mockup#rule2": "sha256:8572c1e96312406b7949ef14816f30beada509b4a01d508f4da64530b3eea45a",
+  "mockup#rule3": "sha256:d549cc9e9333f3c6b13b7fa29d69a4f28c4238f899f853eea9d9ecd59049d32f",
+  "mockup#rule4": "sha256:a23b9a312e7dcb25334be00f21e025498d49c492d07eb211e55a378d13c43335",
+  "mockup#rule5": "sha256:da470e9c4cf2c83128f2b9636c06a2675ca0cd22657749315b65ad6d77008f40",
+  "mockup#rule6": "sha256:5d702ae444774807d4d14b587a0c323533f6d957167a13313f58f7c382c064bf",
+  "mockup#rule7": "sha256:38ea491e8ba9ee83a69dc4746335b5cfc07fe774df77819d260603190b8870fd",
+  "mockup#rule8": "sha256:d581f8c87c53a729849328d6a70cf8e80f9ca9f1bc53ff802183a0676ca5bec3",
+  "mockup#rule9": "sha256:0bbcc18a5550f48a3c2bc8d4111ff5b631eb4c7a623d240ead1285b132ba78df",
+  "mockup#rule10": "sha256:866c11f621cc3c7f85f2097d5cfdce5371a3fa6910c91167447059e541700112",
+  "mockup#rule11": "sha256:b8b9c5335d01f42c54160f38a50b5b5d094e25c53ce8b440a3ca38809a13b58b",
+  "mockup#node1": "sha256:848d86b34b86f0b3f822dbbfb2431909e690584a501ceca46288abb43eb92df4",
+  "mockup#node2": "sha256:111d27d82a9cac4ac0c0fe7c9aba06ab6f85ea3c3958d1fb0ff4e71d3e48e3f5",
+  "mockup#node3": "sha256:7cc324d193e19f68324c520022e2aacf619790a376bfb3534e53eb480faa154d",
+  "mockup#node4": "sha256:22f84192b571972d35d2956977cfa11cb3256a6fed3c8077f3d2ab8818c24866",
+  "mockup#node5": "sha256:4152f9005ec87aa091af86158506dc37a5d0f80e8f1ef9787e0f5189da579ef1",
+  "mockup#node6": "sha256:c03b091a08e92ddbf9fbf5bc805a11005ebfacd09eaa2724b6caf1ed7e6db006",
+  "mockup#node7": "sha256:5d3f0605c7030bc8a7e043ae4e9b7be76204eb79895f2b0f93ba4bb16e5b3941",
+  "mockup#node8": "sha256:1a0a32570d6f798a456baf289d5223e2c459caabf3953ca9b028508597b595c3",
+  "mockup#node9": "sha256:6090e54acfdb0c21e4978973a6b91d91f8faf377c9c44caa7173244e3243d066",
+  "mockup#node10": "sha256:f2ab2bef0914f9081285add170e3ce16280120ae4bd34cb0107efa65070acea7",
+  "mockup#node11": "sha256:9c594d4b30bd880818c584b8f00d3e8ceb6f0f87cfbe7518610a01391344f3b7",
+  "mockup#node12": "sha256:b68fef3877dbdbe367fda951d58ac7dfe4e0718338f91b6db3c74784544d32b2",
+  "mockup#node13": "sha256:fe08f4db35b4bb795f5544b115bdbde825828e7523472fdcbbd4ac64285d6d4b",
+  "mockup#node14": "sha256:3cb2a0beb65ba89d5ac3f3c7d7484a51fb866debf392a8d2ea24b4748f7d2b2b",
+  "mockup#node15": "sha256:658ee4cbf115bc16ecba23febc5a07526a37ac115568b00fa5d3bf5f326bc517",
+  "mockup#node16": "sha256:e64e5b969426086355fdd2249cb0e7923e471f92fafc32bf025ca6125364ddce",
+  "mockup#node17": "sha256:0166b36b38d75dd80a1aead6fb279af67bb46d12c5bc9a6ae91a77a80e0eafaf",
+  "mockup#node18": "sha256:61401c602a52e7b4ebcbf5bcaa7330d29f743b495dc0add9dd6b6bf809bc90ab",
+  "mockup#node19": "sha256:8bfc51dc0e745d4635438b5ea5eab1e5e3af364749beff8ebbb05dd880c3b996",
+  "mockup#node20": "sha256:da2f2633632e91f50acc6a584efa3158995b4726001f28d699bd1b418d7d5a6d",
+  "mockup#node21": "sha256:55fb1861427a776cbb51c9da760449497fa6af91b01c1fb80f583129e2a1b697",
+  "mockup#node22": "sha256:05cc3d8c0500098284cbeff567b84251e0b7197ece94ef168078216cca2dd3ef",
+  "mockup#node23": "sha256:c6eb4d562789747776bbc1293e8453fa785003a8bf3bd5dffcfe6fc2ae7b9026",
+  "mockup#node24": "sha256:0d02973b451b09d34c3e14c432166f3b13a6b2138dabd79fda0dec15aa101392",
+  "mockup#node25": "sha256:88c846beb4607fe79db46ef6629652e1642fd93e3a923d4eb11795f94a375ec7",
+  "mockup#node26": "sha256:eaed910cb527d40c291acb9286ae66fc97030604ec17d612131d15f01f852fab",
+  "mockup#node27": "sha256:8cf756b9a0c80bdef0e935cf5d0c7b4841abd0c1261e837a2209dad87576263f",
+  "mockup#node28": "sha256:8b643bb726853691e3f036c603f4a778848f9efecc1697666f5ec2503dd1b850",
+  "mockup#node29": "sha256:d0370fdae9efbb3b5ba495501c32098374542ef815af2f2caeb45cc8da325712",
+  "mockup#node30": "sha256:451537b15cf58c1f3724eb8831014bcf901efe6e134402fe1ecb0dd6ffdcc53d",
+  "mockup#node31": "sha256:c93a2085cef2ee418c69c3f21930e983743f8ff2c2929d9545950033dee57034",
+  "mockup#node32": "sha256:6589f63fe9a2e8e47ff28a1aa5d73a09e8f975b53f4b0471889b81b9ab878ce6",
+  "mockup#node33": "sha256:3d7d448f8d14bccddc5ec8701e8bfc740bcf155ab42db500a361e7315267bd8c",
+  "mockup#node34": "sha256:8dcee48a2ad0a2812684d29be9f82ff371be48a7bb1920bcd2dcdd3209d84009",
+  "mockup#node35": "sha256:3153cf7b7e813485738b162849911e9e1dd73cbf0c5affcb42bf61386ab50dbc",
+  "mockup#node36": "sha256:4286507b31ebc0294bae0813e5b17c0a9203d345ff7d9d9c15ae19a8a74b66ba",
+  "mockup#node37": "sha256:b6da4b5a3611cbe34f4fcb05284c4bdef028382cbe628090ac9f91e44451587b",
+  "tokens#L1": "sha256:6d52cabd2056b116f97d0d8b8cff399a7e7b5bf1ba3e4fe66b08fadd41364cd5",
+  "tokens#L2": "sha256:519a08988680797572bc691c1ada7ae7a47c783f630d56d5fefaaf23f39e74fe",
+  "tokens#L3": "sha256:c00e1fde4b28cf0577034fa2b7854773e1921069cfe6d367b86c470af7d97637",
+  "tokens#L4": "sha256:8bdf54c54d00bcacefc9f9d83428dad761da8e01fe4a72b48517b843c487f4cf",
+  "tokens#L5": "sha256:bf347a349298245d8f6515d8d53f49ebab0941476e80c15d890b3cff82f6c3ef",
+  "tokens#L6": "sha256:efd9b9b7c4d29106838a7f168531386ad82bc3546819ceca128671a4bb640867",
+  "tokens#L7": "sha256:dedab215d19223ddcc3a2cc420f351b485f6ad6c25f63efde2895a2419dfb928",
+  "tokens#L8": "sha256:57a3bdcf66f9742a8bc74588e904123ed77f4dbaac0624755f88bcff8d0eb2e4",
+  "tokens#L9": "sha256:9c863370d84f34cb6b3d38587fea6cd875b261d25443e5c4064d981a3c258b61",
+  "tokens#L10": "sha256:92d4bfaa84b772c0a2a2c22bdcd9abfebb612b557540a2da81928abf26c86d62",
+  "tokens#L11": "sha256:3cc7132de39f36e17a106b16eed4ba18f0cd5cff6a48dfbd7737f769b1a8a38c",
+  "tokens#L12": "sha256:b9a57c3d6b1f7faccd4422c131e8da56d02b9a203c9ca951e333474f1c8f2685",
+  "tokens#L13": "sha256:2cfd1ea5b0f3e8049f1aabe782e01449df0dc64726919fbfcc187df68107c5d5",
+  "tokens#L14": "sha256:6c371b5240479b76a8ad81b5dc51680cba79607cbcaf143187ad6ae1c5e1a96a",
+  "tokens#L15": "sha256:0e8b50235895d18e9f62b1b387ff70bb9c291540f562db7bbdbd3cb4ea366142",
+  "tokens#L16": "sha256:d5177c9b553d176ac5a76cf171a0adca7be1ecac442f61d2b834853cc1227b90",
+  "tokens#--gap-xs": "sha256:c54eba4a041f9896b2fd7ad585463b39dde9ebca5a836820512b981f5b9e2176",
+  "tokens#--gap-sm": "sha256:1bc7b8c5ddfa883a4e2d237200aa214ab6d90c5f3faf4ccd6766dc5658b6b32a",
+  "tokens#--gap-md": "sha256:a5b8f5f3933a6061d91c9f0263a1415419df8870db0db5256f9b6a0c4a83342c",
+  "tokens#--gap-xl": "sha256:db39202912382bcdf5f702dc37a4eebd4c636ca0325c1fcbcf4437ef15b9feb1",
+  "tokens#--font-sm": "sha256:84354d2abba9a74ae04cc3d90fd3477e4592764b0450673f3bf3bafbb2b27984",
+  "tokens#--font-md": "sha256:dad05a96799e4c575b7c547b1cc51906bf54ccb80419d38e16e1175d19c21349",
+  "tokens#--font-lg": "sha256:aeb0ab33850b25bf66fe616c8e1c26f8c52c6755860b5914e8b4a1e9d27ade71",
+  "tokens#--corner": "sha256:29ddc508a7a3a0d32179445fbd7b0fee213c1d11c661feccefd17ae7e809c08d",
+  "tokens#--text": "sha256:926e19ea2df9ce3d7084321c91065fc1fc153be8a0a6153b9101cba486b0563a",
+  "tokens#--text-soft": "sha256:35ca9a322dbc6145e64b1f8a09abee1e07bd76a737b8d0a2f55b0bb5bb2e0ca4",
+  "tokens#--border": "sha256:b2ca7d2855f218e6620693a62e321157f8ff35423f2b4f7e5ef2708dcd9f0791",
+  "tokens#--focus": "sha256:1d879e2d86efa6db0be29f3bc46b486be34fa6e3dcdf02f6feab178e256a97ff",
+  "tokens#--panel": "sha256:1538c0fc0cb93e329f2611bed6459837c757a57b910384097fcd51455a14618f",
+  "tokens#--glyph": "sha256:4789ef4bcd9542d18df559683be0b86443995cdb761ed1fb498dc1d8e1c7152c",
+  "shelf-module": "sha256:e96694d74d2fee877126d521f1cafab72653cb84180657a695a408ec15246d6e",
+  "shelf-css": "sha256:5641137e537682ac2fe0e30b2fb2a2d69b7b0908685401ae9e6c5f560c944bbc",
+  "size-call-kb": "sha256:d4d85d3ff16051bed1edae533825f7e58d10c7b110c9f82275a33ca99a94a90e",
+  "shelf-title": "sha256:8e6598e4542903a3611f3e1ed374514238b4ffc6a63416447e5a9f0f6eb523b6",
+  "grid-wide": "sha256:c57c1ea44eec7398c4b86d4d69f8484392c320ca58fa8d9d71d96814af5d9246",
+  "grid-narrow": "sha256:0e8da6d1c5dfe6fbd1cfea463c0f1c070838eb27d1a92a51eff7c125fd02f058",
+  "card": "sha256:3b24ae6edb12094491caf273c505bd140003903a2409992a64bad19104e1290a",
+  "card-link": "sha256:eb922e72c7802828aa4a386756b8c4ebe0ac3efe66efc000f4092c1f929f21af",
+  "card-link-focus": "sha256:8f30487b7d33e4e65334e88707de597a7a504b34334ffb0587f692d2337fcbf9",
+  "card-glyph": "sha256:a34dd4c4b2141e5b3962ec055edffed10a35bcd609646b45caf3bd8ea6c9e049",
+  "card-glyph-svg": "sha256:9ed418e7c25af245c4178ea37995560ff44027f607daa1a8f8735294312be506",
+  "card-name": "sha256:9417665f831065f1cf056fb8ca23ce8197d397f5f3e0e7440c5150d093413522",
+  "card-meta": "sha256:db97b9f55eeb5e6ca72feacbadab88559699a0f3ac76c0352d7cb031d34a02f5",
+  "meta-size": "sha256:03701274dd461ad342a957719be71f4aa6bd925c17e0fda40c7fa0b6937e849e",
+  "meta-type": "sha256:c844bfb0e35f0f983ff62650858dbdfc50db5601a85b373ffb5e75c1b7e90c48",
+  "meta-owner": "sha256:138940e9a1b8a5351b73b39f6061a9e92e7403306455bac8745d30c2015dff20",
+  "empty-block": "sha256:44f12fa8095f19daf68518c59c11cfb78a0a4e7412949fd57162d4e78d07e6e4",
+  "empty-glyph": "sha256:a878e45cea77b6d7bc50b91a5b5ec4e38a5a5f5ad12ac52198d585ffc139630e",
+  "empty-title": "sha256:f2c29129cddf64bbf41ea6b8a23d58a2576b693d25e08db12dbeb132d2a890d7",
+  "empty-hint": "sha256:e4cae039bb377ecd635ef081484cf52e4b6a08f2b5438f802a383486d1c34926",
+  "empty-in-list": "sha256:b3601b428dc521f8b1e00b4c569d7fc65c169a98166bfea29691f43bddf4cb20",
+  "grid-in-empty": "sha256:fe9f08002aae0431097da2d9f7bf55020de0dac9e72f59e6f63049add75817a9",
+  "token-panel": "sha256:61406d1d628ef7af02efae026f44cb52bed56872bae3ef9fbea886a06fcabb3a",
+  "token-focus": "sha256:0dc256d37691950128e4d4f5a59fd4ca7bf68a18548ba964e402f5a1cc084d95",
+  "token-text": "sha256:3c5fc286e4490a119fdbe5964f755355516895fdb92dd9caff5231e7b813fccc",
+  "token-text-soft": "sha256:c2ca1c01ae0afdb22fd2d5784158d5b285d695219a71c53e0adbe58dc21f7919",
+  "token-glyph": "sha256:12b4b73f599a879756c1d6073dddd562590e99d979474ff15579c954d06798c5",
+  "token-border": "sha256:0a935c580bfc0d0dfd39184e4449baa9ebc7965ee1c1e21a9d6ed979ec2641fb",
+  "token-gap-md": "sha256:97e405e64c108a98025377ece66bcac37277de9f3fc2547050e53b2c8f3a3a6f",
+  "token-gap-xl": "sha256:2f887b202eb96fe28f4699ab2b534d8e60e28c160d7b9ccc5b0737e1285fddc4",
+  "token-corner": "sha256:2b9025ad28368b5f5f330ee1ef1f9af10d105b595dba55bbc10dd9b02becd32c",
+  "render-mockup-html": "sha256:08bb51d0128fa3a041c17c8695808cbfb29d0409fdc821ca2f0c24b138247395",
+  "card-link-href": "sha256:8a0390c4d57a37996036ff7181ccdc6154d75b96076522778f6defb867023cdd",
+  "card-order-inside": "sha256:d20c04db82913756a46f17429f0c410c82cbe53d73cc0c006e0bf8ae930adb77",
+  "meta-entries": "sha256:dd2f7f1695adc7a69e183598a9d46aad94ee0b42604647b939a94848f1dd123d",
+  "size-label-format": "sha256:63c58474187aa2f04d39ea54804916527ecfc87bad926eeea6dce749ee6f8c84",
+  "size-label-base": "sha256:92f55cdfa8840b890490b70684b7237c8a61eafa27d6a63b87955693a9d6be84",
+  "sort-az": "sha256:ecdebb17ca27c3504d46b198d3989fc753d40b4351fade78b92bc7a3b4dfd23e",
+  "sort-case": "sha256:d28377b10bcfc93de14aecdd70e8d2192db4f565d135b9f98f878b9da253eda7",
+  "grid-columns": "sha256:b81e704f749bfc818ad008414670b1f2b430f7c9e02a5f464201cb31d00c880b",
+  "breakpoint-value": "sha256:9b539c56d025e9a7b67540670c2a1b472a274765bc9d64f2651d81284f11b380",
+  "empty-state-presence": "sha256:5a03627d86500228242215c5aae9b95c7e5d69889795913934df442a9ca66ccd",
+  "empty-content-order": "sha256:a60885178526b578f312ab297b01858fd0dd0996aa272a112ba5466b3cbdb724",
+  "empty-hint-text": "sha256:4401b1097cc4884aa2566c40cd052698d175ccf2878d099705c9b364b0b4056c",
+  "shelf-title-text": "sha256:e18904fd1e58d58f71a4858219f1be5e1cad2c9d1ddbca71719d0dc17f9e0db3",
+  "type-scale": "sha256:a3ecea19ccf923ab8f0430e9726dc8e94e1c79bf06fc49a8aaa3a927304f8bec",
+  "title-margin": "sha256:c6f9eec9adf5a539376f928146f2e492509bf6aa57d09d217a968f86a09bc5a7",
+  "spacing-card": "sha256:99dfe18e437a76617e5bee098739270ac56042991aebca0fee755c83d87fd528",
+  "colour-text": "sha256:e17512680c1eb06044b0e9a491f75fefec77b12de78e7daedc5c942145442071",
+  "card-surface-colour": "sha256:0ff21448dbef66cdf9cbae96785fa482e9b064abdcb37724a3b88a066a676986",
+  "card-radius": "sha256:fceedacbeb398557ad450543e536dc0e0749079575e7a4530e261988da734e00",
+  "card-border": "sha256:9fb01868c23a48f50cad5f27573afecfb0f0d3e6d9b19451c26fb115e54c20db",
+  "card-link-no-underline": "sha256:74f20500ca6562428965625b850170cd7dadec051bda8e1ffee995e8a0580806",
+  "focus-colour": "sha256:4988f5cbcf16a9d0a0aa32de861c2bdb5086866fbeb7e90f942d1ceecaf2a11d",
+  "focus-form": "sha256:dcc767b35bc97e268e7bae56915128c85a0ff29686a0d7f95de9da0beb60625f",
+  "hover-active-state": "sha256:66edb616b8a979a4717a01938f411191e5124f59854fded0497b85cf424dab3e",
+  "empty-block-style": "sha256:e37b0806a6003a239f4ae10581c4ff4d44161dd0affa6a2ea7f1eacd0bf9276f",
+  "empty-title-hint-style": "sha256:c49872ac538c8e6fb9a3d31ec5521a40e431b5d58da4ee2128d754573aac86f7",
+  "empty-margins": "sha256:f043d5e157b47f5347abd810b967a4e785bb02af8913f872de902756ac381a63",
+  "glyph-size": "sha256:3d398d9a3ab281cf66630a6456ee816b848360891a1f6a89dd7eb95b6dd802c7",
+  "glyph-from-package": "sha256:335521a930917b108ed3d45bdba2cd8bde9724a54ab6126c0950ee2c6af9b8de",
+  "glyph-name-map": "sha256:8742d423251eb1950a659f82513e045a0bb5f6cce224217f197c875990b3df3f",
+  "unknown-type": "sha256:96fe01b30872f1ae1e39d2091ca492efe2f0e29a098bb69a5ed5685ce074da04",
+  "styles-in-css-file": "sha256:4b29fc1a49a29e684ea52d51c7292160d595b93b5d2e8337fa993cf16b1d5fd1",
+  "tokens-only": "sha256:c60dcf1e47e63aed08a3f862ede73afa1205809d9cc66bac95104bfaf293e2a2",
+  "keep-structure": "sha256:2af41d3e2f4e3b27b3dc453c32e14a4cc61975cc4c7dcbb5474a6dece9766db1",
+  "layout-method-free": "sha256:9127a16f2905eb1f46559ca837733328700c15dc6719080bfa03fb1af40af11c",
+  "calm-glyph-reading": "sha256:fa6a17a9b9cf3a6d6f5859d5f6d2c61830efa2ffdda1af2c574b3e936f371cdf",
+  "html-escaping": "sha256:f2c875d3736ab487d1d3bc26b81789174ccb11137a748e8fc151f5df56ee2103",
+  "test-passes": "sha256:75329fdf1bcf1aac0b5226487ba759b14e11efd5c47a688fd86e4d97d127f8c6",
+  "shelf-module:declarations": "sha256:53b1594958700810301ef06227a57fdfac49142517c81d94c1ad983935f826f0",
+  "shelf-module:imports": "sha256:ca89cdd7b9557e3a15f218f88e44c5f22669baa8271a451e6d166d957a2a2cd2",
+  "shelf-css:declarations": "sha256:9a0694c6a6d857452e63067413d9981df12eccafca9032a290ada0e8a0bf2a95",
+  "shelf-css:imports": "sha256:8e2c6a324d377b869e544415822daeb42d1a70ea71e30d3bd9ec8858c6df32b7",
+  "size-call-kb:call": "sha256:f6061d76f3b0ab8573982c5e52c8e7ed5b154bfb76602e20be6977f7cba8ed79",
+  "shelf-title:dom": "sha256:8003bc0347a1d3aedcb1acd9a621a8274e13b48902ebb88da29e929c8979560a",
+  "shelf-title:style": "sha256:8486ad4b5ba6232a2da9ebfc0fd866b5c7908e913e05bee38d30fd7a1f6da2c8",
+  "grid-wide:dom": "sha256:7614542919b9596a1fa1502112fe6180335ff38ca178616ef609c17bcef877f7",
+  "grid-wide:style": "sha256:c6d52ceb89f0733cf9d2ad58db3478bd8e7af7f79b77cbf2c168e6f32e6afd8c",
+  "grid-narrow:dom": "sha256:7e8683b24c0a859f3ddd55ab93ec6a8d3dcc06410529aad446ad548928e29324",
+  "grid-narrow:style": "sha256:0dcf10e365f146deca203cbe3744d074d2475103f3299d9c176731018db5ce17",
+  "card:dom": "sha256:e67a1d2aea84e91451605ca404978eb9ce1c98ea7336d39f992e97fd9f10e2b1",
+  "card:style": "sha256:f4c6e499b172956a71d34eed27a81200619bd3e2525736dc494e64925fb74d1d",
+  "card-link:dom": "sha256:2cf02d6a913afc415dbcbac3bac555091c4cd2354eac4411976f066600a1b693",
+  "card-link:style": "sha256:254da54d81ba32140af94b82513f2177b7a6b961c4340c902be216dfdfebdd1f",
+  "card-link-focus:dom": "sha256:a43e5262b0cf80384f5aa714dc50f33bcd2a0cd8b57448dd05ee6c9747788e64",
+  "card-link-focus:style": "sha256:994cc798fc172f4fbe7fe47a4d7cb2769a3dbfd4ab33823856c01c03e1571a53",
+  "card-glyph:dom": "sha256:4b3b1401c9fe13c04f93a48bae8ffd2bb9ebad7e4fa8f70691db219194c3d486",
+  "card-glyph:style": "sha256:23325f3325bfae88f676aad86dce944b7a159d5db5f3fd71a51006fff3a646e1",
+  "card-glyph-svg:dom": "sha256:4c755638acac244f88233d085ac4f0115509cd13594b33a4fd53cf2b410eeab3",
+  "card-glyph-svg:style": "sha256:3213d8b477574ea8466c1d883f3f4e6f6730c94da7b085752e0cabed55414c5f",
+  "card-name:dom": "sha256:d907f5057307d7a542ef796bf5de7b609cdf4140ff598e196c71f2b78fb57080",
+  "card-name:style": "sha256:f9c17184a8c7d041f0c1ec595dae162cc58cd392c87904fbfa538738867b8ba3",
+  "card-meta:dom": "sha256:d5532531586601150a911a71f572ca77d47f6d69485492d9fee2e1d0d2bbe2f1",
+  "card-meta:style": "sha256:658ab7c34055740f61d4ed3064f3f98f738930eee0fe192ab738747083503168",
+  "meta-size:dom": "sha256:653c33fbfb7818aa3516b094dfdc61547b4231150ce2ee24adab0496e2f1caeb",
+  "meta-size:style": "sha256:22a7cd72b5cfeea96fdbb45d5475c2062f58d6221927faeae98da20e98780264",
+  "meta-type:dom": "sha256:c5d57fa8dbcee6bcbe40e5ce8d6a82a3808c328e027a6826370715ebcabbf3ba",
+  "meta-type:style": "sha256:71ac565d2c60cf59874dee112bd696ae916891dfa8c0f12e92241f8fe2f72ca1",
+  "meta-owner:dom": "sha256:82cb3fab8be851097e8e75a97c30d6f0d5206c2ed067af9638a2c715c92c8b75",
+  "meta-owner:style": "sha256:7dd87b14319ba357882cd34222c3cf93b34116797c87d15b98782c824610189b",
+  "empty-block:dom": "sha256:691146f10c035055d98032ac5aed616c8e06f8623d51f03dd4cf35f1b986c8ea",
+  "empty-block:style": "sha256:42ad6f22ede4fb01674237022e066855e18fc2b26f59fa11e3f88683a0275a07",
+  "empty-glyph:dom": "sha256:7020f0ab4d1e8b28dae268a02ca4a7d1986d343769df0502eb148090ac0f2881",
+  "empty-glyph:style": "sha256:b6b92513434a97332839291bb4cdc6661f972c3ed095ed3fbd97e13fc42139dc",
+  "empty-title:dom": "sha256:b96ff02832a7de76a384fa845bb4f935e5cc44efaf53ae69d7e82d0a25ea42c6",
+  "empty-title:style": "sha256:76976bf2e6d58b0022caa74f06d25453f8e0eaa2da1111a911ac5c0b7eab5871",
+  "empty-hint:dom": "sha256:c6b97ce9a253db1329c1d1838810daa16073f65ca0b513cf674c9ab5d6602b7c",
+  "empty-hint:style": "sha256:4c08f3bf8a3f6e2506c77e256a44b2ad8ffee01c79eb1d632084cf960880b42e",
+  "empty-in-list:dom": "sha256:b49742c58200b7148dd06d9abf54d9314546e7bffaed8e9de2db086ca4d404dd",
+  "empty-in-list:style": "sha256:f49465fe149fc3a6a65c96bacc985bf10b0690c5511b7d9f5f7dd43548283a0b",
+  "grid-in-empty:dom": "sha256:0b1219b0a35230af3bb9e314abe274fd023bf9906010416f976c1f680f887294",
+  "grid-in-empty:style": "sha256:08d82cc1e6d9b43bff066d765b1f03878a348587e0352b8e6d2f961742c7621e",
+  "token-panel:token": "sha256:cde30e716d9a609b2eec41cb535252d2b4c2db51a56594665da6b591e9233d83",
+  "token-focus:token": "sha256:98c2e975db6b3816e90f16d733a96378c1d555397b98e0ec22d3ca27514972f8",
+  "token-text:token": "sha256:c308be04c1d5c79ee3e47df574bf9b312529a5250ee0e85b1e2431f9607187fe",
+  "token-text-soft:token": "sha256:aa582f327131cec3d2a98428d416c7ff34d917a763a71f710caec8b30d886648",
+  "token-glyph:token": "sha256:e732923e0a3e92c346bbab5e77cf337dd17c754e76652824b9768f2fd4174cf3",
+  "token-border:token": "sha256:07745429a0f1678168cbb74ae09d1a53b94075f54b18712026beac4de497a953",
+  "token-gap-md:token": "sha256:deaa334d163886589f89850dbf1af088254c346d5b38df47f7779f83bf5cf998",
+  "token-gap-xl:token": "sha256:2f898df698ad23a84e0d33146a8c518c50307deab3dc7465c27e845b33f7b18c",
+  "token-corner:token": "sha256:9b5f37f5995ac9c4082c4b814ebe08fc83d74e6eb778112ea1a44d9def2c526e"
+ },
+ "digest": "sha256:fb10f0c484022c005326b3e84d14ae0971a69e12a391537e5a98815f1b7931cd"
+}

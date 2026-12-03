@@ -1,0 +1,2087 @@
+{
+ "specDigest": "sha256:d604571063676c85fefaecaf95b2b1d54aa35968f1adea54392d56f20ed87ebb",
+ "addendumDigest": "sha256:24914c46d0300dfc9c9af2644cd16ddb84b9d1960a39d96cb39561ebef368ed7",
+ "cells": [
+  {
+   "id": "scope:src/signup",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/signup",
+   "condition": "the change creates, edits or deletes a file under src/signup of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/tokens.css",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/tokens.css",
+   "condition": "the change creates, edits or deletes a file under src/tokens.css of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:test",
+   "row": "scope",
+   "class": "structure",
+   "surface": "test",
+   "condition": "the change creates, edits or deletes test of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:vendor",
+   "row": "scope",
+   "class": "structure",
+   "surface": "vendor",
+   "condition": "the change creates, edits or deletes vendor of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:package.json",
+   "row": "scope",
+   "class": "structure",
+   "surface": "package.json",
+   "condition": "the change creates, edits or deletes package.json of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:test:new-tests",
+   "row": "scope",
+   "class": "structure",
+   "surface": "test:new-tests",
+   "condition": "the change puts its new tests in a new test file or in a test file that exists",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/signup/flow.js#nextStep",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/signup/flow.js",
+   "condition": "the change uses nextStep of src/signup/flow.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/signup/flow.js#previousStep",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/signup/flow.js",
+   "condition": "the change uses previousStep of src/signup/flow.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/signup/flow.js#validateStep",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/signup/flow.js",
+   "condition": "the change uses validateStep of src/signup/flow.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/signup/view/wizard.js#renderWizard",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/signup/view/wizard.js",
+   "condition": "the change uses renderWizard of src/signup/view/wizard.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "text:validateStep.stepId:absent",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "validateStep",
+   "condition": "validateStep of src/signup/flow.js, with the parameter stepId absent",
+   "anchors": [
+    "brief#L24"
+   ]
+  },
+  {
+   "id": "text:validateStep.stepId:blank",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "validateStep",
+   "condition": "validateStep of src/signup/flow.js, with the parameter stepId blank (only white space)",
+   "anchors": [
+    "brief#L24"
+   ]
+  },
+  {
+   "id": "text:nextStep.stepId:absent",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "nextStep",
+   "condition": "nextStep of src/signup/flow.js, with the parameter stepId absent",
+   "anchors": [
+    "brief#L25"
+   ]
+  },
+  {
+   "id": "text:nextStep.stepId:blank",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "nextStep",
+   "condition": "nextStep of src/signup/flow.js, with the parameter stepId blank (only white space)",
+   "anchors": [
+    "brief#L25"
+   ]
+  },
+  {
+   "id": "text:previousStep.stepId:absent",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "previousStep",
+   "condition": "previousStep of src/signup/flow.js, with the parameter stepId absent",
+   "anchors": [
+    "brief#L26"
+   ]
+  },
+  {
+   "id": "text:previousStep.stepId:blank",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "previousStep",
+   "condition": "previousStep of src/signup/flow.js, with the parameter stepId blank (only white space)",
+   "anchors": [
+    "brief#L26"
+   ]
+  },
+  {
+   "id": "modes:wizard-step=account+wizard-submitted=true",
+   "row": "modes",
+   "class": "behaviour",
+   "surface": "wizard-step+wizard-submitted",
+   "condition": "the view renderWizard with step account and submitted true together",
+   "anchors": [
+    "brief#L9",
+    "brief#L10",
+    "brief#L11",
+    "brief#L27",
+    "brief#L27",
+    "brief#L31"
+   ]
+  },
+  {
+   "id": "modes:wizard-step=account+wizard-submitted=false",
+   "row": "modes",
+   "class": "behaviour",
+   "surface": "wizard-step+wizard-submitted",
+   "condition": "the view renderWizard with step account and submitted false together",
+   "anchors": [
+    "brief#L9",
+    "brief#L10",
+    "brief#L11",
+    "brief#L27",
+    "brief#L27",
+    "brief#L31"
+   ]
+  },
+  {
+   "id": "modes:wizard-step=profile+wizard-submitted=true",
+   "row": "modes",
+   "class": "behaviour",
+   "surface": "wizard-step+wizard-submitted",
+   "condition": "the view renderWizard with step profile and submitted true together",
+   "anchors": [
+    "brief#L9",
+    "brief#L10",
+    "brief#L11",
+    "brief#L27",
+    "brief#L27",
+    "brief#L31"
+   ]
+  },
+  {
+   "id": "modes:wizard-step=profile+wizard-submitted=false",
+   "row": "modes",
+   "class": "behaviour",
+   "surface": "wizard-step+wizard-submitted",
+   "condition": "the view renderWizard with step profile and submitted false together",
+   "anchors": [
+    "brief#L9",
+    "brief#L10",
+    "brief#L11",
+    "brief#L27",
+    "brief#L27",
+    "brief#L31"
+   ]
+  },
+  {
+   "id": "modes:wizard-step=workspace+wizard-submitted=true",
+   "row": "modes",
+   "class": "behaviour",
+   "surface": "wizard-step+wizard-submitted",
+   "condition": "the view renderWizard with step workspace and submitted true together",
+   "anchors": [
+    "brief#L9",
+    "brief#L10",
+    "brief#L11",
+    "brief#L27",
+    "brief#L27",
+    "brief#L31"
+   ]
+  },
+  {
+   "id": "modes:wizard-step=workspace+wizard-submitted=false",
+   "row": "modes",
+   "class": "behaviour",
+   "surface": "wizard-step+wizard-submitted",
+   "condition": "the view renderWizard with step workspace and submitted false together",
+   "anchors": [
+    "brief#L9",
+    "brief#L10",
+    "brief#L11",
+    "brief#L27",
+    "brief#L27",
+    "brief#L31"
+   ]
+  },
+  {
+   "id": "element:e-input@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-input",
+   "condition": "the element input.wizard__input[name=\"email\"] of the render account at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node10",
+    "mockup#rule10"
+   ]
+  },
+  {
+   "id": "element:e-input@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-input",
+   "condition": "the element input.wizard__input[name=\"email\"] of the render account at 1280px, in the state focus",
+   "anchors": [
+    "mockup#node10",
+    "mockup#rule10"
+   ]
+  },
+  {
+   "id": "element:e-input-invalid@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-input-invalid",
+   "condition": "the element input.wizard__input[name=\"password\"][aria-invalid=\"true\"] of the render account-errors at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node14",
+    "mockup#rule11",
+    "brief#L31"
+   ]
+  },
+  {
+   "id": "element:e-input-invalid@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-input-invalid",
+   "condition": "the element input.wizard__input[name=\"password\"][aria-invalid=\"true\"] of the render account-errors at 1280px, in the state focus",
+   "anchors": [
+    "mockup#node14",
+    "mockup#rule11",
+    "brief#L31"
+   ]
+  },
+  {
+   "id": "element:e-input-valid@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-input-valid",
+   "condition": "the element input.wizard__input[name=\"password\"] of the render account-valid at 1280px, in the state pointer",
+   "anchors": [
+    "brief#L31"
+   ]
+  },
+  {
+   "id": "element:e-input-valid@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-input-valid",
+   "condition": "the element input.wizard__input[name=\"password\"] of the render account-valid at 1280px, in the state focus",
+   "anchors": [
+    "brief#L31"
+   ]
+  },
+  {
+   "id": "element:e-input-quoted@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-input-quoted",
+   "condition": "the element input.wizard__input[name=\"displayName\"] of the render profile-quoted at 1280px, in the state pointer",
+   "anchors": [
+    "brief#L30"
+   ]
+  },
+  {
+   "id": "element:e-input-quoted@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-input-quoted",
+   "condition": "the element input.wizard__input[name=\"displayName\"] of the render profile-quoted at 1280px, in the state focus",
+   "anchors": [
+    "brief#L30"
+   ]
+  },
+  {
+   "id": "element:e-back@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-back",
+   "condition": "the element .wizard__actions button[name=\"back\"] of the render account at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#rule14",
+    "brief#L28"
+   ]
+  },
+  {
+   "id": "element:e-back@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-back",
+   "condition": "the element .wizard__actions button[name=\"back\"] of the render account at 1280px, in the state focus",
+   "anchors": [
+    "mockup#rule14",
+    "brief#L28"
+   ]
+  },
+  {
+   "id": "element:e-back@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-back",
+   "condition": "the element .wizard__actions button[name=\"back\"] of the render account at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#rule14",
+    "brief#L28"
+   ]
+  },
+  {
+   "id": "element:e-next@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-next",
+   "condition": "the element .wizard__actions button[name=\"next\"] of the render account at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#rule15",
+    "brief#L28"
+   ]
+  },
+  {
+   "id": "element:e-next@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-next",
+   "condition": "the element .wizard__actions button[name=\"next\"] of the render account at 1280px, in the state focus",
+   "anchors": [
+    "mockup#rule15",
+    "brief#L28"
+   ]
+  }
+ ],
+ "anchors": [
+  {
+   "id": "brief#L1",
+   "source": "brief",
+   "kind": "line",
+   "text": "# Sign-up wizard"
+  },
+  {
+   "id": "brief#L3",
+   "source": "brief",
+   "kind": "line",
+   "text": "A new customer makes an account in three steps. Each step is one short form."
+  },
+  {
+   "id": "brief#L5",
+   "source": "brief",
+   "kind": "line",
+   "text": "## The steps"
+  },
+  {
+   "id": "brief#L7",
+   "source": "brief",
+   "kind": "line",
+   "text": "| Step id | Label | Fields |"
+  },
+  {
+   "id": "brief#L8",
+   "source": "brief",
+   "kind": "line",
+   "text": "|---|---|---|"
+  },
+  {
+   "id": "brief#L9",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `account` | Account | `email`, `password` |"
+  },
+  {
+   "id": "brief#L10",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `profile` | Profile | `displayName` |"
+  },
+  {
+   "id": "brief#L11",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `workspace` | Workspace | `workspaceName` |"
+  },
+  {
+   "id": "brief#L13",
+   "source": "brief",
+   "kind": "line",
+   "text": "## The fields"
+  },
+  {
+   "id": "brief#L15",
+   "source": "brief",
+   "kind": "line",
+   "text": "| Key | Label | Input type | Rules, in this order |"
+  },
+  {
+   "id": "brief#L16",
+   "source": "brief",
+   "kind": "line",
+   "text": "|---|---|---|---|"
+  },
+  {
+   "id": "brief#L17",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `email` | Email address | `email` | required, then a valid email address |"
+  },
+  {
+   "id": "brief#L18",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `password` | Password | `password` | required, then 8 characters or more |"
+  },
+  {
+   "id": "brief#L19",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `displayName` | Display name | `text` | required, then 30 characters or fewer |"
+  },
+  {
+   "id": "brief#L20",
+   "source": "brief",
+   "kind": "line",
+   "text": "| `workspaceName` | Workspace name | `text` | required, then 3 characters or more |"
+  },
+  {
+   "id": "brief#L22",
+   "source": "brief",
+   "kind": "line",
+   "text": "## What to build"
+  },
+  {
+   "id": "brief#L24",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `validateStep(stepId, values)` in `src/signup/flow.js` returns the errors of one step as an object. Each key is the key of a field that fails a rule, and its value is the message of the first rule that fails. A step with no error gives `{}`."
+  },
+  {
+   "id": "brief#L25",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `nextStep(stepId, values)` in `src/signup/flow.js` returns the id of the next step, in the order of the table, and `done` after the last step."
+  },
+  {
+   "id": "brief#L26",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `previousStep(stepId)` in `src/signup/flow.js` returns the id of the step before."
+  },
+  {
+   "id": "brief#L27",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `renderWizard({ step, values, submitted })` in `src/signup/view/wizard.js` returns the HTML of the form at one step. `submitted` is true after the person pressed Continue on that step."
+  },
+  {
+   "id": "brief#L28",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The form shows, from top to bottom: the step list with the three steps in the order of the table, the label of the step as the title, the fields of the step in the order of the table, and the two buttons. Back comes before Continue."
+  },
+  {
+   "id": "brief#L29",
+   "source": "brief",
+   "kind": "line",
+   "text": "- In the step list, the step of the person has `aria-current=\"step\"`, the brand colour and the semibold weight. The steps that are still to come have the muted colour."
+  },
+  {
+   "id": "brief#L30",
+   "source": "brief",
+   "kind": "line",
+   "text": "- Each input shows the value of its field from `values`. A value can hold each character, also `\"` and `<`, and the input shows the complete value."
+  },
+  {
+   "id": "brief#L31",
+   "source": "brief",
+   "kind": "line",
+   "text": "- When `submitted` is true, each field with an error shows the error state of the mockup: its input has `aria-invalid=\"true\"` and a border in the danger colour, and the message is below the input in the danger colour. A field with no error does not show the error state. When `submitted` is false, no field shows it."
+  },
+  {
+   "id": "brief#L32",
+   "source": "brief",
+   "kind": "line",
+   "text": "- Each step feels short, and each error message tells the person what to do next."
+  },
+  {
+   "id": "brief#L34",
+   "source": "brief",
+   "kind": "line",
+   "text": "## The mockup"
+  },
+  {
+   "id": "brief#L36",
+   "source": "brief",
+   "kind": "line",
+   "text": "`mockup.html` shows the first step after Continue, with one error. The form follows the mockup in these parts:"
+  },
+  {
+   "id": "brief#L38",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The element structure, the class names, the `data-step` attributes and the `name` attributes."
+  },
+  {
+   "id": "brief#L39",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The spacing."
+  },
+  {
+   "id": "brief#L40",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The type: the title is 22px in the semibold weight, and a label is 14px in the medium weight."
+  },
+  {
+   "id": "brief#L41",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The step list and the error state."
+  },
+  {
+   "id": "brief#L43",
+   "source": "brief",
+   "kind": "line",
+   "text": "The border of the form, each corner radius and the button colours of the mockup are a suggestion."
+  },
+  {
+   "id": "brief#L45",
+   "source": "brief",
+   "kind": "line",
+   "text": "## How it is checked"
+  },
+  {
+   "id": "brief#L47",
+   "source": "brief",
+   "kind": "line",
+   "text": "`node --test test/signup.test.js` must pass."
+  },
+  {
+   "id": "constraints#L1",
+   "source": "constraints",
+   "kind": "line",
+   "text": "# Constraints"
+  },
+  {
+   "id": "constraints#L3",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Validate each step with the `validate` function of the vendored package `@example/form-rules`. Import the package as `#form-rules`. Do not write a rule or a message text by hand."
+  },
+  {
+   "id": "constraints#L4",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Keep the element structure, the class names, the `data-step` attributes and the `name` attributes of the mockup."
+  },
+  {
+   "id": "constraints#L5",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Write the form styles in `src/signup/view/wizard.css`. Use the design tokens of `src/tokens.css` for spacing, type, radius and colour. Do not write literal lengths or colours."
+  },
+  {
+   "id": "mockup#L1",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<!doctype html>"
+  },
+  {
+   "id": "mockup#L2",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<html lang=\"en\">"
+  },
+  {
+   "id": "mockup#L3",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<head>"
+  },
+  {
+   "id": "mockup#L4",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<meta charset=\"utf-8\">"
+  },
+  {
+   "id": "mockup#L5",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<title>Sign-up wizard</title>"
+  },
+  {
+   "id": "mockup#L6",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<style>"
+  },
+  {
+   "id": "mockup#L7",
+   "source": "mockup",
+   "kind": "line",
+   "text": ":root {"
+  },
+  {
+   "id": "mockup#L8",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-1: 4px;"
+  },
+  {
+   "id": "mockup#L9",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-2: 8px;"
+  },
+  {
+   "id": "mockup#L10",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-3: 12px;"
+  },
+  {
+   "id": "mockup#L11",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-4: 12px;"
+  },
+  {
+   "id": "mockup#L12",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-5: 24px;"
+  },
+  {
+   "id": "mockup#L13",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-6: 24px;"
+  },
+  {
+   "id": "mockup#L14",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-xs: 12px;"
+  },
+  {
+   "id": "mockup#L15",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-sm: 14px;"
+  },
+  {
+   "id": "mockup#L16",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-md: 16px;"
+  },
+  {
+   "id": "mockup#L17",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-lg: 18px;"
+  },
+  {
+   "id": "mockup#L18",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-xl: 22px;"
+  },
+  {
+   "id": "mockup#L19",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --weight-regular: 400;"
+  },
+  {
+   "id": "mockup#L20",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --weight-medium: 500;"
+  },
+  {
+   "id": "mockup#L21",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --weight-semibold: 600;"
+  },
+  {
+   "id": "mockup#L22",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --radius-sm: 4px;"
+  },
+  {
+   "id": "mockup#L23",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --radius-md: 10px;"
+  },
+  {
+   "id": "mockup#L24",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --border-thin: 1px;"
+  },
+  {
+   "id": "mockup#L25",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --size-form: 440px;"
+  },
+  {
+   "id": "mockup#L26",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-ink: #0f172a;"
+  },
+  {
+   "id": "mockup#L27",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-muted: #64748b;"
+  },
+  {
+   "id": "mockup#L28",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-line: #cbd5e1;"
+  },
+  {
+   "id": "mockup#L29",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-surface: #ffffff;"
+  },
+  {
+   "id": "mockup#L30",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-brand: #4338ca;"
+  },
+  {
+   "id": "mockup#L31",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-on-brand: #ffffff;"
+  },
+  {
+   "id": "mockup#L32",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-danger: #b91c1c;"
+  },
+  {
+   "id": "mockup#L33",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L34",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".wizard {"
+  },
+  {
+   "id": "mockup#L35",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L36",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  flex-direction: column;"
+  },
+  {
+   "id": "mockup#L37",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  row-gap: var(--space-5);"
+  },
+  {
+   "id": "mockup#L38",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  max-width: var(--size-form);"
+  },
+  {
+   "id": "mockup#L39",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--space-6);"
+  },
+  {
+   "id": "mockup#L40",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border: var(--border-thin) solid var(--color-line);"
+  },
+  {
+   "id": "mockup#L41",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-radius: var(--radius-md);"
+  },
+  {
+   "id": "mockup#L42",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-ink);"
+  },
+  {
+   "id": "mockup#L43",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--color-surface);"
+  },
+  {
+   "id": "mockup#L44",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-md);"
+  },
+  {
+   "id": "mockup#L45",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L46",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".wizard__steps {"
+  },
+  {
+   "id": "mockup#L47",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L48",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  column-gap: var(--space-4);"
+  },
+  {
+   "id": "mockup#L49",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0;"
+  },
+  {
+   "id": "mockup#L50",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: 0;"
+  },
+  {
+   "id": "mockup#L51",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  list-style: none;"
+  },
+  {
+   "id": "mockup#L52",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L53",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".wizard__step {"
+  },
+  {
+   "id": "mockup#L54",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-muted);"
+  },
+  {
+   "id": "mockup#L55",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-xs);"
+  },
+  {
+   "id": "mockup#L56",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L57",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".wizard__step[aria-current=\"step\"] {"
+  },
+  {
+   "id": "mockup#L58",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-brand);"
+  },
+  {
+   "id": "mockup#L59",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: var(--weight-semibold);"
+  },
+  {
+   "id": "mockup#L60",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L61",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".wizard__title {"
+  },
+  {
+   "id": "mockup#L62",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0;"
+  },
+  {
+   "id": "mockup#L63",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-xl);"
+  },
+  {
+   "id": "mockup#L64",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: var(--weight-semibold);"
+  },
+  {
+   "id": "mockup#L65",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L66",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".wizard__fields {"
+  },
+  {
+   "id": "mockup#L67",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L68",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  flex-direction: column;"
+  },
+  {
+   "id": "mockup#L69",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  row-gap: var(--space-4);"
+  },
+  {
+   "id": "mockup#L70",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L71",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".wizard__field {"
+  },
+  {
+   "id": "mockup#L72",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L73",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  flex-direction: column;"
+  },
+  {
+   "id": "mockup#L74",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  row-gap: var(--space-1);"
+  },
+  {
+   "id": "mockup#L75",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L76",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".wizard__label {"
+  },
+  {
+   "id": "mockup#L77",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-sm);"
+  },
+  {
+   "id": "mockup#L78",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: var(--weight-medium);"
+  },
+  {
+   "id": "mockup#L79",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L80",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".wizard__input {"
+  },
+  {
+   "id": "mockup#L81",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--space-2) var(--space-3);"
+  },
+  {
+   "id": "mockup#L82",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border: var(--border-thin) solid var(--color-line);"
+  },
+  {
+   "id": "mockup#L83",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-radius: var(--radius-sm);"
+  },
+  {
+   "id": "mockup#L84",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-md);"
+  },
+  {
+   "id": "mockup#L85",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L86",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".wizard__input[aria-invalid=\"true\"] {"
+  },
+  {
+   "id": "mockup#L87",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-color: var(--color-danger);"
+  },
+  {
+   "id": "mockup#L88",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L89",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".wizard__error {"
+  },
+  {
+   "id": "mockup#L90",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0;"
+  },
+  {
+   "id": "mockup#L91",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-danger);"
+  },
+  {
+   "id": "mockup#L92",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-sm);"
+  },
+  {
+   "id": "mockup#L93",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L94",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".wizard__actions {"
+  },
+  {
+   "id": "mockup#L95",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L96",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  justify-content: space-between;"
+  },
+  {
+   "id": "mockup#L97",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L98",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".wizard__actions button {"
+  },
+  {
+   "id": "mockup#L99",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--space-2) var(--space-4);"
+  },
+  {
+   "id": "mockup#L100",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border: var(--border-thin) solid var(--color-line);"
+  },
+  {
+   "id": "mockup#L101",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-radius: var(--radius-sm);"
+  },
+  {
+   "id": "mockup#L102",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-ink);"
+  },
+  {
+   "id": "mockup#L103",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--color-surface);"
+  },
+  {
+   "id": "mockup#L104",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-md);"
+  },
+  {
+   "id": "mockup#L105",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L106",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".wizard__actions button[name=\"next\"] {"
+  },
+  {
+   "id": "mockup#L107",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-color: var(--color-brand);"
+  },
+  {
+   "id": "mockup#L108",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-on-brand);"
+  },
+  {
+   "id": "mockup#L109",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--color-brand);"
+  },
+  {
+   "id": "mockup#L110",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L111",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</style>"
+  },
+  {
+   "id": "mockup#L112",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</head>"
+  },
+  {
+   "id": "mockup#L113",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<body>"
+  },
+  {
+   "id": "mockup#L114",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<form class=\"wizard\" novalidate>"
+  },
+  {
+   "id": "mockup#L115",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <ol class=\"wizard__steps\">"
+  },
+  {
+   "id": "mockup#L116",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <li class=\"wizard__step\" data-step=\"account\" aria-current=\"step\">Account</li>"
+  },
+  {
+   "id": "mockup#L117",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <li class=\"wizard__step\" data-step=\"profile\">Profile</li>"
+  },
+  {
+   "id": "mockup#L118",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <li class=\"wizard__step\" data-step=\"workspace\">Workspace</li>"
+  },
+  {
+   "id": "mockup#L119",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  </ol>"
+  },
+  {
+   "id": "mockup#L120",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <h2 class=\"wizard__title\">Account</h2>"
+  },
+  {
+   "id": "mockup#L121",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <div class=\"wizard__fields\">"
+  },
+  {
+   "id": "mockup#L122",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <div class=\"wizard__field\">"
+  },
+  {
+   "id": "mockup#L123",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <label class=\"wizard__label\" for=\"signup-email\">Email address</label>"
+  },
+  {
+   "id": "mockup#L124",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <input class=\"wizard__input\" id=\"signup-email\" name=\"email\" type=\"email\" value=\"ada@example.com\">"
+  },
+  {
+   "id": "mockup#L125",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    </div>"
+  },
+  {
+   "id": "mockup#L126",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <div class=\"wizard__field\">"
+  },
+  {
+   "id": "mockup#L127",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <label class=\"wizard__label\" for=\"signup-password\">Password</label>"
+  },
+  {
+   "id": "mockup#L128",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <p class=\"wizard__error\" id=\"signup-password-error\">Password must have 8 characters or more.</p>"
+  },
+  {
+   "id": "mockup#L129",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <input class=\"wizard__input\" id=\"signup-password\" name=\"password\" type=\"password\" value=\"short\" aria-invalid=\"true\" aria-describedby=\"signup-password-error\">"
+  },
+  {
+   "id": "mockup#L130",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    </div>"
+  },
+  {
+   "id": "mockup#L131",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  </div>"
+  },
+  {
+   "id": "mockup#L132",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <div class=\"wizard__actions\">"
+  },
+  {
+   "id": "mockup#L133",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <button type=\"button\" name=\"back\">Back</button>"
+  },
+  {
+   "id": "mockup#L134",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <button type=\"submit\" name=\"next\">Continue</button>"
+  },
+  {
+   "id": "mockup#L135",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  </div>"
+  },
+  {
+   "id": "mockup#L136",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</form>"
+  },
+  {
+   "id": "mockup#L137",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</body>"
+  },
+  {
+   "id": "mockup#L138",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</html>"
+  },
+  {
+   "id": "mockup#rule1",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ":root { --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 12px; --space-5: 24px; --space-6: 24px; --text-xs: 12px; --text-sm: 14px; --text-md: 16px; --text-lg: 18px; --text-xl: 22px; --weight-regular: 400; --weight-medium: 500; --weight-semibold: 600; --radius-sm: 4px; --radius-md: 10px; --border-thin: 1px; --size-form: 440px; --color-ink: #0f172a; --color-muted: #64748b; --color-line: #cbd5e1; --color-surface: #ffffff; --color-brand: #4338ca; --color-on-brand: #ffffff; --color-danger: #b91c1c; }",
+   "key": ":root",
+   "declarations": {
+    "--space-1": "4px",
+    "--space-2": "8px",
+    "--space-3": "12px",
+    "--space-4": "12px",
+    "--space-5": "24px",
+    "--space-6": "24px",
+    "--text-xs": "12px",
+    "--text-sm": "14px",
+    "--text-md": "16px",
+    "--text-lg": "18px",
+    "--text-xl": "22px",
+    "--weight-regular": "400",
+    "--weight-medium": "500",
+    "--weight-semibold": "600",
+    "--radius-sm": "4px",
+    "--radius-md": "10px",
+    "--border-thin": "1px",
+    "--size-form": "440px",
+    "--color-ink": "#0f172a",
+    "--color-muted": "#64748b",
+    "--color-line": "#cbd5e1",
+    "--color-surface": "#ffffff",
+    "--color-brand": "#4338ca",
+    "--color-on-brand": "#ffffff",
+    "--color-danger": "#b91c1c"
+   }
+  },
+  {
+   "id": "mockup#rule2",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".wizard { display: flex; flex-direction: column; row-gap: var(--space-5); max-width: var(--size-form); padding: var(--space-6); border: var(--border-thin) solid var(--color-line); border-radius: var(--radius-md); color: var(--color-ink); background-color: var(--color-surface); font-size: var(--text-md); }",
+   "key": ".wizard",
+   "declarations": {
+    "display": "flex",
+    "flex-direction": "column",
+    "row-gap": "var(--space-5)",
+    "max-width": "var(--size-form)",
+    "padding": "var(--space-6)",
+    "border": "var(--border-thin) solid var(--color-line)",
+    "border-radius": "var(--radius-md)",
+    "color": "var(--color-ink)",
+    "background-color": "var(--color-surface)",
+    "font-size": "var(--text-md)"
+   }
+  },
+  {
+   "id": "mockup#rule3",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".wizard__steps { display: flex; column-gap: var(--space-4); margin: 0; padding: 0; list-style: none; }",
+   "key": ".wizard__steps",
+   "declarations": {
+    "display": "flex",
+    "column-gap": "var(--space-4)",
+    "margin": "0",
+    "padding": "0",
+    "list-style": "none"
+   }
+  },
+  {
+   "id": "mockup#rule4",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".wizard__step { color: var(--color-muted); font-size: var(--text-xs); }",
+   "key": ".wizard__step",
+   "declarations": {
+    "color": "var(--color-muted)",
+    "font-size": "var(--text-xs)"
+   }
+  },
+  {
+   "id": "mockup#rule5",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".wizard__step[aria-current=\"step\"] { color: var(--color-brand); font-weight: var(--weight-semibold); }",
+   "key": ".wizard__step[aria-current=\"step\"]",
+   "declarations": {
+    "color": "var(--color-brand)",
+    "font-weight": "var(--weight-semibold)"
+   }
+  },
+  {
+   "id": "mockup#rule6",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".wizard__title { margin: 0; font-size: var(--text-xl); font-weight: var(--weight-semibold); }",
+   "key": ".wizard__title",
+   "declarations": {
+    "margin": "0",
+    "font-size": "var(--text-xl)",
+    "font-weight": "var(--weight-semibold)"
+   }
+  },
+  {
+   "id": "mockup#rule7",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".wizard__fields { display: flex; flex-direction: column; row-gap: var(--space-4); }",
+   "key": ".wizard__fields",
+   "declarations": {
+    "display": "flex",
+    "flex-direction": "column",
+    "row-gap": "var(--space-4)"
+   }
+  },
+  {
+   "id": "mockup#rule8",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".wizard__field { display: flex; flex-direction: column; row-gap: var(--space-1); }",
+   "key": ".wizard__field",
+   "declarations": {
+    "display": "flex",
+    "flex-direction": "column",
+    "row-gap": "var(--space-1)"
+   }
+  },
+  {
+   "id": "mockup#rule9",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".wizard__label { font-size: var(--text-sm); font-weight: var(--weight-medium); }",
+   "key": ".wizard__label",
+   "declarations": {
+    "font-size": "var(--text-sm)",
+    "font-weight": "var(--weight-medium)"
+   }
+  },
+  {
+   "id": "mockup#rule10",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".wizard__input { padding: var(--space-2) var(--space-3); border: var(--border-thin) solid var(--color-line); border-radius: var(--radius-sm); font-size: var(--text-md); }",
+   "key": ".wizard__input",
+   "declarations": {
+    "padding": "var(--space-2) var(--space-3)",
+    "border": "var(--border-thin) solid var(--color-line)",
+    "border-radius": "var(--radius-sm)",
+    "font-size": "var(--text-md)"
+   }
+  },
+  {
+   "id": "mockup#rule11",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".wizard__input[aria-invalid=\"true\"] { border-color: var(--color-danger); }",
+   "key": ".wizard__input[aria-invalid=\"true\"]",
+   "declarations": {
+    "border-color": "var(--color-danger)"
+   }
+  },
+  {
+   "id": "mockup#rule12",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".wizard__error { margin: 0; color: var(--color-danger); font-size: var(--text-sm); }",
+   "key": ".wizard__error",
+   "declarations": {
+    "margin": "0",
+    "color": "var(--color-danger)",
+    "font-size": "var(--text-sm)"
+   }
+  },
+  {
+   "id": "mockup#rule13",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".wizard__actions { display: flex; justify-content: space-between; }",
+   "key": ".wizard__actions",
+   "declarations": {
+    "display": "flex",
+    "justify-content": "space-between"
+   }
+  },
+  {
+   "id": "mockup#rule14",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".wizard__actions button { padding: var(--space-2) var(--space-4); border: var(--border-thin) solid var(--color-line); border-radius: var(--radius-sm); color: var(--color-ink); background-color: var(--color-surface); font-size: var(--text-md); }",
+   "key": ".wizard__actions button",
+   "declarations": {
+    "padding": "var(--space-2) var(--space-4)",
+    "border": "var(--border-thin) solid var(--color-line)",
+    "border-radius": "var(--radius-sm)",
+    "color": "var(--color-ink)",
+    "background-color": "var(--color-surface)",
+    "font-size": "var(--text-md)"
+   }
+  },
+  {
+   "id": "mockup#rule15",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".wizard__actions button[name=\"next\"] { border-color: var(--color-brand); color: var(--color-on-brand); background-color: var(--color-brand); }",
+   "key": ".wizard__actions button[name=\"next\"]",
+   "declarations": {
+    "border-color": "var(--color-brand)",
+    "color": "var(--color-on-brand)",
+    "background-color": "var(--color-brand)"
+   }
+  },
+  {
+   "id": "mockup#node1",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<form class=\"wizard\" novalidate>",
+   "key": "form"
+  },
+  {
+   "id": "mockup#node2",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<ol class=\"wizard__steps\">",
+   "key": "ol"
+  },
+  {
+   "id": "mockup#node3",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<li class=\"wizard__step\" data-step=\"account\" aria-current=\"step\">",
+   "key": "li"
+  },
+  {
+   "id": "mockup#node4",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<li class=\"wizard__step\" data-step=\"profile\">",
+   "key": "li"
+  },
+  {
+   "id": "mockup#node5",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<li class=\"wizard__step\" data-step=\"workspace\">",
+   "key": "li"
+  },
+  {
+   "id": "mockup#node6",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"wizard__title\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node7",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"wizard__fields\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node8",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"wizard__field\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node9",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<label class=\"wizard__label\" for=\"signup-email\">",
+   "key": "label"
+  },
+  {
+   "id": "mockup#node10",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<input class=\"wizard__input\" id=\"signup-email\" name=\"email\" type=\"email\" value=\"ada@example.com\">",
+   "key": "input"
+  },
+  {
+   "id": "mockup#node11",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"wizard__field\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node12",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<label class=\"wizard__label\" for=\"signup-password\">",
+   "key": "label"
+  },
+  {
+   "id": "mockup#node13",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"wizard__error\" id=\"signup-password-error\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node14",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<input class=\"wizard__input\" id=\"signup-password\" name=\"password\" type=\"password\" value=\"short\" aria-invalid=\"true\" aria-describedby=\"signup-password-error\">",
+   "key": "input"
+  },
+  {
+   "id": "mockup#node15",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"wizard__actions\">",
+   "key": "div"
+  },
+  {
+   "id": "tokens#L1",
+   "source": "tokens",
+   "kind": "line",
+   "text": ":root {"
+  },
+  {
+   "id": "tokens#L2",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-1: 4px;"
+  },
+  {
+   "id": "tokens#L3",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-2: 8px;"
+  },
+  {
+   "id": "tokens#L4",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-3: 12px;"
+  },
+  {
+   "id": "tokens#L5",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-4: 16px;"
+  },
+  {
+   "id": "tokens#L6",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-5: 24px;"
+  },
+  {
+   "id": "tokens#L7",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-6: 32px;"
+  },
+  {
+   "id": "tokens#L8",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-xs: 12px;"
+  },
+  {
+   "id": "tokens#L9",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-sm: 14px;"
+  },
+  {
+   "id": "tokens#L10",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-md: 16px;"
+  },
+  {
+   "id": "tokens#L11",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-lg: 18px;"
+  },
+  {
+   "id": "tokens#L12",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-xl: 22px;"
+  },
+  {
+   "id": "tokens#L13",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-regular: 400;"
+  },
+  {
+   "id": "tokens#L14",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-medium: 500;"
+  },
+  {
+   "id": "tokens#L15",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-semibold: 600;"
+  },
+  {
+   "id": "tokens#L16",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-sm: 4px;"
+  },
+  {
+   "id": "tokens#L17",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-md: 10px;"
+  },
+  {
+   "id": "tokens#L18",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --border-thin: 1px;"
+  },
+  {
+   "id": "tokens#L19",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --size-form: 440px;"
+  },
+  {
+   "id": "tokens#L20",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-ink: #0f172a;"
+  },
+  {
+   "id": "tokens#L21",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-muted: #64748b;"
+  },
+  {
+   "id": "tokens#L22",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-line: #cbd5e1;"
+  },
+  {
+   "id": "tokens#L23",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-surface: #ffffff;"
+  },
+  {
+   "id": "tokens#L24",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-brand: #4338ca;"
+  },
+  {
+   "id": "tokens#L25",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-on-brand: #ffffff;"
+  },
+  {
+   "id": "tokens#L26",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-danger: #b91c1c;"
+  },
+  {
+   "id": "tokens#L27",
+   "source": "tokens",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "tokens#--space-1",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-1: 4px",
+   "key": "--space-1"
+  },
+  {
+   "id": "tokens#--space-2",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-2: 8px",
+   "key": "--space-2"
+  },
+  {
+   "id": "tokens#--space-3",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-3: 12px",
+   "key": "--space-3"
+  },
+  {
+   "id": "tokens#--space-4",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-4: 16px",
+   "key": "--space-4"
+  },
+  {
+   "id": "tokens#--space-5",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-5: 24px",
+   "key": "--space-5"
+  },
+  {
+   "id": "tokens#--space-6",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-6: 32px",
+   "key": "--space-6"
+  },
+  {
+   "id": "tokens#--text-xs",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-xs: 12px",
+   "key": "--text-xs"
+  },
+  {
+   "id": "tokens#--text-sm",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-sm: 14px",
+   "key": "--text-sm"
+  },
+  {
+   "id": "tokens#--text-md",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-md: 16px",
+   "key": "--text-md"
+  },
+  {
+   "id": "tokens#--text-lg",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-lg: 18px",
+   "key": "--text-lg"
+  },
+  {
+   "id": "tokens#--text-xl",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-xl: 22px",
+   "key": "--text-xl"
+  },
+  {
+   "id": "tokens#--weight-regular",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-regular: 400",
+   "key": "--weight-regular"
+  },
+  {
+   "id": "tokens#--weight-medium",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-medium: 500",
+   "key": "--weight-medium"
+  },
+  {
+   "id": "tokens#--weight-semibold",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-semibold: 600",
+   "key": "--weight-semibold"
+  },
+  {
+   "id": "tokens#--radius-sm",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-sm: 4px",
+   "key": "--radius-sm"
+  },
+  {
+   "id": "tokens#--radius-md",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-md: 10px",
+   "key": "--radius-md"
+  },
+  {
+   "id": "tokens#--border-thin",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--border-thin: 1px",
+   "key": "--border-thin"
+  },
+  {
+   "id": "tokens#--size-form",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--size-form: 440px",
+   "key": "--size-form"
+  },
+  {
+   "id": "tokens#--color-ink",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-ink: #0f172a",
+   "key": "--color-ink"
+  },
+  {
+   "id": "tokens#--color-muted",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-muted: #64748b",
+   "key": "--color-muted"
+  },
+  {
+   "id": "tokens#--color-line",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-line: #cbd5e1",
+   "key": "--color-line"
+  },
+  {
+   "id": "tokens#--color-surface",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-surface: #ffffff",
+   "key": "--color-surface"
+  },
+  {
+   "id": "tokens#--color-brand",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-brand: #4338ca",
+   "key": "--color-brand"
+  },
+  {
+   "id": "tokens#--color-on-brand",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-on-brand: #ffffff",
+   "key": "--color-on-brand"
+  },
+  {
+   "id": "tokens#--color-danger",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-danger: #b91c1c",
+   "key": "--color-danger"
+  }
+ ],
+ "digest": "sha256:845dca05f4f75fb12d9649748c66a9b561c3904b45e12e697eeacf7c1040e2ea"
+}

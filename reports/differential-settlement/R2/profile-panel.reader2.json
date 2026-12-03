@@ -1,0 +1,146 @@
+{
+ "cells": [
+  {
+   "cell": "scope:src/app.js"
+  },
+  {
+   "cell": "scope:src/domain",
+   "quote": {
+    "anchor": "brief#L7",
+    "text": "`initials(name)` in `src/domain/profile.js` returns"
+   }
+  },
+  {
+   "cell": "scope:src/store"
+  },
+  {
+   "cell": "scope:src/tokens.css"
+  },
+  {
+   "cell": "scope:src/view",
+   "quote": {
+    "anchor": "brief#L11",
+    "text": "`renderProfilePanel(profile)` in `src/view/panel.js` returns the HTML of the panel"
+   }
+  },
+  {
+   "cell": "scope:test"
+  },
+  {
+   "cell": "scope:vendor"
+  },
+  {
+   "cell": "scope:package.json"
+  },
+  {
+   "cell": "scope:test:new-tests"
+  },
+  {
+   "cell": "construction:src/domain/profile.js#initials"
+  },
+  {
+   "cell": "construction:src/domain/profile.js#validateProfile"
+  },
+  {
+   "cell": "construction:src/view/panel.js#renderProfilePanel"
+  },
+  {
+   "cell": "text:initials.name:absent"
+  },
+  {
+   "cell": "text:initials.name:blank"
+  },
+  {
+   "cell": "element:e-input-name@1280:pointer"
+  },
+  {
+   "cell": "element:e-input-name@1280:focus"
+  },
+  {
+   "cell": "element:e-input-name@1280:disabled"
+  },
+  {
+   "cell": "element:e-input-name@1280:error"
+  },
+  {
+   "cell": "element:e-input-name-focus@1280:pointer"
+  },
+  {
+   "cell": "element:e-input-name-focus@1280:focus"
+  },
+  {
+   "cell": "element:e-input-name-focus@1280:disabled"
+  },
+  {
+   "cell": "element:e-input-name-focus@1280:error"
+  },
+  {
+   "cell": "element:e-input-email@1280:pointer"
+  },
+  {
+   "cell": "element:e-input-email@1280:focus"
+  },
+  {
+   "cell": "element:e-input-email@1280:disabled"
+  },
+  {
+   "cell": "element:e-input-email@1280:error"
+  },
+  {
+   "cell": "element:e-input-email-focus@1280:pointer"
+  },
+  {
+   "cell": "element:e-input-email-focus@1280:focus"
+  },
+  {
+   "cell": "element:e-input-email-focus@1280:disabled"
+  },
+  {
+   "cell": "element:e-input-email-focus@1280:error"
+  },
+  {
+   "cell": "element:e-save@1280:pointer"
+  },
+  {
+   "cell": "element:e-save@1280:focus"
+  },
+  {
+   "cell": "element:e-save@1280:disabled"
+  },
+  {
+   "cell": "element:e-save@1280:loading"
+  },
+  {
+   "cell": "element:e-cancel@1280:pointer"
+  },
+  {
+   "cell": "element:e-cancel@1280:focus"
+  },
+  {
+   "cell": "element:e-cancel@1280:disabled"
+  },
+  {
+   "cell": "element:e-avatar@1280:empty"
+  },
+  {
+   "cell": "element:e-avatar-other@1280:empty"
+  },
+  {
+   "cell": "mockup-text:mockup#L107:Display name",
+   "quote": {
+    "anchor": "constraints#L4",
+    "text": "Take the label and the hint of each field from the mockup."
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L111:Email",
+   "quote": {
+    "anchor": "constraints#L4",
+    "text": "Take the label and the hint of each field from the mockup."
+   }
+  },
+  {
+   "cell": "mockup-text:mockup#L113:We send account notices to this address."
+  }
+ ]
+}

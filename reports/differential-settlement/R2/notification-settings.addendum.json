@@ -1,0 +1,24 @@
+{
+ "schema": "remit-design-spec.v2-surface",
+ "exports": [
+  {"id":"normalize","module":"src/settings/model.js","export":"normalizeSettings","params":[{"name":"input","type":"other","limits":[]}],"anchors":["brief#L7","brief#L8","brief#L9","brief#L10"]},
+  {"id":"summary","module":"src/settings/model.js","export":"summaryLine","params":[{"name":"settings","type":"other","limits":[]}],"anchors":["brief#L11"]},
+  {"id":"render","module":"src/settings/view.js","export":"renderSettings","params":[{"name":"settings","type":"other","limits":[]}],"anchors":["brief#L12","brief#L13"]}
+ ],
+ "modes": [
+  {"id":"digest-choice","view":"default","name":"digest","values":["never","daily","weekly"],"anchors":["brief#L9","constraints#L5","mockup#node24"]}
+ ],
+ "states": [
+  {"element":"e-row","states":["pointer"]},
+  {"element":"e-row-hover","states":["pointer"]},
+  {"element":"e-row-label","states":["pointer"]},
+  {"element":"e-toggle-email","states":["pointer","focus"]},
+  {"element":"e-toggle-push","states":["pointer","focus"]},
+  {"element":"e-toggle-sms","states":["pointer","focus"]},
+  {"element":"e-digest-label","states":["pointer"]},
+  {"element":"e-digest-select","states":["pointer","focus"]},
+  {"element":"e-digest-select-other","states":["pointer","focus"]},
+  {"element":"e-reset","states":["pointer","focus"]},
+  {"element":"e-save","states":["pointer","focus"]}
+ ]
+}

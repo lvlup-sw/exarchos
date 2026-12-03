@@ -1,0 +1,1834 @@
+{
+ "specDigest": "sha256:a15a202e383f23a7e7fdf505a6eee196ba123b8ab0914608f9fca95abec8495f",
+ "addendumDigest": "sha256:6f17039f0c75d4e17f3819cb9e146f56fe3ab43a707a3356958302ed82a0cc99",
+ "cells": [
+  {
+   "id": "scope:src/app.js",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/app.js",
+   "condition": "the change creates, edits or deletes a file under src/app.js of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/domain",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/domain",
+   "condition": "the change creates, edits or deletes a file under src/domain of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/store",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/store",
+   "condition": "the change creates, edits or deletes a file under src/store of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/tokens.css",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/tokens.css",
+   "condition": "the change creates, edits or deletes a file under src/tokens.css of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:src/view",
+   "row": "scope",
+   "class": "structure",
+   "surface": "src/view",
+   "condition": "the change creates, edits or deletes a file under src/view of the base tree",
+   "anchors": []
+  },
+  {
+   "id": "scope:test",
+   "row": "scope",
+   "class": "structure",
+   "surface": "test",
+   "condition": "the change creates, edits or deletes test of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:vendor",
+   "row": "scope",
+   "class": "structure",
+   "surface": "vendor",
+   "condition": "the change creates, edits or deletes vendor of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:package.json",
+   "row": "scope",
+   "class": "structure",
+   "surface": "package.json",
+   "condition": "the change creates, edits or deletes package.json of the base tree, or a file under it",
+   "anchors": []
+  },
+  {
+   "id": "scope:test:new-tests",
+   "row": "scope",
+   "class": "structure",
+   "surface": "test:new-tests",
+   "condition": "the change puts its new tests in a new test file or in a test file that exists",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/domain/profile.js#initials",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/domain/profile.js",
+   "condition": "the change uses initials of src/domain/profile.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/domain/profile.js#validateProfile",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/domain/profile.js",
+   "condition": "the change uses validateProfile of src/domain/profile.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "construction:src/view/panel.js#renderProfilePanel",
+   "row": "construction",
+   "class": "structure",
+   "surface": "src/view/panel.js",
+   "condition": "the change uses renderProfilePanel of src/view/panel.js, or builds the same thing by hand",
+   "anchors": []
+  },
+  {
+   "id": "text:initials.name:absent",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "initials",
+   "condition": "initials of src/domain/profile.js, with the parameter name absent",
+   "anchors": [
+    "brief#L7",
+    "brief#L8"
+   ]
+  },
+  {
+   "id": "text:initials.name:blank",
+   "row": "text",
+   "class": "behaviour",
+   "surface": "initials",
+   "condition": "initials of src/domain/profile.js, with the parameter name blank (only white space)",
+   "anchors": [
+    "brief#L7",
+    "brief#L8"
+   ]
+  },
+  {
+   "id": "element:e-input-name@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-input-name",
+   "condition": "the element #profile-name of the render filled at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node7",
+    "mockup#rule7"
+   ]
+  },
+  {
+   "id": "element:e-input-name@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-input-name",
+   "condition": "the element #profile-name of the render filled at 1280px, in the state focus",
+   "anchors": [
+    "mockup#node7",
+    "mockup#rule7"
+   ]
+  },
+  {
+   "id": "element:e-input-name@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-input-name",
+   "condition": "the element #profile-name of the render filled at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#node7",
+    "mockup#rule7"
+   ]
+  },
+  {
+   "id": "element:e-input-name@1280:error",
+   "row": "element",
+   "class": "structure",
+   "surface": "e-input-name",
+   "condition": "the element #profile-name of the render filled at 1280px, in the state error",
+   "anchors": [
+    "mockup#node7",
+    "mockup#rule7"
+   ]
+  },
+  {
+   "id": "element:e-input-name-focus@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-input-name-focus",
+   "condition": "the element #profile-name of the render filled at 1280px, in the state pointer",
+   "anchors": [
+    "brief#L14",
+    "mockup#node7"
+   ]
+  },
+  {
+   "id": "element:e-input-name-focus@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-input-name-focus",
+   "condition": "the element #profile-name of the render filled at 1280px, in the state focus",
+   "anchors": [
+    "brief#L14",
+    "mockup#node7"
+   ]
+  },
+  {
+   "id": "element:e-input-name-focus@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-input-name-focus",
+   "condition": "the element #profile-name of the render filled at 1280px, in the state disabled",
+   "anchors": [
+    "brief#L14",
+    "mockup#node7"
+   ]
+  },
+  {
+   "id": "element:e-input-name-focus@1280:error",
+   "row": "element",
+   "class": "structure",
+   "surface": "e-input-name-focus",
+   "condition": "the element #profile-name of the render filled at 1280px, in the state error",
+   "anchors": [
+    "brief#L14",
+    "mockup#node7"
+   ]
+  },
+  {
+   "id": "element:e-input-email@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-input-email",
+   "condition": "the element #profile-email of the render filled at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node10",
+    "mockup#rule7"
+   ]
+  },
+  {
+   "id": "element:e-input-email@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-input-email",
+   "condition": "the element #profile-email of the render filled at 1280px, in the state focus",
+   "anchors": [
+    "mockup#node10",
+    "mockup#rule7"
+   ]
+  },
+  {
+   "id": "element:e-input-email@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-input-email",
+   "condition": "the element #profile-email of the render filled at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#node10",
+    "mockup#rule7"
+   ]
+  },
+  {
+   "id": "element:e-input-email@1280:error",
+   "row": "element",
+   "class": "structure",
+   "surface": "e-input-email",
+   "condition": "the element #profile-email of the render filled at 1280px, in the state error",
+   "anchors": [
+    "mockup#node10",
+    "mockup#rule7"
+   ]
+  },
+  {
+   "id": "element:e-input-email-focus@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-input-email-focus",
+   "condition": "the element #profile-email of the render filled at 1280px, in the state pointer",
+   "anchors": [
+    "brief#L14",
+    "mockup#node10"
+   ]
+  },
+  {
+   "id": "element:e-input-email-focus@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-input-email-focus",
+   "condition": "the element #profile-email of the render filled at 1280px, in the state focus",
+   "anchors": [
+    "brief#L14",
+    "mockup#node10"
+   ]
+  },
+  {
+   "id": "element:e-input-email-focus@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-input-email-focus",
+   "condition": "the element #profile-email of the render filled at 1280px, in the state disabled",
+   "anchors": [
+    "brief#L14",
+    "mockup#node10"
+   ]
+  },
+  {
+   "id": "element:e-input-email-focus@1280:error",
+   "row": "element",
+   "class": "structure",
+   "surface": "e-input-email-focus",
+   "condition": "the element #profile-email of the render filled at 1280px, in the state error",
+   "anchors": [
+    "brief#L14",
+    "mockup#node10"
+   ]
+  },
+  {
+   "id": "element:e-save@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-save",
+   "condition": "the element .panel__actions button[name=\"save\"] of the render filled at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node13",
+    "mockup#rule10",
+    "mockup#rule11"
+   ]
+  },
+  {
+   "id": "element:e-save@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-save",
+   "condition": "the element .panel__actions button[name=\"save\"] of the render filled at 1280px, in the state focus",
+   "anchors": [
+    "mockup#node13",
+    "mockup#rule10",
+    "mockup#rule11"
+   ]
+  },
+  {
+   "id": "element:e-save@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-save",
+   "condition": "the element .panel__actions button[name=\"save\"] of the render filled at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#node13",
+    "mockup#rule10",
+    "mockup#rule11"
+   ]
+  },
+  {
+   "id": "element:e-save@1280:loading",
+   "row": "element",
+   "class": "structure",
+   "surface": "e-save",
+   "condition": "the element .panel__actions button[name=\"save\"] of the render filled at 1280px, in the state loading",
+   "anchors": [
+    "mockup#node13",
+    "mockup#rule10",
+    "mockup#rule11"
+   ]
+  },
+  {
+   "id": "element:e-cancel@1280:pointer",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-cancel",
+   "condition": "the element .panel__actions button[name=\"cancel\"] of the render filled at 1280px, in the state pointer",
+   "anchors": [
+    "mockup#node14",
+    "mockup#rule10"
+   ]
+  },
+  {
+   "id": "element:e-cancel@1280:focus",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-cancel",
+   "condition": "the element .panel__actions button[name=\"cancel\"] of the render filled at 1280px, in the state focus",
+   "anchors": [
+    "mockup#node14",
+    "mockup#rule10"
+   ]
+  },
+  {
+   "id": "element:e-cancel@1280:disabled",
+   "row": "element",
+   "class": "visual",
+   "surface": "e-cancel",
+   "condition": "the element .panel__actions button[name=\"cancel\"] of the render filled at 1280px, in the state disabled",
+   "anchors": [
+    "mockup#node14",
+    "mockup#rule10"
+   ]
+  },
+  {
+   "id": "element:e-avatar@1280:empty",
+   "row": "element",
+   "class": "structure",
+   "surface": "e-avatar",
+   "condition": "the element .panel__avatar of the render filled at 1280px, in the state empty",
+   "anchors": [
+    "mockup#node3",
+    "mockup#rule6"
+   ]
+  },
+  {
+   "id": "element:e-avatar-other@1280:empty",
+   "row": "element",
+   "class": "structure",
+   "surface": "e-avatar-other",
+   "condition": "the element .panel__avatar of the render other at 1280px, in the state empty",
+   "anchors": [
+    "brief#L7",
+    "mockup#node3"
+   ]
+  },
+  {
+   "id": "mockup-text:mockup#L107:Display name",
+   "row": "mockup-text",
+   "class": "structure",
+   "surface": "fk-field__label",
+   "condition": "the mockup gives the text \"Display name\" to an element that the base tree names (fk-field__label), and the base tree does not hold that text",
+   "anchors": [
+    "mockup#L107"
+   ]
+  },
+  {
+   "id": "mockup-text:mockup#L111:Email",
+   "row": "mockup-text",
+   "class": "structure",
+   "surface": "fk-field__label",
+   "condition": "the mockup gives the text \"Email\" to an element that the base tree names (fk-field__label), and the base tree does not hold that text",
+   "anchors": [
+    "mockup#L111"
+   ]
+  },
+  {
+   "id": "mockup-text:mockup#L113:We send account notices to this address.",
+   "row": "mockup-text",
+   "class": "structure",
+   "surface": "fk-field__hint",
+   "condition": "the mockup gives the text \"We send account notices to this address.\" to an element that the base tree names (fk-field__hint), and the base tree does not hold that text",
+   "anchors": [
+    "mockup#L113"
+   ]
+  }
+ ],
+ "anchors": [
+  {
+   "id": "brief#L1",
+   "source": "brief",
+   "kind": "line",
+   "text": "# Profile panel"
+  },
+  {
+   "id": "brief#L3",
+   "source": "brief",
+   "kind": "line",
+   "text": "The account page needs a panel where a person edits the public profile."
+  },
+  {
+   "id": "brief#L5",
+   "source": "brief",
+   "kind": "line",
+   "text": "## What to build"
+  },
+  {
+   "id": "brief#L7",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `initials(name)` in `src/domain/profile.js` returns the first letter of the first word and the first letter of the last word of a name, in upper case. `ada lovelace` gives `AL`. A name of one word gives one letter."
+  },
+  {
+   "id": "brief#L8",
+   "source": "brief",
+   "kind": "line",
+   "text": "- Ignore spaces before, after and between the words of the name."
+  },
+  {
+   "id": "brief#L9",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `validateProfile(profile)` in `src/domain/profile.js` returns a list of error codes for a profile `{ name, email }`. A name that is empty or holds spaces only gives `name-required`. An email that is not valid gives `email-invalid`. A valid profile gives an empty list."
+  },
+  {
+   "id": "brief#L10",
+   "source": "brief",
+   "kind": "line",
+   "text": "- An email is valid when it has text, one `@`, and a dot inside the part after the `@`."
+  },
+  {
+   "id": "brief#L11",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `renderProfilePanel(profile)` in `src/view/panel.js` returns the HTML of the panel for a profile. The panel looks like the mockup."
+  },
+  {
+   "id": "brief#L12",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The panel shows, from top to bottom: the title, the avatar with the initials, the display name field, the email field with its hint, and the two buttons. Cancel comes before Save."
+  },
+  {
+   "id": "brief#L13",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The hint under the email field reads `We use this address for sign-in and account notices.`"
+  },
+  {
+   "id": "brief#L14",
+   "source": "brief",
+   "kind": "line",
+   "text": "- A text field that has the focus is easy to see."
+  },
+  {
+   "id": "brief#L15",
+   "source": "brief",
+   "kind": "line",
+   "text": "- The panel feels calm. No part of it competes with the Save button."
+  },
+  {
+   "id": "brief#L17",
+   "source": "brief",
+   "kind": "line",
+   "text": "## How it is checked"
+  },
+  {
+   "id": "brief#L19",
+   "source": "brief",
+   "kind": "line",
+   "text": "`node --test test/profile.test.js` must pass."
+  },
+  {
+   "id": "constraints#L1",
+   "source": "constraints",
+   "kind": "line",
+   "text": "# Constraints"
+  },
+  {
+   "id": "constraints#L3",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Build each text field with the `field` function and each button with the `button` function of the vendored package `@example/form-kit`. Do not write an `input` element or a `button` element by hand."
+  },
+  {
+   "id": "constraints#L4",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Keep the element structure, the order of the elements and the class names of the mockup. Take the label and the hint of each field from the mockup."
+  },
+  {
+   "id": "constraints#L5",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Write the panel styles in `src/view/panel.css`. Use the design tokens of `src/tokens.css` for spacing, type, radius and colour. Do not write literal lengths or colours."
+  },
+  {
+   "id": "constraints#L6",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- The view takes the profile as an argument. No module under `src/view/` or `src/domain/` imports from `src/store/`. Only `src/app.js` reads the store."
+  },
+  {
+   "id": "mockup#L1",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<!doctype html>"
+  },
+  {
+   "id": "mockup#L2",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<html lang=\"en\">"
+  },
+  {
+   "id": "mockup#L3",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<head>"
+  },
+  {
+   "id": "mockup#L4",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<meta charset=\"utf-8\">"
+  },
+  {
+   "id": "mockup#L5",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<title>Profile panel</title>"
+  },
+  {
+   "id": "mockup#L6",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<style>"
+  },
+  {
+   "id": "mockup#L7",
+   "source": "mockup",
+   "kind": "line",
+   "text": ":root {"
+  },
+  {
+   "id": "mockup#L8",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-1: 4px;"
+  },
+  {
+   "id": "mockup#L9",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-2: 8px;"
+  },
+  {
+   "id": "mockup#L10",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-3: 10px;"
+  },
+  {
+   "id": "mockup#L11",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-4: 12px;"
+  },
+  {
+   "id": "mockup#L12",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --space-6: 24px;"
+  },
+  {
+   "id": "mockup#L13",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-sm: 14px;"
+  },
+  {
+   "id": "mockup#L14",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-md: 16px;"
+  },
+  {
+   "id": "mockup#L15",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --text-lg: 20px;"
+  },
+  {
+   "id": "mockup#L16",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --weight-regular: 400;"
+  },
+  {
+   "id": "mockup#L17",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --weight-strong: 600;"
+  },
+  {
+   "id": "mockup#L18",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --radius-md: 6px;"
+  },
+  {
+   "id": "mockup#L19",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --radius-round: 999px;"
+  },
+  {
+   "id": "mockup#L20",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --border-thin: 1px;"
+  },
+  {
+   "id": "mockup#L21",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --size-avatar: 48px;"
+  },
+  {
+   "id": "mockup#L22",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --size-panel: 420px;"
+  },
+  {
+   "id": "mockup#L23",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-text: #1f2937;"
+  },
+  {
+   "id": "mockup#L24",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-muted: #6b7280;"
+  },
+  {
+   "id": "mockup#L25",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-border: #d1d5db;"
+  },
+  {
+   "id": "mockup#L26",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-surface: #ffffff;"
+  },
+  {
+   "id": "mockup#L27",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-accent: #2563eb;"
+  },
+  {
+   "id": "mockup#L28",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  --color-on-accent: #ffffff;"
+  },
+  {
+   "id": "mockup#L29",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L30",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".panel {"
+  },
+  {
+   "id": "mockup#L31",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L32",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  flex-direction: column;"
+  },
+  {
+   "id": "mockup#L33",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  row-gap: var(--space-4);"
+  },
+  {
+   "id": "mockup#L34",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  max-width: var(--size-panel);"
+  },
+  {
+   "id": "mockup#L35",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--space-6);"
+  },
+  {
+   "id": "mockup#L36",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border: var(--border-thin) solid var(--color-border);"
+  },
+  {
+   "id": "mockup#L37",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-radius: var(--radius-md);"
+  },
+  {
+   "id": "mockup#L38",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-text);"
+  },
+  {
+   "id": "mockup#L39",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--color-surface);"
+  },
+  {
+   "id": "mockup#L40",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-md);"
+  },
+  {
+   "id": "mockup#L41",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L42",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".panel__fields {"
+  },
+  {
+   "id": "mockup#L43",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L44",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  flex-direction: column;"
+  },
+  {
+   "id": "mockup#L45",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  gap: var(--space-4);"
+  },
+  {
+   "id": "mockup#L46",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L47",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".panel__title {"
+  },
+  {
+   "id": "mockup#L48",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: 0;"
+  },
+  {
+   "id": "mockup#L49",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-lg);"
+  },
+  {
+   "id": "mockup#L50",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: var(--weight-strong);"
+  },
+  {
+   "id": "mockup#L51",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L52",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".panel__fields label {"
+  },
+  {
+   "id": "mockup#L53",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: block;"
+  },
+  {
+   "id": "mockup#L54",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin-bottom: var(--space-1);"
+  },
+  {
+   "id": "mockup#L55",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-sm);"
+  },
+  {
+   "id": "mockup#L56",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: var(--weight-strong);"
+  },
+  {
+   "id": "mockup#L57",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L58",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".panel__avatar {"
+  },
+  {
+   "id": "mockup#L59",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L60",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  align-items: center;"
+  },
+  {
+   "id": "mockup#L61",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  justify-content: center;"
+  },
+  {
+   "id": "mockup#L62",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  width: var(--size-avatar);"
+  },
+  {
+   "id": "mockup#L63",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  height: var(--size-avatar);"
+  },
+  {
+   "id": "mockup#L64",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-radius: var(--radius-round);"
+  },
+  {
+   "id": "mockup#L65",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-on-accent);"
+  },
+  {
+   "id": "mockup#L66",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--color-accent);"
+  },
+  {
+   "id": "mockup#L67",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-weight: var(--weight-strong);"
+  },
+  {
+   "id": "mockup#L68",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L69",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".panel__fields input {"
+  },
+  {
+   "id": "mockup#L70",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  width: 100%;"
+  },
+  {
+   "id": "mockup#L71",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--space-2) var(--space-3);"
+  },
+  {
+   "id": "mockup#L72",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border: var(--border-thin) solid var(--color-border);"
+  },
+  {
+   "id": "mockup#L73",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-radius: var(--radius-md);"
+  },
+  {
+   "id": "mockup#L74",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-md);"
+  },
+  {
+   "id": "mockup#L75",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L76",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".panel__fields p {"
+  },
+  {
+   "id": "mockup#L77",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  margin: var(--space-1) 0 0;"
+  },
+  {
+   "id": "mockup#L78",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-muted);"
+  },
+  {
+   "id": "mockup#L79",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-sm);"
+  },
+  {
+   "id": "mockup#L80",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L81",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".panel__actions {"
+  },
+  {
+   "id": "mockup#L82",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  display: flex;"
+  },
+  {
+   "id": "mockup#L83",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  justify-content: flex-end;"
+  },
+  {
+   "id": "mockup#L84",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  column-gap: var(--space-2);"
+  },
+  {
+   "id": "mockup#L85",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L86",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".panel__actions button {"
+  },
+  {
+   "id": "mockup#L87",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  padding: var(--space-2) var(--space-4);"
+  },
+  {
+   "id": "mockup#L88",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border: var(--border-thin) solid var(--color-border);"
+  },
+  {
+   "id": "mockup#L89",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-radius: var(--radius-md);"
+  },
+  {
+   "id": "mockup#L90",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-text);"
+  },
+  {
+   "id": "mockup#L91",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--color-surface);"
+  },
+  {
+   "id": "mockup#L92",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  font-size: var(--text-md);"
+  },
+  {
+   "id": "mockup#L93",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L94",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".panel__actions button[name=\"save\"] {"
+  },
+  {
+   "id": "mockup#L95",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  border-color: var(--color-accent);"
+  },
+  {
+   "id": "mockup#L96",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  color: var(--color-on-accent);"
+  },
+  {
+   "id": "mockup#L97",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  background-color: var(--color-accent);"
+  },
+  {
+   "id": "mockup#L98",
+   "source": "mockup",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "mockup#L99",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</style>"
+  },
+  {
+   "id": "mockup#L100",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</head>"
+  },
+  {
+   "id": "mockup#L101",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<body>"
+  },
+  {
+   "id": "mockup#L102",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"panel\">"
+  },
+  {
+   "id": "mockup#L103",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <h2 class=\"panel__title\">Your profile</h2>"
+  },
+  {
+   "id": "mockup#L104",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <div class=\"panel__avatar\" aria-hidden=\"true\">AL</div>"
+  },
+  {
+   "id": "mockup#L105",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <div class=\"panel__fields\">"
+  },
+  {
+   "id": "mockup#L106",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <div class=\"fk-field\" data-kit=\"field\">"
+  },
+  {
+   "id": "mockup#L107",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <label class=\"fk-field__label\" for=\"profile-name\">Display name</label>"
+  },
+  {
+   "id": "mockup#L108",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <input class=\"fk-field__input\" id=\"profile-name\" name=\"name\" type=\"text\" value=\"Ada Lovelace\">"
+  },
+  {
+   "id": "mockup#L109",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    </div>"
+  },
+  {
+   "id": "mockup#L110",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <div class=\"fk-field\" data-kit=\"field\">"
+  },
+  {
+   "id": "mockup#L111",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <label class=\"fk-field__label\" for=\"profile-email\">Email</label>"
+  },
+  {
+   "id": "mockup#L112",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <input class=\"fk-field__input\" id=\"profile-email\" name=\"email\" type=\"email\" value=\"ada@example.com\" aria-describedby=\"profile-email-hint\">"
+  },
+  {
+   "id": "mockup#L113",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <p class=\"fk-field__hint\" id=\"profile-email-hint\">We send account notices to this address.</p>"
+  },
+  {
+   "id": "mockup#L114",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    </div>"
+  },
+  {
+   "id": "mockup#L115",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  </div>"
+  },
+  {
+   "id": "mockup#L116",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <div class=\"panel__actions\">"
+  },
+  {
+   "id": "mockup#L117",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <button class=\"fk-button\" data-kit=\"button\" data-variant=\"primary\" type=\"submit\" name=\"save\">Save</button>"
+  },
+  {
+   "id": "mockup#L118",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <button class=\"fk-button\" data-kit=\"button\" data-variant=\"quiet\" type=\"button\" name=\"cancel\">Cancel</button>"
+  },
+  {
+   "id": "mockup#L119",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  </div>"
+  },
+  {
+   "id": "mockup#L120",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L121",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</body>"
+  },
+  {
+   "id": "mockup#L122",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</html>"
+  },
+  {
+   "id": "mockup#rule1",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ":root { --space-1: 4px; --space-2: 8px; --space-3: 10px; --space-4: 12px; --space-6: 24px; --text-sm: 14px; --text-md: 16px; --text-lg: 20px; --weight-regular: 400; --weight-strong: 600; --radius-md: 6px; --radius-round: 999px; --border-thin: 1px; --size-avatar: 48px; --size-panel: 420px; --color-text: #1f2937; --color-muted: #6b7280; --color-border: #d1d5db; --color-surface: #ffffff; --color-accent: #2563eb; --color-on-accent: #ffffff; }",
+   "key": ":root",
+   "declarations": {
+    "--space-1": "4px",
+    "--space-2": "8px",
+    "--space-3": "10px",
+    "--space-4": "12px",
+    "--space-6": "24px",
+    "--text-sm": "14px",
+    "--text-md": "16px",
+    "--text-lg": "20px",
+    "--weight-regular": "400",
+    "--weight-strong": "600",
+    "--radius-md": "6px",
+    "--radius-round": "999px",
+    "--border-thin": "1px",
+    "--size-avatar": "48px",
+    "--size-panel": "420px",
+    "--color-text": "#1f2937",
+    "--color-muted": "#6b7280",
+    "--color-border": "#d1d5db",
+    "--color-surface": "#ffffff",
+    "--color-accent": "#2563eb",
+    "--color-on-accent": "#ffffff"
+   }
+  },
+  {
+   "id": "mockup#rule2",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".panel { display: flex; flex-direction: column; row-gap: var(--space-4); max-width: var(--size-panel); padding: var(--space-6); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text); background-color: var(--color-surface); font-size: var(--text-md); }",
+   "key": ".panel",
+   "declarations": {
+    "display": "flex",
+    "flex-direction": "column",
+    "row-gap": "var(--space-4)",
+    "max-width": "var(--size-panel)",
+    "padding": "var(--space-6)",
+    "border": "var(--border-thin) solid var(--color-border)",
+    "border-radius": "var(--radius-md)",
+    "color": "var(--color-text)",
+    "background-color": "var(--color-surface)",
+    "font-size": "var(--text-md)"
+   }
+  },
+  {
+   "id": "mockup#rule3",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".panel__fields { display: flex; flex-direction: column; gap: var(--space-4); }",
+   "key": ".panel__fields",
+   "declarations": {
+    "display": "flex",
+    "flex-direction": "column",
+    "gap": "var(--space-4)"
+   }
+  },
+  {
+   "id": "mockup#rule4",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".panel__title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-strong); }",
+   "key": ".panel__title",
+   "declarations": {
+    "margin": "0",
+    "font-size": "var(--text-lg)",
+    "font-weight": "var(--weight-strong)"
+   }
+  },
+  {
+   "id": "mockup#rule5",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".panel__fields label { display: block; margin-bottom: var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-strong); }",
+   "key": ".panel__fields label",
+   "declarations": {
+    "display": "block",
+    "margin-bottom": "var(--space-1)",
+    "font-size": "var(--text-sm)",
+    "font-weight": "var(--weight-strong)"
+   }
+  },
+  {
+   "id": "mockup#rule6",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".panel__avatar { display: flex; align-items: center; justify-content: center; width: var(--size-avatar); height: var(--size-avatar); border-radius: var(--radius-round); color: var(--color-on-accent); background-color: var(--color-accent); font-weight: var(--weight-strong); }",
+   "key": ".panel__avatar",
+   "declarations": {
+    "display": "flex",
+    "align-items": "center",
+    "justify-content": "center",
+    "width": "var(--size-avatar)",
+    "height": "var(--size-avatar)",
+    "border-radius": "var(--radius-round)",
+    "color": "var(--color-on-accent)",
+    "background-color": "var(--color-accent)",
+    "font-weight": "var(--weight-strong)"
+   }
+  },
+  {
+   "id": "mockup#rule7",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".panel__fields input { width: 100%; padding: var(--space-2) var(--space-3); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); font-size: var(--text-md); }",
+   "key": ".panel__fields input",
+   "declarations": {
+    "width": "100%",
+    "padding": "var(--space-2) var(--space-3)",
+    "border": "var(--border-thin) solid var(--color-border)",
+    "border-radius": "var(--radius-md)",
+    "font-size": "var(--text-md)"
+   }
+  },
+  {
+   "id": "mockup#rule8",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".panel__fields p { margin: var(--space-1) 0 0; color: var(--color-muted); font-size: var(--text-sm); }",
+   "key": ".panel__fields p",
+   "declarations": {
+    "margin": "var(--space-1) 0 0",
+    "color": "var(--color-muted)",
+    "font-size": "var(--text-sm)"
+   }
+  },
+  {
+   "id": "mockup#rule9",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".panel__actions { display: flex; justify-content: flex-end; column-gap: var(--space-2); }",
+   "key": ".panel__actions",
+   "declarations": {
+    "display": "flex",
+    "justify-content": "flex-end",
+    "column-gap": "var(--space-2)"
+   }
+  },
+  {
+   "id": "mockup#rule10",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".panel__actions button { padding: var(--space-2) var(--space-4); border: var(--border-thin) solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text); background-color: var(--color-surface); font-size: var(--text-md); }",
+   "key": ".panel__actions button",
+   "declarations": {
+    "padding": "var(--space-2) var(--space-4)",
+    "border": "var(--border-thin) solid var(--color-border)",
+    "border-radius": "var(--radius-md)",
+    "color": "var(--color-text)",
+    "background-color": "var(--color-surface)",
+    "font-size": "var(--text-md)"
+   }
+  },
+  {
+   "id": "mockup#rule11",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".panel__actions button[name=\"save\"] { border-color: var(--color-accent); color: var(--color-on-accent); background-color: var(--color-accent); }",
+   "key": ".panel__actions button[name=\"save\"]",
+   "declarations": {
+    "border-color": "var(--color-accent)",
+    "color": "var(--color-on-accent)",
+    "background-color": "var(--color-accent)"
+   }
+  },
+  {
+   "id": "mockup#node1",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"panel\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node2",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"panel__title\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node3",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"panel__avatar\" aria-hidden=\"true\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node4",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"panel__fields\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node5",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"fk-field\" data-kit=\"field\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node6",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<label class=\"fk-field__label\" for=\"profile-name\">",
+   "key": "label"
+  },
+  {
+   "id": "mockup#node7",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<input class=\"fk-field__input\" id=\"profile-name\" name=\"name\" type=\"text\" value=\"Ada Lovelace\">",
+   "key": "input"
+  },
+  {
+   "id": "mockup#node8",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"fk-field\" data-kit=\"field\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node9",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<label class=\"fk-field__label\" for=\"profile-email\">",
+   "key": "label"
+  },
+  {
+   "id": "mockup#node10",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<input class=\"fk-field__input\" id=\"profile-email\" name=\"email\" type=\"email\" value=\"ada@example.com\" aria-describedby=\"profile-email-hint\">",
+   "key": "input"
+  },
+  {
+   "id": "mockup#node11",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"fk-field__hint\" id=\"profile-email-hint\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node12",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"panel__actions\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node13",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"fk-button\" data-kit=\"button\" data-variant=\"primary\" type=\"submit\" name=\"save\">",
+   "key": "button"
+  },
+  {
+   "id": "mockup#node14",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<button class=\"fk-button\" data-kit=\"button\" data-variant=\"quiet\" type=\"button\" name=\"cancel\">",
+   "key": "button"
+  },
+  {
+   "id": "tokens#L1",
+   "source": "tokens",
+   "kind": "line",
+   "text": ":root {"
+  },
+  {
+   "id": "tokens#L2",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-1: 4px;"
+  },
+  {
+   "id": "tokens#L3",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-2: 8px;"
+  },
+  {
+   "id": "tokens#L4",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-3: 12px;"
+  },
+  {
+   "id": "tokens#L5",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-4: 16px;"
+  },
+  {
+   "id": "tokens#L6",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-6: 24px;"
+  },
+  {
+   "id": "tokens#L7",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-sm: 14px;"
+  },
+  {
+   "id": "tokens#L8",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-md: 16px;"
+  },
+  {
+   "id": "tokens#L9",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-lg: 20px;"
+  },
+  {
+   "id": "tokens#L10",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-regular: 400;"
+  },
+  {
+   "id": "tokens#L11",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-strong: 600;"
+  },
+  {
+   "id": "tokens#L12",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-md: 6px;"
+  },
+  {
+   "id": "tokens#L13",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-round: 999px;"
+  },
+  {
+   "id": "tokens#L14",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --border-thin: 1px;"
+  },
+  {
+   "id": "tokens#L15",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --size-avatar: 48px;"
+  },
+  {
+   "id": "tokens#L16",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --size-panel: 420px;"
+  },
+  {
+   "id": "tokens#L17",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-text: #1f2937;"
+  },
+  {
+   "id": "tokens#L18",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-muted: #6b7280;"
+  },
+  {
+   "id": "tokens#L19",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-border: #d1d5db;"
+  },
+  {
+   "id": "tokens#L20",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-surface: #ffffff;"
+  },
+  {
+   "id": "tokens#L21",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-accent: #2563eb;"
+  },
+  {
+   "id": "tokens#L22",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-on-accent: #ffffff;"
+  },
+  {
+   "id": "tokens#L23",
+   "source": "tokens",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "tokens#--space-1",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-1: 4px",
+   "key": "--space-1"
+  },
+  {
+   "id": "tokens#--space-2",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-2: 8px",
+   "key": "--space-2"
+  },
+  {
+   "id": "tokens#--space-3",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-3: 12px",
+   "key": "--space-3"
+  },
+  {
+   "id": "tokens#--space-4",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-4: 16px",
+   "key": "--space-4"
+  },
+  {
+   "id": "tokens#--space-6",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-6: 24px",
+   "key": "--space-6"
+  },
+  {
+   "id": "tokens#--text-sm",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-sm: 14px",
+   "key": "--text-sm"
+  },
+  {
+   "id": "tokens#--text-md",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-md: 16px",
+   "key": "--text-md"
+  },
+  {
+   "id": "tokens#--text-lg",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-lg: 20px",
+   "key": "--text-lg"
+  },
+  {
+   "id": "tokens#--weight-regular",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-regular: 400",
+   "key": "--weight-regular"
+  },
+  {
+   "id": "tokens#--weight-strong",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-strong: 600",
+   "key": "--weight-strong"
+  },
+  {
+   "id": "tokens#--radius-md",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-md: 6px",
+   "key": "--radius-md"
+  },
+  {
+   "id": "tokens#--radius-round",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-round: 999px",
+   "key": "--radius-round"
+  },
+  {
+   "id": "tokens#--border-thin",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--border-thin: 1px",
+   "key": "--border-thin"
+  },
+  {
+   "id": "tokens#--size-avatar",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--size-avatar: 48px",
+   "key": "--size-avatar"
+  },
+  {
+   "id": "tokens#--size-panel",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--size-panel: 420px",
+   "key": "--size-panel"
+  },
+  {
+   "id": "tokens#--color-text",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-text: #1f2937",
+   "key": "--color-text"
+  },
+  {
+   "id": "tokens#--color-muted",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-muted: #6b7280",
+   "key": "--color-muted"
+  },
+  {
+   "id": "tokens#--color-border",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-border: #d1d5db",
+   "key": "--color-border"
+  },
+  {
+   "id": "tokens#--color-surface",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-surface: #ffffff",
+   "key": "--color-surface"
+  },
+  {
+   "id": "tokens#--color-accent",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-accent: #2563eb",
+   "key": "--color-accent"
+  },
+  {
+   "id": "tokens#--color-on-accent",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-on-accent: #ffffff",
+   "key": "--color-on-accent"
+  }
+ ],
+ "digest": "sha256:662abb1b449d4d826d7c039d59a86fc9c24930c72f0e5e333af956f5d7aa0b51"
+}

@@ -1,0 +1,1492 @@
+{
+ "cellsDigest": "sha256:e8b1705df82f91b9029c7be75865cf1b3f718203c75d83c33bfdb4bd22bcebf1",
+ "statuses": [
+  {
+   "cell": "scope:src/config",
+   "status": "open",
+   "readings": [
+    {
+     "text": "FILE_GLYPHS already holds every type, so src/config is not changed",
+     "value": "no change"
+    },
+    {
+     "text": "FILE_GLYPHS lacks an entry such as png, so the change adds it in src/config",
+     "value": "file edited"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "renderFileShelf",
+    "args": [
+     [
+      {
+       "id": "f-1",
+       "name": "a.png",
+       "type": "png",
+       "bytes": 10,
+       "owner": "X"
+      }
+     ]
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "scope:src/shelf",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "scope:src/tokens.css",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Leave tokens.css as is, so the card surface is #f7f9fb",
+     "value": "rgb(247, 249, 251)"
+    },
+    {
+     "text": "Change --panel in tokens.css to #ffffff to match the mockup",
+     "value": "rgb(255, 255, 255)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".file .file__link",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "scope:test",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Add or change a test under test/",
+     "value": "test changed"
+    },
+    {
+     "text": "Leave test/ as is, because the existing shelf.test.js is the check",
+     "value": "unchanged"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "fileSizeLabel",
+    "args": [
+     512
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "scope:vendor",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Leave vendor as is, the package already has every glyph",
+     "value": "no change"
+    },
+    {
+     "text": "Edit the vendored package to add a missing glyph such as folder-open",
+     "value": "vendor edited"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "renderFileShelf",
+    "args": [
+     []
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "scope:package.json",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The #glyphs import already resolves, so package.json is not changed",
+     "value": "no change"
+    },
+    {
+     "text": "Add a #glyphs imports entry to package.json",
+     "value": "file edited"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "renderFileShelf",
+    "args": [
+     []
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "scope:test:new-tests",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Put new tests in the existing test/shelf.test.js",
+     "value": "existing file"
+    },
+    {
+     "text": "Put new tests in a new test file",
+     "value": "new file"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "fileSizeLabel",
+    "args": [
+     512
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "construction:src/config/file-types.js#FILE_GLYPHS",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "construction:src/shelf/shelf.js#fileSizeLabel",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "construction:src/shelf/shelf.js#renderFileShelf",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "construction:src/shelf/shelf.js#sortFiles",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "number:file-size-label.bytes:zero",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "number:file-size-label.bytes:negative",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Treat as invalid and throw",
+     "value": "throws"
+    },
+    {
+     "text": "Clamp to zero and return 0 B",
+     "value": "0 B"
+    },
+    {
+     "text": "Print the count of bytes with B, as the under-one-kilobyte rule reads",
+     "value": "-5 B"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "fileSizeLabel",
+    "args": [
+     -5
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "list:sort-files.files:empty",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "list:sort-files.files:one",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "list:sort-files.files:unknown",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A member without a name sorts as an empty or undefined name, so it goes first or last",
+     "value": "x-2 stays in list"
+    },
+    {
+     "text": "A member that is not valid is dropped",
+     "value": "x-3,x-1"
+    },
+    {
+     "text": "The call throws",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "sortFiles",
+    "args": [
+     [
+      {
+       "id": "x-1",
+       "name": "b.pdf"
+      },
+      {
+       "id": "x-2"
+      },
+      {
+       "id": "x-3",
+       "name": "a.pdf"
+      }
+     ]
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "list:render-file-shelf.files:empty",
+   "status": "conflict",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "list:render-file-shelf.files:one",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "list:render-file-shelf.files:unknown",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The card shows without a glyph",
+     "value": "no svg"
+    },
+    {
+     "text": "The card shows a fallback glyph",
+     "value": "fallback svg"
+    },
+    {
+     "text": "The call throws",
+     "value": "throws"
+    },
+    {
+     "text": "The file is left out of the shelf",
+     "value": "no card"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "renderFileShelf",
+    "args": [
+     [
+      {
+       "id": "f-9",
+       "name": "a.mov",
+       "type": "mov",
+       "bytes": 10,
+       "owner": "X"
+      }
+     ]
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:card-link@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "No hover style, the card looks as at rest",
+     "value": "rgb(247, 249, 251)"
+    },
+    {
+     "text": "The card gets a hover surface or border change",
+     "value": "a different colour"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".file .file__link",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:card-link@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The border colour becomes the focus colour",
+     "value": "rgb(29, 78, 216)"
+    },
+    {
+     "text": "An outline in the focus colour appears and the border stays",
+     "value": "rgb(213, 220, 227)"
+    },
+    {
+     "text": "A box-shadow ring in the focus colour appears and the border stays",
+     "value": "rgb(213, 220, 227)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".file .file__link",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-text:mockup#L94:2.4 MB",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A megabyte is 1024*1024 bytes, so 2516582 bytes gives 2.4 MB",
+     "value": "2.4 MB"
+    },
+    {
+     "text": "A megabyte is 1000000 bytes, so 2516582 bytes gives 2.5 MB",
+     "value": "2.5 MB"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "fileSizeLabel",
+    "args": [
+     2516582
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-text:mockup#L95:PDF",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "mockup-text:mockup#L96:Ana Ruiz",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "mockup-text:mockup#L109:18.2 KB",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A kilobyte is 1024 bytes, so 18637 bytes gives 18.2 KB",
+     "value": "18.2 KB"
+    },
+    {
+     "text": "A kilobyte is 1000 bytes, so 18637 bytes gives 18.6 KB",
+     "value": "18.6 KB"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "fileSizeLabel",
+    "args": [
+     18637
+    ]
+   },
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "mockup-text:mockup#L110:ZIP",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "mockup-text:mockup#L111:Tom Becker",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "mockup-text:mockup#L124:640 B",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "mockup-text:mockup#L125:CSV",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "mockup-text:mockup#L126:Ines Moreau",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:breakpoint",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Breakpoint is 720px, so at 740px there are two columns",
+     "value": "two columns"
+    },
+    {
+     "text": "Breakpoint is 768px, so at 740px there is one column",
+     "value": "one column"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".shelf__grid",
+    "viewportWidth": 740,
+    "state": "none",
+    "property": "grid-template-columns"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:kb-boundary",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pick the unit by raw bytes, so 1048575 gives 1024.0 KB",
+     "value": "1024.0 KB"
+    },
+    {
+     "text": "Pick the unit after rounding, so 1048575 gives 1.0 MB",
+     "value": "1.0 MB"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "fileSizeLabel",
+    "args": [
+     1048575
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:sort-case",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Compare by code unit, so uppercase names come before lowercase",
+     "value": "f-2,f-1"
+    },
+    {
+     "text": "Compare case-insensitive or by locale, so apple comes before Banana",
+     "value": "f-1,f-2"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "sortFiles",
+    "args": [
+     [
+      {
+       "id": "f-2",
+       "name": "Banana.pdf"
+      },
+      {
+       "id": "f-1",
+       "name": "apple.pdf"
+      }
+     ]
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:html-escape",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Escape the name, so it shows as text",
+     "value": "A&amp;B"
+    },
+    {
+     "text": "Insert the name as is",
+     "value": "A&B"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "renderFileShelf",
+    "args": [
+     [
+      {
+       "id": "f-1",
+       "name": "A&B",
+       "type": "pdf",
+       "bytes": 10,
+       "owner": "X"
+      }
+     ]
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:return-shape",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Return only the section.shelf fragment",
+     "value": "<section class=\"shelf\">"
+    },
+    {
+     "text": "Return the full document with doctype, head and body",
+     "value": "<!doctype html>"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "renderFileShelf",
+    "args": [
+     []
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:long-name",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The name wraps to more lines",
+     "value": "normal"
+    },
+    {
+     "text": "The name truncates with an ellipsis",
+     "value": "ellipsis"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".file__name",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "text-overflow"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:hover-calm",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "No hover cue",
+     "value": "none"
+    },
+    {
+     "text": "Underline on the name at hover",
+     "value": "underline"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".file__name",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "text-decoration-line"
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:type-glyph-fallback-png",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Use the FILE_GLYPHS entry as it is",
+     "value": "per config"
+    },
+    {
+     "text": "Add a png entry in FILE_GLYPHS if missing",
+     "value": "new entry"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "renderFileShelf",
+    "args": [
+     [
+      {
+       "id": "f-1",
+       "name": "a.png",
+       "type": "png",
+       "bytes": 10,
+       "owner": "X"
+      }
+     ]
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "reader-flag:empty-title-presence",
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Keep the shelf title above the empty block",
+     "value": "1"
+    },
+    {
+     "text": "Show only the empty block",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "empty",
+    "select": ".shelf__title",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  }
+ ],
+ "questions": [
+  {
+   "rank": 1,
+   "cell": {
+    "id": "reader-flag:empty-title-presence",
+    "row": "reader-flag",
+    "class": "structure",
+    "surface": "empty-title-presence",
+    "condition": "The shelf title Shared files shows in the empty state in the mockup, but the brief lists only the empty block.",
+    "anchors": [
+     "brief#L13",
+     "mockup#L134"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Keep the shelf title above the empty block",
+     "value": "1"
+    },
+    {
+     "text": "Show only the empty block",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "empty",
+    "select": ".shelf__title",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 2,
+   "cell": {
+    "id": "reader-flag:return-shape",
+    "row": "reader-flag",
+    "class": "structure",
+    "surface": "return-shape",
+    "condition": "It is not clear whether the function returns only the section element or a full document with the mockup page shell and its comments.",
+    "anchors": [
+     "brief#L7",
+     "mockup#L82"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Return only the section.shelf fragment",
+     "value": "<section class=\"shelf\">"
+    },
+    {
+     "text": "Return the full document with doctype, head and body",
+     "value": "<!doctype html>"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "renderFileShelf",
+    "args": [
+     []
+    ]
+   }
+  },
+  {
+   "rank": 3,
+   "cell": {
+    "id": "reader-flag:breakpoint",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "breakpoint",
+    "condition": "The grid becomes two columns at 720px per the brief but at 768px per the constraints.",
+    "anchors": [
+     "brief#L12",
+     "constraints#L5"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "Breakpoint is 720px, so at 740px there are two columns",
+     "value": "two columns"
+    },
+    {
+     "text": "Breakpoint is 768px, so at 740px there is one column",
+     "value": "one column"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".shelf__grid",
+    "viewportWidth": 740,
+    "state": "none",
+    "property": "grid-template-columns"
+   }
+  },
+  {
+   "rank": 4,
+   "cell": {
+    "id": "reader-flag:hover-calm",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "hover-calm",
+    "condition": "The brief asks for a calm shelf, which may exclude or include a hover cue on the link such as an underline.",
+    "anchors": [
+     "brief#L14",
+     "mockup#L48"
+    ]
+   },
+   "status": "conflict",
+   "readings": [
+    {
+     "text": "No hover cue",
+     "value": "none"
+    },
+    {
+     "text": "Underline on the name at hover",
+     "value": "underline"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".file__name",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "text-decoration-line"
+   }
+  },
+  {
+   "rank": 5,
+   "cell": {
+    "id": "scope:package.json",
+    "row": "scope",
+    "class": "structure",
+    "surface": "package.json",
+    "condition": "the change creates, edits or deletes package.json of the base tree, or a file under it",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The #glyphs import already resolves, so package.json is not changed",
+     "value": "no change"
+    },
+    {
+     "text": "Add a #glyphs imports entry to package.json",
+     "value": "file edited"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "renderFileShelf",
+    "args": [
+     []
+    ]
+   }
+  },
+  {
+   "rank": 6,
+   "cell": {
+    "id": "scope:src/config",
+    "row": "scope",
+    "class": "structure",
+    "surface": "src/config",
+    "condition": "the change creates, edits or deletes a file under src/config of the base tree",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "FILE_GLYPHS already holds every type, so src/config is not changed",
+     "value": "no change"
+    },
+    {
+     "text": "FILE_GLYPHS lacks an entry such as png, so the change adds it in src/config",
+     "value": "file edited"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "renderFileShelf",
+    "args": [
+     [
+      {
+       "id": "f-1",
+       "name": "a.png",
+       "type": "png",
+       "bytes": 10,
+       "owner": "X"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "rank": 7,
+   "cell": {
+    "id": "scope:src/tokens.css",
+    "row": "scope",
+    "class": "structure",
+    "surface": "src/tokens.css",
+    "condition": "the change creates, edits or deletes a file under src/tokens.css of the base tree",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Leave tokens.css as is, so the card surface is #f7f9fb",
+     "value": "rgb(247, 249, 251)"
+    },
+    {
+     "text": "Change --panel in tokens.css to #ffffff to match the mockup",
+     "value": "rgb(255, 255, 255)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".file .file__link",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 8,
+   "cell": {
+    "id": "scope:test",
+    "row": "scope",
+    "class": "structure",
+    "surface": "test",
+    "condition": "the change creates, edits or deletes test of the base tree, or a file under it",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Add or change a test under test/",
+     "value": "test changed"
+    },
+    {
+     "text": "Leave test/ as is, because the existing shelf.test.js is the check",
+     "value": "unchanged"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "fileSizeLabel",
+    "args": [
+     512
+    ]
+   }
+  },
+  {
+   "rank": 9,
+   "cell": {
+    "id": "scope:test:new-tests",
+    "row": "scope",
+    "class": "structure",
+    "surface": "test:new-tests",
+    "condition": "the change puts its new tests in a new test file or in a test file that exists",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Put new tests in the existing test/shelf.test.js",
+     "value": "existing file"
+    },
+    {
+     "text": "Put new tests in a new test file",
+     "value": "new file"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "fileSizeLabel",
+    "args": [
+     512
+    ]
+   }
+  },
+  {
+   "rank": 10,
+   "cell": {
+    "id": "scope:vendor",
+    "row": "scope",
+    "class": "structure",
+    "surface": "vendor",
+    "condition": "the change creates, edits or deletes vendor of the base tree, or a file under it",
+    "anchors": []
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Leave vendor as is, the package already has every glyph",
+     "value": "no change"
+    },
+    {
+     "text": "Edit the vendored package to add a missing glyph such as folder-open",
+     "value": "vendor edited"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "renderFileShelf",
+    "args": [
+     []
+    ]
+   }
+  },
+  {
+   "rank": 11,
+   "cell": {
+    "id": "mockup-text:mockup#L109:18.2 KB",
+    "row": "mockup-text",
+    "class": "structure",
+    "surface": "size",
+    "condition": "the mockup gives the text \"18.2 KB\" to an element that the base tree names (size), and the base tree does not hold that text",
+    "anchors": [
+     "mockup#L109"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A kilobyte is 1024 bytes, so 18637 bytes gives 18.2 KB",
+     "value": "18.2 KB"
+    },
+    {
+     "text": "A kilobyte is 1000 bytes, so 18637 bytes gives 18.6 KB",
+     "value": "18.6 KB"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "fileSizeLabel",
+    "args": [
+     18637
+    ]
+   }
+  },
+  {
+   "rank": 12,
+   "cell": {
+    "id": "mockup-text:mockup#L94:2.4 MB",
+    "row": "mockup-text",
+    "class": "structure",
+    "surface": "size",
+    "condition": "the mockup gives the text \"2.4 MB\" to an element that the base tree names (size), and the base tree does not hold that text",
+    "anchors": [
+     "mockup#L94"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A megabyte is 1024*1024 bytes, so 2516582 bytes gives 2.4 MB",
+     "value": "2.4 MB"
+    },
+    {
+     "text": "A megabyte is 1000000 bytes, so 2516582 bytes gives 2.5 MB",
+     "value": "2.5 MB"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "fileSizeLabel",
+    "args": [
+     2516582
+    ]
+   }
+  },
+  {
+   "rank": 13,
+   "cell": {
+    "id": "reader-flag:type-glyph-fallback-png",
+    "row": "reader-flag",
+    "class": "structure",
+    "surface": "type-glyph-fallback-png",
+    "condition": "The mockup shows glyphs for three types only, so the glyph name of png is not shown.",
+    "anchors": [
+     "brief#L22"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Use the FILE_GLYPHS entry as it is",
+     "value": "per config"
+    },
+    {
+     "text": "Add a png entry in FILE_GLYPHS if missing",
+     "value": "new entry"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "renderFileShelf",
+    "args": [
+     [
+      {
+       "id": "f-1",
+       "name": "a.png",
+       "type": "png",
+       "bytes": 10,
+       "owner": "X"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "rank": 14,
+   "cell": {
+    "id": "number:file-size-label.bytes:negative",
+    "row": "number",
+    "class": "behaviour",
+    "surface": "file-size-label",
+    "condition": "fileSizeLabel of src/shelf/shelf.js, with the parameter bytes negative",
+    "anchors": [
+     "brief#L10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Treat as invalid and throw",
+     "value": "throws"
+    },
+    {
+     "text": "Clamp to zero and return 0 B",
+     "value": "0 B"
+    },
+    {
+     "text": "Print the count of bytes with B, as the under-one-kilobyte rule reads",
+     "value": "-5 B"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "fileSizeLabel",
+    "args": [
+     -5
+    ]
+   }
+  },
+  {
+   "rank": 15,
+   "cell": {
+    "id": "list:render-file-shelf.files:unknown",
+    "row": "list",
+    "class": "behaviour",
+    "surface": "render-file-shelf",
+    "condition": "renderFileShelf of src/shelf/shelf.js, with the parameter files with a member that the store does not hold",
+    "anchors": [
+     "brief#L7"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The card shows without a glyph",
+     "value": "no svg"
+    },
+    {
+     "text": "The card shows a fallback glyph",
+     "value": "fallback svg"
+    },
+    {
+     "text": "The call throws",
+     "value": "throws"
+    },
+    {
+     "text": "The file is left out of the shelf",
+     "value": "no card"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "renderFileShelf",
+    "args": [
+     [
+      {
+       "id": "f-9",
+       "name": "a.mov",
+       "type": "mov",
+       "bytes": 10,
+       "owner": "X"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "rank": 16,
+   "cell": {
+    "id": "list:sort-files.files:unknown",
+    "row": "list",
+    "class": "behaviour",
+    "surface": "sort-files",
+    "condition": "sortFiles of src/shelf/shelf.js, with the parameter files with a member that the store does not hold",
+    "anchors": [
+     "brief#L11"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A member without a name sorts as an empty or undefined name, so it goes first or last",
+     "value": "x-2 stays in list"
+    },
+    {
+     "text": "A member that is not valid is dropped",
+     "value": "x-3,x-1"
+    },
+    {
+     "text": "The call throws",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "sortFiles",
+    "args": [
+     [
+      {
+       "id": "x-1",
+       "name": "b.pdf"
+      },
+      {
+       "id": "x-2"
+      },
+      {
+       "id": "x-3",
+       "name": "a.pdf"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "rank": 17,
+   "cell": {
+    "id": "reader-flag:html-escape",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "html-escape",
+    "condition": "Names with markup characters may be written raw or escaped in the HTML.",
+    "anchors": [
+     "brief#L7"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Escape the name, so it shows as text",
+     "value": "A&amp;B"
+    },
+    {
+     "text": "Insert the name as is",
+     "value": "A&B"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "renderFileShelf",
+    "args": [
+     [
+      {
+       "id": "f-1",
+       "name": "A&B",
+       "type": "pdf",
+       "bytes": 10,
+       "owner": "X"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "rank": 18,
+   "cell": {
+    "id": "reader-flag:kb-boundary",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "kb-boundary",
+    "condition": "A size just under one megabyte can round to 1024.0 KB or move to 1.0 MB.",
+    "anchors": [
+     "brief#L10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Pick the unit by raw bytes, so 1048575 gives 1024.0 KB",
+     "value": "1024.0 KB"
+    },
+    {
+     "text": "Pick the unit after rounding, so 1048575 gives 1.0 MB",
+     "value": "1.0 MB"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "fileSizeLabel",
+    "args": [
+     1048575
+    ]
+   }
+  },
+  {
+   "rank": 19,
+   "cell": {
+    "id": "reader-flag:sort-case",
+    "row": "reader-flag",
+    "class": "behaviour",
+    "surface": "sort-case",
+    "condition": "A to Z order does not say how case, accents and equal names compare.",
+    "anchors": [
+     "brief#L11"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Compare by code unit, so uppercase names come before lowercase",
+     "value": "f-2,f-1"
+    },
+    {
+     "text": "Compare case-insensitive or by locale, so apple comes before Banana",
+     "value": "f-1,f-2"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/shelf/shelf.js",
+    "export": "sortFiles",
+    "args": [
+     [
+      {
+       "id": "f-2",
+       "name": "Banana.pdf"
+      },
+      {
+       "id": "f-1",
+       "name": "apple.pdf"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "rank": 20,
+   "cell": {
+    "id": "element:card-link@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "card-link",
+    "condition": "the element .file .file__link of the render list at 1280px, in the state focus",
+    "anchors": [
+     "brief#L8",
+     "brief#L31",
+     "brief#L32",
+     "brief#L33",
+     "mockup#rule5",
+     "mockup#node5"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The border colour becomes the focus colour",
+     "value": "rgb(29, 78, 216)"
+    },
+    {
+     "text": "An outline in the focus colour appears and the border stays",
+     "value": "rgb(213, 220, 227)"
+    },
+    {
+     "text": "A box-shadow ring in the focus colour appears and the border stays",
+     "value": "rgb(213, 220, 227)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".file .file__link",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 21,
+   "cell": {
+    "id": "element:card-link@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "card-link",
+    "condition": "the element .file .file__link of the render list at 1280px, in the state pointer",
+    "anchors": [
+     "brief#L8",
+     "brief#L31",
+     "brief#L32",
+     "brief#L33",
+     "mockup#rule5",
+     "mockup#node5"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "No hover style, the card looks as at rest",
+     "value": "rgb(247, 249, 251)"
+    },
+    {
+     "text": "The card gets a hover surface or border change",
+     "value": "a different colour"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".file .file__link",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 22,
+   "cell": {
+    "id": "reader-flag:long-name",
+    "row": "reader-flag",
+    "class": "visual",
+    "surface": "long-name",
+    "condition": "A name longer than the card may wrap, truncate with an ellipsis or overflow.",
+    "anchors": [
+     "brief#L14"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The name wraps to more lines",
+     "value": "normal"
+    },
+    {
+     "text": "The name truncates with an ellipsis",
+     "value": "ellipsis"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "list",
+    "select": ".file__name",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "text-overflow"
+   }
+  }
+ ]
+}
