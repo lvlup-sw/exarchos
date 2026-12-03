@@ -39,17 +39,10 @@ export interface ResolvedGateConfig {
   readonly params: Readonly<Record<string, unknown>>;
 }
 
-export interface ResolvedPluginConfig {
-  readonly enabled: boolean;
-}
-
 export interface ResolvedProjectConfig {
   readonly agents: {
-    readonly defaultModel: 'opus' | 'sonnet' | 'haiku';
-    readonly models: Readonly<Record<string, 'opus' | 'sonnet' | 'haiku'>>;
     /**
-     * Model for a task by its verification-ladder `riskTier`, independent of the
-     * per-agent `models` map. `resolveModelForTask` reads it.
+     * Models for task dispatch by verification-ladder `riskTier`.
      *
      * Defaults: `low → haiku`, `medium → sonnet`, `high → opus`. The
      * `agents.tier-models` key overrides them. {@link validateTierModels} rejects a
@@ -60,10 +53,6 @@ export interface ResolvedProjectConfig {
   readonly review: {
     readonly dimensions: Readonly<Record<'D1' | 'D2' | 'D3' | 'D4' | 'D5', ResolvedDimensionConfig>>;
     readonly gates: Readonly<Record<string, ResolvedGateConfig>>;
-    readonly routing: {
-      readonly coderabbitThreshold: number;
-      readonly riskWeights: Readonly<Record<string, number>>;
-    };
   };
   readonly events: {
     /**
@@ -75,34 +64,8 @@ export interface ResolvedProjectConfig {
   };
   readonly workflow: {
     readonly skipPhases: readonly string[];
-    readonly maxFixCycles: number;
     readonly maxPlanRevisions: number;
     readonly requiredReviews: readonly string[];
-    readonly phases: Readonly<Record<string, { readonly humanCheckpoint: boolean }>>;
-  };
-  readonly tools: {
-    readonly defaultBranch: string | undefined;
-    readonly commitStyle: 'conventional' | 'freeform';
-    readonly prTemplate: string | undefined;
-    readonly autoMerge: boolean;
-    readonly prStrategy: 'github-native' | 'single';
-  };
-  readonly hooks: {
-    readonly on: Readonly<Record<string, readonly { readonly command: string; readonly timeout: number }[]>>;
-  };
-  readonly plugins: {
-    readonly impeccable: ResolvedPluginConfig;
-  };
-  readonly prune: {
-    readonly maxBatchSize: number;
-    readonly phaseExclusions: readonly string[];
-    readonly malformedHandling: 'report' | 'include' | 'skip';
-    readonly requireDryRun: boolean;
-  };
-  readonly checkpoint: {
-    readonly operationThreshold: number;
-    readonly enforceOnPhaseTransition: boolean;
-    readonly enforceOnWaveDispatch: boolean;
   };
   /**
    * The per-cell gate-sequence overrides from `.remit.yml`. A config with no
@@ -150,24 +113,8 @@ export interface ResolvedProjectConfig {
 
 const DEFAULT_DIMENSION: ResolvedDimensionConfig = { severity: 'blocking', enabled: true };
 
-const DEFAULT_RISK_WEIGHTS: Readonly<Record<string, number>> = {
-  'security-path': 0.30,
-  'api-surface': 0.20,
-  'diff-complexity': 0.15,
-  'new-files': 0.10,
-  'infra-config': 0.15,
-  'cross-module': 0.10,
-};
-
-const DEFAULT_HOOK_TIMEOUT = 30000;
-
 export const DEFAULTS: ResolvedProjectConfig = deepFreeze({
   agents: {
-    defaultModel: 'opus',
-    models: {
-      scaffolder: 'haiku',
-      reviewer: 'sonnet',
-    },
     /** Model strength does not decrease from low to high, and high is at least `sonnet`. */
     tierModels: {
       low: 'haiku',
@@ -190,10 +137,6 @@ export const DEFAULTS: ResolvedProjectConfig = deepFreeze({
       /** Advisory, because an unowned-dependency mock can be correct with a `reason`. */
       'mock-boundary': { enabled: true, blocking: false, params: {} },
     },
-    routing: {
-      coderabbitThreshold: 0.4,
-      riskWeights: { ...DEFAULT_RISK_WEIGHTS },
-    },
   },
   /** The emission verifier blocks by default, in every environment. */
   events: {
@@ -201,34 +144,8 @@ export const DEFAULTS: ResolvedProjectConfig = deepFreeze({
   },
   workflow: {
     skipPhases: [],
-    maxFixCycles: 3,
     maxPlanRevisions: 1,
     requiredReviews: [],
-    phases: {},
-  },
-  tools: {
-    defaultBranch: undefined,
-    commitStyle: 'conventional',
-    prTemplate: undefined,
-    autoMerge: true,
-    prStrategy: 'github-native',
-  },
-  hooks: {
-    on: {},
-  },
-  plugins: {
-    impeccable: { enabled: true },
-  },
-  prune: {
-    maxBatchSize: 25,
-    phaseExclusions: ['delegate', 'review', 'synthesize'],
-    malformedHandling: 'report' as const,
-    requireDryRun: true,
-  },
-  checkpoint: {
-    operationThreshold: 20,
-    enforceOnPhaseTransition: true,
-    enforceOnWaveDispatch: true,
   },
   /** An empty overlay overrides no cell, so the resolver uses the frozen base policy table. */
   verification: {
@@ -320,18 +237,6 @@ function normalizeGate(
 }
 
 /**
- * Normalizes a hook action, applying default timeout.
- */
-function normalizeHookAction(
-  action: { command: string; timeout?: number | undefined },
-): { readonly command: string; readonly timeout: number } {
-  return {
-    command: action.command,
-    timeout: action.timeout ?? DEFAULT_HOOK_TIMEOUT,
-  };
-}
-
-/**
  * Recursively freezes an object and all nested objects/arrays.
  */
 function deepFreeze<T>(obj: T): T {
@@ -361,11 +266,6 @@ const DIMENSION_KEYS: readonly DimensionKey[] = ['D1', 'D2', 'D3', 'D4', 'D5'];
  * input before the freeze, so that `deepFreeze` does not freeze caller input.
  */
 export function resolveConfig(project: ProjectConfig): ResolvedProjectConfig {
-  const agentDefaultModel = (project.agents?.['default-model'] as 'opus' | 'sonnet' | 'haiku') ?? DEFAULTS.agents.defaultModel;
-  const agentModels: Record<string, 'opus' | 'sonnet' | 'haiku'> = {
-    ...DEFAULTS.agents.models,
-    ...(project.agents?.models as Record<string, 'opus' | 'sonnet' | 'haiku'> ?? {}),
-  };
   const tierModels: Record<RiskTier, ModelId> = {
     ...DEFAULTS.agents.tierModels,
     ...(project.agents?.['tier-models'] as Partial<Record<RiskTier, ModelId>> ?? {}),
@@ -389,50 +289,9 @@ export function resolveConfig(project: ProjectConfig): ResolvedProjectConfig {
     }
   }
 
-  const coderabbitThreshold = project.review?.routing?.['coderabbit-threshold']
-    ?? DEFAULTS.review.routing.coderabbitThreshold;
-
-  const riskWeights = project.review?.routing?.['risk-weights']
-    ? { ...project.review.routing['risk-weights'] }
-    : { ...DEFAULT_RISK_WEIGHTS };
-
   const skipPhases = [...(project.workflow?.['skip-phases'] ?? DEFAULTS.workflow.skipPhases)];
-  const maxFixCycles = project.workflow?.['max-fix-cycles'] ?? DEFAULTS.workflow.maxFixCycles;
   const maxPlanRevisions = project.workflow?.['max-plan-revisions'] ?? DEFAULTS.workflow.maxPlanRevisions;
   const requiredReviews = [...(project.workflow?.['required-reviews'] ?? DEFAULTS.workflow.requiredReviews)];
-  const phases: Record<string, { readonly humanCheckpoint: boolean }> = {};
-  if (project.workflow?.phases) {
-    for (const [name, phaseConfig] of Object.entries(project.workflow.phases)) {
-      phases[name] = {
-        humanCheckpoint: phaseConfig['human-checkpoint'] ?? true,
-      };
-    }
-  }
-
-  const defaultBranch = project.tools?.['default-branch'] ?? DEFAULTS.tools.defaultBranch;
-  const commitStyle = project.tools?.['commit-style'] ?? DEFAULTS.tools.commitStyle;
-  const prTemplate = project.tools?.['pr-template'] ?? DEFAULTS.tools.prTemplate;
-  const autoMerge = project.tools?.['auto-merge'] ?? DEFAULTS.tools.autoMerge;
-  const prStrategy = project.tools?.['pr-strategy'] ?? DEFAULTS.tools.prStrategy;
-
-  const hooksOn: Record<string, { readonly command: string; readonly timeout: number }[]> = {};
-  if (project.hooks?.on) {
-    for (const [event, actions] of Object.entries(project.hooks.on)) {
-      hooksOn[event] = actions.map(normalizeHookAction);
-    }
-  }
-
-  const impeccableEnabled = project.plugins?.impeccable?.enabled ?? DEFAULTS.plugins.impeccable.enabled;
-
-  const maxBatchSize = project.prune?.['max-batch-size'] ?? DEFAULTS.prune.maxBatchSize;
-  const phaseExclusions = [...(project.prune?.['phase-exclusions'] ?? DEFAULTS.prune.phaseExclusions)];
-  const malformedHandling = project.prune?.['malformed-handling'] ?? DEFAULTS.prune.malformedHandling;
-  const requireDryRun = project.prune?.['require-dry-run'] ?? DEFAULTS.prune.requireDryRun;
-
-  const operationThreshold = project.checkpoint?.['operation-threshold'] ?? DEFAULTS.checkpoint.operationThreshold;
-  const enforceOnPhaseTransition = project.checkpoint?.['enforce-on-phase-transition'] ?? DEFAULTS.checkpoint.enforceOnPhaseTransition;
-  const enforceOnWaveDispatch = project.checkpoint?.['enforce-on-wave-dispatch'] ?? DEFAULTS.checkpoint.enforceOnWaveDispatch;
-
   const verificationPolicy: VerificationPolicyOverlay = project.verification?.policy
     ? structuredClone(project.verification.policy)
     : structuredClone(DEFAULTS.verification.policy);
@@ -441,19 +300,10 @@ export function resolveConfig(project: ProjectConfig): ResolvedProjectConfig {
     project.events?.['emission-enforcement'] ?? DEFAULTS.events.emissionEnforcement;
 
   const resolved: ResolvedProjectConfig = {
-    agents: { defaultModel: agentDefaultModel, models: agentModels, tierModels },
-    review: {
-      dimensions,
-      gates,
-      routing: { coderabbitThreshold, riskWeights },
-    },
+    agents: { tierModels },
+    review: { dimensions, gates },
     events: { emissionEnforcement },
-    workflow: { skipPhases, maxFixCycles, maxPlanRevisions, requiredReviews, phases },
-    tools: { defaultBranch, commitStyle, prTemplate, autoMerge, prStrategy },
-    hooks: { on: hooksOn },
-    plugins: { impeccable: { enabled: impeccableEnabled } },
-    prune: { maxBatchSize, phaseExclusions, malformedHandling, requireDryRun },
-    checkpoint: { operationThreshold, enforceOnPhaseTransition, enforceOnWaveDispatch },
+    workflow: { skipPhases, maxPlanRevisions, requiredReviews },
     verification: { policy: verificationPolicy },
     storage: {
       synchronous: project.storage?.synchronous ?? DEFAULTS.storage.synchronous,

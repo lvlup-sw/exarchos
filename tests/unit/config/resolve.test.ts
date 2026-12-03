@@ -34,30 +34,11 @@ describe('resolveConfig', () => {
 
     expect(result.review.gates).toEqual(DEFAULTS.review.gates);
 
-    expect(result.review.routing.coderabbitThreshold).toBe(0.4);
-    expect(result.review.routing.riskWeights).toEqual({
-      'security-path': 0.30,
-      'api-surface': 0.20,
-      'diff-complexity': 0.15,
-      'new-files': 0.10,
-      'infra-config': 0.15,
-      'cross-module': 0.10,
-    });
-
     expect('vcs' in result).toBe(false);
 
     expect(result.workflow.skipPhases).toEqual([]);
-    expect(result.workflow.maxFixCycles).toBe(3);
     expect(result.workflow.maxPlanRevisions).toBe(1);
-    expect(result.workflow.phases).toEqual({});
-
-    expect(result.tools.defaultBranch).toBeUndefined();
-    expect(result.tools.commitStyle).toBe('conventional');
-    expect(result.tools.prTemplate).toBeUndefined();
-    expect(result.tools.autoMerge).toBe(true);
-    expect(result.tools.prStrategy).toBe('github-native');
-
-    expect(result.hooks.on).toEqual({});
+    expect(result.workflow.requiredReviews).toEqual([]);
   });
 
   it('resolveConfig_DimensionOverride_MergesOntoDefaults', () => {
@@ -101,74 +82,16 @@ describe('resolveConfig', () => {
     });
   });
 
-  it('resolveConfig_RoutingThreshold_OverridesDefault', () => {
-    const project: ProjectConfig = {
-      review: { routing: { 'coderabbit-threshold': 0.6 } },
-    };
-    const result = resolveConfig(project);
-    expect(result.review.routing.coderabbitThreshold).toBe(0.6);
-  });
-
-  it('resolveConfig_RiskWeights_FullReplace', () => {
-    const customWeights = {
-      'security-path': 0.50,
-      'api-surface': 0.20,
-      'diff-complexity': 0.10,
-      'new-files': 0.05,
-      'infra-config': 0.10,
-      'cross-module': 0.05,
-    };
-    const project: ProjectConfig = {
-      review: { routing: { 'risk-weights': customWeights } },
-    };
-    const result = resolveConfig(project);
-    expect(result.review.routing.riskWeights).toEqual(customWeights);
-  });
-
-  /** No code reads the retired `vcs` key, so a project value gives no resolved field. */
   it('resolveConfig_SkipPhases_AddedToEmptyDefault', () => {
     const project: ProjectConfig = { workflow: { 'skip-phases': ['plan-review', 'lint'] } };
     const result = resolveConfig(project);
     expect(result.workflow.skipPhases).toEqual(['plan-review', 'lint']);
   });
 
-  it('resolveConfig_MaxFixCycles_OverridesDefault', () => {
-    const project: ProjectConfig = { workflow: { 'max-fix-cycles': 5 } };
-    const result = resolveConfig(project);
-    expect(result.workflow.maxFixCycles).toBe(5);
-  });
-
   it('resolveConfig_MaxPlanRevisions_OverridesDefault', () => {
     const project: ProjectConfig = { workflow: { 'max-plan-revisions': 3 } };
     const result = resolveConfig(project);
     expect(result.workflow.maxPlanRevisions).toBe(3);
-  });
-
-  it('resolveConfig_ToolsPartial_MergesWithDefaults', () => {
-    const project: ProjectConfig = { tools: { 'auto-merge': false } };
-    const result = resolveConfig(project);
-    expect(result.tools.autoMerge).toBe(false);
-    expect(result.tools.commitStyle).toBe('conventional');
-    expect(result.tools.prStrategy).toBe('github-native');
-  });
-
-  /** A hook without a timeout gets the default of 30000 ms. */
-  it('resolveConfig_HooksOn_MergedByEventType', () => {
-    const project: ProjectConfig = {
-      hooks: {
-        on: {
-          'workflow.transition': [{ command: 'echo hello', timeout: 5000 }],
-          'review.complete': [{ command: 'echo done' }],
-        },
-      },
-    };
-    const result = resolveConfig(project);
-    expect(result.hooks.on['workflow.transition']).toHaveLength(1);
-    expect(result.hooks.on['workflow.transition'][0].command).toBe('echo hello');
-    expect(result.hooks.on['workflow.transition'][0].timeout).toBe(5000);
-    expect(result.hooks.on['review.complete']).toHaveLength(1);
-    expect(result.hooks.on['review.complete'][0].command).toBe('echo done');
-    expect(result.hooks.on['review.complete'][0].timeout).toBe(30000);
   });
 
   it('resolveConfig_Result_IsFrozen', () => {
@@ -178,16 +101,8 @@ describe('resolveConfig', () => {
     expect(Object.isFrozen(result.review.dimensions)).toBe(true);
     expect(Object.isFrozen(result.review.dimensions.D1)).toBe(true);
     expect(Object.isFrozen(result.workflow)).toBe(true);
-    expect(Object.isFrozen(result.tools)).toBe(true);
-    expect(Object.isFrozen(result.hooks)).toBe(true);
-    expect(Object.isFrozen(result.prune)).toBe(true);
-    expect(Object.isFrozen(result.prune.phaseExclusions)).toBe(true);
-    expect(Object.isFrozen(result.checkpoint)).toBe(true);
-  });
-
-  it('resolveConfig_DefaultBranch_UndefinedByDefault', () => {
-    const result = resolveConfig({});
-    expect(result.tools.defaultBranch).toBeUndefined();
+    expect(Object.isFrozen(result.workflow.skipPhases)).toBe(true);
+    expect(Object.isFrozen(result.agents)).toBe(true);
   });
 
   it('DEFAULTS_IsExported', () => {
@@ -195,10 +110,9 @@ describe('resolveConfig', () => {
     expect(DEFAULTS.review).toBeDefined();
     expect('vcs' in DEFAULTS).toBe(false);
     expect(DEFAULTS.workflow).toBeDefined();
-    expect(DEFAULTS.tools).toBeDefined();
-    expect(DEFAULTS.hooks).toBeDefined();
-    expect(DEFAULTS.prune).toBeDefined();
-    expect(DEFAULTS.checkpoint).toBeDefined();
+    expect(Object.keys(DEFAULTS).sort()).toEqual([
+      'agents', 'artifacts', 'escalation', 'events', 'review', 'storage', 'synthesis', 'verification', 'workflow',
+    ]);
   });
 
   it('resolveConfig_DoesNotFreezeCallerParams', () => {
@@ -223,94 +137,6 @@ describe('resolveConfig', () => {
     expect(Object.isFrozen(skipPhases)).toBe(false);
     skipPhases.push('test');
     expect(skipPhases).toHaveLength(3);
-  });
-
-  it('ResolveConfig_EmptyConfig_PluginsDefaultToEnabled', () => {
-    const resolved = resolveConfig({});
-    expect(resolved.plugins.impeccable.enabled).toBe(true);
-  });
-
-  it('ResolveConfig_NoAxiomField_Omitted', () => {
-    const resolved = resolveConfig({ plugins: { impeccable: { enabled: false } } });
-    expect('axiom' in resolved.plugins).toBe(false);
-    expect(resolved.plugins.impeccable.enabled).toBe(false);
-  });
-
-  it('ResolveConfig_ImpeccableDisabled_ResolvesCorrectly', () => {
-    const resolved = resolveConfig({ plugins: { impeccable: { enabled: false } } });
-    expect(resolved.plugins.impeccable.enabled).toBe(false);
-  });
-
-  it('ResolveConfig_PluginsPartial_MissingKeyDefaultsToEnabled', () => {
-    const resolved = resolveConfig({ plugins: {} });
-    expect(resolved.plugins.impeccable.enabled).toBe(true);
-  });
-
-  /** The prune config holds no `staleAfterDays`. Staleness lives in `topology.yaml`. */
-  it('resolveConfig_EmptyInput_ReturnsPruneDefaults', () => {
-    const resolved = resolveConfig({});
-    expect(resolved.prune).toEqual({
-      maxBatchSize: 25,
-      phaseExclusions: ['delegate', 'review', 'synthesize'],
-      malformedHandling: 'report',
-      requireDryRun: true,
-    });
-    expect('staleAfterDays' in resolved.prune).toBe(false);
-  });
-
-  it('resolveConfig_EmptyInput_ReturnsCheckpointDefaults', () => {
-    const resolved = resolveConfig({});
-    expect(resolved.checkpoint).toEqual({
-      operationThreshold: 20,
-      enforceOnPhaseTransition: true,
-      enforceOnWaveDispatch: true,
-    });
-  });
-
-  it('resolveConfig_PartialPrune_MergesWithDefaults', () => {
-    const resolved = resolveConfig({ prune: { 'max-batch-size': 10 } });
-    expect(resolved.prune.maxBatchSize).toBe(10);
-    expect(resolved.prune.phaseExclusions).toEqual(['delegate', 'review', 'synthesize']);
-    expect(resolved.prune.malformedHandling).toBe('report');
-    expect(resolved.prune.requireDryRun).toBe(true);
-  });
-
-  it('resolveConfig_PartialCheckpoint_MergesWithDefaults', () => {
-    const resolved = resolveConfig({ checkpoint: { 'operation-threshold': 50 } });
-    expect(resolved.checkpoint.operationThreshold).toBe(50);
-    expect(resolved.checkpoint.enforceOnPhaseTransition).toBe(true);
-    expect(resolved.checkpoint.enforceOnWaveDispatch).toBe(true);
-  });
-
-  describe('agents resolution', () => {
-    it('resolveConfig_EmptyProject_ReturnsAgentDefaults', () => {
-      const resolved = resolveConfig({});
-      expect(resolved.agents.defaultModel).toBe('opus');
-      expect(resolved.agents.models).toMatchObject({ scaffolder: 'haiku', reviewer: 'sonnet' });
-    });
-
-    it('resolveConfig_AgentsDefaultModel_OverridesDefault', () => {
-      const resolved = resolveConfig({ agents: { 'default-model': 'sonnet' } });
-      expect(resolved.agents.defaultModel).toBe('sonnet');
-    });
-
-    it('resolveConfig_AgentsModels_OverridesPerAgent', () => {
-      const resolved = resolveConfig({ agents: { models: { implementer: 'haiku' } } });
-      expect(resolved.agents.models.implementer).toBe('haiku');
-      expect(resolved.agents.models.scaffolder).toBe('haiku');
-      expect(resolved.agents.models.reviewer).toBe('sonnet');
-    });
-
-    it('resolveConfig_AgentsModels_PartialOverride_MergesWithDefaults', () => {
-      const resolved = resolveConfig({ agents: { models: { reviewer: 'haiku' } } });
-      expect(resolved.agents.models.reviewer).toBe('haiku');
-      expect(resolved.agents.models.scaffolder).toBe('haiku');
-    });
-
-    it('resolveConfig_AgentsFrozen_CannotMutate', () => {
-      const resolved = resolveConfig({});
-      expect(() => { (resolved.agents as Record<string, unknown>).defaultModel = 'haiku'; }).toThrow();
-    });
   });
 
   describe('agents.tier-models resolution (DR-1)', () => {

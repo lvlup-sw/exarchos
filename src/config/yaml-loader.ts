@@ -12,7 +12,7 @@ const configLogger = logger.child({ subsystem: 'config' });
 export const PROJECT_CONFIG_FILENAMES: readonly string[] = projectConfigFilenames;
 
 /** Top-level sections that the fallback parser validates one at a time. */
-const SECTION_KEYS = ['agents', 'artifacts', 'review', 'workflow', 'tools', 'hooks', 'plugins'] as const;
+const SECTION_KEYS = ['agents', 'artifacts', 'review', 'workflow'] as const;
 
 /**
  * Loads and validates `.remit.yml` (or `.remit.yaml`) from the project root.

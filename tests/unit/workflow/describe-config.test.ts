@@ -39,126 +39,33 @@ describe('buildConfigDescription', () => {
     expect(result.review.gates['tdd-compliance'].blocking.source).toBe('.remit.yml');
   });
 
-  it('DescribeConfig_ToolsDefaults_AllDefault', () => {
-    const result = buildConfigDescription(DEFAULTS);
-    expect(result.tools.commitStyle.value).toBe('conventional');
-    expect(result.tools.commitStyle.source).toBe('default');
-    expect(result.tools.autoMerge.value).toBe(true);
-    expect(result.tools.autoMerge.source).toBe('default');
-    expect(result.tools.prStrategy.value).toBe('github-native');
-    expect(result.tools.prStrategy.source).toBe('default');
-  });
-
-  it('DescribeConfig_ToolsOverride_ShowsSource', () => {
-    const config = resolveConfig({ tools: { 'auto-merge': false } });
-    const result = buildConfigDescription(config);
-
-    expect(result.tools.autoMerge.value).toBe(false);
-    expect(result.tools.autoMerge.source).toBe('.remit.yml');
-    expect(result.tools.commitStyle.source).toBe('default');
-  });
-
   it('DescribeConfig_WorkflowDefaults_AllDefault', () => {
     const result = buildConfigDescription(DEFAULTS);
     expect(result.workflow.skipPhases.value).toEqual([]);
     expect(result.workflow.skipPhases.source).toBe('default');
-    expect(result.workflow.maxFixCycles.value).toBe(3);
-    expect(result.workflow.maxFixCycles.source).toBe('default');
+    expect(result.workflow.maxPlanRevisions.value).toBe(1);
+    expect(result.workflow.maxPlanRevisions.source).toBe('default');
   });
 
   it('DescribeConfig_WorkflowOverride_ShowsSource', () => {
-    const config = resolveConfig({ workflow: { 'max-fix-cycles': 5 } });
+    const config = resolveConfig({ workflow: { 'max-plan-revisions': 5 } });
     const result = buildConfigDescription(config);
 
-    expect(result.workflow.maxFixCycles.value).toBe(5);
-    expect(result.workflow.maxFixCycles.source).toBe('.remit.yml');
-  });
-
-  it('DescribeConfig_HooksDefaults_AllDefault', () => {
-    const result = buildConfigDescription(DEFAULTS);
-    expect(result.hooks.on.value).toEqual({});
-    expect(result.hooks.on.source).toBe('default');
-  });
-
-  it('DescribeConfig_HooksOverride_ShowsSource', () => {
-    const config = resolveConfig({
-      hooks: { on: { 'workflow.transition': [{ command: 'echo test' }] } },
-    });
-    const result = buildConfigDescription(config);
-
-    expect(result.hooks.on.source).toBe('.remit.yml');
-  });
-
-  it('DescribeConfig_PruneDefaults_AllDefault', () => {
-    const result = buildConfigDescription(DEFAULTS);
-    expect(result.prune.maxBatchSize.value).toBe(25);
-    expect(result.prune.requireDryRun.value).toBe(true);
-    expect(result.prune.malformedHandling.value).toBe('report');
-    expect(result.prune.phaseExclusions.value).toEqual(['delegate', 'review', 'synthesize']);
-  });
-
-  it('DescribeConfig_PruneOverride_ShowsSource', () => {
-    const config = resolveConfig({ prune: { 'max-batch-size': 7 } });
-    const result = buildConfigDescription(config);
-
-    expect(result.prune.maxBatchSize.value).toBe(7);
-    expect(result.prune.maxBatchSize.source).toBe('.remit.yml');
-    expect(result.prune.requireDryRun.source).toBe('default');
-  });
-
-  /** The prune section of the description must hold no `staleAfterDays` key, but it keeps `maxBatchSize`. */
-  it('DescribeConfig_StaleAfterDaysRemoved_OmitsAnnotatedField', () => {
-    const result = buildConfigDescription(DEFAULTS);
-    expect('staleAfterDays' in result.prune).toBe(false);
-    expect('maxBatchSize' in result.prune).toBe(true);
-  });
-
-  it('DescribeConfig_CheckpointDefaults_AllDefault', () => {
-    const result = buildConfigDescription(DEFAULTS);
-    expect(result.checkpoint.operationThreshold.value).toBe(20);
-    expect(result.checkpoint.operationThreshold.source).toBe('default');
-    expect(result.checkpoint.enforceOnPhaseTransition.value).toBe(true);
-    expect(result.checkpoint.enforceOnWaveDispatch.value).toBe(true);
-  });
-
-  it('DescribeConfig_CheckpointOverride_ShowsSource', () => {
-    const config = resolveConfig({ checkpoint: { 'operation-threshold': 10 } });
-    const result = buildConfigDescription(config);
-
-    expect(result.checkpoint.operationThreshold.value).toBe(10);
-    expect(result.checkpoint.operationThreshold.source).toBe('.remit.yml');
+    expect(result.workflow.maxPlanRevisions.value).toBe(5);
+    expect(result.workflow.maxPlanRevisions.source).toBe('.remit.yml');
   });
 
   it('DescribeConfig_AgentsDefaults_AllDefault', () => {
     const result = buildConfigDescription(DEFAULTS);
-    expect(result.agents.defaultModel.value).toBe('opus');
-    expect(result.agents.defaultModel.source).toBe('default');
-    expect(result.agents.models.source).toBe('default');
+    expect(result.agents.tierModels.value).toEqual({ low: 'haiku', medium: 'sonnet', high: 'opus' });
+    expect(result.agents.tierModels.source).toBe('default');
   });
 
   it('DescribeConfig_AgentsOverride_ShowsSource', () => {
-    const config = resolveConfig({
-      agents: { 'default-model': 'sonnet', models: { implementer: 'opus' } },
-    });
+    const config = resolveConfig({ agents: { 'tier-models': { medium: 'opus' } } });
     const result = buildConfigDescription(config);
 
-    expect(result.agents.defaultModel.value).toBe('sonnet');
-    expect(result.agents.defaultModel.source).toBe('.remit.yml');
-    expect(result.agents.models.source).toBe('.remit.yml');
-  });
-
-  it('DescribeConfig_PluginsDefaults_AllDefault', () => {
-    const result = buildConfigDescription(DEFAULTS);
-    expect(result.plugins.impeccable.enabled.value).toBe(true);
-    expect(result.plugins.impeccable.enabled.source).toBe('default');
-  });
-
-  it('DescribeConfig_PluginsOverride_ShowsSource', () => {
-    const config = resolveConfig({ plugins: { impeccable: { enabled: false } } });
-    const result = buildConfigDescription(config);
-
-    expect(result.plugins.impeccable.enabled.value).toBe(false);
-    expect(result.plugins.impeccable.enabled.source).toBe('.remit.yml');
+    expect(result.agents.tierModels.value).toEqual({ low: 'haiku', medium: 'opus', high: 'opus' });
+    expect(result.agents.tierModels.source).toBe('.remit.yml');
   });
 });
-

@@ -1173,7 +1173,7 @@ describe('RemitConfigSchema verification-key tolerance', () => {
     };
     const withReview = {
       test: 'bun test',
-      review: { routing: { 'coderabbit-threshold': 0.4 } },
+      review: { dimensions: { D1: 'warning' } },
     };
 
     const verifResult = FullRemitConfigSchema.safeParse(withVerification);
@@ -1264,7 +1264,7 @@ describe('retired top-level mutation key (WFQ-013 / DOC-5)', () => {
     const dir = makeTmpDir();
     writeFileSync(join(dir, '.remit.yml'), 'mutation: echo mutate\n');
     const err = () => isolatedSync(() => loadRemitConfig(dir));
-    await expect(err()).rejects.toThrow(/Invalid \.remit\.yml .*Unrecognized key.*mutation/i);
+    await expect(err()).rejects.toThrow(/Invalid \.remit\.yml .*`mutation` is not a recognised key, so remove it/);
   });
 });
 

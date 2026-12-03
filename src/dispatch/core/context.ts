@@ -9,24 +9,21 @@ import {
 } from '../../workflow/capabilities/resolver.js';
 import { assertRegistrationWeldsAtStartup } from '../../events/registration-validate.js';
 import { logger } from '../../logger.js';
-import type { ResolvedProjectConfig } from '../../config/resolve.js';
 
 /** The executable configuration files that startup no longer evaluates. */
 const EXECUTABLE_CONFIG_FILES: readonly string[] = ['remit.config.ts', 'remit.config.js'];
 
 /**
- * The diagnostic for executable configuration or configured event hooks.
- * Startup checks only that a configuration file exists. It never imports the file and never runs a hook.
+ * The diagnostic for executable configuration.
+ * Startup checks only that a configuration file exists. It never imports the file.
  * The finding is one warning on the startup logger, and it appends no event.
  */
-function warnUnsupportedExecutableConfiguration(projectRoot: string, projectConfig: ResolvedProjectConfig): void {
+function warnUnsupportedExecutableConfiguration(projectRoot: string): void {
   const files = EXECUTABLE_CONFIG_FILES.filter((name) => fs.existsSync(path.join(projectRoot, name)));
-  const hookEvents = Object.keys(projectConfig.hooks.on);
-  if (files.length === 0 && hookEvents.length === 0) return;
+  if (files.length === 0) return;
   logger.warn(
-    { finding: 'executable-configuration-ignored', projectRoot, files, hookEvents },
-    'Remit does not evaluate executable configuration or run configured event hooks. ' +
-      'Startup ignored the files and hooks that this finding names.',
+    { finding: 'executable-configuration-ignored', projectRoot, files },
+    'Remit does not evaluate executable configuration. Startup ignored the files that this finding names.',
   );
 }
 
@@ -56,7 +53,7 @@ export interface InitializeContextOptions {
  * The context never reads the home directory, and it builds no VCS provider.
  * With `projectRoot`, it loads the YAML configuration and applies the storage durability.
  *
- * Startup is data-only. It never imports executable configuration and never runs a hook, and `config` is `{}`.
+ * Startup is data-only. It never imports executable configuration, and `config` is `{}`.
  */
 export async function initializeContext(
   stateDir: string,
@@ -91,6 +88,6 @@ export async function initializeContext(
   ]);
   const projectConfig = resolveConfig(loadProjectConfig(projectRoot));
   eventStore.setStorageDurability(projectConfig.storage.synchronous);
-  warnUnsupportedExecutableConfiguration(projectRoot, projectConfig);
+  warnUnsupportedExecutableConfiguration(projectRoot);
   return { ...base, config: {}, projectConfig };
 }

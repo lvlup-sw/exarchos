@@ -34,68 +34,46 @@ review:
     security-scan:
       enabled: true
       blocking: true
-  routing:
-    coderabbit-threshold: 0.6
-    risk-weights:
-      security-path: 0.30
-      api-surface: 0.20
-      diff-complexity: 0.15
-      new-files: 0.10
-      infra-config: 0.15
-      cross-module: 0.10
 workflow:
   skip-phases:
     - plan-review
-  max-fix-cycles: 2
-  phases:
-    synthesize:
-      human-checkpoint: false
-tools:
-  default-branch: main
-  commit-style: conventional
-  auto-merge: true
-  pr-strategy: github-native
-hooks:
-  on:
-    workflow.transition:
-      - command: echo test
-        timeout: 5000
+  max-plan-revisions: 2
+agents:
+  tier-models:
+    low: sonnet
 `;
     fs.writeFileSync(path.join(tmpDir, '.remit.yml'), yaml, 'utf-8');
     const result = loadProjectConfig(tmpDir);
     expect(result.review?.dimensions?.D1).toBe('blocking');
     expect(result.review?.dimensions?.D3).toBe('warning');
     expect(result.review?.gates?.['security-scan']?.enabled).toBe(true);
-    expect(result.review?.routing?.['coderabbit-threshold']).toBe(0.6);
     expect(result).not.toHaveProperty('vcs');
     expect(result.workflow?.['skip-phases']).toEqual(['plan-review']);
-    expect(result.workflow?.['max-fix-cycles']).toBe(2);
-    expect(result.tools?.['default-branch']).toBe('main');
-    expect(result.tools?.['commit-style']).toBe('conventional');
-    expect(result.hooks?.on?.['workflow.transition']).toHaveLength(1);
+    expect(result.workflow?.['max-plan-revisions']).toBe(2);
+    expect(result.agents?.['tier-models']?.low).toBe('sonnet');
   });
 
   it('loadProjectConfig_YmlExtension_Loaded', async () => {
     const { loadProjectConfig } = await import('../../../src/config/yaml-loader.js');
-    fs.writeFileSync(path.join(tmpDir, '.remit.yml'), 'tools:\n  default-branch: main\n', 'utf-8');
+    fs.writeFileSync(path.join(tmpDir, '.remit.yml'), 'workflow:\n  max-plan-revisions: 2\n', 'utf-8');
     const result = loadProjectConfig(tmpDir);
-    expect(result.tools?.['default-branch']).toBe('main');
+    expect(result.workflow?.['max-plan-revisions']).toBe(2);
   });
 
   it('loadProjectConfig_YamlExtension_Loaded', async () => {
     const { loadProjectConfig } = await import('../../../src/config/yaml-loader.js');
-    fs.writeFileSync(path.join(tmpDir, '.remit.yaml'), 'tools:\n  default-branch: trunk\n', 'utf-8');
+    fs.writeFileSync(path.join(tmpDir, '.remit.yaml'), 'workflow:\n  max-plan-revisions: 3\n', 'utf-8');
     const result = loadProjectConfig(tmpDir);
-    expect(result.tools?.['default-branch']).toBe('trunk');
+    expect(result.workflow?.['max-plan-revisions']).toBe(3);
   });
 
   /** The lenient reader keeps valid project sections after strict validation fails. */
   it('loadProjectConfig_UnknownVcsKey_KeptOutOfProjectSections', async () => {
     const { loadProjectConfig } = await import('../../../src/config/yaml-loader.js');
-    fs.writeFileSync(path.join(tmpDir, '.remit.yml'), 'vcs:\n  provider: github\ntools:\n  default-branch: main\n', 'utf-8');
+    fs.writeFileSync(path.join(tmpDir, '.remit.yml'), 'vcs:\n  provider: github\nworkflow:\n  max-plan-revisions: 2\n', 'utf-8');
     const result = loadProjectConfig(tmpDir);
     expect(result).not.toHaveProperty('vcs');
-    expect(result.tools?.['default-branch']).toBe('main');
+    expect(result.workflow?.['max-plan-revisions']).toBe(2);
   });
 
   it('loadProjectConfig_MalformedYaml_ReturnsEmptyConfig', async () => {
@@ -107,19 +85,19 @@ hooks:
 
   /**
    * The unknown top-level key `foo` fails strict validation. The loader then parses each section
-   * alone and keeps the valid `tools` section.
+   * alone and keeps the valid `workflow` section.
    * The warning goes to the structured logger, and this test does not assert it.
    */
   it('loadProjectConfig_InvalidSchema_ReturnsPartialWithWarnings', async () => {
     const { loadProjectConfig } = await import('../../../src/config/yaml-loader.js');
     const yaml = `
-tools:
-  default-branch: main
+workflow:
+  max-plan-revisions: 2
 foo: bar
 `;
     fs.writeFileSync(path.join(tmpDir, '.remit.yml'), yaml, 'utf-8');
     const result = loadProjectConfig(tmpDir);
-    expect(result.tools?.['default-branch']).toBe('main');
+    expect(result.workflow?.['max-plan-revisions']).toBe(2);
   });
 });
 
@@ -152,7 +130,7 @@ describe('discoverProjectRoot', () => {
     const { discoverProjectRoot } = await import('../../../src/config/yaml-loader.js');
     const childDir = path.join(tmpDir, 'src', 'deep');
     fs.mkdirSync(childDir, { recursive: true });
-    fs.writeFileSync(path.join(tmpDir, '.remit.yml'), 'tools:\n  default-branch: main\n', 'utf-8');
+    fs.writeFileSync(path.join(tmpDir, '.remit.yml'), 'workflow:\n  max-plan-revisions: 2\n', 'utf-8');
     const result = await isolatedSync(() => discoverProjectRoot(childDir));
     expect(result).toBe(tmpDir);
   });
@@ -195,7 +173,7 @@ describe('discoverProjectRoot', () => {
    */
   describe('reconciled full-config validation', () => {
     /**
-     * `checkpoint` is not in the `SECTION_KEYS` fallback list, so it survives only when full
+     * `events` is not in the `SECTION_KEYS` fallback list, so it survives only when full
      * validation passes. The fallback also recovers `agents`, so `agents` alone proves nothing.
      * The `test` key of the other reader stays out of the project slice.
      */
@@ -206,17 +184,18 @@ describe('discoverProjectRoot', () => {
         [
           'test: npm run test:run',
           'agents:',
-          '  default-model: opus',
-          'checkpoint:',
-          "  operation-threshold: 7",
+          '  tier-models:',
+          '    low: sonnet',
+          'events:',
+          '  emission-enforcement: advisory',
         ].join('\n'),
         'utf-8',
       );
 
       const config = loadProjectConfig(tmpDir);
 
-      expect(config.checkpoint?.['operation-threshold']).toBe(7);
-      expect(config.agents?.['default-model']).toBe('opus');
+      expect(config.events?.['emission-enforcement']).toBe('advisory');
+      expect(config.agents?.['tier-models']?.low).toBe('sonnet');
       expect(config).not.toHaveProperty('test');
     });
 
@@ -229,13 +208,13 @@ describe('discoverProjectRoot', () => {
       const { loadProjectConfig } = await import('../../../src/config/yaml-loader.js');
       fs.writeFileSync(
         path.join(tmpDir, '.remit.yml'),
-        ['nonsenseKey: 1', 'agents:', '  default-model: opus'].join('\n'),
+        ['nonsenseKey: 1', 'agents:', '  tier-models:', '    low: sonnet'].join('\n'),
         'utf-8',
       );
 
       const config = loadProjectConfig(tmpDir);
 
-      expect(config.agents?.['default-model']).toBe('opus');
+      expect(config.agents?.['tier-models']?.low).toBe('sonnet');
       expect(config).not.toHaveProperty('nonsenseKey');
     });
 
@@ -247,8 +226,8 @@ describe('discoverProjectRoot', () => {
       const { loadProjectConfig } = await import('../../../src/config/yaml-loader.js');
       const repoRoot = path.resolve(__dirname, '../../..');
       const config = loadProjectConfig(repoRoot);
-      expect(config.agents).toBeDefined();
       expect(config.invariants).toBeDefined();
+      expect(config.verification).toBeDefined();
     });
   });
 });

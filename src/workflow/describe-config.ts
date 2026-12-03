@@ -46,55 +46,13 @@ export function buildConfigDescription(config: ResolvedProjectConfig) {
     review: {
       dimensions,
       gates,
-      routing: {
-        coderabbitThreshold: annotate(
-          config.review.routing.coderabbitThreshold,
-          DEFAULTS.review.routing.coderabbitThreshold,
-        ),
-      },
     },
     workflow: {
       skipPhases: annotate(config.workflow.skipPhases, DEFAULTS.workflow.skipPhases),
-      maxFixCycles: annotate(config.workflow.maxFixCycles, DEFAULTS.workflow.maxFixCycles),
       maxPlanRevisions: annotate(config.workflow.maxPlanRevisions, DEFAULTS.workflow.maxPlanRevisions),
     },
-    tools: {
-      defaultBranch: annotate(config.tools.defaultBranch, DEFAULTS.tools.defaultBranch),
-      commitStyle: annotate(config.tools.commitStyle, DEFAULTS.tools.commitStyle),
-      autoMerge: annotate(config.tools.autoMerge, DEFAULTS.tools.autoMerge),
-      prStrategy: annotate(config.tools.prStrategy, DEFAULTS.tools.prStrategy),
-    },
-    hooks: {
-      on: annotate(config.hooks.on, DEFAULTS.hooks.on),
-    },
-    prune: {
-      maxBatchSize: annotate(config.prune.maxBatchSize, DEFAULTS.prune.maxBatchSize),
-      phaseExclusions: annotate(config.prune.phaseExclusions, DEFAULTS.prune.phaseExclusions),
-      malformedHandling: annotate(config.prune.malformedHandling, DEFAULTS.prune.malformedHandling),
-      requireDryRun: annotate(config.prune.requireDryRun, DEFAULTS.prune.requireDryRun),
-    },
-    checkpoint: {
-      operationThreshold: annotate(
-        config.checkpoint.operationThreshold,
-        DEFAULTS.checkpoint.operationThreshold,
-      ),
-      enforceOnPhaseTransition: annotate(
-        config.checkpoint.enforceOnPhaseTransition,
-        DEFAULTS.checkpoint.enforceOnPhaseTransition,
-      ),
-      enforceOnWaveDispatch: annotate(
-        config.checkpoint.enforceOnWaveDispatch,
-        DEFAULTS.checkpoint.enforceOnWaveDispatch,
-      ),
-    },
     agents: {
-      defaultModel: annotate(config.agents.defaultModel, DEFAULTS.agents.defaultModel),
-      models: annotate(config.agents.models, DEFAULTS.agents.models),
-    },
-    plugins: {
-      impeccable: {
-        enabled: annotate(config.plugins.impeccable.enabled, DEFAULTS.plugins.impeccable.enabled),
-      },
+      tierModels: annotate(config.agents.tierModels, DEFAULTS.agents.tierModels),
     },
     events: {
       emissionEnforcement: annotate(

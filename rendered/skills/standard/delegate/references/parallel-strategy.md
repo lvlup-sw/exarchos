@@ -28,4 +28,4 @@ Collect each result before landing its head. A dependent task starts after its b
 
 ## Model Selection Guide
 
-Model selection comes from `.remit.yml`. The tier is the capsule term `settlementContract.taskVerification[taskId].riskTier`, resolved through `agents.tier-models` (per-agent override, then default-model, then fallback). Override the model of one task through the `model` parameter of the dispatch primitive when needed.
+Use `settlementContract.taskVerification[taskId].riskTier` from the capsule to select a model through `agents.tier-models` in `.remit.yml`. The defaults are `low → haiku`, `medium → sonnet`, and `high → opus`. If the capsule has no tier for the task, omit `model` to use the session default. Override the model of one task through the `model` parameter of the dispatch primitive when needed.
