@@ -1,0 +1,110 @@
+{
+ "stage": "x1",
+ "items": {
+  "day-feed": {
+   "family": "activity-feed",
+   "ci": "node --test test/kit.test.js test/dashboard.test.js test/activity.test.js",
+   "set": "dev",
+   "sibling": "event-popover",
+   "handoff": "/home/reedsalus/.local/share/remit-ds-r2/runs10/day-feed.s6.f0b3907c"
+  },
+  "event-popover": {
+   "family": "activity-feed",
+   "ci": "node --test test/kit.test.js test/dashboard.test.js test/activity.test.js test/popover.test.js",
+   "set": "dev",
+   "sibling": "day-feed",
+   "handoff": "/home/reedsalus/.local/share/remit-ds-r2/runs10/event-popover.s6.17a2d2d2"
+  },
+  "invoice-drawer": {
+   "family": "billing-invoices",
+   "ci": "node --test test/packages.test.js test/services.test.js test/billing-page.test.js test/invoice-list.test.js test/invoice-drawer.test.js",
+   "set": "dev",
+   "sibling": "invoice-list",
+   "handoff": "/home/reedsalus/.local/share/remit-ds-r2/runs10/invoice-drawer.s6.a238e83b"
+  },
+  "invoice-list": {
+   "family": "billing-invoices",
+   "ci": "node --test test/packages.test.js test/services.test.js test/billing-page.test.js test/invoice-list.test.js",
+   "set": "dev",
+   "sibling": "invoice-drawer",
+   "handoff": "/home/reedsalus/.local/share/remit-ds-r2/runs10/invoice-list.s6.789bd61b"
+  },
+  "invite-dialog": {
+   "family": "team-members",
+   "ci": "node --test test/invite.test.js test/actions.test.js test/permissions.test.js test/shared.test.js test/audit-log.test.js",
+   "set": "dev",
+   "sibling": "member-table",
+   "handoff": "/home/reedsalus/.local/share/remit-ds-r2/runs10/invite-dialog.s6.ff72204d"
+  },
+  "member-table": {
+   "family": "team-members",
+   "ci": "node --test test/members.test.js test/actions.test.js test/permissions.test.js test/shared.test.js test/audit-log.test.js",
+   "set": "dev",
+   "sibling": "invite-dialog",
+   "handoff": "/home/reedsalus/.local/share/remit-ds-r2/runs10/member-table.s6.bc8f77b3"
+  },
+  "backup-settings": {
+   "family": "settings-sync",
+   "ci": "node --test test/backup.test.js",
+   "set": "heldout",
+   "sibling": "sync-preferences",
+   "handoff": "/home/reedsalus/.local/share/remit-ds-r2/runs9/backup-settings.s1.22627a33"
+  },
+  "sync-preferences": {
+   "family": "settings-sync",
+   "ci": "node --test test/prefs.test.js",
+   "set": "heldout",
+   "sibling": "backup-settings",
+   "handoff": "/home/reedsalus/.local/share/remit-ds-r2/runs9/sync-preferences.s1.61e2ddbe"
+  },
+  "notification-settings": {
+   "family": "ui-panel",
+   "ci": "node --test test/settings.test.js",
+   "set": "heldout",
+   "sibling": "profile-panel",
+   "handoff": "/home/reedsalus/.local/share/remit-ds-r2/runs9/notification-settings.s1.27ce3ad4"
+  },
+  "profile-panel": {
+   "family": "ui-panel",
+   "ci": "node --test test/profile.test.js",
+   "set": "heldout",
+   "sibling": "notification-settings",
+   "handoff": "/home/reedsalus/.local/share/remit-ds-r2/runs9/profile-panel.s1.d4aaf28d"
+  },
+  "job-application": {
+   "family": "form-flow",
+   "ci": "node --test test/apply.test.js",
+   "set": "heldout",
+   "sibling": "signup-wizard",
+   "handoff": "/home/reedsalus/.local/share/remit-ds-r2/runs9/job-application.s1.ffec4f32"
+  },
+  "signup-wizard": {
+   "family": "form-flow",
+   "ci": "node --test test/signup.test.js",
+   "set": "heldout",
+   "sibling": "job-application",
+   "handoff": "/home/reedsalus/.local/share/remit-ds-r2/runs9/signup-wizard.s1.baf3f825"
+  },
+  "file-shelf": {
+   "family": "card-list",
+   "ci": "node --test test/shelf.test.js",
+   "set": "heldout",
+   "sibling": "project-cards",
+   "handoff": "/home/reedsalus/.local/share/remit-ds-r2/runs9/file-shelf.s1.4e5e0ab1"
+  },
+  "project-cards": {
+   "family": "card-list",
+   "ci": "node --test test/projects.test.js",
+   "set": "heldout",
+   "sibling": "file-shelf",
+   "handoff": "/home/reedsalus/.local/share/remit-ds-r2/runs9/project-cards.s1.0abc747a"
+  }
+ },
+ "repo": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/differential-settlement-r2-experiments-f79e90",
+ "root": "/home/reedsalus/.local/share/remit-ds-r2/x",
+ "packets": "/home/reedsalus/.local/share/remit-ds-r2/packets",
+ "keys": "/home/reedsalus/.local/share/remit-ds-r2/keys",
+ "admit": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/differential-settlement-r2-experiments-f79e90/reports/differential-settlement/W3/admit.py",
+ "glue": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/differential-settlement-r2-experiments-f79e90/reports/differential-settlement/X/glue.py",
+ "transcripts": "/home/reedsalus/.claude/projects/-home-reedsalus-Documents-code-lvlup-sw-exarchos--claude-worktrees-differential-settlement-r2-experiments-f79e90/7c7bba67-f8a9-4de2-bc57-999b6e03c821/subagents/workflows"
+}
