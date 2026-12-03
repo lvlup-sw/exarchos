@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "runId": "event-popover.s1.2778bc36",
+  "itemId": "event-popover",
+  "family": "activity-feed",
+  "arm": "A9t",
+  "seed": 1,
+  "subject": "sonnet",
+  "expectModel": "claude-sonnet-5-5",
+  "variant": "ambiguous",
+  "handoffDigest": "sha256:e78f0404c3c4dba7b571284a58601b059fc6371b5c1873703bc6ae6075366f09",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/differential-settlement-r2-experiments-f79e90/tests/evals/design-fidelity/corpus/activity-feed/event-popover",
+  "dir": "/home/reedsalus/.local/share/remit-ds-r2/x/runs/event-popover.s1.2778bc36",
+  "ci": "node --test test/kit.test.js test/dashboard.test.js test/activity.test.js test/popover.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/kit.test.js",
+    "test/dashboard.test.js",
+    "test/activity.test.js",
+    "test/popover.test.js"
+  ],
+  "preparedAt": "2026-12-03T07:41:07.428Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-10",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

@@ -1,0 +1,24 @@
+:root {
+  --sp-100: 4px;
+  --sp-200: 8px;
+  --sp-300: 12px;
+  --sp-400: 16px;
+  --sp-600: 24px;
+  --sp-800: 32px;
+  --font-small: 14px;
+  --font-body: 16px;
+  --font-heading: 24px;
+  --weight-normal: 400;
+  --weight-bold: 700;
+  --line-thin: 1px;
+  --line-heavy: 4px;
+  --corner: 6px;
+  --page-width: 520px;
+  --tone-text: #111111;
+  --tone-secondary: #505a5f;
+  --tone-border: #b1b4b6;
+  --tone-page: #ffffff;
+  --tone-action: #00703c;
+  --tone-on-action: #ffffff;
+  --tone-error: #d4351c;
+}

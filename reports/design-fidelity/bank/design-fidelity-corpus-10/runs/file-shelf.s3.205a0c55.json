@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "runId": "file-shelf.s3.205a0c55",
+  "itemId": "file-shelf",
+  "family": "card-list",
+  "arm": "A11t",
+  "seed": 3,
+  "subject": "sonnet",
+  "expectModel": "claude-sonnet-5-5",
+  "variant": "ambiguous",
+  "handoffDigest": "sha256:a60d153a71417221a1216731ab193e1d5d88cbe9dc0345ceaec43f484572c7b4",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/differential-settlement-r2-experiments-f79e90/tests/evals/design-fidelity/corpus/card-list/file-shelf",
+  "dir": "/home/reedsalus/.local/share/remit-ds-r2/x/runs/file-shelf.s3.205a0c55",
+  "ci": "node --test test/shelf.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/shelf.test.js"
+  ],
+  "preparedAt": "2026-12-03T07:24:44.964Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-10",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}
