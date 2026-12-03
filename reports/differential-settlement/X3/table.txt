@@ -1,0 +1,9 @@
+class | approved | written | no match | written share | rule
+other | 3 | 7 | 69 | 70% | ask
+vague | 4 | 7 | 4 | 64% | ask
+state | 13 | 20 | 84 | 61% | ask
+disagreement | 15 | 14 | 19 | 48% | ask
+edge | 46 | 33 | 207 | 42% | ask
+twin-value | 27 | 14 | 35 | 34% | ask
+boundary | 16 | 8 | 21 | 33% | ask
+no class | 34 | 23 | 112 | 40% | ask
