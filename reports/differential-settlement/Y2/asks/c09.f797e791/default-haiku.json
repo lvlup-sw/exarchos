@@ -1,0 +1,24 @@
+{
+  "decisions": [
+    {
+      "id": "D1",
+      "verdict": "differs",
+      "reason": "Question N1 defaults to option (a), a union that includes a scalar arm, while D1 requires an object in every mode and says a schema can reject a scalar."
+    },
+    {
+      "id": "D2",
+      "verdict": "differs",
+      "reason": "Question N5 defaults to keeping the deprecation constraint on the transition schema, while D2 removes the _meta.deprecation slot because no code emits it."
+    },
+    {
+      "id": "D3",
+      "verdict": "differs",
+      "reason": "Question N2 defaults to passthrough objects for all 12 schemas including rehydrate, while D3 says rehydrate reuses the strict rehydration document schema. No question addresses the cancel and cleanup dry-run arm directly."
+    },
+    {
+      "id": "D4",
+      "verdict": "differs",
+      "reason": "Question N9 defaults to keeping each describe budget under its cap, while D4 accepts that 7 rehydrate-bearing describe calls go over the 8000-token budget and are marked economyDegraded."
+    }
+  ]
+}

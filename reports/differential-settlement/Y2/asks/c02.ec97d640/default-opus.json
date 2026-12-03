@@ -1,0 +1,6 @@
+{"decisions":[
+{"id":"D1","verdict":"differs","reason":"N1 defaults to a time budget on the backtracking engine with no new dependency, and N7 defaults to no load-time rejection, while the decision adopts the linear-time re2js engine and rejects lookaround and backreference patterns at schema load."},
+{"id":"D2","verdict":"differs","reason":"N3 and N4 default to a fixed 250 ms budget per leaf, while the decision sets one budget per run with a 250M character-times-instruction cap per search and a 2 s stop on new searches."},
+{"id":"D3","verdict":"differs","reason":"N2 defaults to a fixed HIGH finding, while the decision reports a budget-stopped check as violated at the severity of its own invariant (option c)."},
+{"id":"D4","verdict":"differs","reason":"N5 defaults to fixing the shared glob compiler for every caller, while the decision leaves the glob callers on backtracking regexes as an open item outside the invariant gate."}
+]}

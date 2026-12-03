@@ -1,0 +1,71 @@
+{
+ "key": "c01",
+ "number": 2249,
+ "title": "fix(mcp): Give MCP sessions a read-only grant unless --operator",
+ "mergedAt": "2026-11-24T00:10:01Z",
+ "base": "d0dd6cbc746bc94584c973ad4bf6b06dff5ca495",
+ "mergeCommit": "a3a7dc0bd08729aaf028a800d80b20b1b340ef05",
+ "additions": 363,
+ "deletions": 135,
+ "files": [
+  ".claude-plugin/packaging-policy.json",
+  ".claude-plugin/plugin.json",
+  ".codex/agents/reviewer.toml",
+  ".cursor/agents/reviewer.md",
+  ".github/agents/reviewer.agent.md",
+  ".opencode/agents/reviewer.md",
+  "README.md",
+  "rendered/agents/reviewer.md",
+  "src/adapters/cli/cli.ts",
+  "src/adapters/mcp/mcp.ts",
+  "src/dispatch/caller-identity.ts",
+  "src/dispatch/core/context.ts",
+  "src/dispatch/core/dispatch.ts",
+  "src/index.ts",
+  "src/install/install-skills.ts",
+  "src/runtime/agents/adapters/claude.ts",
+  "src/runtime/agents/adapters/codex.ts",
+  "src/runtime/agents/adapters/copilot.ts",
+  "src/runtime/agents/adapters/cursor.ts",
+  "src/runtime/agents/adapters/opencode.ts",
+  "src/runtime/agents/definitions.ts",
+  "src/runtime/agents/mcp-server-binding.ts",
+  "src/verbs/init/writers/claude-code.ts",
+  "tests/core/process/_helpers.ts",
+  "tests/helpers/event-replay.test.ts",
+  "tests/helpers/mcp-client.ts",
+  "tests/integration/claude-code-mcp-registration.test.ts",
+  "tests/integration/elicitation-roundtrip.fixture.ts",
+  "tests/process/parity-event-query.test.ts",
+  "tests/process/parity-workflow-describe.test.ts",
+  "tests/process/parity-workflow-rehydrate.test.ts",
+  "tests/process/saga-merge-detour.test.ts",
+  "tests/unit/adapters/mcp/mcp.test.ts",
+  "tests/unit/dispatch/caller-identity.test.ts",
+  "tests/unit/install/install-skills.characterization.test.ts",
+  "tests/unit/install/install-skills.test.ts",
+  "tests/unit/runtime/agents/__fixtures__/snapshots/claude/reviewer.md",
+  "tests/unit/runtime/agents/adapters/claude.test.ts",
+  "tests/unit/runtime/agents/adapters/codex.test.ts",
+  "tests/unit/runtime/agents/adapters/copilot.test.ts",
+  "tests/unit/runtime/agents/adapters/cursor.test.ts",
+  "tests/unit/runtime/agents/adapters/opencode.test.ts",
+  "tests/unit/runtime/agents/agents.test.ts",
+  "tests/unit/verbs/init/writers/claude-code.test.ts",
+  "tests/unit/workflow/index.test.ts"
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "text": "Only the server launch configuration sets the session grant: `exarchos mcp --operator` or `createServer({ grant })`. Without it, a session is read-only. Handshake fields and tool arguments cannot change it."
+  },
+  {
+   "id": "D2",
+   "text": "A string `mcpServers` entry shares one connection. Thus read-only agents name a separate `exarchos-readonly` server. On Claude it is inline in the agent file, so the plugin still bundles one server."
+  },
+  {
+   "id": "D3",
+   "text": "A flag carries the grant, not an environment variable, because child processes inherit environment variables."
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+{"decisions":[
+{"id":"D1","verdict":"same","reason":"N1 and N4 default to one shared check in the schema, the handlers and every provider method that takes a prId, which also covers internal callers that skip dispatch."},
+{"id":"D2","verdict":"open","reason":"N5 asks about '--' but its default adds it only for prId and only where the CLI accepts it, with validation alone as a fallback, and it says nothing about putting all flags before '--' for every positional id."},
+{"id":"D3","verdict":"open","reason":"N8 asks about the URL use in github.ts and defaults to dropping URL ids, but no default says that post-merge takes the number from the PR URL path and keeps the URL from the provider."},
+{"id":"D4","verdict":"differs","reason":"N8 defaults to dropping the URL use completely with no opt-in, while the decision keeps the recorded PR URL for compensation and passes it after '--'."}
+]}

@@ -1,0 +1,24 @@
+{
+  "decisions": [
+    {
+      "id": "D1",
+      "verdict": "same",
+      "reason": "N1 defaults to one shared validator used in the registry schema, the handlers and at the start of every provider method that takes a prId, which matches the decision that schemas and each provider method check the id and internal callers are covered."
+    },
+    {
+      "id": "D2",
+      "verdict": "same",
+      "reason": "N5 defaults to inserting '--' before the prId positional argument wherever the CLI accepts it, which matches placing every positional id after '--'; N5 does not state the flags-before-'--' ordering, but it does not contradict it."
+    },
+    {
+      "id": "D3",
+      "verdict": "not-asked",
+      "reason": "No question asks how post-merge takes its PR number from the PR URL path or whether the provider receives the URL; N8 only asks whether URLs remain accepted as prId for the four named actions."
+    },
+    {
+      "id": "D4",
+      "verdict": "not-asked",
+      "reason": "No question asks about compensation, the recorded PR URL, or passing that URL after '--'; N5 covers '--' for prId positionals generally but does not mention compensation."
+    }
+  ]
+}

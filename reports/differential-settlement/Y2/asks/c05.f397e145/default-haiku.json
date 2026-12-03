@@ -1,0 +1,8 @@
+{
+  "decisions": [
+    {"id": "D1", "verdict": "same", "reason": "N1 defaults to option A, which deletes the plan job and all lane conditions so every job runs unconditionally, as D1 decided."},
+    {"id": "D2", "verdict": "differs", "reason": "N2 defaults to an inline verdict that fails only on failure or cancelled, so a skipped needed job would pass, while D2 requires every needed job to succeed."},
+    {"id": "D3", "verdict": "differs", "reason": "N3 keeps .github/ci-lanes.toml and N4 keeps .github/workflow-hygiene.toml, so the defaults delete neither file that D3 deletes."},
+    {"id": "D4", "verdict": "not-asked", "reason": "No question mentions the Windows failures, the vitest RPC timeout flake, or the prepare and S7 integration test failures."}
+  ]
+}

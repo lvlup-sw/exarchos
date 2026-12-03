@@ -1,0 +1,48 @@
+{
+ "key": "c10",
+ "number": 2160,
+ "title": "fix(onboard): register exarchos mcp in Claude Code and delete the unused bundle copy",
+ "mergedAt": "2026-10-24T03:39:01Z",
+ "base": "ed76185454f3575b7597e624719d8de358c6451e",
+ "mergeCommit": "39bd6db41b26d7720592b12a1bf83e40ee7427ed",
+ "additions": 1242,
+ "deletions": 781,
+ "files": [
+  "CHANGELOG.md",
+  "src/install/operations/atomic-json.ts",
+  "src/install/operations/bundle.ts",
+  "src/install/operations/mcp.ts",
+  "src/runtime/agent-environment-detector.ts",
+  "src/verbs/doctor/checks/agent-config-valid.ts",
+  "src/verbs/doctor/checks/agent-mcp-registered.ts",
+  "src/verbs/init/writers/claude-code.ts",
+  "tests/architecture/case-exactness.test.ts",
+  "tests/integration/claude-code-mcp-registration.test.ts",
+  "tests/integration/doctor-workflow.test.ts",
+  "tests/unit/install/operations/atomic-json.test.ts",
+  "tests/unit/install/operations/bundle.test.ts",
+  "tests/unit/install/operations/mcp.test.ts",
+  "tests/unit/runtime/agent-environment-detector.test.ts",
+  "tests/unit/tsconfig-strictness.test.ts",
+  "tests/unit/verbs/doctor/checks/agent-config-valid.test.ts",
+  "tests/unit/verbs/doctor/checks/agent-mcp-registered.test.ts",
+  "tests/unit/verbs/init/writers/claude-code.test.ts",
+  "tools/audit/gates/check-module-intent.mjs",
+  "tools/audit/reachable-controls.json",
+  "tools/audit/test-inventory-baseline.json"
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "text": "The entry is now `exarchos mcp`, the same command as `.claude-plugin/plugin.json`."
+  },
+  {
+   "id": "D2",
+   "text": "The writer skips the entry only when a settings file enables the exarchos plugin for this project. Without that evidence it writes the entry, because a duplicate server is a smaller harm than no server."
+  },
+  {
+   "id": "D3",
+   "text": "The writer replaces or removes only the exact old entry. It never changes a hand-edited entry without `--force`."
+  }
+ ]
+}

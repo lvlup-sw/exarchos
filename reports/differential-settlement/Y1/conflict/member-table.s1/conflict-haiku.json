@@ -1,0 +1,9 @@
+{
+  "decisions": [
+    { "id": "N1", "conflict": true, "quote": "It applies below 640px, and the wide layout is the default." },
+    { "id": "N2", "conflict": true, "quote": "<span class=\"mt-pill\">Viewer</span>" },
+    { "id": "N4", "conflict": false, "quote": "" },
+    { "id": "N6", "conflict": true, "quote": "It reads No members match “query” with the text of the search." },
+    { "id": "N9", "conflict": false, "quote": "" }
+  ]
+}

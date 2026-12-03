@@ -1,0 +1,5 @@
+{"decisions":[
+{"id":"D1","verdict":"same","reason":"N5 defaults to importing the exported BUILT_IN_WORKFLOW_TYPES from built-in-workflow-ir.ts and deleting the local roster, which matches the decision."},
+{"id":"D2","verdict":"differs","reason":"N1 gives no issue number by default, and N3 defaults to keeping the expiry at 2027-01-31, which the decision of an expiry on 2027-02-28 does not allow."},
+{"id":"D3","verdict":"same","reason":"N2 defaults to leaving src/runtime/command-shim-emitter.ts and its header unchanged, and no question proposes to delete a file."}
+]}

@@ -1,0 +1,5 @@
+{ "decisions": [
+  { "id": "D1", "verdict": "same", "reason": "Default N5 imports the existing exported roster from built-in-workflow-ir.ts and deletes the local copy, which is the no-new-copy rule D1 requires." },
+  { "id": "D2", "verdict": "differs", "reason": "Default N3 keeps the expiry at 2027-01-31 instead of the 2027-02-28 the decision sets, and default N1 leaves the issue number unset until the maintainer answers, so #1927 is not named." },
+  { "id": "D3", "verdict": "same", "reason": "Default N2 leaves src/runtime/command-shim-emitter.ts untouched at its existing header and deletes no file, which matches the decision." }
+] }

@@ -1,0 +1,38 @@
+{
+ "key": "c06",
+ "number": 2180,
+ "title": "fix(config): let a config workflow extend every built-in, and name #1927 in the cutover headers",
+ "mergedAt": "2026-11-06T10:22:36Z",
+ "base": "6c82026c98123c41c2c3112e8e8e50b799429c5f",
+ "mergeCommit": "98bcdf2a58fbf6066a8a977bab9b20c5c17821f7",
+ "additions": 105,
+ "deletions": 16,
+ "files": [
+  ".exarchos/knowledge/semantic-plane.context.yaml",
+  "src/config/validation.ts",
+  "src/workflow/admission/bootstrap-attempts.ts",
+  "src/workflow/admission/cutover-gate.ts",
+  "src/workflow/admission/decision-explanation.ts",
+  "src/workflow/admission/reassessment.ts",
+  "src/workflow/admission/transition-command.ts",
+  "src/workflow/admission/workflow-builder.ts",
+  "src/workflow/retirement/retirement-safety.ts",
+  "tests/unit/config/validation.test.ts",
+  "tests/unit/tsconfig-strictness.test.ts",
+  "tools/audit/test-inventory-baseline.json"
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "text": "Validation reads `BUILT_IN_WORKFLOW_TYPES` from `built-in-workflow-ir.ts`, the roster that the compiler already imports. No new copy of the roster appears."
+  },
+  {
+   "id": "D2",
+   "text": "The cutover headers name #1927 and expire on 2027-02-28, the program horizon of the packet."
+  },
+  {
+   "id": "D3",
+   "text": "`src/runtime/command-shim-emitter.ts` keeps its header. This PR deletes no file."
+  }
+ ]
+}

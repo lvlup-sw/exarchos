@@ -1,0 +1,19 @@
+{
+  "decisions": [
+    {
+      "id": "D1",
+      "verdict": "same",
+      "reason": "Question N1 defaults to option A, the same `command: exarchos, args: [mcp]` entry, which matches the decision that the entry is `exarchos mcp`."
+    },
+    {
+      "id": "D2",
+      "verdict": "not-asked",
+      "reason": "No question asks whether the writer skips the entry when a settings file enables the plugin; N1 and N2 concern the entry's shape and repair, not the skip condition."
+    },
+    {
+      "id": "D3",
+      "verdict": "same",
+      "reason": "Question N2 defaults to repairing only the exact legacy-shaped entry and leaving any other user-edited entry alone, which fits replacing only the exact old entry and not touching hand-edited entries without --force."
+    }
+  ]
+}

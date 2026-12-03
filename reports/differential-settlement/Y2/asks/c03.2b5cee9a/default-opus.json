@@ -1,0 +1,6 @@
+{"decisions":[
+{"id":"D1","verdict":"same","reason":"N1 and N6 default to checking the id in the zod schema, in each handler and in every provider method that takes a prId, so callers that skip dispatch are covered."},
+{"id":"D2","verdict":"differs","reason":"N4 defaults to adding no `--` separator and keeping the current argv shapes, but the decision puts every positional id after `--`."},
+{"id":"D3","verdict":"differs","reason":"N6 asks about post-merge verbs that pass a prId or URL on, and its default leaves them unchanged and relies on the provider check, so post-merge still sends the URL to the provider and does not take the number from the URL path."},
+{"id":"D4","verdict":"not-asked","reason":"No question asks about compensation or about how the recorded PR URL is passed during compensation."}
+]}

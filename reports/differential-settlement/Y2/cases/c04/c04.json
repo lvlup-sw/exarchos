@@ -1,0 +1,36 @@
+{
+ "key": "c04",
+ "number": 2242,
+ "title": "fix(init): Write the local exarchos mcp launch for Cursor and Copilot",
+ "mergedAt": "2026-11-24T00:10:01Z",
+ "base": "d0dd6cbc746bc94584c973ad4bf6b06dff5ca495",
+ "mergeCommit": "a3a7dc0bd08729aaf028a800d80b20b1b340ef05",
+ "additions": 129,
+ "deletions": 20,
+ "files": [
+  "src/runtime/agent-environment-detector.ts",
+  "src/verbs/init/writers/mcp-json-writer.ts",
+  "tests/unit/runtime/agent-environment-detector.test.ts",
+  "tests/unit/verbs/init/writers/copilot.test.ts",
+  "tests/unit/verbs/init/writers/cursor.test.ts",
+  "tests/unit/verbs/init/writers/mcp-json-writer.test.ts"
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "text": "Use the `exarchos mcp` entry from `plugin.json`. The named package is not the exarchos server, so a pin does not fix it."
+  },
+  {
+   "id": "D2",
+   "text": "Leave out `WORKFLOW_STATE_DIR`. These project files are often committed, so they must hold no home path."
+  },
+  {
+   "id": "D3",
+   "text": "Report only the legacy package entry as not registered. Other hand-edited entries stay registered."
+  },
+  {
+   "id": "D4",
+   "text": "No other writer publishes a registry launch. The Claude writer and the `install-skills` registration already write `exarchos mcp`."
+  }
+ ]
+}

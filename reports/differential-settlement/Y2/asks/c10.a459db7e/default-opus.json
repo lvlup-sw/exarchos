@@ -1,0 +1,5 @@
+{"decisions":[
+{"id":"D1","verdict":"same","reason":"N1 defaults the entry to command 'exarchos' with args ['mcp'], the same command as plugin.json."},
+{"id":"D2","verdict":"not-asked","reason":"No question asks whether the writer skips the entry when a settings file enables the exarchos plugin for the project."},
+{"id":"D3","verdict":"same","reason":"N3 defaults to replacing only the exact legacy entry and leaving any other existing entry alone unless forceOverwrite is set."}
+]}

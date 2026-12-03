@@ -1,0 +1,5 @@
+{"decisions":[
+{"id":"D1","verdict":"same","reason":"N4's default makes one shared log-count helper feed the guard, the legacy/admission translation and prepare-review, so the three cannot disagree, as decided."},
+{"id":"D2","verdict":"open","reason":"N5 asks about the cap boundary but its default only keeps the guard's >= and leaves prepare-review untouched, which does not settle that prepare_review refuses only when the post-dispatch count exceeds the cap or that the refactor overhaul re-review survives."},
+{"id":"D3","verdict":"differs","reason":"N6 and N7 match the Implements-only rule for DR-N sections and title matching for the others, but N9's default keeps the parser that reads only bold **Implements:** lines, so a plain Implements line would not cover a DR as the decision requires."}
+]}

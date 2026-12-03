@@ -1,0 +1,5 @@
+{"decisions":[
+{"id":"D1","verdict":"same","reason":"N2, N4 and N8 default to a launch-time --operator flag that is off by default, a read-only session otherwise, and a fail-closed handshake that only the startup flag can widen."},
+{"id":"D2","verdict":"differs","reason":"N1 defaults to switching the one shared plugin server entry to --operator with no separate read-only server, so the reviewer gets the operator grant instead of a separate exarchos-readonly server."},
+{"id":"D3","verdict":"same","reason":"N2 defaults to a flag only with no EXARCHOS_OPERATOR environment variable, because an environment variable is ambient."}
+]}

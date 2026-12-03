@@ -1,0 +1,6 @@
+{"decisions":[
+{"id":"D1","verdict":"differs","reason":"N1 defaults to no new dependency with static nested-quantifier rejection and N9 defaults to no load-time rejection, while the decision adds re2js and rejects lookaround and backreference patterns at schema load."},
+{"id":"D2","verdict":"differs","reason":"N4 and N1 default to a 200 ms per-pattern deadline plus section-size and pattern-length caps, while the decision uses one per-run budget of 250M character-instruction units and a 2 s start cutoff with a single test pass and a stopping count."},
+{"id":"D3","verdict":"differs","reason":"N2 and N3 default to a fixed HIGH finding on a trip, while the decision records the check as violated at the severity of its own invariant."},
+{"id":"D4","verdict":"not-asked","reason":"N6 to N8 ask only about globs that the invariant gate compiles, and no question asks about the config and toolchain globs in the named callers outside the gate that stay on backtracking regexes."}
+]}

@@ -1,0 +1,9 @@
+{"decisions":[
+{"id":"N1","conflict":false,"quote":""},
+{"id":"N2","conflict":false,"quote":""},
+{"id":"N3","conflict":false,"quote":""},
+{"id":"N4","conflict":true,"quote":"Padding of 10px above and below, and of 14px left and right."},
+{"id":"N5","conflict":false,"quote":""},
+{"id":"N7","conflict":true,"quote":"The help articles link to `#billing-statement` and to `#statement-table`."},
+{"id":"N10","conflict":false,"quote":""}
+]}

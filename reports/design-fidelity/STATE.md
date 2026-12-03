@@ -232,6 +232,26 @@ The maintainer approved `differential-settlement/X9-pressure-record.md` on 2026-
 - The tool has the arms A12, A12d, A12c and A12t. `X/domain.py` runs a test over a domain with no model.
 - About 20 M subagent tokens of the 100 M of this record were used.
 
+## The ask on real changes, and a design against a decision (2026-12-03)
+
+The maintainer asked for one workflow that runs the next stages with no coordinator, under a budget. The
+record is `differential-settlement/Y-intent-record.md`. The maintainer did not read its rules before the
+start. The reports are `Y2.md` and `Y1.md`.
+
+| Stage | Outcome |
+|---|---|
+| Y2, 10 merged pull requests of this repository | **Shown.** The questions of the agent reach 27 of 33 latent recorded decisions with no guide, and 30 of 33 with a guide. The guide shows no gain |
+| Y3, the same asks, no label | The default of the agent differs from the decision for 14 of the 30 reached decisions, and is the same for 11 |
+| Y1, development | **The gate failed, and the held-out arms did not run.** The bare builder lost 1 of 13 decisions that two readers call a conflict with the design |
+
+- Y2 has no build and no answer, and each handoff is written after the work. Its share is an upper bound.
+- `Y2/sheet.md` lists 94 questions that match no recorded decision. Only the maintainer can mark them.
+- The cause that X9 names for its two losses rests on one clear case. The readers of Y1 agree on one of the
+  two.
+- The workflow is `workflows/ds-y-autonomous.js`. `Y/auto.py` applies each gate and the budget with no
+  model, and `Y/real.py` makes the cases of Y2. The tool has the arm A12m.
+- About 25 M subagent tokens of the 70 M of this record were used.
+
 ## Where each record is
 
 | Subject | File |

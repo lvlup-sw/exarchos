@@ -1,0 +1,19 @@
+{
+  "decisions": [
+    {
+      "id": "D1",
+      "verdict": "same",
+      "reason": "Questions N1, N2, N8 and N12 all default to a flag-only operator opt-in with read-only as the default, and no handshake or tool argument can widen the grant, matching D1."
+    },
+    {
+      "id": "D2",
+      "verdict": "differs",
+      "reason": "Question N7 defaults to leaving reviewer agent definitions and server naming unchanged, so read-only agents keep the shared exarchos server rather than a separate exarchos-readonly entry that D2 requires."
+    },
+    {
+      "id": "D3",
+      "verdict": "same",
+      "reason": "Question N2 and N12 both default to a boolean --operator argument with no environment variable opt-in, which matches the flag-not-env-var rule because child processes inherit environment variables."
+    }
+  ]
+}

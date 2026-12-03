@@ -1,0 +1,24 @@
+{
+  "decisions": [
+    {
+      "id": "D1",
+      "verdict": "differs",
+      "reason": "Questions N1, N7 and N8 default to a time budget with no new dependency, no regex semantics change and no schema-time rejection, while D1 adopts re2js, drops lookaround and backreferences, and rejects them at load time."
+    },
+    {
+      "id": "D2",
+      "verdict": "differs",
+      "reason": "Question N4 defaults to a fixed wall-clock bound of about 250 ms per leaf, while D2 uses a 250M-unit budget per search and a 2 s cap per run, so the bound and its scope differ."
+    },
+    {
+      "id": "D3",
+      "verdict": "differs",
+      "reason": "Question N2 defaults to a fixed HIGH finding on a bounded pattern, while D3 gives the finding the severity of its invariant, which matches HIGH only when the invariant is HIGH."
+    },
+    {
+      "id": "D4",
+      "verdict": "differs",
+      "reason": "Question N5 defaults to fixing the shared glob compiler for every caller, and N10 is limited to the conformance gate, whereas D4 leaves the seven listed glob callers unchanged and open."
+    }
+  ]
+}

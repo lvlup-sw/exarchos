@@ -1,0 +1,5 @@
+{"decisions":[
+{"id":"D1","verdict":"differs","reason":"N2 defaults to importing the roster from src/workflow/schemas.ts (exporting one there if needed), not BUILT_IN_WORKFLOW_TYPES from built-in-workflow-ir.ts that the compiler already imports."},
+{"id":"D2","verdict":"differs","reason":"N1 defaults to issue #1927 but keeps the expiry at 2027-01-31, while the decision sets the expiry to 2027-02-28."},
+{"id":"D3","verdict":"same","reason":"N1 defaults to leaving command-shim-emitter.ts alone, so its header stays and no file is deleted."}
+]}

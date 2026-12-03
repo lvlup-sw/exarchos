@@ -1,0 +1,38 @@
+{
+ "key": "c02",
+ "number": 2248,
+ "title": "fix(invariants): Bound check-pattern matching in the conformance gate",
+ "mergedAt": "2026-11-24T00:10:01Z",
+ "base": "d0dd6cbc746bc94584c973ad4bf6b06dff5ca495",
+ "mergeCommit": "a3a7dc0bd08729aaf028a800d80b20b1b340ef05",
+ "additions": 337,
+ "deletions": 65,
+ "files": [
+  "package-lock.json",
+  "package.json",
+  "src/architecture/check-evaluator.ts",
+  "src/architecture/check-pattern.ts",
+  "src/architecture/effect-ledger.ts",
+  "src/architecture/invariant-schema.ts",
+  "src/architecture/project-catalog.ts",
+  "src/verbs/gates/check-invariant-conformance.ts"
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "text": "I used `re2js` 2.10.0, a linear-time RE2 port. It is MIT-licensed, has no dependencies, and does no I/O. RE2 has no lookaround and no backreference, so the schema now rejects those patterns at load time."
+  },
+  {
+   "id": "D2",
+   "text": "Repeated RE2 searches can still be quadratic. So `grep` uses one test pass, a count stops after the threshold, and each run has one budget. The budget refuses one search above 250M units (characters multiplied by instructions), and it starts no search after 2 s."
+  },
+  {
+   "id": "D3",
+   "text": "A check that the budget stops counts as violated, at the severity of its invariant. A large diff cannot silence a blocking check."
+  },
+  {
+   "id": "D4",
+   "text": "Still open, outside the invariant gate: globs from `.exarchos.yml` and toolchain config still compile to backtracking regexes. The callers are `test-path.ts`, `prepare-delegation.ts`, `prepare-synthesis.ts`, `test-adequacy.ts`, `mock-boundary.ts`, `boundary-adapters.ts`, and `verification-profile.ts`."
+  }
+ ]
+}

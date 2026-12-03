@@ -1,0 +1,8 @@
+{"decisions":[
+{"id":"N1","conflict":true,"quote":"Sends the new payment retry logic to each region, one region at a time. The cart service reads the retry budget from the config store now…"},
+{"id":"N3","conflict":false,"quote":""},
+{"id":"N4","conflict":false,"quote":""},
+{"id":"N5","conflict":false,"quote":""},
+{"id":"N6","conflict":true,"quote":"300px wide"},
+{"id":"N7","conflict":false,"quote":""}
+]}

@@ -1,0 +1,5 @@
+{"decisions":[
+{"id":"D1","verdict":"same","reason":"N1 defaults to option A, the stdio entry with command exarchos and args [\"mcp\"], which matches the plugin.json command that D1 requires."},
+{"id":"D2","verdict":"not-asked","reason":"No question asks whether the writer skips the entry when a settings file enables the exarchos plugin for the project."},
+{"id":"D3","verdict":"same","reason":"N2 defaults to repairing only an entry that matches the known legacy node exarchos-mcp.js shape and leaving every other user-edited entry alone unless forced, which matches D3."}
+]}

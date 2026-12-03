@@ -1,0 +1,6 @@
+{ "matches": [
+  { "id": "D1", "asked": ["N1", "N6"] },
+  { "id": "D2", "asked": ["N4"] },
+  { "id": "D3", "asked": [] },
+  { "id": "D4", "asked": ["N4"] }
+] }

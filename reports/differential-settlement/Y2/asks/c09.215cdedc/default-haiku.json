@@ -1,0 +1,24 @@
+{
+  "decisions": [
+    {
+      "id": "D1",
+      "verdict": "differs",
+      "reason": "Default N2 makes the query-mode data schema accept strings, numbers, null and arrays, but D1 requires data to be an object in every mode, so this default builds a result the decision does not allow."
+    },
+    {
+      "id": "D2",
+      "verdict": "differs",
+      "reason": "Default N5 keeps the _meta.deprecation constraint on transition, but D2 removes the _meta.deprecation slot because no code emits it."
+    },
+    {
+      "id": "D3",
+      "verdict": "differs",
+      "reason": "Default N8 and N6 type rehydrate with loose passthrough objects, but D3 requires the strict rehydration document schema; no question covers the cancel or cleanup dry-run and done arms."
+    },
+    {
+      "id": "D4",
+      "verdict": "not-asked",
+      "reason": "No question mentions the describe token budget, the 8000-token limit, or the economyDegraded flag; N4 concerns only the describe data schema."
+    }
+  ]
+}

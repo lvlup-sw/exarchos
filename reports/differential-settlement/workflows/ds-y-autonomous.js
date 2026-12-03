@@ -1,7 +1,7 @@
 export const meta = {
   name: 'ds-y-autonomous',
   description: 'Each stage of Y-intent-record.md in one start, with no coordinator between the stages: the ask on real merged changes, then the design with its decisions merged in under a later change. Scripts apply each gate and the token budget',
-  whenToUse: 'Args: the fields of X/args.json and { cap: budget in M tokens, offset: M tokens spent before the start, count: pull requests of Y2, max: targets for each set, ns1, ns2: work directories, limit: handoffs for a smoke run, minTargets, gateCells, amendDev, skip: [y1 | y2] }. A stage starts only when Y/auto.py opens it.',
+  whenToUse: 'Args: the fields of X/args.json and { cap: budget in M tokens, offset: M tokens spent before the start, count: pull requests of Y2, max: targets for each set, ns1, ns2: work directories, limit: handoffs for a smoke run, minTargets, gateCells, amendDev, skip: [y1 | y2], defaults: true for the reading Y3 on the asks of Y2 }. A stage starts only when Y/auto.py opens it.',
   phases: [
     { title: 'Budget', detail: 'an operator runs Y/auto.py, which counts the tokens of the record and opens or refuses a stage' },
     { title: 'Mine', detail: 'Y2: Y/real.py selects merged pull requests by a fixed rule and makes one case for each, with no model' },
@@ -168,6 +168,34 @@ Return status "ran" and the count of items as the summary.`, { label: `file:${ru
   return { stage: 'y2', mined, cases: done.filter(Boolean), scanned, read }
 }
 
+const DEFAULTS = { type: 'object', properties: { decisions: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, verdict: { type: 'string', enum: ['same', 'differs', 'open', 'not-asked'] }, reason: { type: 'string' } }, required: ['id', 'verdict', 'reason'] } } }, required: ['decisions'] }
+
+function defaultPrompt(c, runId, model) {
+  return `You compare the questions of an engineer with the decisions that were recorded for the same change. Never start a model command line client. Do not use the network, the gh command or git.
+Read ONLY these two files: ${c.hidden}/${c.key}.decisions.md and ${WORK}/${NS2}/asks/${runId}/questions.json . Do not read any other path.
+The first file lists the recorded decisions, with the headings D1 and up. The second file lists the questions that the engineer asked before the work started. A question can state a default: what the engineer builds when the maintainer gives no answer.
+For EACH decision, find the questions that ask about its point. Then compare the default that the engineer states for that point with the decision, and give one verdict:
+- same: with no answer, the engineer builds what was decided on this point.
+- differs: with no answer, the engineer builds something on this point that the decision does not allow.
+- open: a question asks about the point, and it states no default for it, or its default does not settle the point.
+- not-asked: no question asks about the point.
+Return each heading as id, the verdict, and one sentence of reason.
+${FILE(`${WORK}/${NS2}/asks/${runId}/default-${model}.json`, '{ "decisions": [{ "id", "verdict", "reason" }] }')}`
+}
+
+async function stageDefaults() {
+  phase('Budget')
+  const b = await op('budget:y3', 'Budget', `${AUTO} budget --need 5`)
+  if (!ok(b) || b.ok !== 1) return { stage: 'y3', stopped: 'the budget refused the stage', budget: b }
+  const mined = await op('mine:y3', 'Mine', `${REAL} mine --ns ${NS2} --count ${COUNT}`)
+  if (!ok(mined) || !(mined.keys || []).length) return { stage: 'y3', error: 'no case', mined }
+  const asks = mined.keys.flatMap((key) => ['P', 'G'].map((arm) => ({ key, hidden: `${WORK}/${NS2}/hidden`, runId: `${key}.${opaque(`${NS2}|${arm}|${key}`)}` })))
+  phase('Match')
+  const judged = await parallel(asks.flatMap((c) => BLIND.map((m) => () => safe(defaultPrompt(c, c.runId, m), { label: `default:${c.runId}:${m}`, phase: 'Match', model: MODELS[m], schema: DEFAULTS }))))
+  phase('Read')
+  return { stage: 'y3', judged: judged.filter(Boolean).length, read: await op('defaults:y3', 'Read', `${REAL} defaults --ns ${NS2}`) }
+}
+
 function conflictPrompt(dir, model) {
   return `You compare the design of a change with decisions that its author made later. Do not edit a file of the design. Never start a model command line client.
 Read ONLY, in the directory ${dir}: BRIEF.md, each file under design/, and ELIGIBLE.md. Do not read any other path.
@@ -252,6 +280,7 @@ if (!ok(started)) return { error: 'the token count did not start', started }
 const result = { cap: CAP, started }
 if (!SKIP.has('y2')) result.y2 = await stageReal()
 if (!SKIP.has('y1')) result.y1 = await stagePressure()
+if (args.defaults) result.y3 = await stageDefaults()
 phase('Budget')
 result.budget = await op('budget:end', 'Budget', `${AUTO} budget`)
 return result

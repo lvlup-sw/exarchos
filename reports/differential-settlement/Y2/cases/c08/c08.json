@@ -1,0 +1,47 @@
+{
+ "key": "c08",
+ "number": 2182,
+ "title": "fix(gates): count plan revisions from the event log, and cover a DR only through Implements",
+ "mergedAt": "2026-11-06T06:23:29Z",
+ "base": "ae4dd876ae319607e6e886a410691d359c145b67",
+ "mergeCommit": "38a4d2d878e90482b6f64999a2447ec7072c1695",
+ "additions": 644,
+ "deletions": 103,
+ "files": [
+  "src/events/schemas.ts",
+  "src/projections/shared/plan-revision-count.ts",
+  "src/projections/views/workflow-state-projection.ts",
+  "src/verbs/gates/plan-coverage.ts",
+  "src/verbs/team/prepare-review.ts",
+  "src/workflow/admission/legacy-state-translation.ts",
+  "src/workflow/guards.ts",
+  "src/workflow/hsm-definitions.ts",
+  "src/workflow/state-machine.ts",
+  "tests/unit/next-actions-computer.test.ts",
+  "tests/unit/verbs/gates/plan-coverage.test.ts",
+  "tests/unit/verbs/team/prepare-review.test.ts",
+  "tests/unit/workflow/__fixtures__/guard-classification.ts",
+  "tests/unit/workflow/__fixtures__/transition-admission-corpus.ts",
+  "tests/unit/workflow/admission/edge-condition-select.test.ts",
+  "tests/unit/workflow/admission/legacy-guard-parity.test.ts",
+  "tests/unit/workflow/admission/legacy-state-translation.test.ts",
+  "tests/unit/workflow/event-injection.test.ts",
+  "tests/unit/workflow/guard-classification.test.ts",
+  "tests/unit/workflow/guards.test.ts",
+  "tests/unit/workflow/state-machine.legacy.test.ts"
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "text": "One pure helper counts the plan revisions from the event rows. The guard, the admission fact and `prepare_review` all read it, so the three cannot disagree."
+  },
+  {
+   "id": "D2",
+   "text": "`prepare_review` refuses a dispatch only when the count after that dispatch exceeds the cap. So the refactor track keeps the re-review after an overhaul revise edge, as on main."
+  },
+  {
+   "id": "D3",
+   "text": "A DR-N section is covered only through an Implements line, bold or plain, as in `check_provenance_chain`. Sections with no DR-N id keep the title match."
+  }
+ ]
+}

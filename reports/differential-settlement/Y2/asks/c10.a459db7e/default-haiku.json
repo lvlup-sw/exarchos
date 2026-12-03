@@ -1,0 +1,19 @@
+{
+  "decisions": [
+    {
+      "id": "D1",
+      "verdict": "same",
+      "reason": "Question N1 states the default of command 'exarchos' with args ['mcp'], which is the same entry D1 records."
+    },
+    {
+      "id": "D2",
+      "verdict": "not-asked",
+      "reason": "No question asks whether the writer should skip the entry when a settings file enables the exarchos plugin for the project; N3 covers a different skip (existing key without forceOverwrite)."
+    },
+    {
+      "id": "D3",
+      "verdict": "same",
+      "reason": "Question N3 defaults to replacing only the legacy-shaped entry and leaving other existing entries alone unless forceOverwrite is set, which matches the decision's rule for hand-edited entries."
+    }
+  ]
+}

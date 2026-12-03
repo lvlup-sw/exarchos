@@ -1,0 +1,19 @@
+{
+  "decisions": [
+    {
+      "id": "D1",
+      "verdict": "same",
+      "reason": "N1, N2, N3 and N8 all default to read-only unless the startup `--operator` flag is passed, and N8 says handshake and client state can never widen the grant, which matches the decision that only the launch configuration sets it."
+    },
+    {
+      "id": "D2",
+      "verdict": "differs",
+      "reason": "N1 defaults to changing only the one shared server entry with `--operator` and says no separate reviewer server exists, so read-only agents would get the full grant instead of naming a separate `exarchos-readonly` server as D2 requires."
+    },
+    {
+      "id": "D3",
+      "verdict": "same",
+      "reason": "N2 defaults to a boolean `--operator` flag with no environment-variable alternative, which matches the decision that the grant travels as a flag rather than an environment variable."
+    }
+  ]
+}

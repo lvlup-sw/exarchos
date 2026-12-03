@@ -1,0 +1,44 @@
+{
+ "key": "c03",
+ "number": 2246,
+ "title": "fix(vcs): Require numeric pull request ids before gh calls",
+ "mergedAt": "2026-11-24T00:10:01Z",
+ "base": "d0dd6cbc746bc94584c973ad4bf6b06dff5ca495",
+ "mergeCommit": "a3a7dc0bd08729aaf028a800d80b20b1b340ef05",
+ "additions": 192,
+ "deletions": 53,
+ "files": [
+  "src/contract/compiler/generated/proof-fixtures.json",
+  "src/registry/actions/orchestrate/vcs.ts",
+  "src/vcs/azure-devops.ts",
+  "src/vcs/github.ts",
+  "src/vcs/gitlab.ts",
+  "src/vcs/provider.ts",
+  "src/verbs/pure/post-merge.ts",
+  "src/workflow/compensation.ts",
+  "tests/integration/__goldens__/tools-list.golden.json",
+  "tests/unit/vcs/azure-devops.test.ts",
+  "tests/unit/vcs/github.test.ts",
+  "tests/unit/vcs/gitlab.test.ts",
+  "tests/unit/verbs/pure/post-merge.test.ts",
+  "tests/unit/workflow/cancel-decide.test.ts"
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "text": "The schemas and each provider method check the id. Internal callers that skip dispatch are also covered."
+  },
+  {
+   "id": "D2",
+   "text": "Every positional id goes after `--`, and all flags go before it."
+  },
+  {
+   "id": "D3",
+   "text": "Post-merge takes the number from the PR URL path. The provider does not get the URL."
+  },
+  {
+   "id": "D4",
+   "text": "Compensation keeps the recorded PR URL, but passes it after `--`."
+  }
+ ]
+}

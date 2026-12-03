@@ -1,0 +1,24 @@
+{
+  "decisions": [
+    {
+      "id": "D1",
+      "verdict": "same",
+      "reason": "Default N1 builds the bare exarchos mcp command and args from plugin.json, which matches the decision to use the exarchos mcp entry rather than the npx package."
+    },
+    {
+      "id": "D2",
+      "verdict": "same",
+      "reason": "Default N2 sets no env key at all, so WORKFLOW_STATE_DIR is left out of the project-level entry as the decision requires."
+    },
+    {
+      "id": "D3",
+      "verdict": "differs",
+      "reason": "Default N4 adds no doctor check, so the legacy package entry is never reported as not registered, and default N5 always overwrites the exarchos entry even when it was hand-edited, which the decision does not allow."
+    },
+    {
+      "id": "D4",
+      "verdict": "same",
+      "reason": "Defaults N1 and N7 change only the existing Cursor, Copilot and JSON writers plus exact text matches, and add no new writer that publishes a registry launch."
+    }
+  ]
+}

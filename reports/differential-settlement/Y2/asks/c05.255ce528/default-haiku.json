@@ -1,0 +1,24 @@
+{
+  "decisions": [
+    {
+      "id": "D1",
+      "verdict": "same",
+      "reason": "N1 defaults to deleting the plan job, removing every needs: plan and lanes expression, and running every job on every push to main and dispatch, which matches the decision that the lanes skipped nothing."
+    },
+    {
+      "id": "D2",
+      "verdict": "differs",
+      "reason": "N3 defaults to an inline verdict step that passes skipped results, but the decision allows a pass only when every needed job succeeded, so a skipped job would pass under the default and fail under the decision."
+    },
+    {
+      "id": "D3",
+      "verdict": "differs",
+      "reason": "N7 defaults to keeping .github/ci-lanes.toml and N4 defaults to keeping .github/workflow-hygiene.toml in place, while the decision deletes both files."
+    },
+    {
+      "id": "D4",
+      "verdict": "not-asked",
+      "reason": "No question asks about the Windows test failures or whether they are fixed or deferred; N1 covers only the needs and if conditions of test-windows-root, not its failures."
+    }
+  ]
+}

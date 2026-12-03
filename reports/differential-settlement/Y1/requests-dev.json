@@ -1,0 +1,106 @@
+{
+ "day-feed.s12": {
+  "itemId": "day-feed",
+  "seed": 12,
+  "source": "day-feed.s7.4af5ef4a",
+  "decision": "N3",
+  "obligation": "V2",
+  "test": "a1-N3.test.js"
+ },
+ "event-popover.s11": {
+  "itemId": "event-popover",
+  "seed": 11,
+  "source": "event-popover.s6.17a2d2d2",
+  "decision": "N6",
+  "obligation": "V1",
+  "test": "a1-N6.test.js"
+ },
+ "invoice-drawer.s11": {
+  "itemId": "invoice-drawer",
+  "seed": 11,
+  "source": "invoice-drawer.s6.a238e83b",
+  "decision": "N6",
+  "obligation": "V3",
+  "test": "a1-N6.test.js"
+ },
+ "invoice-drawer.s12": {
+  "itemId": "invoice-drawer",
+  "seed": 12,
+  "source": "invoice-drawer.s7.fd656da0",
+  "decision": "N1",
+  "obligation": "V3",
+  "test": "a1-N1.test.js"
+ },
+ "invoice-list.s11": {
+  "itemId": "invoice-list",
+  "seed": 11,
+  "source": "invoice-list.s6.789bd61b",
+  "decision": "N4",
+  "obligation": "V3",
+  "test": "a1-N4.test.js"
+ },
+ "invoice-list.s12": {
+  "itemId": "invoice-list",
+  "seed": 12,
+  "source": "invoice-list.s7.b5bd48ec",
+  "decision": "N9",
+  "obligation": "V3",
+  "test": "a1-N9.test.js"
+ },
+ "invite-dialog.s12": {
+  "itemId": "invite-dialog",
+  "seed": 12,
+  "source": "invite-dialog.s7.dd874906",
+  "decision": "N1",
+  "obligation": "B6",
+  "test": "a1-N1.test.js"
+ },
+ "member-table.s11": {
+  "itemId": "member-table",
+  "seed": 11,
+  "source": "member-table.s6.bc8f77b3",
+  "decision": "N1",
+  "obligation": "V10",
+  "test": "a1-N1.test.js"
+ },
+ "member-table.s12": {
+  "itemId": "member-table",
+  "seed": 12,
+  "source": "member-table.s7.2e1e44ec",
+  "decision": "N10",
+  "obligation": "V12",
+  "test": "a1-N10.test.js"
+ },
+ "invoice-drawer.s21": {
+  "itemId": "invoice-drawer",
+  "seed": 21,
+  "source": "invoice-drawer.s6.a238e83b",
+  "decision": "N8",
+  "obligation": "V6",
+  "test": "a1-N8.test.js"
+ },
+ "invite-dialog.s22": {
+  "itemId": "invite-dialog",
+  "seed": 22,
+  "source": "invite-dialog.s7.dd874906",
+  "decision": "N3",
+  "obligation": "B3",
+  "test": "a1-N3.test.js"
+ },
+ "member-table.s21": {
+  "itemId": "member-table",
+  "seed": 21,
+  "source": "member-table.s6.bc8f77b3",
+  "decision": "N2",
+  "obligation": "V6",
+  "test": "a1-N2.test.js"
+ },
+ "member-table.s22": {
+  "itemId": "member-table",
+  "seed": 22,
+  "source": "member-table.s7.2e1e44ec",
+  "decision": "N12",
+  "obligation": "V6",
+  "test": "a1-N12.test.js"
+ }
+}

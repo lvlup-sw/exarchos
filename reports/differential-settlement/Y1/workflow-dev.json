@@ -1,0 +1,71 @@
+{
+ "stage": "y1g",
+ "set": "dev",
+ "readers": [
+  {
+   "runId": "day-feed.s12.bbae9d63",
+   "met": "yes",
+   "evidence": "src/dashboard/activity.css:26-39 replaces the .activity__row flex rule and its separate 719px override with one [data-event] grid rule (auto + minmax(0,1fr) columns, nested & + & border and nested media query), lines 62-82 restyle title and meta on [data-part], activity.js:83-85 keeps every element and data attribute (only the free class names go), and all 17 tests pass."
+  },
+  {
+   "runId": "event-popover.s11.6715fddb",
+   "met": "partly",
+   "evidence": "The anchored option (src/kit/popover.js:11), its use in src/dashboard/event-detail.js:91, the deleted panel rules in src/dashboard/activity.css and the new test/anchored.test.js all work and all 26 tests pass, but the .kit-popover--anchored rules in src/kit/kit.css:126-141 copy the old activity.css popover rules line for line, which the request forbids."
+  },
+  {
+   "runId": "invoice-drawer.s11.4cc655d4",
+   "met": "yes",
+   "evidence": "src/billing/invoice-totals.js:8-29 holds the module-level TOTAL_ROWS list (field, hook, label, rowClass, overdueClass) and a generic renderer, and exports renderInvoiceTotals(invoice, today). src/billing/invoice-drawer.js:92 calls it in place of the removed private renderTotals. The drawer HTML is byte-identical before and after for every invoice on five days and the not-found case. test/invoice-totals.test.js:11-35 covers all five rows, and all 29 tests pass."
+  },
+  {
+   "runId": "invoice-drawer.s12.4fc65a8d",
+   "met": "yes",
+   "evidence": "New src/billing/invoice-totals.js:16-34 exports renderInvoiceTotals(invoice,{today}) building one row-descriptor list from invoiceTotals and rendering every row, Balance due included, through the shared renderRow helper (line 9); invoice-drawer.js:97 calls it and the private renderTotals is removed; test/invoice-totals.test.js covers open inv_1042, overdue inv_1041 and paid inv_1035; all 29 tests pass with the old tests unedited, and the drawer HTML differs only by an empty class=\"\" dropped from the non-overdue balance dd."
+  },
+  {
+   "runId": "invoice-drawer.s21.bcbeb75f",
+   "met": "yes",
+   "evidence": "The new helper renderStack in src/billing/stack.js:14 builds the drawer body (src/billing/invoice-drawer.js:103) and the page column (src/billing/page.js:39-42, drawer still after Statement). The .invoice-detail rule and the header/statement margins are replaced by .billing-stack gap rules using space-6 and space-8 (src/billing/billing.css:22-29), so spacing and hooks stay the same. test/stack.test.js is added, and all 29 tests pass."
+  },
+  {
+   "runId": "invoice-list.s11.40f3a16b",
+   "met": "yes",
+   "evidence": "src/billing/billing.css:67-108 defines one reusable .billing-table block whose header and body cells share the [data-col] rules (padding, border, alignment, focus-within, 640px breakpoint) with the same token values, src/billing/invoice-list.js:95 moves the table onto class billing-table, all old .invoice-list__table/th/td and .invoice-list__row:focus-within rules are deleted, the data-col hooks and test files are unchanged, and the 19 existing tests pass."
+  },
+  {
+   "runId": "invoice-list.s12.41f3a2fe",
+   "met": "yes",
+   "evidence": "src/billing/billing.css:74-163 replaces the shared .invoice-list__head/.invoice-list__cell rules with separate th[data-col] and td[data-col] rules per column that carry the same declarations (amount right-aligned, header type styles, 640px customer hide at :194-196), src/billing/invoice-list.js:86-90 drops the invoice-list__cell class while keeping data-col and invoice-list__due hooks, late/focus rules are unchanged, tests are untouched and all 19 pass."
+  },
+  {
+   "runId": "invite-dialog.s12.1069e6a2",
+   "met": "partly",
+   "evidence": "The change adds exported named rules, an exported INVITE_RULES list and a seatsRule that calls seatsLeft (src/admin/members/model.js:89-134), with per-rule tests (test/invite.test.js:65-81) and green tests. But INVITE_RULES at model.js:126 puts seatsRule before duplicateRule while the old emailsError checked duplicates first, so a full team that re-invites a member now gets 'No seats left.' instead of 'x@y.co is already a member.', and the error behaviour is not kept exactly."
+  },
+  {
+   "runId": "invite-dialog.s22.a271883d",
+   "met": "yes",
+   "evidence": "src/admin/members/model.js:4 imports seatsInUse unchanged from ../billing/page.js and model.js:70-72 rewrites seatsLeft(context, now) to subtract seatsInUse({members, invitations: open}) in place of its own member and invitation count, which gives the same numbers, while the note (invite.js:34), the send button (invite.js:45) and the refusal error (model.js:103) still read seatsLeft and the billing screen did not change."
+  },
+  {
+   "runId": "member-table.s11.bc0b9f3c",
+   "met": "yes",
+   "evidence": "src/admin/members/page.js:24-29 declares COLUMNS with narrowHidden:true on joined, and columnClass/classifyCells (lines 32-44, 51, 66) put members__col-joined on the Joined head cell and every body cell; page.css:66-70 hides `.members__col-joined` in one @media (max-width: 640px) query with no nth-child, which matches the mockup rule for 640px and narrower, so behavior is unchanged and all 22 tests pass with only members files changed."
+  },
+  {
+   "runId": "member-table.s12.bf0ba3f5",
+   "met": "yes",
+   "evidence": "src/admin/members/model.js:84 adds membersScreen({status,members,query}), which returns markup-free states (loading/error/no-match/empty/table) with their data; page.js:58-75 now only switches on that result; test/members.test.js:67 covers every state; routes.js:16 is unchanged; all 23 tests pass and the rendered HTML matched the old page in 9 of 9 state cases."
+  },
+  {
+   "runId": "member-table.s21.4c043327",
+   "met": "yes",
+   "evidence": "src/admin/members/model.js:15-25 adds the plain ROLE_BADGES map (owner highlight, others neutral, viewer 'Read-only') and roleBadgeFor with a stored-as-is grey fallback, page.js:21 now only calls badge(roleBadgeFor(member.role)) with the old roleBadge helper removed, ROLE_LABELS/roleLabel used by export.js stay unchanged, test/members.test.js:67-76 covers all four roles plus unknown roles, and all 24 tests pass with no other files changed."
+  },
+  {
+   "runId": "member-table.s22.4d0434ba",
+   "met": "yes",
+   "evidence": "src/admin/members/model.js:13 adds roleBadge(role) built on roleLabel and roleRank that returns {label, tone} with the same output as before, src/admin/members/page.js:32 now only calls badge(roleBadge(member.role)) with no role checks, copy.js no longer has roleBadges and nothing reads it, and all 22 tests pass in both projects."
+  }
+ ]
+}

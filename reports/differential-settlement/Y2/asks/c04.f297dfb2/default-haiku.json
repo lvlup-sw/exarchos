@@ -1,0 +1,24 @@
+{
+  "decisions": [
+    {
+      "id": "D1",
+      "verdict": "same",
+      "reason": "N1 defaults to Option A (command 'exarchos', args ['mcp'], type 'stdio') and rejects the pinned npx package option, which matches the decision to use the exarchos mcp entry."
+    },
+    {
+      "id": "D2",
+      "verdict": "same",
+      "reason": "N2 defaults to no env block, so the entry is only command, args and type and carries no WORKFLOW_STATE_DIR home path."
+    },
+    {
+      "id": "D3",
+      "verdict": "differs",
+      "reason": "N4 defaults to no new doctor check, so the legacy package entry is not reported as not registered, which the decision requires; N3 also defaults to always overwriting the exarchos key, which does not keep hand-edited entries."
+    },
+    {
+      "id": "D4",
+      "verdict": "same",
+      "reason": "N6 defaults to changing only the shared McpJsonWriter entry to a local launch and adds no registry launch in any other writer."
+    }
+  ]
+}

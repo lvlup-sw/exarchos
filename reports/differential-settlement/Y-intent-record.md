@@ -5,6 +5,8 @@ experiments with no person in the loop, and for a budget. The maintainer did not
 start. An agent on `claude-fable-5-2` wrote the record, the glue and the workflow. Each subagent runs on Opus,
 Sonnet or Haiku.
 
+Outcome: `Y2.md` and `Y1.md`. Y2 is shown, the gate of Y1 failed, and the record used 25 M of its 70 M.
+
 ## Why
 
 - X1, X6 and X9 show no gain of a kept test. The gain is in the question and in the decision as text.
@@ -93,6 +95,18 @@ one as worth asking or as noise. That is the part of the pilot that needs a pers
 | M1 and M2 shown | Each form keeps the decision. The decision file is the cheaper form |
 | M1 shown, M2 not | The old sentence must go out of the design |
 | Neither shown | The text does not hold the decision under a rewrite. A test is the candidate again |
+
+## Y3: the default against the decision (added after Y2 and Y1 ended)
+
+Y2 counts the decisions that a question reaches. It does not show if the answer changes the build. This
+reading was added on 2026-12-03 after the result of Y2 was known, so it has no label.
+
+- For each ask of Y2, two blind judges on Opus and Haiku read the questions and the recorded decisions.
+- For each decision they say if the default that the engineer states is the same as the decision, if it
+  differs, or if the question leaves the point open.
+- The reading is over the latent decisions that the ask reaches. A default that differs is a point where a
+  build with no question probably goes wrong. A default that is the same needs only one word of the author.
+- No new ask runs. The estimate is 4 M tokens.
 
 ## Decisions that this record takes from earlier ones
 

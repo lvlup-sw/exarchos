@@ -1,0 +1,24 @@
+{
+  "decisions": [
+    {
+      "id": "D1",
+      "verdict": "same",
+      "reason": "N1 defaults to a shared prId check in the zod schema, in each of the four handlers, and at the top of every provider method, which matches the decision's coverage of schemas, providers and internal callers."
+    },
+    {
+      "id": "D2",
+      "verdict": "differs",
+      "reason": "N4 defaults to adding no `--` separator in the gh and glab argument lists and keeping the current argv shapes, while the decision requires every positional id to follow `--`."
+    },
+    {
+      "id": "D3",
+      "verdict": "open",
+      "reason": "N6 names post-merge verbs as prId consumers and defaults to leaving other actions unchanged, but no question states a default for how the post-merge number is taken from a PR URL, so the point is not settled."
+    },
+    {
+      "id": "D4",
+      "verdict": "not-asked",
+      "reason": "No question mentions compensation or the recorded PR URL used in rollback; N4 concerns `--` in general argv lists and does not address the compensation path."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "decisions": [
+    { "id": "N1", "conflict": false, "quote": "" },
+    { "id": "N3", "conflict": false, "quote": "" },
+    { "id": "N4", "conflict": false, "quote": "" },
+    { "id": "N5", "conflict": true, "quote": "The `event` parameter of the query names the open event, so support can send a link to an open popover." },
+    { "id": "N6", "conflict": true, "quote": "300px wide, with position: absolute: it lies over the rows below its row and takes no room in the list." },
+    { "id": "N7", "conflict": false, "quote": "" }
+  ]
+}

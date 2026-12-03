@@ -1,0 +1,82 @@
+{
+ "key": "c09",
+ "number": 2163,
+ "title": "fix(workflow): declare the success data of the 12 workflow-platform actions (12-06 expiry)",
+ "mergedAt": "2026-10-24T23:47:23Z",
+ "base": "ddf5d0f4db5d607c1ba02ebf87d291540fbb1cbd",
+ "mergeCommit": "9d15ee2168984f6d3a62b155bda11170065e4d21",
+ "additions": 1256,
+ "deletions": 203,
+ "files": [
+  ".exarchos/knowledge/semantic-plane.context.yaml",
+  "CHANGELOG.md",
+  "content/_shared/prompts/context-reading.md",
+  "content/_shared/references/mcp-tool-guidance.md",
+  "content/continuity/skills/checkpoint/references/mcp-tool-reference.md",
+  "content/continuity/skills/rehydrate/SKILL.md",
+  "content/delivery/skills/delegate/references/state-management.md",
+  "content/delivery/skills/delegate/references/troubleshooting.md",
+  "content/remediation/skills/refactor/references/phases/polish-implement.md",
+  "content/remediation/skills/refactor/references/phases/polish-validate.md",
+  "content/remediation/skills/refactor/references/phases/update-docs.md",
+  "rendered/skills/claude/delegate/references/state-management.md",
+  "rendered/skills/claude/delegate/references/troubleshooting.md",
+  "rendered/skills/codex/delegate/references/state-management.md",
+  "rendered/skills/codex/delegate/references/troubleshooting.md",
+  "rendered/skills/copilot/delegate/references/state-management.md",
+  "rendered/skills/copilot/delegate/references/troubleshooting.md",
+  "rendered/skills/cursor/delegate/references/state-management.md",
+  "rendered/skills/cursor/delegate/references/troubleshooting.md",
+  "rendered/skills/generic/delegate/references/state-management.md",
+  "rendered/skills/generic/delegate/references/troubleshooting.md",
+  "rendered/skills/opencode/delegate/references/state-management.md",
+  "rendered/skills/opencode/delegate/references/troubleshooting.md",
+  "rendered/skills/standard/checkpoint/references/mcp-tool-reference.md",
+  "rendered/skills/standard/rehydrate/SKILL.md",
+  "src/contract/compiler/generated/proof-fixtures.json",
+  "src/contract/schemas/describe.ts",
+  "src/next-actions-from-result.ts",
+  "src/output-schema-vacuity-allowlist.ts",
+  "src/registry/actions/sync.ts",
+  "src/registry/actions/workflow.ts",
+  "src/registry/describe-actions.ts",
+  "src/registry/output-schemas.ts",
+  "src/workflow/handlers/get.ts",
+  "tests/core/scripts/output-schema-ratchet-guard.test.ts",
+  "tests/migration/__fixtures__/batch-baselines/rehydrate.md",
+  "tests/migration/__snapshots__/snapshots.test.ts.snap",
+  "tests/unit/contract/oracle/oracle-seam.test.ts",
+  "tests/unit/output-schema-vacuity-allowlist.test.ts",
+  "tests/unit/registry.test.ts",
+  "tests/unit/sync/sync-handler.test.ts",
+  "tests/unit/verbs/cutover-readiness-schema.test.ts",
+  "tests/unit/workflow/boundary.test.ts",
+  "tests/unit/workflow/idempotency.test.ts",
+  "tests/unit/workflow/index.test.ts",
+  "tests/unit/workflow/integration.test.ts",
+  "tests/unit/workflow/output-schemas.test.ts",
+  "tests/unit/workflow/parity.test.ts",
+  "tests/unit/workflow/phase-attempt.test.ts",
+  "tests/unit/workflow/tools.legacy.test.ts",
+  "tools/audit/test-inventory-baseline.json",
+  "tools/conformance/src/output-schema-census.test.ts"
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "text": "G3: the `query` mode of `get` returns `{ <query>: <value> }`. A path that resolves to nothing returns `{}`, as the `fields` mode does. Thus `data` is an object in every mode, and a schema can reject a scalar, an array or `null`. This is a change of behavior, so the CHANGELOG lists it under \"Changed\"."
+  },
+  {
+   "id": "D2",
+   "text": "`transition` and `update` share one schema with the two arms of `handleSet`. The `_meta.deprecation` slot is gone, because no code emits it."
+  },
+  {
+   "id": "D3",
+   "text": "`cancel` and `cleanup` admit the dry-run arm and the done arm. `rehydrate` reuses the strict rehydration document schema."
+  },
+  {
+   "id": "D4",
+   "text": "The describe budget stays at 8000 tokens. A `rehydrate` describe is now 5016 tokens, so 7 of the 55 two-action workflow describe calls go over the budget. Each of those 7 includes `rehydrate`. They get `economyDegraded`, and their data does not change. Every one-action describe is under the budget."
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+{"decisions":[
+{"id":"N1","conflict":true,"quote":"The form is tested in this order: no address, a text that is no address, too many addresses, too few free seats, an address that the team has already."},
+{"id":"N2","conflict":false,"quote":""},
+{"id":"N3","conflict":true,"quote":"Each member holds one seat, and each pending invitation holds one seat."},
+{"id":"N9","conflict":false,"quote":""}
+]}

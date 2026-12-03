@@ -1,0 +1,6 @@
+{"decisions":[
+{"id":"D1","verdict":"same","reason":"N1 defaults to command 'exarchos' with args ['mcp'] and no npx or pinned package, which is the exarchos mcp launch the decision requires."},
+{"id":"D2","verdict":"same","reason":"N2 defaults to no env block, so the entry carries no WORKFLOW_STATE_DIR home path."},
+{"id":"D3","verdict":"differs","reason":"N3 defaults to always overwriting the exarchos key, which replaces hand-edited entries too, and N4 defaults to no report of the legacy entry, whereas the decision reports only the legacy entry as not registered and keeps other hand-edited entries registered."},
+{"id":"D4","verdict":"same","reason":"N6 defaults to changing only McpJsonWriter and leaving other writers and manifests alone, which matches the decision that no other writer publishes a registry launch."}
+]}

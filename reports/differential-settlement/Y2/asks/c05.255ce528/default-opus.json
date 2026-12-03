@@ -1,0 +1,6 @@
+{"decisions":[
+{"id":"D1","verdict":"same","reason":"N1 defaults to deleting the plan job and its lanes conditions so every job runs on every push and dispatch, which is the decision."},
+{"id":"D2","verdict":"differs","reason":"N3 defaults to an inline verdict step but passes a skipped job, while the decision requires every needed job to succeed."},
+{"id":"D3","verdict":"differs","reason":"N4 and N7 default to keeping .github/workflow-hygiene.toml and .github/ci-lanes.toml, while the decision deletes both files."},
+{"id":"D4","verdict":"not-asked","reason":"No question asks about the Windows job failures or whether to fix them in this change."}
+]}

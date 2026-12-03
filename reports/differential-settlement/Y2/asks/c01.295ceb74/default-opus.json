@@ -1,0 +1,5 @@
+{"decisions":[
+{"id":"D1","verdict":"same","reason":"N2 defaults to an explicit launch-time --operator flag and a createMcpServer/createServer option defaulting to read-only, with no handshake or tool call able to set it, which matches the decision."},
+{"id":"D2","verdict":"differs","reason":"N7 defaults to no change to reviewer agent definitions or server names, so read-only agents keep naming the shared exarchos server instead of a separate inline exarchos-readonly server."},
+{"id":"D3","verdict":"same","reason":"N12 and N2 default to only the --operator argument and explicitly reject an environment variable because child processes inherit it."}
+]}

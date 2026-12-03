@@ -1,0 +1,5 @@
+{"decisions":[
+{"id":"D1","verdict":"differs","reason":"N1 and N3 default the guard and the admission IR to the same event-log count, but N10 defaults to changing only the guard and its IR mirror, so prepare_review does not read the shared helper as D1 requires."},
+{"id":"D2","verdict":"not-asked","reason":"No question asks when prepare_review refuses a dispatch against the cap or about the refactor-track re-review after an overhaul revise edge."},
+{"id":"D3","verdict":"open","reason":"N4, N6 and N7 default DR-N sections to Implements-only coverage with title match kept for non-DR sections, but the defaults name only the bold **Implements:** form and leave the parser unchanged, so whether a plain Implements line counts is not settled."}
+]}

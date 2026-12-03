@@ -1,0 +1,19 @@
+{
+  "decisions": [
+    {
+      "id": "D1",
+      "verdict": "same",
+      "reason": "N1's default splits each guarded phase change into an update call for the guard fields and a transition call for the phase, and N11 applies the same update-then-transition wording to each set in the hotfix and thorough track files, which matches D1."
+    },
+    {
+      "id": "D2",
+      "verdict": "differs",
+      "reason": "N11 says thorough-track.md's set sentences should become update-then-transition wording, which would route the thorough-track escalation through transition, but D2 requires cancel because transition to cancelled fails."
+    },
+    {
+      "id": "D3",
+      "verdict": "same",
+      "reason": "N2's default excludes delegate/references/agent-teams-saga.md from the set replacement, so the saga keeps set as D3 requires."
+    }
+  ]
+}

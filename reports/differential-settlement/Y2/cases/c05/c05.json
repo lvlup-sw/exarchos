@@ -1,0 +1,41 @@
+{
+ "key": "c05",
+ "number": 2251,
+ "title": "ci: Remove the private org actions from ci.yml",
+ "mergedAt": "2026-11-23T19:22:57Z",
+ "base": "040807ffaf6acd608d83483a7f9e87a62c2fc6fd",
+ "mergeCommit": "d10d2bcc901965267f2fa01bfd895e0a8ab342df",
+ "additions": 130,
+ "deletions": 486,
+ "files": [
+  ".github/ci-lanes.toml",
+  ".github/workflow-hygiene.toml",
+  ".github/workflows/ci.yml",
+  "src/install/advisory-registry.ts",
+  "tests/architecture/build-graph.test.ts",
+  "tests/architecture/event-authority-raw-readers.test.ts",
+  "tests/scripts/check-enforcer-wiring.test.ts",
+  "tests/scripts/ci-topology.test.ts",
+  "tests/scripts/guard-inventory.test.ts",
+  "tools/audit/test-inventory-baseline.json",
+  "tools/ci/pr-lane.json"
+ ],
+ "decisions": [
+  {
+   "id": "D1",
+   "text": "Remove the lane planner. Every gated job runs on every event of this workflow, so the lanes skipped nothing."
+  },
+  {
+   "id": "D2",
+   "text": "Replace the `ci-lanes` verdict with an inline step that fails unless every needed job succeeded."
+  },
+  {
+   "id": "D3",
+   "text": "Delete `.github/ci-lanes.toml` and `.github/workflow-hygiene.toml`, because only the removed actions read them."
+  },
+  {
+   "id": "D4",
+   "text": "Leave the Windows failures for a separate fix. The root job hits the known vitest RPC timeout flake, and the core job has real failures in the prepare and S7 integration tests."
+  }
+ ]
+}

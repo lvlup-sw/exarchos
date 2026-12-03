@@ -1,0 +1,6 @@
+{"decisions":[
+{"id":"D1","verdict":"differs","reason":"N1/N2 default to a data schema that accepts scalar, array and null query results and N10 adds no CHANGELOG entry, while D1 wraps the query result as an object, returns {} for an empty path and lists the change under Changed."},
+{"id":"D2","verdict":"differs","reason":"N5 defaults to keeping the _meta.deprecation constraint and the separate exported schemas, while D2 merges transition and update into one shared schema and removes the _meta.deprecation slot."},
+{"id":"D3","verdict":"differs","reason":"N8 defaults to a new loose rehydrate schema with typed top-level fields and passthrough sub-documents, while D3 reuses the strict rehydration document schema, and N6 settles cancel/cleanup only as passthrough with optional keys, not as dry-run and done arms."},
+{"id":"D4","verdict":"not-asked","reason":"No question asks about the 8000-token describe budget, the rehydrate describe size or economyDegraded on over-budget describe calls."}
+]}

@@ -1,0 +1,19 @@
+{
+  "decisions": [
+    {
+      "id": "D1",
+      "verdict": "same",
+      "reason": "Question N1 defaults to update for field changes and transition for the phase, with combined calls split, which matches the decision."
+    },
+    {
+      "id": "D2",
+      "verdict": "differs",
+      "reason": "Question N1 defaults phase-only set calls, including those in the debug thorough track, to transition, which would send a transition to cancelled that the decision says fails; no question asks for cancel."
+    },
+    {
+      "id": "D3",
+      "verdict": "differs",
+      "reason": "Question N2 names delegate agent-teams-saga and defaults to fixing every live-call mention in content/, which would change the saga's set call that the decision keeps."
+    }
+  ]
+}

@@ -342,10 +342,33 @@ def read(ns):
     emit({'status': 'ran', 'latent': latent_total, 'recallP': summary['P']['recall'], 'recallG': summary['G']['recall'],
           'asksRead': len(asks), 'void': len(voids), 'label': label, 'unread': unread})
 
+def defaults(ns):
+    """Reads, for each latent decision that an ask reaches, if the default of the engineer equals the decision."""
+    w = f'{ROOT}/work/{ns}'
+    seen = load(f'{w}/read.json')
+    if not seen:
+        emit({'status': 'error', 'reason': 'read.json is missing: run read first'})
+    runs = {(a['arm'], a['case']): a['runId'] for a in seen['asks']}
+    rows, count = [], {arm: {'asked': 0, 'same': 0, 'differs': 0, 'other': 0} for arm in ARMS}
+    for row in seen['decisions']:
+        if not (row['latent'] and row['asked']):
+            continue
+        verdicts = []
+        for model in ('opus', 'haiku'):
+            data = load(f"{w}/asks/{runs[(row['arm'], row['case'])]}/default-{model}.json")
+            found = [d.get('verdict') for d in (data or {}).get('decisions', []) if isinstance(d, dict) and d.get('id') == row['decision']]
+            verdicts.append(found[0] if found else None)
+        kind = verdicts[0] if verdicts[0] == verdicts[1] and verdicts[0] in ('same', 'differs') else 'other'
+        count[row['arm']]['asked'] += 1
+        count[row['arm']][kind] += 1
+        rows.append({**row, 'opus': verdicts[0], 'haiku': verdicts[1], 'default': kind})
+    dump(f'{w}/defaults.json', {'summary': count, 'rows': rows})
+    emit({'status': 'ran', **{f'{key}{arm}': value for arm, cell in count.items() for key, value in cell.items()}})
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     sub = parser.add_subparsers(dest='cmd', required=True)
-    cmds = {name: sub.add_parser(name) for name in ('mine', 'scan', 'read')}
+    cmds = {name: sub.add_parser(name) for name in ('mine', 'scan', 'read', 'defaults')}
     for p in cmds.values():
         p.add_argument('--ns', default='y2')
     cmds['mine'].add_argument('--count', type=int, required=True)
@@ -353,7 +376,7 @@ def main():
     ns = parser.parse_args()
     if not re.fullmatch(r'[A-Za-z0-9_-]+', ns.ns) or (ns.cmd == 'mine' and ns.count < 1):
         parser.error('--ns takes letters, digits, - and _ only, and --count is 1 or more')
-    {'mine': lambda: mine(ns.ns, ns.count), 'scan': lambda: scan(ns.ns, ns.transcripts), 'read': lambda: read(ns.ns)}[ns.cmd]()
+    {'mine': lambda: mine(ns.ns, ns.count), 'scan': lambda: scan(ns.ns, ns.transcripts), 'read': lambda: read(ns.ns), 'defaults': lambda: defaults(ns.ns)}[ns.cmd]()
 
 if __name__ == '__main__':
     main()

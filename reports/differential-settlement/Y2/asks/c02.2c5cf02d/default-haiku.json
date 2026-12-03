@@ -1,0 +1,24 @@
+{
+  "decisions": [
+    {
+      "id": "D1",
+      "verdict": "differs",
+      "reason": "Question N1 defaults to no new dependency and to static rejection of nested quantifiers, not the RE2 engine that D1 adopts, and N9 defaults to no load-time rejection of unsafe patterns, while D1 rejects lookaround and backreferences at load time."
+    },
+    {
+      "id": "D2",
+      "verdict": "differs",
+      "reason": "Question N4 defaults to a 200 ms wall-clock budget per pattern per diff, plus length caps, while D2 uses one per-run budget of 250M units and a 2 s cap on starting new searches."
+    },
+    {
+      "id": "D3",
+      "verdict": "differs",
+      "reason": "Questions N2 and N3 default to a fixed HIGH finding when a bound trips, whereas D3 requires the finding to carry the severity of the check's invariant, so a non-HIGH invariant would be built with the wrong severity."
+    },
+    {
+      "id": "D4",
+      "verdict": "not-asked",
+      "reason": "No question mentions the .exarchos.yml or toolchain-config globs or their listed callers (test-path.ts, prepare-delegation.ts and the others); the questions only cover the shared glob compiler and the architecture catalog and check evaluator globs."
+    }
+  ]
+}

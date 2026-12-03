@@ -1,0 +1,5 @@
+{"decisions":[
+{"id":"D1","verdict":"same","reason":"N1 defaults to splitting each set into an update call with the guard fields followed by a transition call for the phase, which matches the decision."},
+{"id":"D2","verdict":"differs","reason":"N11 defaults to replacing every set in thorough-track.md with update then transition to the phase, so the escalation would transition to cancelled instead of using cancel, which the decision forbids."},
+{"id":"D3","verdict":"same","reason":"N2 defaults to fixing all content texts except delegate/references/agent-teams-saga.md, which it leaves alone because of the census exception owned by #1918."}
+]}

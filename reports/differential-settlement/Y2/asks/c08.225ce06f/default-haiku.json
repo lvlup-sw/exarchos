@@ -1,0 +1,19 @@
+{
+  "decisions": [
+    {
+      "id": "D1",
+      "verdict": "same",
+      "reason": "N1 and N3 default the guard and the admission IR to the same event-log count, with no use of planReview.revisionCount, matching the single shared helper; prepare_review is not asked about."
+    },
+    {
+      "id": "D2",
+      "verdict": "not-asked",
+      "reason": "No question concerns the prepare_review dispatch cap or the refactor track's re-review after an overhaul revise edge."
+    },
+    {
+      "id": "D3",
+      "verdict": "same",
+      "reason": "N4 and N7 default DR-N sections to Implements-line-only coverage with no prose matching, and non-DR sections keep the existing matching, as the decision states."
+    }
+  ]
+}

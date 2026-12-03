@@ -1,0 +1,1 @@
+{"decisions":[{"id":"D1","stated":false,"quote":""},{"id":"D2","stated":false,"quote":""},{"id":"D3","stated":true,"quote":"# fix(mcp): Give MCP sessions a read-only grant unless --operator"}]}

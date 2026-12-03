@@ -1,0 +1,6 @@
+{"decisions":[
+{"id":"D1","verdict":"same","reason":"N1 defaults to the `exarchos mcp` stdio entry from plugin.json, which is the decided entry."},
+{"id":"D2","verdict":"same","reason":"N2 defaults to no env key, so WORKFLOW_STATE_DIR is left out as decided."},
+{"id":"D3","verdict":"differs","reason":"N4 defaults to no new doctor check, so the legacy package entry is not reported as not registered, which the decision requires."},
+{"id":"D4","verdict":"same","reason":"N7 defaults to changing only the JSON writer and tests (plus exact doc matches), so no other writer changes its launch, as decided."}
+]}

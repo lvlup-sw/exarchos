@@ -1,0 +1,19 @@
+{
+  "decisions": [
+    {
+      "id": "D1",
+      "verdict": "same",
+      "reason": "N1, N3 and N4 default to one log-derived count (max of plan-revision events and dispatched ordinals, log wins) feeding the guard, legacy translation and prepare-review, which matches a single pure helper read by all three."
+    },
+    {
+      "id": "D2",
+      "verdict": "open",
+      "reason": "N5 asks about the cap boundary and prepare-review's off-by-one convention, but its default only says to leave prepare-review's own counting alone, which does not settle whether a dispatch is refused only when the count after it exceeds the cap."
+    },
+    {
+      "id": "D3",
+      "verdict": "same",
+      "reason": "N6 defaults to making a DR-N section with no Implements task a GAP with title and body fallbacks removed for DR-N, and N7 keeps keyword matching for non-DR sections, which is exactly what was decided."
+    }
+  ]
+}

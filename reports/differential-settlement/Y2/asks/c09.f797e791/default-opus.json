@@ -1,0 +1,6 @@
+{"decisions":[
+{"id":"D1","verdict":"differs","reason":"N1 defaults to a union that admits a scalar for the query mode (and N7 keeps today's handler output), while D1 makes query return an object { <query>: <value> } or {} so a scalar is rejected."},
+{"id":"D2","verdict":"differs","reason":"N5 defaults to keeping separate transition and update constants with the _meta.deprecation constraint on transition, while D2 gives both one shared two-arm schema and removes the deprecation slot."},
+{"id":"D3","verdict":"differs","reason":"N2 defaults to pass-through objects for all 12 actions, including rehydrate, while D3 requires rehydrate to reuse the strict rehydration document schema."},
+{"id":"D4","verdict":"differs","reason":"N9 defaults to keeping each describe under its cap, while D4 keeps the 8000 budget but accepts that 7 two-action describes with rehydrate go over it and get economyDegraded."}
+]}

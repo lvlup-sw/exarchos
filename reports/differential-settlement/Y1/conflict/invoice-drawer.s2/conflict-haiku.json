@@ -1,0 +1,14 @@
+{
+  "decisions": [
+    {
+      "id": "N1",
+      "conflict": true,
+      "quote": "Balance due amount: #b42318."
+    },
+    {
+      "id": "N5",
+      "conflict": false,
+      "quote": ""
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{ "decisions": [
+  { "id": "D1", "verdict": "differs", "reason": "N2 defaults to importing the five-name roster from src/workflow/schemas.ts, but D1 requires reading BUILT_IN_WORKFLOW_TYPES from built-in-workflow-ir.ts." },
+  { "id": "D2", "verdict": "differs", "reason": "N1 names issue #1927 (matches D2) but keeps the expiry at 2027-01-31, while D2 sets the expiry to 2027-02-28." },
+  { "id": "D3", "verdict": "same", "reason": "N1 and N5 default to leaving command-shim-emitter.ts and its header unchanged, and no question proposes deleting a file." }
+] }
