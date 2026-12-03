@@ -5,9 +5,15 @@
  * and points TMPDIR, TEMP and TMP at it. Vitest starts its workers after this
  * setup, so every `os.tmpdir()` in a test lands inside the root. Because the
  * root is canonical, a Windows 8.3 short name cannot appear in a temp path.
+ *
+ * Some tests need a directory outside git. Thus the parent of the root has no
+ * `.git` entry in it or above it. A sandbox can put an empty `.git` mount point
+ * in the temp directory, so the setup then tries `/var/tmp`. When no parent is
+ * outside git, the setup fails and names each `.git` entry.
+ *
  * The teardown removes the root. If that fails, it tries again at process
  * exit, after vitest has stopped every worker. The sweep never throws. It
- * reports what it could not remove in one line (#2027).
+ * reports what it cannot remove in one line (#2027).
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -22,18 +28,60 @@ export const RUN_ROOT_PREFIX = 'remit-run-';
 /** The variables that `os.tmpdir()` reads on POSIX and on Windows. */
 export const TEMP_VARIABLES: readonly string[] = ['TMPDIR', 'TEMP', 'TMP'];
 
+/** The POSIX temp directory that the setup tries when the temp directory of the process is inside git. */
+export const POSIX_FALLBACK_PARENT = '/var/tmp';
+
 /** Generous retries for the sweep: it runs once, at the end of the run. */
 const SWEEP_REMOVE: fs.RmOptions = { recursive: true, force: true, maxRetries: 10, retryDelay: 100 };
 
 /** The most leftover names that the one-line report lists. */
 const REPORTED_LEFTOVERS = 10;
 
+/** The parents that the setup tries for the run root, in order: the temp directory, then `/var/tmp` on POSIX. */
+export function runRootParents(platform: NodeJS.Platform = process.platform): readonly string[] {
+  return platform === 'win32' ? [os.tmpdir()] : [os.tmpdir(), POSIX_FALLBACK_PARENT];
+}
+
+/** The `.git` entries in a directory and in each of its ancestors, nearest first. */
+export function gitEntriesAtOrAbove(dir: string): string[] {
+  const entries: string[] = [];
+  for (let directory = dir; ; directory = path.dirname(directory)) {
+    const entry = path.join(directory, '.git');
+    if (fs.lstatSync(entry, { throwIfNoEntry: false }) !== undefined) entries.push(entry);
+    if (path.dirname(directory) === directory) return entries;
+  }
+}
+
 /**
- * Creates a run root under the canonical temp directory and points the temp
- * variables and {@link TEST_TMP_ROOT_ENV} at it. Returns the root.
+ * The canonical path of the first candidate that exists and has no `.git` entry at or above it.
+ * When no candidate qualifies, it throws one message that names each `.git` entry that it found.
  */
-export function createRunRoot(env: NodeJS.ProcessEnv): string {
-  const parent = fs.realpathSync.native(os.tmpdir());
+export function chooseRunRootParent(candidates: readonly string[]): string {
+  const refusals: string[] = [];
+  for (const candidate of candidates) {
+    let parent: string;
+    try {
+      parent = fs.realpathSync.native(candidate);
+    } catch {
+      continue;
+    }
+    const entries = gitEntriesAtOrAbove(parent);
+    if (entries.length === 0) return parent;
+    refusals.push(`${parent} is inside ${entries.join(', ')}`);
+  }
+  throw new Error(
+    `[remit] no temp directory outside git for the test run root: ${refusals.join('; ')}. ` +
+      'An empty .git directory there is often a sandbox mount point, for example from the Codex CLI. ' +
+      'Remove that entry, or set TMPDIR to a directory with no .git entry at or above it.',
+  );
+}
+
+/**
+ * Creates a run root under the first temp parent outside git and points the
+ * temp variables and {@link TEST_TMP_ROOT_ENV} at it. Returns the root.
+ */
+export function createRunRoot(env: NodeJS.ProcessEnv, parents: readonly string[] = runRootParents()): string {
+  const parent = chooseRunRootParent(parents);
   const root = fs.realpathSync.native(fs.mkdtempSync(path.join(parent, RUN_ROOT_PREFIX)));
   for (const name of TEMP_VARIABLES) env[name] = root;
   env[TEST_TMP_ROOT_ENV] = root;
