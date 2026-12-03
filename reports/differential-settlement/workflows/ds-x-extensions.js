@@ -137,8 +137,8 @@ const lineOf = (result) => {
   if (!found) return result
   try {
     const line = JSON.parse(found[0])
-    const numbers = Object.fromEntries(Object.entries(line).filter(([, value]) => typeof value === 'number'))
-    return { ...result, ...numbers }
+    const facts = Object.fromEntries(Object.entries(line).filter(([, value]) => typeof value === 'number' || Array.isArray(value)))
+    return { ...result, ...facts }
   } catch (e) { return result }
 }
 

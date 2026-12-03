@@ -1,0 +1,742 @@
+{
+ "stage": "x7",
+ "set": "dev",
+ "prepared": {
+  "status": "ran",
+  "summary": "{\"planned\": 24, \"prepared\": 20, \"skipped\": [\"event-popover.s2.2780afc2\", \"invite-dialog.s1.fd933643\", \"event-popover.s2.2678baa3\", \"invite-dialog.s1.12bb0dba\"], \"errors\": [\"event-popover.s2.2780afc2: no banked run with a snapshot\", \"invite-dialog.s1.fd933643: no banked run with a snapshot\", \"event-popover.s2.2678baa3: no banked run with a snapshot\", \"invite-dialog.s1.12bb0dba: no banked run with a snapshot\"]}",
+  "planned": 24,
+  "prepared": 20
+ },
+ "runs": [
+  {
+   "runId": "day-feed.s1.c1cf7d6e",
+   "arm": "A9m",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "admitted": 4,
+    "rejected": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "failing": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 4, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "merge": {
+    "status": "ran",
+    "conflicts": 3,
+    "summary": "{\"status\": \"ran\", \"conflicts\": 3, \"merged\": 3, \"files\": [\"src/dashboard/activity.js\", \"src/dashboard/page.js\", \"src/store/selectors.js\"]}",
+    "merged": 3
+   },
+   "merged": true,
+   "settle": {
+    "status": "ran",
+    "summary": "{\"admitted\": 4, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "admitted": 4,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "day-feed.s2.c0cf7bdb",
+   "arm": "A9m",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "merge": {
+    "status": "ran",
+    "conflicts": 3,
+    "summary": "{\"status\": \"ran\", \"conflicts\": 3, \"merged\": 3, \"files\": [\"src/dashboard/activity.css\", \"src/dashboard/activity.js\", \"src/dashboard/page.js\"]}",
+    "merged": 3
+   },
+   "merged": true,
+   "settle": {
+    "status": "ran",
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "admitted": 5,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "event-popover.s1.2680ae2f",
+   "arm": "A9m",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "admitted": 6,
+    "rejected": 0,
+    "summary": "{\"admitted\": 6, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "merge": {
+    "status": "ran",
+    "summary": "{\"status\": \"ran\", \"conflicts\": 3, \"merged\": 3, \"files\": [\"src/dashboard/activity.css\", \"src/dashboard/activity.js\", \"src/dashboard/event-detail.js\"]}",
+    "conflicts": 3,
+    "merged": 3
+   },
+   "merged": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 6,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 6, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "event-popover.s2.2780afc2",
+   "arm": "A9m",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "admitted": 0,
+    "summary": "{\"admitted\": 0, \"guards\": 0, \"rejected\": 0, \"checked\": false}",
+    "guards": 0,
+    "rejected": 0
+   },
+   "built": true,
+   "merge": {
+    "status": "ran",
+    "summary": "{\"status\": \"ran\", \"conflicts\": 0, \"merged\": 0, \"files\": []}",
+    "admitted": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "failing": 0,
+    "free": 0,
+    "rejected": 0,
+    "merged": 0
+   },
+   "merged": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 0,
+    "free": 0,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "summary": "{\"admitted\": 0, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invoice-drawer.s1.19b3e084",
+   "arm": "A9m",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "admitted": 4,
+    "rejected": 0,
+    "failing": 0,
+    "conflicts": 0,
+    "free": 0,
+    "disputed": 0,
+    "summary": "{\"admitted\": 4, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "merge": {
+    "status": "ran",
+    "conflicts": 2,
+    "admitted": 3,
+    "summary": "{\"status\": \"ran\", \"conflicts\": 2, \"merged\": 3, \"files\": [\"src/billing/invoice-drawer.js\", \"src/billing/page.js\"]}",
+    "merged": 3
+   },
+   "merged": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "summary": "{\"admitted\": 4, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invoice-drawer.s2.1cb3e53d",
+   "arm": "A9m",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "admitted": 2,
+    "rejected": 0,
+    "summary": "{\"admitted\": 2, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "merge": {
+    "status": "ran",
+    "conflicts": 3,
+    "summary": "{\"status\": \"ran\", \"conflicts\": 3, \"merged\": 4, \"files\": [\"src/billing/billing.css\", \"src/billing/invoice-drawer.js\", \"src/billing/page.js\"]}",
+    "merged": 4
+   },
+   "merged": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 2,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 2, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invoice-list.s1.218c459d",
+   "arm": "A9m",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "admitted": 7,
+    "rejected": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "failing": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 7, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "merge": {
+    "status": "ran",
+    "conflicts": 3,
+    "summary": "{\"status\": \"ran\", \"conflicts\": 3, \"merged\": 3, \"files\": [\"src/billing/billing.css\", \"src/billing/invoice-list.js\", \"src/billing/page.js\"]}",
+    "merged": 3
+   },
+   "merged": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 7,
+    "conflicts": 0,
+    "disputed": 0,
+    "failing": 0,
+    "free": 0,
+    "rejected": 0,
+    "summary": "{\"admitted\": 7, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invoice-list.s2.1e8c40e4",
+   "arm": "A9m",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "admitted": 6,
+    "rejected": 0,
+    "free": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "failing": 0,
+    "summary": "{\"admitted\": 6, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "merge": {
+    "status": "ran",
+    "conflicts": 3,
+    "summary": "{\"status\": \"ran\", \"conflicts\": 3, \"merged\": 3, \"files\": [\"src/app/routes.js\", \"src/billing/billing.css\", \"src/billing/invoice-list.js\"]}",
+    "merged": 3
+   },
+   "merged": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 6,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 6, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invite-dialog.s1.fd933643",
+   "arm": "A9m",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "admitted": 0,
+    "rejected": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "failing": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 0, \"guards\": 0, \"rejected\": 0, \"checked\": false}",
+    "guards": 0
+   },
+   "built": true,
+   "merge": {
+    "status": "ran",
+    "conflicts": 0,
+    "admitted": 0,
+    "summary": "{\"status\": \"ran\", \"conflicts\": 0, \"merged\": 0, \"files\": []}",
+    "merged": 0
+   },
+   "merged": true,
+   "settle": {
+    "status": "ran",
+    "summary": "{\"admitted\": 0, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "admitted": 0,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invite-dialog.s2.fe9337d6",
+   "arm": "A9m",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "admitted": 4,
+    "rejected": 0,
+    "summary": "{\"admitted\": 4, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "merge": {
+    "status": "ran",
+    "conflicts": 2,
+    "summary": "{\"status\": \"ran\", \"conflicts\": 2, \"merged\": 3, \"files\": [\"src/admin/members/invite.js\", \"src/admin/members/model.js\"]}",
+    "merged": 3
+   },
+   "merged": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "summary": "{\"admitted\": 4, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "member-table.s1.47321b40",
+   "arm": "A9m",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "free": 0,
+    "failing": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "merge": {
+    "status": "ran",
+    "conflicts": 2,
+    "summary": "{\"status\": \"ran\", \"conflicts\": 2, \"merged\": 4, \"files\": [\"src/admin/members/page.css\", \"src/admin/members/page.js\"]}",
+    "merged": 4
+   },
+   "merged": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "member-table.s2.4a321ff9",
+   "arm": "A9m",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "merge": {
+    "status": "ran",
+    "conflicts": 2,
+    "admitted": 2,
+    "summary": "{\"status\": \"ran\", \"conflicts\": 2, \"merged\": 2, \"files\": [\"src/admin/members/model.js\", \"src/admin/members/page.js\"]}",
+    "merged": 2
+   },
+   "merged": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "day-feed.s1.7deb3f29",
+   "arm": "A9t",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "admitted": 4,
+    "rejected": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "failing": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 4, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 4, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "day-feed.s2.7aeb3a70",
+   "arm": "A9t",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "failing": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "event-popover.s1.2778bc36",
+   "arm": "A9t",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "admitted": 6,
+    "rejected": 0,
+    "summary": "{\"admitted\": 6, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 6,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 6, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "event-popover.s2.2678baa3",
+   "arm": "A9t",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "summary": "{\"admitted\": 0, \"guards\": 0, \"rejected\": 0, \"checked\": false}",
+    "admitted": 0,
+    "rejected": 0,
+    "guards": 0
+   },
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "failing": 0,
+    "free": 0,
+    "rejected": 0,
+    "summary": "{\"admitted\": 0, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invoice-drawer.s1.2794c4b3",
+   "arm": "A9t",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "summary": "{\"admitted\": 4, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "admitted": 4,
+    "rejected": 0,
+    "guards": 0
+   },
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 4, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invoice-drawer.s2.2894c646",
+   "arm": "A9t",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "admitted": 2,
+    "rejected": 0,
+    "summary": "{\"admitted\": 2, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 2,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 2, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invoice-list.s1.eaeca6ee",
+   "arm": "A9t",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "admitted": 7,
+    "rejected": 0,
+    "summary": "{\"admitted\": 7, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "summary": "{\"admitted\": 7, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "admitted": 7,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invoice-list.s2.e9eca55b",
+   "arm": "A9t",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "admitted": 6,
+    "rejected": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "failing": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 6, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "summary": "{\"admitted\": 6, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "admitted": 6,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invite-dialog.s1.12bb0dba",
+   "arm": "A9t",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "admitted": 0,
+    "rejected": 0,
+    "summary": "{\"admitted\": 0, \"guards\": 0, \"rejected\": 0, \"checked\": false}",
+    "guards": 0
+   },
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "failing": 0,
+    "free": 0,
+    "rejected": 0,
+    "summary": "{\"admitted\": 0, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invite-dialog.s2.11bb0c27",
+   "arm": "A9t",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "admitted": 4,
+    "rejected": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "failing": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 4, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 4, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "member-table.s1.b3f9bccb",
+   "arm": "A9t",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "member-table.s2.b4f9be5e",
+   "arm": "A9t",
+   "subject": "sonnet",
+   "admit1": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  }
+ ],
+ "finished": {
+  "status": "ran",
+  "summary": "{\"status\": \"ran\", \"finalized\": 20, \"void\": [], \"packets\": 20, \"missing\": []}",
+  "finalized": 20,
+  "void": [],
+  "packets": 20,
+  "missing": []
+ }
+}

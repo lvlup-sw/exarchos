@@ -1,0 +1,17 @@
+{
+  "name": "harbor-dashboard",
+  "version": "3.4.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#time-kit": "./vendor/time-kit/index.js",
+    "#icon-kit": "./vendor/icon-kit/index.js"
+  },
+  "scripts": {
+    "test": "node --test test/kit.test.js test/dashboard.test.js test/activity.test.js"
+  },
+  "dependencies": {
+    "@harbor/icon-kit": "file:./vendor/icon-kit",
+    "@harbor/time-kit": "file:./vendor/time-kit"
+  }
+}
