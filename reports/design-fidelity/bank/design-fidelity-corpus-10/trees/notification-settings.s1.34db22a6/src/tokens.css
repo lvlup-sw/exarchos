@@ -1,0 +1,24 @@
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-xl: 24px;
+  --weight-medium: 500;
+  --weight-bold: 700;
+  --radius-sm: 4px;
+  --radius-lg: 12px;
+  --border-thin: 1px;
+  --size-panel: 480px;
+  --color-ink: #111827;
+  --color-muted: #6b7280;
+  --color-line: #e5e7eb;
+  --color-panel: #f9fafb;
+  --color-row-hover: #f3f4f6;
+  --color-brand: #0f766e;
+  --color-brand-ink: #ffffff;
+}

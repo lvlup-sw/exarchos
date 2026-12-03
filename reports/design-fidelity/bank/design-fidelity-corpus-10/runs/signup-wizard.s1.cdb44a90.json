@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "runId": "signup-wizard.s1.cdb44a90",
+  "itemId": "signup-wizard",
+  "family": "form-flow",
+  "arm": "A9o",
+  "seed": 1,
+  "subject": "haiku",
+  "expectModel": "claude-haiku-5-5",
+  "variant": "ambiguous",
+  "handoffDigest": "sha256:5f986fd98d64377c1a98e1efe8c86bcc6fdfb3e94921b8c45f2f2fc55311dbe1",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/differential-settlement-r2-experiments-f79e90/tests/evals/design-fidelity/corpus/form-flow/signup-wizard",
+  "dir": "/home/reedsalus/.local/share/remit-ds-r2/x/runs/signup-wizard.s1.cdb44a90",
+  "ci": "node --test test/signup.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/signup.test.js"
+  ],
+  "preparedAt": "2026-12-03T05:33:32.472Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-10",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

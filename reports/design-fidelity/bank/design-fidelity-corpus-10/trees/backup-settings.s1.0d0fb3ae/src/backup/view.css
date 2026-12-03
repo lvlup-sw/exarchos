@@ -1,0 +1,93 @@
+/* Styles of the backup settings page. Each length and colour is a token of src/tokens.css. */
+.backup {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--space-6);
+  max-width: var(--size-page);
+  padding: var(--space-6);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  font-size: var(--text-md);
+}
+.backup__title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+.backup__section {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.backup__heading {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+.ik-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ik-field__label {
+  padding: 0;
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+.ik-field__control {
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  font-size: var(--text-md);
+}
+.ik-segment {
+  display: inline-flex;
+  align-items: center;
+  column-gap: var(--space-1);
+  padding: 0 var(--space-2);
+}
+.ik-field__hint {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.ik-field[data-disabled] .ik-field__label {
+  color: var(--color-text-disabled);
+}
+.ik-field[data-disabled] .ik-field__control {
+  border-color: var(--color-border-disabled);
+  color: var(--color-text-disabled);
+  background-color: var(--color-surface-disabled);
+  cursor: not-allowed;
+}
+.backup__actions {
+  display: flex;
+  justify-content: flex-end;
+  column-gap: var(--space-2);
+}
+.ik-button {
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  font-size: var(--text-md);
+}
+.ik-button[data-kind="primary"] {
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+}

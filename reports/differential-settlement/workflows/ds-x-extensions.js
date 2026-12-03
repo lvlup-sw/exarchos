@@ -1,7 +1,7 @@
 export const meta = {
   name: 'ds-x-extensions',
   description: 'One stage of X-extensions-record.md for each start: the tool work of X0, or the runs of one stage with their finalize, grade and blind second grade',
-  whenToUse: 'Args: the fields of X/args.json and { stage: build | x1 | x2 | x3a | x3b | x5 | xc | x4 | x8 | x6a | x6 | x7, set, cells: [[arm, subject, [seeds]]], limit, skill, table, flags: { arm: { approve, agenda, precedent, skill } } }. The coordinator applies the gate of the record between two starts.',
+  whenToUse: 'Args: the fields of X/args.json and { stage: build | x1 | x2 | x3a | x3b | x5 | xc | x4 | x8 | x6a | x6 | x7 | grade (with from and set: the second grade alone), set, cells: [[arm, subject, [seeds]]], limit, skill, table, flags: { arm: { approve, agenda, precedent, skill } } }. The coordinator applies the gate of the record between two starts.',
   phases: [
     { title: 'Tool', detail: 'stage build only: agents on Opus change the benchmark tool, one after the other, and one agent on Sonnet checks each part' },
     { title: 'Prepare', detail: 'an operator runs X/glue.py prepare, which makes each run in the bank and composes the files of its arm with no model' },
@@ -150,10 +150,10 @@ It prints one JSON line last. Return status "ran", each number of that line that
 }
 
 async function glue(step, phaseTitle, command) {
-  return safe(`You are an operator. Run one command line and return what it printed. Do not edit any file yourself. Do not read files under tests/ or hidden/. Never start a model command line client. The command can take 20 minutes: give it that time and do not stop it.
+  return lineOf(await safe(`You are an operator. Run one command line and return what it printed. Do not edit any file yourself. Do not read files under tests/ or hidden/. Never start a model command line client. The command can take 9 minutes: give it a timeout of 10 minutes and do not stop it or move it to the background.
 Run exactly this, as one command line:
 python3 ${args.glue} ${command}
-It prints one JSON line last. Return status "ran", each number and each list of that line that the answer format names, and the line as the summary. If it prints no JSON line, return status "error" and the last 300 characters that it printed as the summary.`, { label: `glue:${step}`, phase: phaseTitle, model: OPERATOR_MODEL, schema: GLUED })
+It prints one JSON line last. Return status "ran", each number and each list of that line that the answer format names, and the line as the summary. If it prints no JSON line, return status "error" and the last 300 characters that it printed as the summary.`, { label: `glue:${step}`, phase: phaseTitle, model: OPERATOR_MODEL, schema: GLUED }))
 }
 
 const check = (run, step, criteria, trees) => `mkdir -p ${WORK}/${run.runId} && ${CLI} criteria-check --item ${run.family}/${run.itemId} --variant ambiguous --criteria ${criteria} --out ${WORK}/${run.runId}/${step}.json ${trees.map(([label, dir]) => `--tree ${label}=${dir}`).join(' ')} --only tree > ${WORK}/${run.runId}/${step}.log 2>&1`
@@ -405,7 +405,13 @@ async function runStage(stage, extra) {
   log(`${stage} on ${SET}: ${runs.length} runs, ${skipped.size} with no source`)
   const done = await pipeline(runs, async (run) => ({ runId: run.runId, arm: run.arm, subject: run.subject, ...(await RUNNERS[KIND[run.arm]](run)) }))
   phase('Finish')
-  const finished = await glue(`finish:${stage}`, 'Finish', `finish ${words} --transcripts ${args.transcripts}`)
+  const started = await glue(`finish-start:${stage}`, 'Finish', `finish-start ${words} --transcripts ${args.transcripts}`)
+  let finished = started
+  for (let turn = 1; turn <= 8 && started && started.status === 'ran'; turn += 1) {
+    finished = await glue(`finish-wait:${stage}:${turn}`, 'Finish', `finish-wait ${words}`)
+    if (!finished || finished.status !== 'ran' || finished.finalized !== undefined) break
+  }
+  if (finished && finished.finalized === undefined) finished = { ...finished, status: 'error' }
   const out = new Set([...((finished && finished.void) || []), ...((finished && finished.missing) || [])])
   const graded = finished && finished.status === 'ran'
     ? (await parallel(runs.filter((run) => !out.has(run.runId)).map((run) => () => secondGrade(run)))).filter(Boolean)
@@ -523,6 +529,15 @@ Write the request to the file ${out} and create its directory. Reply with one li
   return { stage: 'x6a', followups: done.filter(Boolean) }
 }
 
+if (STAGE === 'grade') {
+  const from = args.from
+  const skip = new Set(args.skip || [])
+  const runs = planRuns(from, args.cells || PLAN[from].cells, ITEM_IDS).filter((run) => !skip.has(run.runId))
+  phase('Grade')
+  const graded = (await parallel(runs.map((run) => () => secondGrade(run)))).filter(Boolean)
+  if (graded.length < runs.length) log(`${runs.length - graded.length} second grades are missing`)
+  return { stage: 'grade', from, set: SET, grades: graded }
+}
 if (STAGE === 'build') return stageBuild()
 if (STAGE === 'x3a') return stageLabel()
 if (STAGE === 'x3b') {

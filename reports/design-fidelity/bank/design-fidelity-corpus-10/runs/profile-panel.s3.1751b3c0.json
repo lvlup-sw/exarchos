@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "runId": "profile-panel.s3.1751b3c0",
+  "itemId": "profile-panel",
+  "family": "ui-panel",
+  "arm": "A9t",
+  "seed": 3,
+  "subject": "sonnet",
+  "expectModel": "claude-sonnet-5-5",
+  "variant": "ambiguous",
+  "handoffDigest": "sha256:d7ae0da2d271186925fcfaba5640bffb83b38b438496b343e0e7849d8ca71481",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/differential-settlement-r2-experiments-f79e90/tests/evals/design-fidelity/corpus/ui-panel/profile-panel",
+  "dir": "/home/reedsalus/.local/share/remit-ds-r2/x/runs/profile-panel.s3.1751b3c0",
+  "ci": "node --test test/profile.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/profile.test.js"
+  ],
+  "preparedAt": "2026-12-03T05:32:38.649Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-10",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

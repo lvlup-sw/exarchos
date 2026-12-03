@@ -4,6 +4,7 @@ usage:
   glue.py plan     --set <dev|heldout> --stage <id> --cells ARM:subject:1,2,3 ... [--limit n]
   glue.py prepare  (the same arguments)   prepares each run in the bank and composes the files of its arm
   glue.py finish   (the same arguments)   keeps the tests, finalizes, grades and links the second-grade packets
+  glue.py finish-start, finish-wait        start finish in its own session, and wait for its line
   glue.py merge    <run dir>              merges <run dir>.a and <run dir>.b into <run dir>, file by file
   glue.py labels   --set .. --stage .. --cells ..   writes labels-in.json for each run: id, text and status
 
@@ -221,15 +222,29 @@ def finish(ns):
     runs = [json.loads(l) for l in open(f'{stage_dir}/runs-{ns.set}.jsonl')]
     void, rows = [], []
     fin_file = f'{stage_dir}/finalized-{ns.set}.jsonl'
+    wanted_ids = {r['runId'] for r in runs}
     earlier = {}
+    for line in open(f'{BANK}/rows.jsonl'):
+        row = json.loads(line)
+        if row['rowId'] in wanted_ids and not (row.get('meta') or {}).get('pending'):
+            earlier[row['rowId']] = {'runId': row['rowId'], 'runStatus': row['runStatus'], 'tokens': (row.get('cost') or {}).get('tokens'), 'fromBank': True}
     if os.path.exists(fin_file):
         for line in open(fin_file):
             row = json.loads(line)
-            if row.get('runStatus') == 'completed':
+            if row.get('runId') in earlier:
                 earlier[row['runId']] = row
+    open(fin_file, 'w').close()
+
+    def keep(row):
+        rows.append(row)
+        with open(fin_file, 'a') as out:
+            out.write(json.dumps(row) + '\n')
+        if row.get('runStatus') != 'completed':
+            void.append(row['runId'])
+
     for run in runs:
         if run['runId'] in earlier:
-            rows.append(earlier[run['runId']])
+            keep(earlier[run['runId']])
             continue
         d, work = run['dir'], f"{ROOT}/work/{run['runId']}"
         os.makedirs(f'{work}/kept', exist_ok=True)
@@ -244,13 +259,7 @@ def finish(ns):
                  '--out', f'{ROOT}/extracts', '--key', f"{ARGS['keys']}/{run['itemId']}.key.json", '--quiet', '1-ask', '--quiet', '3-review']
         for name in present:
             words += ['--remove', name]
-        row = last_json(cli(words, check=False)) or {'runId': run['runId'], 'runStatus': 'error'}
-        rows.append(row)
-        if row.get('runStatus') != 'completed':
-            void.append(run['runId'])
-    with open(fin_file, 'w') as out:
-        for row in rows:
-            out.write(json.dumps(row) + '\n')
+        keep(last_json(cli(words, check=False)) or {'runId': run['runId'], 'runStatus': 'error'})
     wanted = {r['runId'] for r in runs} - set(void)
     linked = 0
     for subject in sorted({r['subject'] for r in runs}):
@@ -276,7 +285,35 @@ def finish(ns):
                 os.symlink(packet['obligationsFile'], f'{link}/obligations.md')
                 linked += 1
     missing = sorted(r for r in wanted if not os.path.isdir(f'{ROOT}/sgx/{r}'))
-    print(json.dumps({'finalized': len(rows), 'void': void, 'packets': linked, 'missing': missing}))
+    line = json.dumps({'status': 'ran', 'finalized': len(rows), 'void': void, 'packets': linked, 'missing': missing})
+    open(f'{stage_dir}/finish-{ns.set}.json', 'w').write(line)
+    print(line)
+
+
+def finish_start(ns):
+    """Starts finish in its own session, so that it lives when the shell of the caller ends."""
+    stage_dir = f'{ROOT}/work/{ns.stage}'
+    done = f'{stage_dir}/finish-{ns.set}.json'
+    if os.path.exists(done):
+        os.remove(done)
+    words = [sys.executable, os.path.abspath(__file__), 'finish', '--set', ns.set, '--stage', ns.stage, '--transcripts', ns.transcripts, '--cells'] + ns.cells
+    if ns.limit:
+        words += ['--limit', str(ns.limit)]
+    log = open(f'{stage_dir}/finish-{ns.set}.log', 'w')
+    subprocess.Popen(words, stdout=log, stderr=log, stdin=subprocess.DEVNULL, start_new_session=True)
+    print(json.dumps({'status': 'ran', 'started': 1}))
+
+
+def finish_wait(ns):
+    """Waits up to 8 minutes for the line of finish. Prints it, or a line that says that finish still runs."""
+    import time
+    done = f'{ROOT}/work/{ns.stage}/finish-{ns.set}.json'
+    for _ in range(96):
+        if os.path.exists(done):
+            print(open(done).read())
+            return
+        time.sleep(5)
+    print(json.dumps({'status': 'ran', 'running': 1}))
 
 
 def merge(run_dir):
@@ -341,7 +378,7 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == 'merge':
         return merge(sys.argv[2])
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=['plan', 'prepare', 'finish', 'labels'])
+    parser.add_argument('command', choices=['plan', 'prepare', 'finish', 'finish-start', 'finish-wait', 'labels'])
     parser.add_argument('--set', required=True, choices=['dev', 'heldout'])
     parser.add_argument('--stage', required=True)
     parser.add_argument('--cells', nargs='+', default=[])
@@ -355,6 +392,10 @@ def main():
         prepare(ns)
     elif ns.command == 'finish':
         finish(ns)
+    elif ns.command == 'finish-start':
+        finish_start(ns)
+    elif ns.command == 'finish-wait':
+        finish_wait(ns)
     else:
         labels(ns)
 

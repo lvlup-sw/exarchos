@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "runId": "notification-settings.s1.34db22a6",
+  "itemId": "notification-settings",
+  "family": "ui-panel",
+  "arm": "A9t",
+  "seed": 1,
+  "subject": "haiku",
+  "expectModel": "claude-haiku-5-5",
+  "variant": "ambiguous",
+  "handoffDigest": "sha256:efffc31f1724a5d69d1d0190f6f92a1cf386f960364f1528356e8b9b3d57016b",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/differential-settlement-r2-experiments-f79e90/tests/evals/design-fidelity/corpus/ui-panel/notification-settings",
+  "dir": "/home/reedsalus/.local/share/remit-ds-r2/x/runs/notification-settings.s1.34db22a6",
+  "ci": "node --test test/settings.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/settings.test.js"
+  ],
+  "preparedAt": "2026-12-03T05:33:09.993Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-10",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

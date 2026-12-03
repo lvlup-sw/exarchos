@@ -1,0 +1,11 @@
+{
+  "name": "project-cards",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#icon-kit": "./vendor/icon-kit/index.js"
+  },
+  "dependencies": {
+    "@acme/icon-kit": "file:./vendor/icon-kit"
+  }
+}

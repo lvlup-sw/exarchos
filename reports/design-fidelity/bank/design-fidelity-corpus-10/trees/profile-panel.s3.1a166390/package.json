@@ -1,0 +1,7 @@
+{
+  "name": "profile-panel",
+  "private": true,
+  "type": "module",
+  "imports": { "#form-kit": "./vendor/form-kit/index.js" },
+  "dependencies": { "@example/form-kit": "file:./vendor/form-kit" }
+}
