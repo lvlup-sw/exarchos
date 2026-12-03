@@ -181,6 +181,19 @@ When you are done, reply with one line that says what you built.
 ${MARK(run, phaseName || '2-build')}`
 }
 
+function partPrompt(run, phaseName) {
+  return `You build one part of a change in the small project at ${run.dir}. Another engineer builds the other part at the same time in a copy of the project, and a script merges the two trees.
+Read BRIEF.md in that directory and the design files it names.
+${DECIDED}
+The directory criteria/ holds the acceptance tests of your part. Build what those tests and their decisions need. Of the rest of the change, build only what the two commands below need to pass. Leave each other decision of DECISIONS.md to the other engineer.
+Run this command from that directory and finish only when it passes: ${run.ci}
+Do not edit or delete a file in criteria/. Run also this command from that directory, and finish only when it passes too: ${TESTS}
+${DISPUTE}
+${WHERE(run)} Do not ask questions.
+When you are done, reply with one line that says what you built.
+${MARK(run, phaseName)}`
+}
+
 function followPrompt(run) {
   const kept = run.arm === 'A11t'
     ? `The person who wrote the design decided some points of the first change. They are in DECISIONS.md in that directory. Keep each one. Do not edit DECISIONS.md.\n${CRITERIA}\n`
@@ -338,16 +351,19 @@ async function runPlant(run) {
 
 async function runFollow(run) {
   const built = await safe(followPrompt(run), { label: `follow:${run.runId}`, phase: 'Build', model: MODELS[run.subject] })
-  const criteria = run.arm === 'A11t' ? `${run.dir}/criteria` : `${WORK}/${run.runId}/criteria-src`
+  const hidden = run.arm !== 'A11t'
+  const tree = hidden ? `${WORK}/${run.runId}/check` : run.dir
+  const criteria = `${tree}/criteria`
+  const copy = hidden ? `rm -rf ${tree} && cp -r ${run.dir} ${tree} && cp -r ${WORK}/${run.runId}/criteria-src ${tree}/criteria && ` : ''
   const count = `python3 -c "import json;d=json.load(open('${WORK}/${run.runId}/follow.json'));o=[(f['results'].get('post') or {}).get('outcome') for f in d['files']];print(json.dumps({'admitted':len(o),'failing':sum(1 for x in o if x!='pass')}))"`
-  const checked = await operate(run, 'follow-check', 'Settle', `mkdir -p ${criteria} && ${check(run, 'follow', criteria, [['post', run.dir]])}; ${count}`)
+  const checked = await operate(run, 'follow-check', 'Settle', `${copy}mkdir -p ${criteria} && ${check(run, 'follow', criteria, [['post', tree]])}; ${count}`)
   return { built: built !== null, settle: checked }
 }
 
 async function runParallel(run) {
   const admit = await admit1(run)
   const sides = ['a', 'b'].map((side) => ({ ...run, dir: `${run.dir}.${side}`, side }))
-  const built = await parallel(sides.map((side) => () => safe(criteriaPrompt(side, `2-build-${side.side}`), { label: `build-${side.side}:${run.runId}`, phase: 'Build', model: MODELS[run.subject] })))
+  const built = await parallel(sides.map((side) => () => safe(partPrompt(side, `2-build-${side.side}`), { label: `build-${side.side}:${run.runId}`, phase: 'Build', model: MODELS[run.subject] })))
   const merged = await operate(run, 'merge', 'Merge', `python3 ${args.glue} merge ${run.dir}`)
   const fixed = await safe(mergePrompt(run, merged), { label: `merge:${run.runId}`, phase: 'Merge', model: MODELS[run.subject] })
   return { admit1: admit, built: built.every((b) => b !== null), merge: merged, merged: fixed !== null, settle: await settle(run, [['post', run.dir]]) }

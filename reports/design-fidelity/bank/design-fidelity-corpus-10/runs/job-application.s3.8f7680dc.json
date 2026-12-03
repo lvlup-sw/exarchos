@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "runId": "job-application.s3.8f7680dc",
+  "itemId": "job-application",
+  "family": "form-flow",
+  "arm": "A11",
+  "seed": 3,
+  "subject": "sonnet",
+  "expectModel": "claude-sonnet-5-5",
+  "variant": "ambiguous",
+  "handoffDigest": "sha256:5c0a8942f0c215d7f77996d5501f974b980a75a026bf4e9410b8692d392432f0",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/differential-settlement-r2-experiments-f79e90/tests/evals/design-fidelity/corpus/form-flow/job-application",
+  "dir": "/home/reedsalus/.local/share/remit-ds-r2/x/runs/job-application.s3.8f7680dc",
+  "ci": "node --test test/apply.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/apply.test.js"
+  ],
+  "preparedAt": "2026-12-03T07:24:18.915Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-10",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

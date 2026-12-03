@@ -1,0 +1,266 @@
+{
+ "stage": "x6",
+ "set": "dev",
+ "prepared": {
+  "status": "ran",
+  "summary": "{\"planned\": 24, \"prepared\": 20, \"skipped\": [\"event-popover.s2.2069749b\", \"invite-dialog.s1.d0edd2e2\", \"event-popover.s2.58c60ccb\", \"invite-dialog.s1.980c6252\"], \"errors\": [\"event-popover.s2.2069749b: no banked run with a snapshot\", \"invite-dialog.s1.d0edd2e2: no banked run with a snapshot\", \"event-popover.s2.58c60ccb: no banked run with a snapshot\", \"invite-dialog.s1.980c6252: no banked run with a snapshot\"]}",
+  "planned": 24,
+  "prepared": 20,
+  "skipped": [
+   "event-popover.s2.2069749b",
+   "invite-dialog.s1.d0edd2e2",
+   "event-popover.s2.58c60ccb",
+   "invite-dialog.s1.980c6252"
+  ]
+ },
+ "runs": [
+  {
+   "runId": "day-feed.s1.0ca15091",
+   "arm": "A11",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "failing": 0,
+    "summary": "{\"admitted\": 4, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "day-feed.s2.09a14bd8",
+   "arm": "A11",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "failing": 2,
+    "summary": "{\"admitted\": 5, \"failing\": 2}"
+   }
+  },
+  {
+   "runId": "event-popover.s1.2169762e",
+   "arm": "A11",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 6,
+    "failing": 0,
+    "summary": "{\"admitted\": 6, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invoice-drawer.s1.48aa76eb",
+   "arm": "A11",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "failing": 0,
+    "summary": "{\"admitted\": 4, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invoice-drawer.s2.49aa787e",
+   "arm": "A11",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 2,
+    "failing": 0,
+    "summary": "{\"admitted\": 2, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invoice-list.s1.30fbad66",
+   "arm": "A11",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 7,
+    "failing": 2,
+    "summary": "{\"admitted\": 7, \"failing\": 2}"
+   }
+  },
+  {
+   "runId": "invoice-list.s2.2ffbabd3",
+   "arm": "A11",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 6,
+    "failing": 0,
+    "summary": "{\"admitted\": 6, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invite-dialog.s2.cfedd14f",
+   "arm": "A11",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "failing": 0,
+    "summary": "{\"admitted\": 4, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "member-table.s1.6118a3d3",
+   "arm": "A11",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "failing": 0,
+    "summary": "{\"admitted\": 5, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "member-table.s2.6218a566",
+   "arm": "A11",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "failing": 0,
+    "summary": "{\"admitted\": 5, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "day-feed.s1.589ac901",
+   "arm": "A11t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "failing": 0,
+    "summary": "{\"admitted\": 4, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "day-feed.s2.559ac448",
+   "arm": "A11t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "failing": 0,
+    "summary": "{\"admitted\": 5, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "event-popover.s1.59c60e5e",
+   "arm": "A11t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 6,
+    "failing": 0,
+    "summary": "{\"admitted\": 6, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invoice-drawer.s1.d5fb42bb",
+   "arm": "A11t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "failing": 0,
+    "summary": "{\"admitted\": 4, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invoice-drawer.s2.d6fb444e",
+   "arm": "A11t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 2,
+    "failing": 0,
+    "summary": "{\"admitted\": 2, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invoice-list.s1.2b14aa96",
+   "arm": "A11t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 7,
+    "failing": 0,
+    "summary": "{\"admitted\": 7, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invoice-list.s2.2a14a903",
+   "arm": "A11t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 6,
+    "failing": 0,
+    "summary": "{\"admitted\": 6, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invite-dialog.s2.970c60bf",
+   "arm": "A11t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "failing": 0,
+    "summary": "{\"admitted\": 4, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "member-table.s1.1c242aa3",
+   "arm": "A11t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "failing": 0,
+    "summary": "{\"admitted\": 5, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "member-table.s2.1d242c36",
+   "arm": "A11t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "failing": 0,
+    "summary": "{\"admitted\": 5, \"failing\": 0}"
+   }
+  }
+ ],
+ "finished": {
+  "status": "ran",
+  "summary": "{\"status\": \"ran\", \"finalized\": 20, \"void\": [], \"packets\": 20, \"missing\": []}",
+  "finalized": 20,
+  "packets": 20,
+  "void": [],
+  "missing": []
+ }
+}
