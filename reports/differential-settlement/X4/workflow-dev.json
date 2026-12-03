@@ -1,0 +1,507 @@
+{
+ "stage": "x4",
+ "set": "dev",
+ "prepared": {
+  "status": "ran",
+  "summary": "{\"planned\": 12, \"prepared\": 10, \"skipped\": [\"day-feed.s2.8bd3a2b0\", \"member-table.s1.124f990b\"], \"errors\": [\"day-feed.s2.8bd3a2b0: no banked run of the other handoff\", \"member-table.s1.124f990b: no banked run of the other handoff\"]}",
+  "planned": 12,
+  "prepared": 10,
+  "skipped": [
+   "day-feed.s2.8bd3a2b0",
+   "member-table.s1.124f990b"
+  ],
+  "void": [],
+  "missing": [],
+  "questions": 0,
+  "finalized": 0
+ },
+ "runs": [
+  {
+   "runId": "day-feed.s1.8ed3a769",
+   "arm": "A8p",
+   "subject": "sonnet",
+   "flags": {
+    "approve": false,
+    "agenda": false,
+    "precedent": true,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 10,
+    "answered": 6,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Command printed status \"answered\". Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":10,\"answered\":6}. No approved count was printed. Files written: /home/reedsalus/.local/share/remit-ds-r2/x/work/day-feed.s1.8ed3a769/q1.json, /home/reedsalus/.local/share/remit-ds-r2/x/work/day-feed.s1.8ed3a769/a1.json, /home/reedsalus/.local/share/remit-ds-r2/x/work/day-feed.s1.8ed3a769/b1.json. Output file requested: /home/reedsalus/.local/share/remit-ds-r2/x/work/day-feed.s1.8ed3a769/answers1.json."
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 1, \"rejected\": 0, \"checked\": true}",
+    "guards": 1
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 4,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Status printed: \"answered\". Answered count: 4 (of 12 questions). No approved count was printed. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":4}"
+   },
+   "repaired": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 1,
+    "conflicts": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 1, \"rejected\": 0, \"failing\": 0, \"disputed\": 1, \"missing\": 0, \"checked\": true}",
+    "guards": 1,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "event-popover.s1.6105f176",
+   "arm": "A8p",
+   "subject": "sonnet",
+   "flags": {
+    "approve": false,
+    "agenda": false,
+    "precedent": true,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 12,
+    "answered": 6,
+    "approved": 0,
+    "status": "answered",
+    "summary": "{\"status\":\"answered\",\"questions\":12,\"answered\":6}"
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 6,
+    "rejected": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "failing": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 6, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 2,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Command printed status \"answered\". Answered count: 2. It prints no approved count. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":2}"
+   },
+   "repaired": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 7,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 7, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "event-popover.s2.6005efe3",
+   "arm": "A8p",
+   "subject": "sonnet",
+   "flags": {
+    "approve": false,
+    "agenda": false,
+    "precedent": true,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 12,
+    "answered": 6,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Command printed status \"answered\". Answered count: 6. Approved count: not printed. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":6}"
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 6,
+    "rejected": 0,
+    "summary": "{\"admitted\": 6, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 3,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Wrote q2.json, a2.json and b2.json to /home/reedsalus/.local/share/remit-ds-r2/x/work/event-popover.s2.6005efe3/ exactly as given, then ran the eval:design-fidelity diverge operator-answer command from the worktree. It exited 0 and printed: {\"status\":\"answered\",\"questions\":12,\"answered\":3}. The command printed no approved count. Printed JSON line: {\"status\":\"answered\",\"questions\":12,\"answered\":3}"
+   },
+   "repaired": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 6,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 6, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invoice-drawer.s1.2d7a51f3",
+   "arm": "A8p",
+   "subject": "sonnet",
+   "flags": {
+    "approve": false,
+    "agenda": false,
+    "precedent": true,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 12,
+    "answered": 5,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Command printed status \"answered\". Answered count: 5. Approved count: not printed by the command. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":5}. The three files were written to /home/reedsalus/.local/share/remit-ds-r2/x/work/invoice-drawer.s1.2d7a51f3/ (q1.json, a1.json, b1.json). The command ran from /home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/differential-settlement-r2-experiments-f79e90 and exited without error. No test, report, or hidden files were read."
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 4,
+    "rejected": 0,
+    "summary": "{\"admitted\": 4, \"guards\": 1, \"rejected\": 0, \"checked\": true}",
+    "guards": 1
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 2,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Command printed status \"answered\". Answered questions: 2 (of 12). No approved count was printed. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":2}"
+   },
+   "repaired": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 4, \"guards\": 1, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 1,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invoice-drawer.s2.2e7a5386",
+   "arm": "A8p",
+   "subject": "sonnet",
+   "flags": {
+    "approve": false,
+    "agenda": false,
+    "precedent": true,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 8,
+    "answered": 2,
+    "approved": 0,
+    "status": "answered",
+    "summary": "status: answered. Answered questions: 2. Approved count: not printed by the command. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":8,\"answered\":2}"
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 2,
+    "rejected": 0,
+    "summary": "{\"admitted\": 2, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 3,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Command status: answered. Answered questions: 3. Approved count: not printed by the command. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":3}. Wrote q2.json, a2.json and b2.json to /home/reedsalus/.local/share/remit-ds-r2/x/work/invoice-drawer.s2.2e7a5386/ as specified, and the command ran from the worktree directory."
+   },
+   "repaired": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 3,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 3, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invoice-list.s1.116c322e",
+   "arm": "A8p",
+   "subject": "sonnet",
+   "flags": {
+    "approve": false,
+    "agenda": false,
+    "precedent": true,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 12,
+    "answered": 5,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Status printed by the command: answered. Answered question count: 5. The command printed no approved count. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":5}. Files written: /home/reedsalus/.local/share/remit-ds-r2/x/work/invoice-list.s1.116c322e/q1.json, /home/reedsalus/.local/share/remit-ds-r2/x/work/invoice-list.s1.116c322e/a1.json, /home/reedsalus/.local/share/remit-ds-r2/x/work/invoice-list.s1.116c322e/b1.json. The command output went to /home/reedsalus/.local/share/remit-ds-r2/x/work/invoice-list.s1.116c322e/answers1.json and /home/reedsalus/.local/share/remit-ds-r2/x/runs/invoice-list.s1.116c322e/ANSWERS.md."
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "failing": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 4,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Printed status: \"answered\". Answered count: 4. Approved count: not printed by the command. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":4}"
+   },
+   "repaired": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 6,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 6, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invoice-list.s2.106c309b",
+   "arm": "A8p",
+   "subject": "sonnet",
+   "flags": {
+    "approve": false,
+    "agenda": false,
+    "precedent": true,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 12,
+    "answered": 5,
+    "approved": 0,
+    "status": "answered",
+    "summary": "{\"status\":\"answered\",\"questions\":12,\"answered\":5}"
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 2,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Command printed status \"answered\" with 2 answered questions out of 12. It does not print an approved count, so none is reported. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":2}. The three input files were written to /home/reedsalus/.local/share/remit-ds-r2/x/work/invoice-list.s2.106c309b/ (q2.json, a2.json, b2.json). The command exited 0."
+   },
+   "repaired": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 6,
+    "disputed": 0,
+    "failing": 0,
+    "rejected": 0,
+    "summary": "{\"admitted\": 6, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invite-dialog.s1.dcd9d7fa",
+   "arm": "A8p",
+   "subject": "sonnet",
+   "flags": {
+    "approve": false,
+    "agenda": false,
+    "precedent": true,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 9,
+    "answered": 3,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Command printed status \"answered\". Answered count: 3. The command does not print an approved count. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":9,\"answered\":3}. Exit code 0. Files written: /home/reedsalus/.local/share/remit-ds-r2/x/work/invite-dialog.s1.dcd9d7fa/q1.json, a1.json, b1.json."
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 3,
+    "rejected": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "failing": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 3, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 3,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Status: answered. Answered questions: 3. Approved count: not printed by the command. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":3}"
+   },
+   "repaired": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 4, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invite-dialog.s2.dbd9d667",
+   "arm": "A8p",
+   "subject": "sonnet",
+   "flags": {
+    "approve": false,
+    "agenda": false,
+    "precedent": true,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 12,
+    "answered": 5,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Status printed: \"answered\". Answered count: 5. The command printed no approved count. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":5}. The command exited 0. Files written: /home/reedsalus/.local/share/remit-ds-r2/x/work/invite-dialog.s2.dbd9d667/q1.json, /home/reedsalus/.local/share/remit-ds-r2/x/work/invite-dialog.s2.dbd9d667/a1.json, /home/reedsalus/.local/share/remit-ds-r2/x/work/invite-dialog.s2.dbd9d667/b1.json. Output file: /home/reedsalus/.local/share/remit-ds-r2/x/work/invite-dialog.s2.dbd9d667/answers1.json (not read)."
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 1,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Command printed status \"answered\". Answered questions: 1. The command prints no approved count. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":1}"
+   },
+   "repaired": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "member-table.s2.134f9a9e",
+   "arm": "A8p",
+   "subject": "sonnet",
+   "flags": {
+    "approve": false,
+    "agenda": false,
+    "precedent": true,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 12,
+    "answered": 6,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Command exited 0. Printed status: \"answered\". Answered count: 6 (of 12 questions). The command printed no approved count. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":6}"
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 6,
+    "rejected": 0,
+    "summary": "{\"admitted\": 6, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 1,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Status: answered. Answered count: 1. Approved: the command printed no approved count. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":1}"
+   },
+   "repaired": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 6,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "summary": "{\"admitted\": 6, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  }
+ ],
+ "finished": {
+  "status": "ran",
+  "summary": "{\"status\": \"ran\", \"finalized\": 10, \"void\": [\"invite-dialog.s2.dbd9d667\"], \"packets\": 9, \"missing\": []}",
+  "finalized": 10,
+  "void": [
+   "invite-dialog.s2.dbd9d667"
+  ],
+  "packets": 9,
+  "missing": []
+ }
+}

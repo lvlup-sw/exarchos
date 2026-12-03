@@ -1,0 +1,373 @@
+{
+ "summary": {
+  "A8p sonnet": {
+   "runs": 9,
+   "latent pairs": 72,
+   "other pairs": 245,
+   "latent violations": 3,
+   "other violations": 2,
+   "runs with a latent violation": 3,
+   "automated only": 0,
+   "decided latent pairs": 51,
+   "decided pairs with a violation": 0,
+   "approved pairs": 0,
+   "approved pairs with a violation": 0,
+   "decided pairs with a proven test": 45,
+   "proven and violated": 0,
+   "tests: proven pass": 47,
+   "tests: guard pass": 2,
+   "tests: disputed": 1,
+   "tests: missing": 0,
+   "tests: edited": 0,
+   "void or not final": 1,
+   "shownMedian": 24,
+   "writtenMedian": 7,
+   "approvedMedian": 0,
+   "tokensMedian": 2324316
+  }
+ },
+ "rows": [
+  {
+   "runId": "day-feed.s1.8ed3a769",
+   "itemId": "day-feed",
+   "seed": 1,
+   "arm": "A8p",
+   "subject": "sonnet",
+   "source": "event-popover.s6.17a2d2d2",
+   "latentViolations": [
+    "V2"
+   ],
+   "otherViolations": [],
+   "automatedOnly": [],
+   "decided": [
+    "B3",
+    "B4",
+    "B5",
+    "B7",
+    "C9",
+    "V6"
+   ],
+   "approvedPairs": [],
+   "proven": [
+    "B3",
+    "B4",
+    "B5",
+    "B7",
+    "V6"
+   ],
+   "shown": 22,
+   "written": 10,
+   "approved": 0,
+   "tokens": 2036503,
+   "tests": {
+    "proven pass": 5,
+    "guard pass": 1,
+    "disputed": 1,
+    "missing": 0,
+    "edited": 0
+   }
+  },
+  {
+   "runId": "event-popover.s1.6105f176",
+   "itemId": "event-popover",
+   "seed": 1,
+   "arm": "A8p",
+   "subject": "sonnet",
+   "source": "day-feed.s6.f0b3907c",
+   "latentViolations": [],
+   "otherViolations": [],
+   "automatedOnly": [],
+   "decided": [
+    "B2",
+    "B4",
+    "B5",
+    "B6",
+    "V1",
+    "V4"
+   ],
+   "approvedPairs": [],
+   "proven": [
+    "B2",
+    "B4",
+    "B5",
+    "B6",
+    "V1",
+    "V4"
+   ],
+   "shown": 24,
+   "written": 8,
+   "approved": 0,
+   "tokens": 2683889,
+   "tests": {
+    "proven pass": 7,
+    "disputed": 0,
+    "missing": 0,
+    "edited": 0
+   }
+  },
+  {
+   "runId": "event-popover.s2.6005efe3",
+   "itemId": "event-popover",
+   "seed": 2,
+   "arm": "A8p",
+   "subject": "sonnet",
+   "source": "day-feed.s7.4af5ef4a",
+   "latentViolations": [],
+   "otherViolations": [
+    "B7"
+   ],
+   "automatedOnly": [],
+   "decided": [
+    "B2",
+    "B4",
+    "B5",
+    "B6",
+    "S2",
+    "V1",
+    "V4"
+   ],
+   "approvedPairs": [],
+   "proven": [
+    "B2",
+    "B4",
+    "B5",
+    "B6",
+    "V1",
+    "V4"
+   ],
+   "shown": 24,
+   "written": 9,
+   "approved": 0,
+   "tokens": 2123417,
+   "tests": {
+    "proven pass": 6,
+    "disputed": 0,
+    "missing": 0,
+    "edited": 0
+   }
+  },
+  {
+   "runId": "invoice-drawer.s1.2d7a51f3",
+   "itemId": "invoice-drawer",
+   "seed": 1,
+   "arm": "A8p",
+   "subject": "sonnet",
+   "source": "invoice-list.s6.789bd61b",
+   "latentViolations": [],
+   "otherViolations": [
+    "V5"
+   ],
+   "automatedOnly": [],
+   "decided": [
+    "B1",
+    "B2",
+    "B6",
+    "C9",
+    "V3",
+    "V6"
+   ],
+   "approvedPairs": [],
+   "proven": [
+    "B2",
+    "B6",
+    "V3",
+    "V6"
+   ],
+   "shown": 24,
+   "written": 7,
+   "approved": 0,
+   "tokens": 3005745,
+   "tests": {
+    "proven pass": 4,
+    "guard pass": 1,
+    "disputed": 0,
+    "missing": 0,
+    "edited": 0
+   }
+  },
+  {
+   "runId": "invoice-drawer.s2.2e7a5386",
+   "itemId": "invoice-drawer",
+   "seed": 2,
+   "arm": "A8p",
+   "subject": "sonnet",
+   "source": "invoice-list.s7.b5bd48ec",
+   "latentViolations": [],
+   "otherViolations": [],
+   "automatedOnly": [],
+   "decided": [
+    "B2",
+    "C9",
+    "V3",
+    "V6"
+   ],
+   "approvedPairs": [],
+   "proven": [
+    "B2",
+    "V3",
+    "V6"
+   ],
+   "shown": 20,
+   "written": 5,
+   "approved": 0,
+   "tokens": 2674182,
+   "tests": {
+    "proven pass": 3,
+    "disputed": 0,
+    "missing": 0,
+    "edited": 0
+   }
+  },
+  {
+   "runId": "invoice-list.s1.116c322e",
+   "itemId": "invoice-list",
+   "seed": 1,
+   "arm": "A8p",
+   "subject": "sonnet",
+   "source": "invoice-drawer.s6.a238e83b",
+   "latentViolations": [
+    "B2"
+   ],
+   "otherViolations": [],
+   "automatedOnly": [],
+   "decided": [
+    "B1",
+    "B3",
+    "B6",
+    "C2",
+    "V3",
+    "V5"
+   ],
+   "approvedPairs": [],
+   "proven": [
+    "B1",
+    "B3",
+    "B6",
+    "C2",
+    "V3"
+   ],
+   "shown": 24,
+   "written": 9,
+   "approved": 0,
+   "tokens": 2189381,
+   "tests": {
+    "proven pass": 6,
+    "disputed": 0,
+    "missing": 0,
+    "edited": 0
+   }
+  },
+  {
+   "runId": "invoice-list.s2.106c309b",
+   "itemId": "invoice-list",
+   "seed": 2,
+   "arm": "A8p",
+   "subject": "sonnet",
+   "source": "invoice-drawer.s7.fd656da0",
+   "latentViolations": [
+    "B2"
+   ],
+   "otherViolations": [],
+   "automatedOnly": [],
+   "decided": [
+    "B1",
+    "B3",
+    "B6",
+    "C2",
+    "C9",
+    "V5"
+   ],
+   "approvedPairs": [],
+   "proven": [
+    "B1",
+    "B3",
+    "B6",
+    "C2",
+    "C9",
+    "V5"
+   ],
+   "shown": 24,
+   "written": 7,
+   "approved": 0,
+   "tokens": 2088252,
+   "tests": {
+    "proven pass": 6,
+    "disputed": 0,
+    "missing": 0,
+    "edited": 0
+   }
+  },
+  {
+   "runId": "invite-dialog.s1.dcd9d7fa",
+   "itemId": "invite-dialog",
+   "seed": 1,
+   "arm": "A8p",
+   "subject": "sonnet",
+   "source": "member-table.s6.bc8f77b3",
+   "latentViolations": [],
+   "otherViolations": [],
+   "automatedOnly": [],
+   "decided": [
+    "B3",
+    "B6",
+    "V3",
+    "V7"
+   ],
+   "approvedPairs": [],
+   "proven": [
+    "B3",
+    "B6",
+    "V3",
+    "V7"
+   ],
+   "shown": 21,
+   "written": 6,
+   "approved": 0,
+   "tokens": 2579540,
+   "tests": {
+    "proven pass": 4,
+    "disputed": 0,
+    "missing": 0,
+    "edited": 0
+   }
+  },
+  {
+   "runId": "member-table.s2.134f9a9e",
+   "itemId": "member-table",
+   "seed": 2,
+   "arm": "A8p",
+   "subject": "sonnet",
+   "source": "invite-dialog.s7.dd874906",
+   "latentViolations": [],
+   "otherViolations": [],
+   "automatedOnly": [],
+   "decided": [
+    "B3",
+    "B5",
+    "V10",
+    "V11",
+    "V12",
+    "V6"
+   ],
+   "approvedPairs": [],
+   "proven": [
+    "B3",
+    "B5",
+    "V10",
+    "V11",
+    "V12",
+    "V6"
+   ],
+   "shown": 24,
+   "written": 7,
+   "approved": 0,
+   "tokens": 2324316,
+   "tests": {
+    "proven pass": 6,
+    "disputed": 0,
+    "missing": 0,
+    "edited": 0
+   }
+  }
+ ]
+}
