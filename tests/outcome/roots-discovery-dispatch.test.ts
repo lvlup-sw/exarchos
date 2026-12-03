@@ -1,7 +1,7 @@
 /**
  * Outcome test for roots-based discovery of `featureId` at the dispatch boundary.
  *
- * The caller dispatches `remit_workflow` `get` with no `featureId`. The client declares the MCP
+ * The caller dispatches `inspect` with no `featureId`. The client declares the MCP
  * roots capability, and its one root holds a Remit workspace. Dispatch resolves the `featureId`
  * from the root before the action schema validates the arguments.
  */
@@ -55,7 +55,7 @@ describe('Roots-based dispatch boundary discovery (#1290)', () => {
       };
 
       const result = await dispatch(
-        'remit_view',
+        'inspect',
         { action: 'inspect' },
         {
           stateDir,

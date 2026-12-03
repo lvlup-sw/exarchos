@@ -657,7 +657,7 @@ describe('RESERVED_FIELDS_DESCRIPTOR (#1360)', () => {
     );
 
     expect(RESERVED_FIELDS_DESCRIPTOR.alternateWritePaths.phase).toMatch(/remit settle/);
-    expect(JSON.stringify(RESERVED_FIELDS_DESCRIPTOR.alternateWritePaths)).not.toMatch(/remit_workflow|remit_event/);
+    expect(JSON.stringify(RESERVED_FIELDS_DESCRIPTOR.alternateWritePaths)).not.toMatch(/\bremit_[a-z]+/);
   });
 });
 

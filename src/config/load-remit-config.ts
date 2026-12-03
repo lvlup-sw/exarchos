@@ -1,6 +1,7 @@
 import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { parse as parseYaml } from 'yaml';
+import type { ZodError } from 'zod';
 import { FullRemitConfigSchema, type FullRemitConfig } from './yaml-schema.js';
 import {
   collectConfigDeprecations,
@@ -18,8 +19,8 @@ export interface LoadResult {
   /** Absolute path of the file the config came from. */
   source: string;
   /**
-   * Typed deprecations found in the raw document. The schema removes deprecated
-   * keys, so `config` cannot report them. `remit doctor` uses this list to name
+   * Typed deprecations found in the raw document. The schema converts a deprecated
+   * alias, so `config` cannot report it. `remit doctor` uses this list to name
    * the key to delete and its replacement. Empty for a clean config.
    */
   deprecations: ConfigDeprecation[];
@@ -157,9 +158,23 @@ export function loadRemitConfigOutcome(
 }
 
 /**
+ * Formats one schema issue as `field: message`. An unknown key gets its full dotted path and the instruction to remove it.
+ * The strict schema has no other path for a key that it does not declare, so this is the one refusal for a removed key.
+ */
+function formatIssue(issue: ZodError['issues'][number]): string {
+  const field = issue.path.map(String).join('.');
+  if (issue.code === 'unrecognized_keys') {
+    return issue.keys
+      .map((key) => `\`${field === '' ? key : `${field}.${key}`}\` is not a recognised key, so remove it`)
+      .join('; ');
+  }
+  return `${field === '' ? '<root>' : field}: ${issue.message}`;
+}
+
+/**
  * Reads, parses, and validates one config file. An empty document is an empty
- * config. Deprecations come from the raw document, because the schema removes
- * deprecated keys.
+ * config. Deprecations come from the raw document, because the schema converts
+ * a deprecated alias.
  */
 function readAndValidate(path: string): LoadResult {
   let raw: string;
@@ -182,12 +197,7 @@ function readAndValidate(path: string): LoadResult {
 
   const result = FullRemitConfigSchema.safeParse(candidate);
   if (!result.success) {
-    const details = result.error.issues
-      .map((issue) => {
-        const field = issue.path.length > 0 ? issue.path.join('.') : '<root>';
-        return `${field}: ${issue.message}`;
-      })
-      .join('; ');
+    const details = result.error.issues.map(formatIssue).join('; ');
     throw new Error(`Invalid ${basename(path)} at ${path}: ${details}`);
   }
 

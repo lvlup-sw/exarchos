@@ -1,10 +1,14 @@
-import { writeFileSync, readdirSync, statSync } from 'node:fs';
+/**
+ * Writes tools/audit/layer-map.json from the directories under src/ and the table below.
+ * With --check, it writes nothing and exits 1 when the file on disk differs from the output.
+ */
+import { existsSync, readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execFileSync } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SRC = path.join(ROOT, 'src');
+const MAP_FILE = path.join(ROOT, 'tools/audit/layer-map.json');
 
 /** The layer and display name of each target directory. */
 const TARGETS = {
@@ -26,7 +30,7 @@ const M = (target, why) => ({ target, why });
 const X = (destination, why) => ({ exception: true, destination, why });
 
 const MAP = {
-  adapters:      M("adapters", "CLI and MCP over one dispatch core — L8 itself."),
+  adapters:      M("adapters", "The CLI and the channel transport over one dispatch core — L8 itself."),
   architecture:  M("events", "The effect ledger stays in the product. Event registrations and provider validation share its effect vocabulary. Standalone censuses live in tools/conformance/."),
   cli:           M("adapters", "Follow-loop and formatter are CLI adapter surface."),
   config:        M("workflow", "Cross-cutting by nature, but its output is the resolved config the dispatch context and workflow guards read. Placed at its consumer, not split."),
@@ -72,10 +76,8 @@ for (const [target, meta] of Object.entries(TARGETS)) {
 }
 
 const doc = {
-  capturedAt: new Date().toISOString().slice(0, 10),
-  tree: execFileSync('git', ['-C', ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
   source: 'src',
-  authority: "This file maps first-level src/ directories onto the published L1-L9 targets. Nested layer ids (adapters/cli, adapters/mcp) are named by LAYER_ALLOWED_IMPORTS and resolved by longest declared prefix; they are not first-level map keys. docs/system-design.html is orientation prose, not the nameability of those nested ids.",
+  authority: "This file maps first-level src/ directories onto the published L1-L9 targets. Nested layer ids (adapters/cli) are named by LAYER_ALLOWED_IMPORTS and resolved by longest declared prefix; they are not first-level map keys. docs/system-design.html is orientation prose, not the nameability of those nested ids.",
   counts: {
     directories: dirs.length,
     mapped: Object.values(directories).filter((v) => v.disposition === 'mapped').length,
@@ -95,5 +97,14 @@ const doc = {
   directories,
 };
 
-writeFileSync(path.join(ROOT, 'tools/audit/layer-map.json'), `${JSON.stringify(doc, null, 2)}\n`);
-console.log(`wrote ${dirs.length} directories: ${doc.counts.mapped} mapped, ${doc.counts.exceptions} exceptions, ${doc.counts.publishedLayers} published layers`);
+const text = `${JSON.stringify(doc, null, 2)}\n`;
+if (process.argv.includes('--check')) {
+  if (!existsSync(MAP_FILE) || readFileSync(MAP_FILE, 'utf8') !== text) {
+    console.error('tools/audit/layer-map.json differs from the measured tree. Run: node tools/audit/measure-layer-map.mjs');
+    process.exit(1);
+  }
+  console.log(`layer-map.json matches the measured tree: ${dirs.length} directories`);
+} else {
+  writeFileSync(MAP_FILE, text);
+  console.log(`wrote ${dirs.length} directories: ${doc.counts.mapped} mapped, ${doc.counts.exceptions} exceptions, ${doc.counts.publishedLayers} published layers`);
+}

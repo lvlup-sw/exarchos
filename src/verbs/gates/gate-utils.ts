@@ -171,8 +171,8 @@ export async function emitGateEvent(
 /**
  * Appends `gate.executed` and makes its landing a precondition of the success carrier, for a
  * gate that declares the event unconditionally. It wraps {@link emitGateEvent} and does not
- * repeat the append literal, because the producer census in `check-gate-runner-ownership.mjs`
- * counts literals for each file.
+ * repeat the append literal, because the gate producer census in
+ * `tools/conformance/src/censuses/gate-producer-census.ts` counts literals for each file.
  *
  * Returns `undefined` when the row landed. When the append throws, it returns a
  * `GATE_EVENT_UNRECORDED` failure that keeps the gate verdict on `data`.

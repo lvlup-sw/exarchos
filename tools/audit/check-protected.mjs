@@ -28,7 +28,7 @@ export const PRIMARY_ROOT = 'tests/unit';
  * not exist. The self-test `PROTECTED_ROOTS_ALL_EXIST` fails when a listed root does not exist
  * or holds no keep-class suite.
  */
-export const PROTECTED_ROOTS = Object.freeze([PRIMARY_ROOT, 'tools/conformance/src']);
+export const PROTECTED_ROOTS = Object.freeze([PRIMARY_ROOT]);
 
 /** The keep-class suite suffixes. A file with one of these suffixes is keep-class. */
 export const KEEP_CLASS_SUFFIXES = Object.freeze([
@@ -47,14 +47,12 @@ export const KEEP_CLASS_SUFFIXES = Object.freeze([
 export const KEEP_CLASS_AREAS = Object.freeze(['projections/views/parity', 'events/parity']);
 
 /**
- * Files named one by one. This list covers the shared harness and the parity suites whose names differ from the suffix rules.
+ * Files named one by one. This list covers the shared harness and the suites whose names differ from the suffix rules.
  */
 export const KEEP_CLASS_EXPLICIT = Object.freeze([
   'install/build-skills.test.ts',
   'projections/views/materializer.property.test.ts',
   'parity-harness.ts',
-  'parity.test.ts',
-  'parity/readonly-cap-parity.test.ts',
 ]);
 
 function toPosix(p) {

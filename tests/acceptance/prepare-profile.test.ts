@@ -81,7 +81,7 @@ type Receipt = z.infer<typeof ReceiptView>['data'];
 async function prepare(): Promise<Receipt> {
   const intent = await approvedPlanIntent(repository.checkout, [task('task-a')], INTEGRATION_BRANCH);
   const result = await dispatch(
-    'remit_orchestrate',
+    'prepare',
     { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout, intent },
     callerContext(),
   );

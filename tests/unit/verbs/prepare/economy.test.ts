@@ -128,14 +128,14 @@ function wireEnvelopeOf(data: unknown): unknown {
  */
 function dispatchedSummaryOf(receipt: PreparedCapsuleReceipt): PreparedCapsuleReceiptSummary {
   expect(estimateOutputTokens(receipt)).toBeGreaterThan(PREPARE_ECONOMY_BUDGET_TOKENS);
-  const dispatched = enforceResponseEconomy({ success: true, data: receipt }, 'remit_orchestrate', 'prepare');
+  const dispatched = enforceResponseEconomy({ success: true, data: receipt }, 'prepare', 'prepare');
   const summary = summarizePreparedCapsuleReceipt(receipt);
 
   expect(dispatched._meta).toMatchObject({ [ECONOMY_META_TRUNCATED]: true });
   expect(dispatched.data).toStrictEqual(summary);
   expect(estimateOutputTokens(dispatched.data)).toBeLessThanOrEqual(PREPARE_ECONOMY_BUDGET_TOKENS);
   expect(CappedDataSchema.safeParse(JSON.parse(JSON.stringify(summary))).success).toBe(true);
-  const declared = findActionInRegistry('remit_orchestrate', 'prepare')?.outputSchema;
+  const declared = findActionInRegistry('prepare')?.outputSchema;
   if (declared === undefined) throw new Error('the registry declares no output schema for prepare');
   expect(declared.safeParse(wireEnvelopeOf(summary)).success).toBe(true);
   return summary;
@@ -234,7 +234,7 @@ describe('the capped prepare receipt', () => {
       expect(summary.capsuleDigest).toBe(full.capsuleDigest);
       expect(summary.bundleRefs).toBeUndefined();
       expect(CappedDataSchema.safeParse(JSON.parse(JSON.stringify(summary))).success).toBe(true);
-      const dispatched = enforceResponseEconomy({ success: true, data: receipt }, 'remit_orchestrate', 'prepare');
+      const dispatched = enforceResponseEconomy({ success: true, data: receipt }, 'prepare', 'prepare');
       expect(dispatched._meta).toMatchObject({ [ECONOMY_META_TRUNCATED]: true });
       expect(dispatched.data).toStrictEqual(summary);
     }
@@ -311,8 +311,8 @@ describe('the capped prepare receipt', () => {
    * Both schemas accept the arguments and the capped response.
    */
   it('PrepareEconomy_ACappedResponse_CarriesTheTypedCustodyRead', () => {
-    const prepare = findActionInRegistry('remit_orchestrate', 'prepare');
-    const query = findActionInRegistry('remit_orchestrate', 'read_prepared_capsule');
+    const prepare = findActionInRegistry('prepare');
+    const query = findActionInRegistry('read_prepared_capsule');
     expect(Object.keys(prepare?.schema.shape ?? {})).not.toContain('limit');
     expect(Object.keys(prepare?.schema.shape ?? {})).not.toContain('offset');
     expect(Object.keys(query?.schema.shape ?? {})).toEqual(expect.arrayContaining(['streamId', 'capsuleVersion']));
@@ -325,7 +325,7 @@ describe('the capped prepare receipt', () => {
       [...taskIds].sort(),
     );
 
-    const dispatched = enforceResponseEconomy({ success: true, data: receipt }, 'remit_orchestrate', 'prepare');
+    const dispatched = enforceResponseEconomy({ success: true, data: receipt }, 'prepare', 'prepare');
     expect(dispatched._meta).toMatchObject({ [ECONOMY_META_TRUNCATED]: true });
     const summary = dispatched.data as PreparedCapsuleReceiptSummary;
     expect(summary.detailRead).toEqual({

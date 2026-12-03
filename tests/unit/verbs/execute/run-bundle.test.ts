@@ -37,7 +37,7 @@ const DOCUMENT: ExecuteIntentRunBundleV1 = {
     {
       index: 0,
       action: 'fixture_promises',
-      tool: 'remit_orchestrate',
+      tool: 'verb',
       onFail: 'stop',
       observationStreamId: 'wf-bundle',
       args: { featureId: 'wf-bundle', taskId: 't1', nested: { z: 1, a: [3, 2, 1] } },
@@ -50,7 +50,7 @@ const DOCUMENT: ExecuteIntentRunBundleV1 = {
     {
       index: 1,
       action: 'fixture_quiet',
-      tool: 'remit_orchestrate',
+      tool: 'verb',
       onFail: 'stop',
       observationStreamId: 'wf-bundle',
       args: { featureId: 'wf-bundle', taskId: 't1' },
@@ -75,7 +75,7 @@ const DOCUMENT: ExecuteIntentRunBundleV1 = {
  * If the encoder changes its bytes, old bundles keep their digests and new bundles hash differently. Only this literal detects that drift.
  */
 const EXPECTED_BYTES =
-  '{"bundleVersion":"1.0","failedLeaf":"fixture_quiet","failure":{"code":"INTENT_SEGMENT_FAILED","message":"leaf \'fixture_quiet\' failed: refused"},"intent":"fixture-intent","interaction":{"deferred":["suspensions"],"eventsAppended":1,"leavesExecuted":2,"requests":1},"kind":"execute-intent-run","leaves":[{"action":"fixture_promises","args":{"featureId":"wf-bundle","nested":{"a":[3,2,1],"z":1},"taskId":"t1"},"disposition":{"handler":{"success":true},"kind":"invoked"},"endedAt":"2026-01-01T00:00:00.010Z","events":[{"sequence":3,"streamId":"wf-bundle","type":"task.completed"}],"index":0,"observationStreamId":"wf-bundle","onFail":"stop","startedAt":"2026-01-01T00:00:00.000Z","tool":"remit_orchestrate","verdict":{"status":"passed"}},{"action":"fixture_quiet","args":{"featureId":"wf-bundle","taskId":"t1"},"disposition":{"handler":{"error":{"code":"FIXTURE_LEAF_REFUSED","message":"refused"},"success":false},"kind":"invoked"},"endedAt":"2026-01-01T00:00:00.020Z","events":[],"index":1,"observationStreamId":"wf-bundle","onFail":"stop","startedAt":"2026-01-01T00:00:00.010Z","tool":"remit_orchestrate","verdict":{"failure":{"code":"INTENT_SEGMENT_FAILED","message":"leaf \'fixture_quiet\' failed: refused"},"status":"failed"}}],"operationId":"op-doc","outcome":"failed","requestDigest":"sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd","steering":{"riskTier":"high","source":"caller-args"},"streamId":"wf-bundle","tailSequence":3}\n';
+  '{"bundleVersion":"1.0","failedLeaf":"fixture_quiet","failure":{"code":"INTENT_SEGMENT_FAILED","message":"leaf \'fixture_quiet\' failed: refused"},"intent":"fixture-intent","interaction":{"deferred":["suspensions"],"eventsAppended":1,"leavesExecuted":2,"requests":1},"kind":"execute-intent-run","leaves":[{"action":"fixture_promises","args":{"featureId":"wf-bundle","nested":{"a":[3,2,1],"z":1},"taskId":"t1"},"disposition":{"handler":{"success":true},"kind":"invoked"},"endedAt":"2026-01-01T00:00:00.010Z","events":[{"sequence":3,"streamId":"wf-bundle","type":"task.completed"}],"index":0,"observationStreamId":"wf-bundle","onFail":"stop","startedAt":"2026-01-01T00:00:00.000Z","tool":"verb","verdict":{"status":"passed"}},{"action":"fixture_quiet","args":{"featureId":"wf-bundle","taskId":"t1"},"disposition":{"handler":{"error":{"code":"FIXTURE_LEAF_REFUSED","message":"refused"},"success":false},"kind":"invoked"},"endedAt":"2026-01-01T00:00:00.020Z","events":[],"index":1,"observationStreamId":"wf-bundle","onFail":"stop","startedAt":"2026-01-01T00:00:00.010Z","tool":"verb","verdict":{"failure":{"code":"INTENT_SEGMENT_FAILED","message":"leaf \'fixture_quiet\' failed: refused"},"status":"failed"}}],"operationId":"op-doc","outcome":"failed","requestDigest":"sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd","steering":{"riskTier":"high","source":"caller-args"},"streamId":"wf-bundle","tailSequence":3}\n';
 
 function sha256(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex');

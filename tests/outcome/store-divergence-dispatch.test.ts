@@ -77,7 +77,7 @@ describe('Store-path divergence surfaces at the point of use (#1839)', () => {
     createStore(pluginStore());
 
     const result = await dispatch(
-      'remit_workflow',
+      'feedback',
       { action: 'feedback', message: 'divergence-probe' },
       ctx(),
     );
@@ -99,7 +99,7 @@ describe('Store-path divergence surfaces at the point of use (#1839)', () => {
     createStore(cliStore());
 
     const result = await dispatch(
-      'remit_workflow',
+      'feedback',
       { action: 'feedback', message: 'lone-cli' },
       ctx(),
     );
@@ -112,7 +112,7 @@ describe('Store-path divergence surfaces at the point of use (#1839)', () => {
     vi.stubEnv(ALLOW_STORE_DIVERGENCE_ENV, '1');
 
     const result = await dispatch(
-      'remit_workflow',
+      'feedback',
       { action: 'feedback', message: 'deliberate-two-stores' },
       ctx(),
     );
@@ -124,7 +124,7 @@ describe('Store-path divergence surfaces at the point of use (#1839)', () => {
     createStore(cliStore());
     createStore(pluginStore());
 
-    const result = await dispatch('remit_view', { action: 'inspect', featureId: 'divergent-read' }, ctx());
+    const result = await dispatch('inspect', { action: 'inspect', featureId: 'divergent-read' }, ctx());
 
     expect(result.error?.code).not.toBe('STORE_PATH_DIVERGENCE');
     const warnings = result.warnings ?? [];
@@ -149,7 +149,7 @@ describe('Store-path divergence surfaces at the point of use (#1839)', () => {
     await store.initialize();
 
     const result = await dispatch(
-      'remit_workflow',
+      'init',
       { action: 'init', featureId: 'explicit-store', workflowType: 'feature' },
       { stateDir: explicit, eventStore: store, enableTelemetry: false },
     );
@@ -163,7 +163,7 @@ describe('Store-path divergence surfaces at the point of use (#1839)', () => {
     createStore(cliStore());
     createStore(pluginStore());
 
-    const result = await dispatch('remit_view', { action: 'inspect', featureId: 'divergent-read' }, ctx());
+    const result = await dispatch('inspect', { action: 'inspect', featureId: 'divergent-read' }, ctx());
     const warnings = result.warnings ?? [];
     expect(warnings.join(' ')).not.toContain('Event-store divergence');
   });

@@ -8,8 +8,8 @@ const workflowActions = TOOL_REGISTRY.find(t => t.name === 'remit')!.actions;
 describe('handleDescribe — config wiring (R8)', () => {
   it('describe_ConfigTrue_ReturnsAnnotatedConfig', async () => {
     const projectConfig = resolveConfig({
-      tools: { 'default-branch': 'trunk' },
-      workflow: { 'max-fix-cycles': 5 },
+      agents: { 'tier-models': { low: 'sonnet' } },
+      workflow: { 'max-plan-revisions': 5 },
     });
 
     const result = await handleDescribe(
@@ -24,15 +24,15 @@ describe('handleDescribe — config wiring (R8)', () => {
 
     const config = data.config as Record<string, unknown>;
     expect(config.vcs).toBeUndefined();
-    const tools = config.tools as Record<string, unknown>;
-    const defaultBranch = tools.defaultBranch as { value: string; source: string };
-    expect(defaultBranch.value).toBe('trunk');
-    expect(defaultBranch.source).toBe('.remit.yml');
+    const agents = config.agents as Record<string, unknown>;
+    const tierModels = agents.tierModels as { value: Record<string, string>; source: string };
+    expect(tierModels.value.low).toBe('sonnet');
+    expect(tierModels.source).toBe('.remit.yml');
 
     const workflow = config.workflow as Record<string, unknown>;
-    const maxFixCycles = workflow.maxFixCycles as { value: number; source: string };
-    expect(maxFixCycles.value).toBe(5);
-    expect(maxFixCycles.source).toBe('.remit.yml');
+    const maxPlanRevisions = workflow.maxPlanRevisions as { value: number; source: string };
+    expect(maxPlanRevisions.value).toBe(5);
+    expect(maxPlanRevisions.source).toBe('.remit.yml');
   });
 
   it('describe_ConfigTrue_NoProjectConfig_ReturnsMessage', async () => {
@@ -61,9 +61,9 @@ describe('handleDescribe — config wiring (R8)', () => {
     const data = result.data as Record<string, unknown>;
     const config = data.config as Record<string, unknown>;
     const workflow = config.workflow as Record<string, unknown>;
-    const maxFixCycles = workflow.maxFixCycles as { value: number; source: string };
-    expect(maxFixCycles.value).toBe(3);
-    expect(maxFixCycles.source).toBe('default');
+    const maxPlanRevisions = workflow.maxPlanRevisions as { value: number; source: string };
+    expect(maxPlanRevisions.value).toBe(1);
+    expect(maxPlanRevisions.source).toBe('default');
   });
 
   /**
@@ -83,7 +83,7 @@ describe('handleDescribe — config wiring (R8)', () => {
   });
 
   it('describe_ConfigWithActions_ReturnsBoth', async () => {
-    const projectConfig = resolveConfig({ tools: { 'auto-merge': false } });
+    const projectConfig = resolveConfig({ workflow: { 'max-plan-revisions': 2 } });
 
     const result = await handleDescribe(
       { config: true, actions: ['feedback'] },
@@ -97,9 +97,9 @@ describe('handleDescribe — config wiring (R8)', () => {
     expect(data.feedback).toBeDefined();
 
     const config = data.config as Record<string, unknown>;
-    const tools = config.tools as Record<string, unknown>;
-    const autoMerge = tools.autoMerge as { value: boolean; source: string };
-    expect(autoMerge.value).toBe(false);
-    expect(autoMerge.source).toBe('.remit.yml');
+    const workflow = config.workflow as Record<string, unknown>;
+    const maxPlanRevisions = workflow.maxPlanRevisions as { value: number; source: string };
+    expect(maxPlanRevisions.value).toBe(2);
+    expect(maxPlanRevisions.source).toBe('.remit.yml');
   });
 });

@@ -104,7 +104,7 @@ describe('dispatch', () => {
     const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
 
     const result = await dispatch(
-      'remit_view',
+      'inspect',
       { action: 'inspect', featureId: 'test-feature' },
       ctx(),
     );
@@ -135,7 +135,7 @@ describe('dispatch', () => {
    */
   it('Dispatch_LoadCompositeHandlerThrows_ReturnsCompositeLoadFailed', async () => {
     const { COMPOSITE_HANDLERS, COMPOSITE_HANDLER_LOADERS, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-    const toolName = 'remit_view';
+    const toolName = 'fixture_tool';
     const origLoader = COMPOSITE_HANDLER_LOADERS[toolName];
     const origCache = COMPOSITE_HANDLERS[toolName];
     delete COMPOSITE_HANDLERS[toolName];
@@ -166,7 +166,7 @@ describe('dispatch', () => {
     const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
 
     const result = await dispatch(
-      'remit_view',
+      'inspect',
       { action: 'inspect', featureId: 'test-feature' },
       { stateDir: tmpDir, eventStore, enableTelemetry: true },
     );
@@ -190,12 +190,12 @@ describe('dispatch', () => {
         receivedCtx = ctx;
         return { success: true as const, data: { spied: true } };
       };
-      const restore = stubCompositeHandler('remit_workflow', spy);
+      const restore = stubCompositeHandler('describe', spy);
 
       try {
         const dispatchCtx = ctx();
 
-        await dispatch('remit_workflow', { action: 'describe' }, dispatchCtx);
+        await dispatch('describe', { action: 'describe' }, dispatchCtx);
 
         expect(receivedCtx).toBeDefined();
         expect(typeof receivedCtx).toBe('object');
@@ -216,7 +216,7 @@ describe('dispatch', () => {
       const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
 
       const result = await dispatch(
-        'remit_orchestrate',
+        'doctor',
         {
           action: 'doctor',
           totallyMadeUpKey: 'this is a typo',
@@ -241,7 +241,7 @@ describe('dispatch', () => {
       const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
 
       const result = await dispatch(
-        'remit_orchestrate',
+        'doctor',
         { action: 'doctor' },
         ctx({
           capabilityResolver: createInMemoryResolver([ANTHROPIC_NATIVE_CACHING]),
@@ -264,7 +264,7 @@ describe('dispatch', () => {
     it('Dispatch_Doctor_AnonymousCaller_RequiresTrustedCaller', async () => {
       const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
       const result = await dispatch(
-        'remit_orchestrate',
+        'doctor',
         { action: 'doctor' },
         {
           stateDir: tmpDir,
@@ -279,7 +279,7 @@ describe('dispatch', () => {
     it('Dispatch_DeclaredRequires_MissingStoreFacts_IsAdmissionDenied', async () => {
       const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
       const result = await dispatch(
-        'remit_orchestrate',
+        'check_invariant_conformance',
         { action: 'check_invariant_conformance', featureId: 'feat-no-events' },
         ctx(),
       );
@@ -301,10 +301,10 @@ describe('dispatch', () => {
         success: true as const,
         data: { kind: 'one-shot' },
       });
-      const restore = stubCompositeHandler('remit_workflow', oneShot);
+      const restore = stubCompositeHandler('describe', oneShot);
       try {
         const result = await dispatch(
-          'remit_workflow',
+          'describe',
           { action: 'describe' },
           ctx(),
         );
@@ -330,10 +330,10 @@ describe('dispatch', () => {
         success: true as const,
         data: { kind: 'one-shot' },
       });
-      const restore = stubCompositeHandler('remit_workflow', oneShot);
+      const restore = stubCompositeHandler('describe', oneShot);
       try {
         const result = await dispatch(
-          'remit_workflow',
+          'describe',
           { action: 'describe', task: { ttl: 30_000 } },
           ctx(),
         );
@@ -355,11 +355,11 @@ describe('dispatch', () => {
         success: true as const,
         data: { kind: 'one-shot-no-store' },
       });
-      const restore = stubCompositeHandler('remit_workflow', oneShot);
+      const restore = stubCompositeHandler('describe', oneShot);
       try {
         const dispatchCtx = ctx();
         const result = await dispatch(
-          'remit_workflow',
+          'describe',
           { action: 'describe', task: { ttl: 30_000 } },
           dispatchCtx,
         );
@@ -383,7 +383,7 @@ describe('dispatch', () => {
     const inboundCausationId = 'event-upstream-3';
 
     const result = await dispatch(
-      'remit_view',
+      'inspect',
       {
         action: 'inspect',
         featureId: 'test-feature',
@@ -808,7 +808,7 @@ describe('emission verifier — contract evaluation', () => {
     await store.initialize();
     try {
       const verdict = await runEmissionVerifierInterceptor(store, {
-        tool: 'remit_workflow',
+        tool: 'remit',
         action: 'init',
         operationId: 'op-emission-1',
         streamId: 'feat-verifier',
@@ -820,7 +820,7 @@ describe('emission verifier — contract evaluation', () => {
       const written = await store.query('feat-verifier', { type: 'emission.violated' });
       expect(written.length).toBe(1);
       expect(written[0]?.data).toMatchObject({
-        action: 'remit_workflow.init',
+        action: 'remit.init',
         missingEvents: ['workflow.started'],
         operationId: 'op-emission-1',
       });
@@ -842,7 +842,7 @@ describe('emission verifier — contract evaluation', () => {
     } as unknown as EventStore;
 
     const verdict = await runEmissionVerifierInterceptor(failingStore, {
-      tool: 'remit_workflow',
+      tool: 'remit',
       action: 'init',
       operationId: 'op-emission-2',
       streamId: 'feat-verifier',
@@ -865,7 +865,7 @@ describe('emission verifier — contract evaluation', () => {
     } as unknown as EventStore;
 
     const verdict = await runEmissionVerifierInterceptor(halfBrokenStore, {
-      tool: 'remit_workflow',
+      tool: 'remit',
       action: 'init',
       operationId: 'op-emission-4',
       streamId: 'feat-verifier',
@@ -882,7 +882,7 @@ describe('emission verifier — contract evaluation', () => {
     } as unknown as EventStore;
 
     const verdict = await runEmissionVerifierInterceptor(store, {
-      tool: 'remit_view',
+      tool: 'remit',
       action: 'describe',
       operationId: 'op-emission-3',
       streamId: 'feat-verifier',

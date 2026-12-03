@@ -108,7 +108,7 @@ async function seedDelegatingFeature(): Promise<void> {
 /** Runs `prepare` and returns the capsule version of its receipt. */
 async function prepare(): Promise<number> {
   const intent = await approvedPlanIntent(repository.checkout, [task(TASK, { files: ['package.json', 'src/work.js'] })], INTEGRATION_BRANCH);
-  const prepared = await call('remit_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout, intent });
+  const prepared = await call('prepare', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout, intent });
   expect(prepared.success, JSON.stringify(prepared)).toBe(true);
   const version = isRecord(prepared.data) ? prepared.data.capsuleVersion : undefined;
   if (typeof version !== 'number') throw new Error(`prepare returned no capsule version: ${JSON.stringify(prepared)}`);
@@ -117,7 +117,7 @@ async function prepare(): Promise<number> {
 
 /** One `settle` call that claims the task as complete in a worktree, on a branch. */
 function settle(capsuleVersion: number, batchId: string, worktreePath: string, branch: string): Promise<ToolResult> {
-  return call('remit_orchestrate', {
+  return call('settle', {
     action: 'settle',
     featureId: STREAM,
     capsuleVersion,

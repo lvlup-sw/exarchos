@@ -109,7 +109,7 @@ jobs:
       # `npm ci` (`prepare` -> `tsc`).
       - run: npm run render:guard
 
-  test-mcp:
+  test-coverage:
     name: Linux Core Coverage
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
@@ -186,8 +186,8 @@ jobs:
       # and fails on a banned verb (`info`, `ls`, `rm`) or banned flag alias
       # (`--format` as a JSON carrier, `--skip-confirmation*`). Runs here rather
       # than in grep-gates because resolving `buildCli` pulls in `bun:sqlite`,
-      # which needs Bun (already set up above) + the MCP deps installed in this
-      # job. Flows into the required `ci-gate` check via test-mcp.
+      # which needs Bun (already set up above) + the dependencies installed in this
+      # job. Flows into the required `ci-gate` check via test-coverage.
       - run: npm run cli:vocab-guard
 
   # ─────────────────────────────────────────────────────────────────────
@@ -202,10 +202,9 @@ jobs:
   #
   # `shell: bash` is set per step for the *.sh helpers (Git Bash ships on
   # windows-latest). npm and npx steps use the default shell. The bun setup mirrors
-  # test-mcp, so the compiled-binary tests can resolve their bundler.
-  # PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD avoids the npm-ci chromium wedge (#1502).
+  # test-coverage, so the compiled-binary tests can resolve their bundler.
   #
-  # The full Windows core suite runs on dispatch and in windows-nightly.yml.
+  # The full Windows core suite runs only on dispatch.
   # The shorter Windows Unit job contributes to the diagnostic CI Gate.
   # ─────────────────────────────────────────────────────────────────────
   test-windows:
@@ -215,7 +214,6 @@ jobs:
     timeout-minutes: 35
     env:
       REMIT_PREFLIGHT_DEBUG: '1'
-      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       # Allow the Node 22 win32 better-sqlite3 prebuild. The workflow default
       # forces a source rebuild, which cannot succeed without a C++ toolchain.
       npm_config_build_from_source: 'false'
@@ -295,7 +293,6 @@ jobs:
   # `tests/scripts/build-binary.test.ts`, which runs `bun build --compile`, so bun and
   # the runtime deps must be present. `shell: bash` is set on the *.sh install steps
   # (Git Bash ships on windows-latest). npm steps use the default shell.
-  # PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD avoids the npm-ci chromium wedge (#1502).
   #
   # NOTE: a REQUIRED branch-protection check for this job is a manual repo-settings
   # step (Settings → Branches → main → required status checks), out of the repo and
@@ -306,8 +303,6 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: windows-latest
     timeout-minutes: 20
-    env:
-      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
     steps:
       # fetch-depth: 0 — this lane also runs the root unit suite, which includes the
       # legacy-hash manifest test. That test reads release-tag trees with `git show`, so
@@ -479,29 +474,12 @@ jobs:
       - name: Windows-portability gate self-test (#1623)
         run: bash tests/scripts/check-windows-portability.test.sh
 
-      # Proof-substrate ownership census. Exact typed dispositions reject new direct gate
-      # emitters, provider registrations, and custom-shell transition guards, and keep
-      # the audited v3.0 migration reserve.
-      - name: Gate-runner ownership census (v2.12 DR-5)
-        run: node tools/audit/gates/check-gate-runner-ownership.mjs
-
-      - name: Gate-runner ownership census self-test (v2.12 DR-5)
-        run: bash tests/scripts/check-gate-runner-ownership.test.sh
-
-      # Zero-dependency register and node-only re-asserts. They use the node set up above
+      # Zero-dependency node-only re-asserts. They use the node set up above
       # with no install, on the UNFILTERED host, so they fire on every PR.
       # See docs/guides/ci-gate-hosting.md.
 
-      # Type-debt register: a per-file `as unknown as` count budget, compared with
-      # tools/audit/gates/type-debt-baseline.json. It is BLOCKING. It scans the whole src
-      # tree, not a PR diff. Host class: zero-dep prefix, unfiltered.
-      - name: Type-debt count-budget register (DR-9)
-        run: node tools/audit/gates/check-type-debt.mjs
-
-      # Self-test re-asserts: a check script's self-test runs on every PR, unfiltered.
-      # These two are zero-dep node.
-      - name: check-type-debt self-test re-assert (DR-10)
-        run: bash tests/scripts/check-type-debt.test.sh
+      # Self-test re-assert: a check script's self-test runs on every PR, unfiltered.
+      # It is zero-dep node.
       - name: check-coverage-ratchet self-test re-assert (DR-10)
         run: bash tests/scripts/check-coverage-ratchet.test.sh
 
@@ -633,7 +611,7 @@ jobs:
       # Typecheck of the `tsconfig.scripts.json` project. Root `tsconfig.json` includes
       # only `src/**/*`, so this step typechecks the guards in that project.
       #
-      # It runs on this unfiltered host, not in test-root or test-mcp. The scan surface
+      # It runs on this unfiltered host, not in test-root or test-coverage. The scan surface
       # is the scripts project PLUS the `src/` modules that its guards import, and an
       # unfiltered host makes the two-surface subset rule hold trivially.
       # Host class: deps tail, unfiltered. See docs/guides/ci-gate-hosting.md.
@@ -648,17 +626,24 @@ jobs:
       - name: scripts/ typecheck coverage self-test (task 066, DR-24)
         run: npx --no-install vitest run tests/scripts/tsconfig-scripts-coverage.test.ts
 
-      # Cast-census scope: the census roots must cover every tree that the tsconfig
-      # projects compile, so no directory is typechecked by one gate and missed by the
-      # other. It runs unfiltered for the same reason as the typechecks above.
+      # Cast-census scope and budget: the census roots must cover every tree that the
+      # tsconfig projects compile, so no directory is typechecked by one gate and missed
+      # by the other. The budget holds the `x!`, `as`, `as any` and `as unknown as`
+      # counts. It runs unfiltered for the same reason as the typechecks above.
       - name: Cast-census scope + budget ratchet (DR-14, task 066)
         run: npx --no-install vitest run --project core tests/unit/tsconfig-strictness.test.ts
 
-      # Bun setup for grep-gates, with the same oven-sh/setup-bun@v2 step as test-mcp.
+      # Gate ownership census: one emitter of admission evidence, a registered provider
+      # for each enforceable gate, a durable runner, and an exact typed owner for each
+      # gate emitter, runner call, provider registration and custom-shell guard. It
+      # scans the whole tree, so it runs unfiltered.
+      - name: Gate ownership census (unfiltered)
+        run: npx --no-install vitest run --project core tests/unit/verbs/gates/gate-ownership-census.test.ts
+
+      # Bun setup for grep-gates, with the same oven-sh/setup-bun@v2 step as test-coverage.
       # No later step of this job needs bun now. The step stays, so the set of setup-bun
       # steps that tests/scripts/bun-version-pin.test.ts reads does not change. The
-      # self-test re-asserts (type-debt, coverage-ratchet) are zero-dep node in the
-      # prefix above.
+      # coverage-ratchet self-test re-assert is zero-dep node in the prefix above.
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: .bun-version
@@ -777,7 +762,7 @@ jobs:
       # date" renewal and an emptied allowlist. A further proof splices the deleted
       # `merge-orchestrate` command back into the real composition root and re-runs the
       # guard, and a separate assertion pins that the LIVE tree does not carry it. Their
-      # other hosts, `test-mcp` and `test-windows`, are filtered on `mcp`, so a PR
+      # other hosts, `test-coverage` and `test-windows`, are filtered on `mcp`, so a PR
       # outside that filter skips them there.
       - name: CLI derivation guard + ratchet self-tests re-assert (DR-5/DR-24, unfiltered)
         run: >-
@@ -808,7 +793,7 @@ jobs:
       - name: G3 report-coupled ratchet self-tests re-assert
         run: npx --no-install vitest run tools/conformance/src/report-coupling-census.test.ts --project conformance
 
-      # G4 effect-ledger self-test, hosted UNFILTERED. Its other hosts, `test-mcp` and
+      # G4 effect-ledger self-test, hosted UNFILTERED. Its other hosts, `test-coverage` and
       # `test-windows`, are filtered on `mcp`, so alone they skip-as-passed on the PRs
       # that the guard polices (#1711).
       #
@@ -1069,7 +1054,7 @@ jobs:
     name: CI Gate
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [test-root, test-mcp, test-windows-root, grep-gates, outcome-tests, e2e-process, testgen]
+    needs: [test-root, test-coverage, test-windows-root, grep-gates, outcome-tests, e2e-process, testgen]
     if: ${{ !cancelled() }}
     steps:
       - name: Require every gated job to succeed

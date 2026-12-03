@@ -191,13 +191,13 @@ describe('action admission dispatch parity', () => {
     expect(advertised.map((item) => item.actionId)).toContain(REQUIRES_ACTION_ID);
 
     let handlerCalls = 0;
-    const restore = stubCompositeHandler('remit_orchestrate', async () => {
+    const restore = stubCompositeHandler('check_invariant_conformance', async () => {
       handlerCalls += 1;
       return { success: true, data: { ran: true } };
     });
     try {
       const allowed = await dispatch(
-        'remit_orchestrate',
+        'check_invariant_conformance',
         { action: 'check_invariant_conformance', featureId },
         ctx(),
       );
@@ -215,7 +215,7 @@ describe('action admission dispatch parity', () => {
       );
 
       const denied = await dispatch(
-        'remit_orchestrate',
+        'check_invariant_conformance',
         { action: 'check_invariant_conformance', featureId },
         ctx(),
       );
@@ -233,7 +233,7 @@ describe('action admission dispatch parity', () => {
     const eventsBefore = await eventStore.query(featureId);
 
     let handlerCalls = 0;
-    const restore = stubCompositeHandler('remit_orchestrate', async () => {
+    const restore = stubCompositeHandler('check_invariant_conformance', async () => {
       handlerCalls += 1;
       await eventStore.append(featureId, {
         type: 'gate.executed',
@@ -244,7 +244,7 @@ describe('action admission dispatch parity', () => {
     });
     try {
       const result = await dispatch(
-        'remit_orchestrate',
+        'check_invariant_conformance',
         { action: 'check_invariant_conformance', featureId },
         ctx(['remit']),
       );

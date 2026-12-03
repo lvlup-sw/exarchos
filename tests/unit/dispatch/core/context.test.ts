@@ -179,15 +179,14 @@ describe('initializeContext', () => {
     }
   });
 
-  /** An executable configuration file or configured event hooks give one warning on the startup logger. */
-  it('InitializeContext_ExecutableConfigOrHooks_LogsOneMigrationFinding', async () => {
+  /** An executable configuration file gives one warning on the startup logger. */
+  it('InitializeContext_ExecutableConfig_LogsOneFinding', async () => {
     const { initializeContext } = await import('../../../../src/dispatch/core/context.js');
     const { logger } = await import('../../../../src/logger.js');
     const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
     const clean = await fs.mkdtemp(path.join(os.tmpdir(), 'ctx-clean-'));
     const both = await fs.mkdtemp(path.join(os.tmpdir(), 'ctx-both-'));
     await fs.writeFile(path.join(both, 'remit.config.ts'), 'throw new Error("evaluated");\n');
-    await fs.writeFile(path.join(both, '.remit.yml'), 'hooks:\n  on:\n    workflow.transition:\n      - command: echo hi\n');
 
     try {
       await initializeContext(tmpDir, { projectRoot: clean });
@@ -195,8 +194,8 @@ describe('initializeContext', () => {
       await initializeContext(tmpDir, { projectRoot: both });
       expect(warn).toHaveBeenCalledTimes(1);
       expect(warn.mock.calls[0]).toEqual([
-        expect.objectContaining({ finding: 'executable-configuration-ignored', files: ['remit.config.ts'], hookEvents: ['workflow.transition'] }),
-        expect.stringContaining('Startup ignored the files and hooks'),
+        expect.objectContaining({ finding: 'executable-configuration-ignored', files: ['remit.config.ts'] }),
+        expect.stringContaining('Startup ignored the files'),
       ]);
     } finally {
       warn.mockRestore();
@@ -218,14 +217,14 @@ describe('initializeContext — projectConfig (YAML)', () => {
     await rmrfAsync(tmpDir);
   });
 
-  /** The YAML file overrides D3 and the VCS provider. D1 keeps its default. */
+  /** The YAML file overrides D3 and the plan-revision cap. D1 keeps its default. */
   it('initializeContext_WithProjectRoot_LoadsProjectConfig', async () => {
     const { initializeContext } = await import('../../../../src/dispatch/core/context.js');
 
     const projectRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ctx-yaml-'));
     await fs.writeFile(
       path.join(projectRoot, '.remit.yml'),
-      `review:\n  dimensions:\n    D3: warning\ntools:\n  default-branch: trunk\n`,
+      `review:\n  dimensions:\n    D3: warning\nworkflow:\n  max-plan-revisions: 4\n`,
     );
 
     try {
@@ -234,7 +233,7 @@ describe('initializeContext — projectConfig (YAML)', () => {
       expect(ctx.projectConfig).toBeDefined();
       expect(ctx.projectConfig!.review.dimensions.D3.severity).toBe('warning');
       expect(ctx.projectConfig!.review.dimensions.D1.severity).toBe('blocking');
-      expect(ctx.projectConfig!.tools.defaultBranch).toBe('trunk');
+      expect(ctx.projectConfig!.workflow.maxPlanRevisions).toBe(4);
     } finally {
       await rmrfAsync(projectRoot);
     }
@@ -251,8 +250,8 @@ describe('initializeContext — projectConfig (YAML)', () => {
       expect(ctx.projectConfig).toBeDefined();
       expect(ctx.projectConfig!.review.dimensions.D1.severity).toBe('blocking');
       expect('vcs' in ctx.projectConfig!).toBe(false);
-      expect(ctx.projectConfig!.workflow.maxFixCycles).toBe(3);
-      expect(ctx.projectConfig!.tools.commitStyle).toBe('conventional');
+      expect(ctx.projectConfig!.workflow.maxPlanRevisions).toBe(1);
+      expect(ctx.projectConfig!.agents.tierModels.high).toBe('opus');
     } finally {
       await rmrfAsync(projectRoot);
     }
@@ -265,7 +264,7 @@ describe('initializeContext — projectConfig (YAML)', () => {
     const projectRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ctx-order-'));
     await fs.writeFile(
       path.join(projectRoot, '.remit.yml'),
-      `tools:\n  commit-style: freeform\n`,
+      `workflow:\n  max-plan-revisions: 2\n`,
     );
     await fs.writeFile(
       path.join(projectRoot, 'remit.config.js'),
@@ -276,7 +275,7 @@ describe('initializeContext — projectConfig (YAML)', () => {
       const ctx = await initializeContext(tmpDir, { projectRoot });
 
       expect(ctx.projectConfig).toBeDefined();
-      expect(ctx.projectConfig!.tools.commitStyle).toBe('freeform');
+      expect(ctx.projectConfig!.workflow.maxPlanRevisions).toBe(2);
       expect(ctx.config).toEqual({});
     } finally {
       await rmrfAsync(projectRoot);
@@ -295,30 +294,30 @@ describe('initializeContext — projectConfig (YAML)', () => {
     const projectRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ctx-dispatch-'));
     await fs.writeFile(
       path.join(projectRoot, '.remit.yml'),
-      `tools:\n  default-branch: release\n`,
+      `workflow:\n  max-plan-revisions: 3\n`,
     );
 
     try {
       const ctx = await initializeContext(tmpDir, { projectRoot });
 
       expect(ctx.projectConfig).toBeDefined();
-      expect(ctx.projectConfig!.tools.defaultBranch).toBe('release');
+      expect(ctx.projectConfig!.workflow.maxPlanRevisions).toBe(3);
 
       let receivedCtx: unknown;
       const spy = async (_args: Record<string, unknown>, c: typeof ctx) => {
         receivedCtx = c;
         return { success: true as const, data: { ok: true } };
       };
-      const original = (COMPOSITE_HANDLERS as Record<string, unknown>)['remit_workflow'];
-      (COMPOSITE_HANDLERS as Record<string, unknown>)['remit_workflow'] = spy;
+      const original = (COMPOSITE_HANDLERS as Record<string, unknown>)['describe'];
+      (COMPOSITE_HANDLERS as Record<string, unknown>)['describe'] = spy;
 
       try {
-        await dispatch('remit_workflow', { action: 'describe' }, ctx);
+        await dispatch('describe', { action: 'describe' }, ctx);
         const capturedCtx = receivedCtx as typeof ctx;
         expect(capturedCtx.projectConfig).toBeDefined();
-        expect(capturedCtx.projectConfig!.tools.defaultBranch).toBe('release');
+        expect(capturedCtx.projectConfig!.workflow.maxPlanRevisions).toBe(3);
       } finally {
-        (COMPOSITE_HANDLERS as Record<string, unknown>)['remit_workflow'] = original;
+        (COMPOSITE_HANDLERS as Record<string, unknown>)['describe'] = original;
       }
     } finally {
       await rmrfAsync(projectRoot);
@@ -378,7 +377,7 @@ describe('initializeContext — projectConfig (YAML)', () => {
     const projectRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ctx-novcs-'));
     await fs.writeFile(
       path.join(projectRoot, '.remit.yml'),
-      `storage:\n  synchronous: full\ntools:\n  commit-style: freeform\n`,
+      `storage:\n  synchronous: full\nworkflow:\n  max-plan-revisions: 2\n`,
     );
 
     try {
@@ -386,7 +385,7 @@ describe('initializeContext — projectConfig (YAML)', () => {
 
       expect(durability).toHaveBeenCalledWith('full');
       expect(ctx.projectConfig?.storage.synchronous).toBe('full');
-      expect(ctx.projectConfig?.tools.commitStyle).toBe('freeform');
+      expect(ctx.projectConfig?.workflow.maxPlanRevisions).toBe(2);
       expect(ctx.config).toEqual({});
       expect(Object.keys(ctx)).not.toContain('vcsProvider');
     } finally {

@@ -16,6 +16,7 @@ import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scanLayerEdges } from '../../tools/conformance/src/censuses/layer-boundaries-seam.js';
 import { lexModule } from '../../tools/test-helpers/module-lexer.js';
+import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { WIN32_SPAWN_HEADROOM } from '../../vitest.config.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -37,7 +38,6 @@ interface ExceptionEntry {
 type Entry = MappedEntry | ExceptionEntry;
 
 interface LayerMap {
-  readonly tree: string;
   readonly counts: Record<string, number>;
   readonly publishedLayers: Record<string, { name: string; targets: string[] }>;
   readonly nonLayerPeers: Record<string, string>;
@@ -130,6 +130,15 @@ describe('LayerMap_EveryCoreDirectory_MapsToALayerOrAStatedException', () => {
     expect(map.counts.directories).toBe(liveDirs.length);
     expect(map.counts.mapped).toBe(entries.filter((e) => e.disposition === 'mapped').length);
     expect(map.counts.exceptions).toBe(entries.filter((e) => e.disposition === 'exception').length);
+  });
+
+  /**
+   * The measurer is the only writer of the map. A hand edit that the measurer does not reproduce fails here.
+   * The check mode reads the map and writes nothing.
+   */
+  it('the measurer reproduces the map byte for byte', async () => {
+    const measurer = path.join(REPO_ROOT, 'tools/audit/measure-layer-map.mjs');
+    await expect(execFileAsync(process.execPath, [measurer, '--check'], { cwd: REPO_ROOT })).resolves.toContain('matches');
   });
 });
 

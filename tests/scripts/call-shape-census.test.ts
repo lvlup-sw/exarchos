@@ -17,8 +17,8 @@ import {
 const REGISTRY: RegistrySnapshot = {
   counts: { tools: 2, visibleTools: 2, actions: 7 },
   tools: [
-    { name: 'remit_orchestrate', hidden: false, actions: ['check_gate', 'describe', 'finish', 'runbook'] },
-    { name: 'remit_workflow', hidden: false, actions: ['describe', 'transition', 'update'] },
+    { name: 'fixture_gates', hidden: false, actions: ['check_gate', 'describe', 'finish', 'runbook'] },
+    { name: 'fixture_state', hidden: false, actions: ['describe', 'transition', 'update'] },
   ],
 };
 
@@ -27,10 +27,10 @@ const SKILL_PATH = 'fixture/SKILL.md';
 const FIXTURE = [
   '# Fixture skill',
   '',
-  'Fetch the chain: `remit_orchestrate({ action: "runbook", id: "fixture-chain" })`',
+  'Fetch the chain: `fixture_gates({ action: "runbook", id: "fixture-chain" })`',
   '',
   '```typescript',
-  'mcp__plugin_remit_remit__remit_orchestrate({',
+  'mcp__plugin_remit_remit__fixture_gates({',
   '  action: "check_gate",',
   '  target: "one"',
   '})',
@@ -38,19 +38,19 @@ const FIXTURE = [
   '',
   'For each task, load `@skills/implementer/SKILL.md`.',
   '',
-  'Record it via `remit_workflow update` with the result.',
+  'Record it via `fixture_state update` with the result.',
   '',
   '```text',
   'action: "transition", target: "done"',
   '```',
   '',
-  'On failure, re-run: `remit_orchestrate({ action: "check_gate", target: "two" })`',
+  'On failure, re-run: `fixture_gates({ action: "check_gate", target: "two" })`',
   '',
 ].join('\n');
 
 /** The census fixture: the extractor fixture with no runbook fetch, so its lines keep their numbers. */
 const CENSUS_FIXTURE = FIXTURE.replace(
-  'Fetch the chain: `remit_orchestrate({ action: "runbook", id: "fixture-chain" })`',
+  'Fetch the chain: `fixture_gates({ action: "runbook", id: "fixture-chain" })`',
   'The chain has no runbook.',
 );
 
@@ -59,18 +59,18 @@ const WORKFLOW: WorkflowModel = {
   skills: ['fx'],
   boundary: { label: 'transition to done', cite: { source: 'fx', needle: 'target: "done"' } },
   normal: [
-    { kind: 'site', ref: { source: 'fx', call: 'remit_orchestrate.check_gate', at: 'target: "one"' } },
+    { kind: 'site', ref: { source: 'fx', call: 'fixture_gates.check_gate', at: 'target: "one"' } },
     { kind: 'site', ref: { source: 'fx', call: 'native:load-skill:implementer', at: '@skills/implementer/' }, per: 'perTask' },
-    { kind: 'site', ref: { source: 'fx', call: 'remit_workflow.update', at: '`remit_workflow update`' } },
-    { kind: 'site', ref: { source: 'fx', call: 'remit_workflow.transition', at: 'action: "transition"' } },
+    { kind: 'site', ref: { source: 'fx', call: 'fixture_state.update', at: '`fixture_state update`' } },
+    { kind: 'site', ref: { source: 'fx', call: 'fixture_state.transition', at: 'action: "transition"' } },
   ],
   exceptions: [
     {
       id: 'gate-fails',
       label: 'the gate fails and is re-run',
       trigger: { source: 'fx', needle: 'On failure, re-run:' },
-      through: 'remit_orchestrate.check_gate',
-      extra: [{ kind: 'site', ref: { source: 'fx', call: 'remit_orchestrate.check_gate', at: 'target: "two"' } }],
+      through: 'fixture_gates.check_gate',
+      extra: [{ kind: 'site', ref: { source: 'fx', call: 'fixture_gates.check_gate', at: 'target: "two"' } }],
       reentersNormalPath: false,
       why: 'one re-run',
     },
@@ -97,29 +97,29 @@ describe('call-shape extractor', () => {
       status,
     }));
     expect(sites).toEqual([
-      { line: 3, endLine: 3, call: 'remit_orchestrate.runbook', pattern: 'call-expression', status: 'registered' },
-      { line: 6, endLine: 9, call: 'remit_orchestrate.check_gate', pattern: 'call-expression', status: 'registered' },
+      { line: 3, endLine: 3, call: 'fixture_gates.runbook', pattern: 'call-expression', status: 'registered' },
+      { line: 6, endLine: 9, call: 'fixture_gates.check_gate', pattern: 'call-expression', status: 'registered' },
       { line: 12, endLine: 12, call: 'native:load-skill:implementer', pattern: 'skill-handoff', status: 'harness' },
-      { line: 14, endLine: 14, call: 'remit_workflow.update', pattern: 'tool-verb-span', status: 'registered' },
-      { line: 17, endLine: 17, call: 'remit_workflow.transition', pattern: 'bare-action-key', status: 'registered' },
-      { line: 20, endLine: 20, call: 'remit_orchestrate.check_gate', pattern: 'call-expression', status: 'registered' },
+      { line: 14, endLine: 14, call: 'fixture_state.update', pattern: 'tool-verb-span', status: 'registered' },
+      { line: 17, endLine: 17, call: 'fixture_state.transition', pattern: 'bare-action-key', status: 'registered' },
+      { line: 20, endLine: 20, call: 'fixture_gates.check_gate', pattern: 'call-expression', status: 'registered' },
     ]);
   });
 
   it('CallShapeExtractor_ProseSpellings_ResolveOrFlagWithoutCountingMentions', () => {
     const text = [
-      '`remit:remit_workflow` `action: "transition"` after review.',
-      'Then `remit_workflow` `set` the phase.',
+      '`remit:fixture_state` `action: "transition"` after review.',
+      'Then `fixture_state` `set` the phase.',
       'A bare `action: "describe"` names no single tool.',
-      'Manual `remit_workflow` calls are not needed.',
+      'Manual `fixture_state` calls are not needed.',
       '```bash',
       'git push',
       '```',
       'The coordinator can use a subagent. Load `@skills/review/SKILL.md` after execution.',
     ].join('\n');
     expect(extractSites(text, REGISTRY).map(({ line, endLine, call, status }) => ({ line, endLine, call, status }))).toEqual([
-      { line: 1, endLine: 1, call: 'remit_workflow.transition', status: 'registered' },
-      { line: 2, endLine: 2, call: 'remit_workflow.set', status: 'unregistered' },
+      { line: 1, endLine: 1, call: 'fixture_state.transition', status: 'registered' },
+      { line: 2, endLine: 2, call: 'fixture_state.set', status: 'unregistered' },
       { line: 3, endLine: 3, call: '?.describe', status: 'ambiguous' },
       { line: 5, endLine: 7, call: 'native:Bash', status: 'harness' },
       { line: 8, endLine: 8, call: 'native:load-skill:review', status: 'harness' },
@@ -131,12 +131,12 @@ describe('call-shape extractor inside fences', () => {
   it('CallShapeExtractor_TokensInsideAShellFence_AreOneHarnessCallNotSeveral', () => {
     const text = [
       '```bash',
-      'echo \'remit_orchestrate({ action: "finish" })\'',
+      'echo \'fixture_gates({ action: "finish" })\'',
       'echo \'action: "update"\'',
       '```',
       '',
       '```typescript',
-      'remit_orchestrate({ action: "finish" })',
+      'fixture_gates({ action: "finish" })',
       '```',
     ].join('\n');
     const sites = extractSites(text, REGISTRY);
@@ -144,7 +144,7 @@ describe('call-shape extractor inside fences', () => {
       sites.map(({ line, endLine, call, pattern }) => ({ line, endLine, call, pattern })),
     ).toEqual([
       { line: 1, endLine: 4, call: 'native:Bash', pattern: 'shell-fence' },
-      { line: 7, endLine: 7, call: 'remit_orchestrate.finish', pattern: 'call-expression' },
+      { line: 7, endLine: 7, call: 'fixture_gates.finish', pattern: 'call-expression' },
     ]);
   });
 });
@@ -155,10 +155,10 @@ describe('call-shape census', () => {
     expect(errors).toEqual([]);
     const [workflow] = census.workflows;
     expect(workflow?.normal.calls.map((call) => `${call.call}/${call.role}/${call.per}`)).toEqual([
-      'remit_orchestrate.check_gate/work/once',
+      'fixture_gates.check_gate/work/once',
       'native:load-skill:implementer/native/perTask',
-      'remit_workflow.update/work/once',
-      'remit_workflow.transition/work/once',
+      'fixture_state.update/work/once',
+      'fixture_state.transition/work/once',
     ]);
     expect(workflow?.normal.counts.remit).toEqual({ fixed: 3, perTask: 0, perPr: 0, formula: '3', atUnit: 3 });
     expect(workflow?.normal.counts.native.formula).toBe('1*tasks');
@@ -173,13 +173,13 @@ describe('call-shape census', () => {
     const workflow: WorkflowModel = {
       ...WORKFLOW,
       normal: [
-        { kind: 'site', ref: { source: 'fx', call: 'remit_orchestrate.check_gatee', at: 'target: "one"' } },
+        { kind: 'site', ref: { source: 'fx', call: 'fixture_gates.check_gatee', at: 'target: "one"' } },
         ...WORKFLOW.normal.slice(1),
       ],
       exceptions: [],
       excluded: [
         {
-          ref: { source: 'fx', call: 'remit_orchestrate.check_gate', at: 'target: "two"' },
+          ref: { source: 'fx', call: 'fixture_gates.check_gate', at: 'target: "two"' },
           kind: 'restatement',
           why: 'fixture',
         },
@@ -190,12 +190,12 @@ describe('call-shape census', () => {
   });
 
   it('CallShapeCensus_StaleSpellingExcludedByName_IsReportedAsAFinding', () => {
-    const text = `${CENSUS_FIXTURE}Old spelling: \`remit_workflow\` \`set\`.\n`;
+    const text = `${CENSUS_FIXTURE}Old spelling: \`fixture_state\` \`set\`.\n`;
     const workflow: WorkflowModel = {
       ...WORKFLOW,
       excluded: [
         {
-          ref: { source: 'fx', call: 'remit_workflow.set', at: 'Old spelling' },
+          ref: { source: 'fx', call: 'fixture_state.set', at: 'Old spelling' },
           kind: 'stale-unregistered',
           why: 'fixture',
         },
@@ -203,12 +203,12 @@ describe('call-shape census', () => {
     };
     const { census, errors } = buildCallShapeCensus(inputsFor(text), modelWith(workflow));
     expect(errors).toEqual([]);
-    expect(census.findings.unregisteredSites.map((site) => `${site.call}@${site.line}`)).toEqual(['remit_workflow.set@21']);
+    expect(census.findings.unregisteredSites.map((site) => `${site.call}@${site.line}`)).toEqual(['fixture_state.set@21']);
   });
 
   it('CallShapeCensus_RemovedCall_FailsToResolveRatherThanCountingZero', () => {
     const removed = CENSUS_FIXTURE.replace(
-      '```typescript\nmcp__plugin_remit_remit__remit_orchestrate({\n  action: "check_gate",\n  target: "one"\n})\n```\n',
+      '```typescript\nmcp__plugin_remit_remit__fixture_gates({\n  action: "check_gate",\n  target: "one"\n})\n```\n',
       '',
     );
     const { errors } = buildCallShapeCensus(inputsFor(removed), modelWith(WORKFLOW));
@@ -216,10 +216,10 @@ describe('call-shape census', () => {
   });
 
   it('CallShapeCensus_NewCallNobodyPlaced_IsReportedUndispositioned', () => {
-    const added = `${CENSUS_FIXTURE}Also run \`remit_orchestrate({ action: "finish" })\`.\n`;
+    const added = `${CENSUS_FIXTURE}Also run \`fixture_gates({ action: "finish" })\`.\n`;
     const { errors } = buildCallShapeCensus(inputsFor(added), modelWith(WORKFLOW));
     expect(errors).toEqual([
-      'UNDISPOSITIONED_SITE fixture/SKILL.md:21 remit_orchestrate.finish is on no path and excluded by no judgement',
+      'UNDISPOSITIONED_SITE fixture/SKILL.md:21 fixture_gates.finish is on no path and excluded by no judgement',
     ]);
   });
 
@@ -229,10 +229,10 @@ describe('call-shape census', () => {
       normal: [WORKFLOW.normal[1] ?? WORKFLOW.normal[0]!],
       exceptions: [],
       excluded: [
-        { ref: { source: 'fx', call: 'remit_orchestrate.check_gate', at: 'target: "one"' }, kind: 'restatement', why: 'fixture' },
-        { ref: { source: 'fx', call: 'remit_orchestrate.check_gate', at: 'target: "two"' }, kind: 'restatement', why: 'fixture' },
-        { ref: { source: 'fx', call: 'remit_workflow.update', at: '`remit_workflow update`' }, kind: 'restatement', why: 'fixture' },
-        { ref: { source: 'fx', call: 'remit_workflow.transition', at: 'action: "transition"' }, kind: 'restatement', why: 'fixture' },
+        { ref: { source: 'fx', call: 'fixture_gates.check_gate', at: 'target: "one"' }, kind: 'restatement', why: 'fixture' },
+        { ref: { source: 'fx', call: 'fixture_gates.check_gate', at: 'target: "two"' }, kind: 'restatement', why: 'fixture' },
+        { ref: { source: 'fx', call: 'fixture_state.update', at: '`fixture_state update`' }, kind: 'restatement', why: 'fixture' },
+        { ref: { source: 'fx', call: 'fixture_state.transition', at: 'action: "transition"' }, kind: 'restatement', why: 'fixture' },
       ],
     };
     const { errors } = buildCallShapeCensus(inputsFor(CENSUS_FIXTURE), modelWith(workflow));
@@ -245,18 +245,18 @@ describe('call-shape census', () => {
       normal: [
         {
           kind: 'mention',
-          call: 'remit_orchestrate.finish',
+          call: 'fixture_gates.finish',
           cite: { source: 'fx', needle: 'On failure, re-run:' },
           why: 'counted without the extractor locating anything',
         },
       ],
       exceptions: [],
       excluded: [
-        { ref: { source: 'fx', call: 'remit_orchestrate.check_gate', at: 'target: "one"' }, kind: 'restatement', why: 'fixture' },
+        { ref: { source: 'fx', call: 'fixture_gates.check_gate', at: 'target: "one"' }, kind: 'restatement', why: 'fixture' },
         { ref: { source: 'fx', call: 'native:load-skill:implementer', at: '@skills/implementer/' }, kind: 'restatement', why: 'fixture' },
-        { ref: { source: 'fx', call: 'remit_workflow.update', at: '`remit_workflow update`' }, kind: 'restatement', why: 'fixture' },
-        { ref: { source: 'fx', call: 'remit_workflow.transition', at: 'action: "transition"' }, kind: 'restatement', why: 'fixture' },
-        { ref: { source: 'fx', call: 'remit_orchestrate.check_gate', at: 'target: "two"' }, kind: 'restatement', why: 'fixture' },
+        { ref: { source: 'fx', call: 'fixture_state.update', at: '`fixture_state update`' }, kind: 'restatement', why: 'fixture' },
+        { ref: { source: 'fx', call: 'fixture_state.transition', at: 'action: "transition"' }, kind: 'restatement', why: 'fixture' },
+        { ref: { source: 'fx', call: 'fixture_gates.check_gate', at: 'target: "two"' }, kind: 'restatement', why: 'fixture' },
       ],
     };
     const { census, errors } = buildCallShapeCensus(inputsFor(CENSUS_FIXTURE), modelWith(workflow));
@@ -267,12 +267,12 @@ describe('call-shape census', () => {
   });
 
   it('CallShapeCensus_ExceptionThroughACallRepeatedOnThePath_IsRefusedAsAmbiguous', () => {
-    const gateTwo = { source: 'fx', call: 'remit_orchestrate.check_gate', at: 'target: "two"' };
+    const gateTwo = { source: 'fx', call: 'fixture_gates.check_gate', at: 'target: "two"' };
     const exception: WorkflowModel['exceptions'][number] = {
       id: 'gate-fails',
       label: 'the gate fails',
       trigger: { source: 'fx', needle: 'On failure, re-run:' },
-      through: 'remit_orchestrate.check_gate',
+      through: 'fixture_gates.check_gate',
       extra: [],
       reentersNormalPath: false,
       why: 'fixture',
@@ -289,7 +289,7 @@ describe('call-shape census', () => {
     };
     expect(buildCallShapeCensus(inputsFor(CENSUS_FIXTURE), modelWith(once)).errors).toEqual([]);
     expect(buildCallShapeCensus(inputsFor(CENSUS_FIXTURE), modelWith(twice)).errors).toEqual([
-      'EXCEPTION_THROUGH_AMBIGUOUS fixture:exception:gate-fails: remit_orchestrate.check_gate occurs 2 times on the normal path',
+      'EXCEPTION_THROUGH_AMBIGUOUS fixture:exception:gate-fails: fixture_gates.check_gate occurs 2 times on the normal path',
     ]);
   });
 
@@ -298,7 +298,7 @@ describe('call-shape census', () => {
     const workflow: WorkflowModel = {
       ...WORKFLOW,
       excluded: [
-        { ref: { source: 'fx', call: 'remit_orchestrate.runbook', at: 'id: "fixture-chain"' }, kind: 'restatement', why: 'fixture' },
+        { ref: { source: 'fx', call: 'fixture_gates.runbook', at: 'id: "fixture-chain"' }, kind: 'restatement', why: 'fixture' },
       ],
     };
     const { errors } = buildCallShapeCensus(inputsFor(FIXTURE), modelWith(workflow));

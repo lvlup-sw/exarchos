@@ -28,7 +28,8 @@ import {
   type ReconcileEventInput,
 } from '../../dispatch/core/onboarding/reconcile.js';
 import { buildOnboardEventCtx } from '../../dispatch/core/onboarding/event-ctx.js';
-import type { PlanStep, ReconcilePlan, ReconcileResult, Surface } from '../../dispatch/core/onboarding/types.js';
+import type { ReconcilePlan, Surface } from '../../dispatch/core/onboarding/types.js';
+import type { OnboardOutput, OnboardVerify } from './schema.js';
 
 /** The `onboard` action arguments. The registry schema of the action must match this shape. */
 export interface HandleOnboardArgs {
@@ -92,32 +93,6 @@ export interface OnboardDeps {
    * resolves `<name>` against {@link OnboardDeps.repoRoot}.
    */
   readonly scaffold?: (name: string) => ScaffoldNewResult;
-}
-
-/** The `onboard` result payload. Its shape is the same for both `--format` values. */
-export interface OnboardOutput {
-  /** True when this run scaffolded a greenfield repo. */
-  readonly greenfield: boolean;
-  /** Whether this was a dry-run (plan only, no writes, no events). */
-  readonly dryRun: boolean;
-  /** The reconcile plan, which is the structured doctor diff. */
-  readonly plan: ReconcilePlan;
-  /** The apply result. It is absent on a dry run. */
-  readonly result?: ReconcileResult;
-  /** The VERIFY summary. It is absent on a dry run, because nothing changed. */
-  readonly verify?: OnboardVerify;
-  /** Wall-clock duration of the whole pipeline, in milliseconds. */
-  readonly durationMs: number;
-}
-
-/** The VERIFY stage summary: the post-apply doctor re-diff residual. */
-export interface OnboardVerify {
-  /** Plan steps still outstanding after apply (the re-diff). */
-  readonly residual: ReconcilePlan;
-  /** Count of residual checks whose status is a blocking `Fail`. */
-  readonly residualBlocking: number;
-  /** The names of the still-failing (blocking) checks, for the diff envelope. */
-  readonly blockingChecks: readonly string[];
 }
 
 /**

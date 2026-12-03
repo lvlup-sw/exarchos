@@ -1,5 +1,5 @@
 /**
- * Registration of the `onboard` action on `remit_orchestrate`.
+ * Registration of the `onboard` verb.
  * The CLI derives the flags of `onboard` from its Zod schema through `addFlagsFromSchema`, so no hand-written flag table exists.
  */
 import { describe, it, expect } from 'vitest';
@@ -12,10 +12,10 @@ describe('Registry_OnboardAction', () => {
    * The schema must not declare `surface`. The adapter injects it, and a declared field becomes a `--surface` flag.
    */
   it('Registry_OnboardAction_SchemaConstrainedFlags', () => {
-    const action = findActionInRegistry('remit_orchestrate', 'onboard');
+    const action = findActionInRegistry('onboard');
     expect(
       action,
-      'onboard action must be registered on remit_orchestrate',
+      'onboard action must be registered',
     ).toBeDefined();
 
     const schema = action!.schema;
@@ -60,7 +60,7 @@ describe('Registry_OnboardAction', () => {
    * Thus its annotation must be `local-mutation`. With `readOnly: true`, a read-only client can start those writes.
    */
   it('Registry_OnboardAction_LocalMutationAnnotation', () => {
-    const action = findActionInRegistry('remit_orchestrate', 'onboard');
+    const action = findActionInRegistry('onboard');
     expect(action!.annotations).toBeDefined();
     expect(action!.annotations.safety).toBe('local-mutation');
     expect(action!.annotations.readOnly).toBe(false);
@@ -70,15 +70,15 @@ describe('Registry_OnboardAction', () => {
   });
 
   /**
-   * `onboard` takes the place of an `init` action, so `remit_orchestrate` must register no `init` action.
+   * `onboard` takes the place of an `init` action, so the registry must hold no `init` action.
    * An `init` action with `runtime: string` collides with the `runtime: string[]` of `onboard` in `buildRegistrationSchema`.
    * The `init` CLI verb is only a stub that points to `remit onboard`.
    */
   it('Registry_InitAction_RemovedBySwap', () => {
-    const init = findActionInRegistry('remit_orchestrate', 'init');
+    const init = findActionInRegistry('init');
     expect(
       init,
-      'init action must be removed by the onboard swap — it is no longer registered on remit_orchestrate',
+      'init action must be removed by the onboard swap — it is no longer registered',
     ).toBeUndefined();
   });
 });

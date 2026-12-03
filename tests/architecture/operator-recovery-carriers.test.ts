@@ -85,7 +85,7 @@ const CARRIED: readonly CarriedRecovery[] = [
   },
   {
     id: 'completion-rerun',
-    notes: 'Recovery: run `remit_orchestrate check_static_analysis`',
+    notes: 'Under `settle`, correct the cause and settle the claim under a new batch id instead',
     carrier: {
       kind: 'produced',
       test: 'tests/unit/tasks/tools.test.ts',
@@ -396,7 +396,7 @@ const CARRIED: readonly CarriedRecovery[] = [
     notes: 'Recovery: when `settle` halts on `task_complete` with a `profile-unresolved` skip',
     carrier: {
       kind: 'produced',
-      test: 'tests/unit/verbs/settle/settle-pinned-unresolved.test.ts',
+      test: 'tests/unit/verbs/settle/settle-shipped-runbook-gates.test.ts',
       testCase: 'Settle_APinnedUnresolvedCheck_NamesTheCheckoutANewPrepareAndANewBatch',
       phrases: [
         "halted on 'task_complete'",

@@ -256,8 +256,8 @@ describe('discoverSofteningSites', () => {
     'jobs:',
     '  gate:',
     '    steps:',
-    '      - name: Type debt (soak)',
-    '        run: node tools/audit/gates/check-type-debt.mjs --observe',
+    '      - name: Coverage ratchet (soak)',
+    '        run: node tools/audit/gates/check-coverage-ratchet.mjs --observe',
     '',
   ].join('\n');
 
@@ -299,7 +299,7 @@ describe('discoverSofteningSites', () => {
     expect(found[0]).toMatchObject({
       file: '.github/workflows/ci.yml',
       kind: 'observe',
-      target: 'tools/audit/gates/check-type-debt.mjs',
+      target: 'tools/audit/gates/check-coverage-ratchet.mjs',
     });
   });
 

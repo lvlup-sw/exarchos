@@ -22,7 +22,7 @@ function contractOf(action: {
   name: string;
   annotations: { readonly idempotent: boolean };
 }): ActionContract {
-  expect('actionContract' in action, `remit_view.${action.name} is missing actionContract`).toBe(true);
+  expect('actionContract' in action, `${action.name} is missing actionContract`).toBe(true);
   return normalizeActionContract(Reflect.get(action, 'actionContract'), {
     annotations: action.annotations,
   });

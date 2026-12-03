@@ -46,7 +46,7 @@ import {
 } from '../../../../src/workflow/admission/types.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 
-export const FIXTURE_TOOL = 'remit_orchestrate';
+export const FIXTURE_TOOL = 'verb';
 
 /** The schema every fixture leaf declares: a stream, a task, and nothing else. */
 export const fixtureLeafSchema = z

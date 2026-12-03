@@ -133,7 +133,7 @@ async function fixture(opts: FixtureOptions): Promise<string> {
 /** Runs `check_static_analysis` for one task, and returns the reply data and the `gate.executed` rows of the task. */
 async function runGate(taskId: string, repoRoot: string): Promise<{ readonly data: Rec; readonly rows: readonly Rec[] }> {
   const obs = await harness.runAction(
-    'remit_orchestrate',
+    'check_static_analysis',
     'check_static_analysis',
     { featureId: FEATURE_ID, taskId, repoRoot },
     { timeoutMs: 180_000 },

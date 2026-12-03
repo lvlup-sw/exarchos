@@ -5,7 +5,7 @@
  *
  * A registered event type is report-coupled when its coupling derives the emission source
  * `'model'`. No handler appends it, so the record exists only if the model makes a dedicated
- * `remit_event.append`. The census reads the registration objects and composes their two axes
+ * event append. The census reads the registration objects and composes their two axes
  * through `resolveEmissionSource`. It scans no text. Every import from `src/events` is
  * `import type`, so it adds no runtime edge. An empty census is a failure, not a clean run.
  */

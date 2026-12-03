@@ -50,7 +50,7 @@ describe('cold reads of a start row', () => {
     const call = caller(store);
     const valid = 'valid-start-recovery';
     await rawStart(store, valid, { featureId: valid, workflowType: 'feature', initialPhase: 'delegate' });
-    expect(await call('remit_view', 'inspect', { featureId: valid })).toMatchObject({
+    expect(await call('inspect', 'inspect', { featureId: valid })).toMatchObject({
       success: true, data: { state: { phase: 'delegate' } },
     });
     const malformed = [undefined, {}, { initialPhase: '' }, { initialPhase: 1 }, { initialPhase: null }, { initialPhase: {} }];
@@ -62,7 +62,7 @@ describe('cold reads of a start row', () => {
       expect(rows[0]?.schemaVersion).toBe('1.1');
       const validation = extra === undefined ? 'expected object' : 'initialPhase';
       expect(() => foldWorkflowState(rows)).toThrow(validation);
-      const view = await call('remit_view', 'inspect', { featureId: stream });
+      const view = await call('inspect', 'inspect', { featureId: stream });
       expect(view).toMatchObject({ success: false, error: { code: 'EVENT_STORE_ERROR', message: expect.stringContaining(validation) } });
       await expect(readFile(statePath(store, stream))).rejects.toMatchObject({ code: 'ENOENT' });
     }

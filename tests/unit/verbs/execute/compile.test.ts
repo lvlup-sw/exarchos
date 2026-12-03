@@ -141,14 +141,14 @@ describe('compileIntent refusals', () => {
    */
   describe('the handler table owner fence', () => {
     function findAcrossBothTools(tool: string, action: string) {
-      return (tool === FIXTURE_TOOL || tool === 'remit_event') && action === 'fixture_pass'
+      return (tool === FIXTURE_TOOL || tool === 'fixture_other_tool') && action === 'fixture_pass'
         ? passing
         : undefined;
     }
 
     const collidingRunbook = [
       fixtureRunbook('fixture-intent', [
-        { tool: 'remit_event', action: 'fixture_pass', onFail: 'stop' as const },
+        { tool: 'fixture_other_tool', action: 'fixture_pass', onFail: 'stop' as const },
       ]),
     ];
 
@@ -166,7 +166,7 @@ describe('compileIntent refusals', () => {
       };
       const refusal = refusalOf(compileIntent('fixture-intent', SUBJECT, ARGS, deps));
       expect(refusal.code).toBe('INTENT_HANDLER_TOOL_MISMATCH');
-      expect(refusal.message).toContain('remit_event');
+      expect(refusal.message).toContain('fixture_other_tool');
       expect(refusal.message).toContain(FIXTURE_TOOL);
     });
 
@@ -462,6 +462,6 @@ describe('fixture leaf declarations are the real thing', () => {
 
   it('FixtureTool_IsTheOnlyToolTheFixtureLookupAnswersFor', () => {
     expect(findFixtureAction([passing])(FIXTURE_TOOL, 'fixture_pass')).toBe(passing);
-    expect(findFixtureAction([passing])('remit_view', 'fixture_pass')).toBeUndefined();
+    expect(findFixtureAction([passing])('fixture_other_tool', 'fixture_pass')).toBeUndefined();
   });
 });

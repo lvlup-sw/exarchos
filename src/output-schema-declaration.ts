@@ -1,10 +1,9 @@
 /**
  * The `outputSchema` declaration surface. A built-in action cannot declare a vacuous output schema
- * such as `EnvelopeSchema(z.unknown())` unless {@link VACUITY_WAIVERS} names it.
+ * such as `EnvelopeSchema(z.unknown())`.
  *
  * Two brands control construction. {@link DeclaredOutputSchema} comes only from
- * {@link withCappedShape} and {@link vacuityWaiver}, and `BuiltinToolAction` accepts only that
- * brand. {@link ExtensionOutputSchema} comes only from {@link unregisteredActionOutputSchema}, for
+ * {@link withCappedShape}, and `BuiltinToolAction` accepts only that brand. {@link ExtensionOutputSchema} comes only from {@link unregisteredActionOutputSchema}, for
  * the internal steps of settle and the oracle probe. Neither brand is assignable to the other.
  *
  * The brand is a `unique symbol` property that `Object.assign` attaches. This needs no type
@@ -15,16 +14,6 @@ import { z } from 'zod';
 import { EnvelopeSchema } from './contract/schemas/envelope.js';
 import { extractEnvelopeDataSchema } from './verbs/worktree/schemas.js';
 import { acceptsEveryValue } from './contract/schemas/schema-totality.js';
-
-/**
- * The verbs whose success `data` schema is still vacuous. The vacuity rule refuses every other
- * vacuous verb, and it refuses a verb here that is no longer vacuous. Remove an id when its verb
- * gets a real schema. Never add one.
- */
-export const VACUITY_WAIVERS = Object.freeze({ 'remit.doctor': true, 'remit.onboard': true });
-
-/** The ids of {@link VACUITY_WAIVERS}. {@link vacuityWaiver} accepts no other id. */
-export type VacuityWaiverId = keyof typeof VACUITY_WAIVERS;
 
 /**
  * The nominal marker on each schema that this module brands. It is exported only because
@@ -38,7 +27,7 @@ const DECLARED_BRAND: 'declared' = 'declared';
 const EXTENSION_BRAND: 'extension' = 'extension';
 
 /**
- * An `outputSchema` from a registry constructor, {@link withCappedShape} or {@link vacuityWaiver}.
+ * An `outputSchema` from the registry constructor {@link withCappedShape}.
  * It is assignable to `z.ZodType`, so the consumers of `action.outputSchema` need no change. A bare
  * `z.ZodType` or an {@link ExtensionOutputSchema} is not assignable to it.
  */
@@ -115,9 +104,7 @@ export function withCappedShape(
       'withCappedShape: refusing a non-envelope `outputSchema` — ' +
         '`extractEnvelopeDataSchema` found no `data` branch to widen with ' +
         'CappedDataSchema, so this constructor cannot do the job it exists to ' +
-        'do. Wrap the schema in EnvelopeSchema(<data schema>) first, or if the ' +
-        'declaration is genuinely vacuous, record the debt with ' +
-        'vacuityWaiver(<id>) so it stays on the shrink-only allowlist.',
+        'do. Wrap the schema in EnvelopeSchema(<data schema>) first.',
     );
   }
 
@@ -125,8 +112,7 @@ export function withCappedShape(
     throw new Error(
       'withCappedShape: refusing a base whose `data` already accepts every value. ' +
         'Capping it would produce a union that is still total but classifies as ' +
-        'substantive. Declare a real `data` shape, or record the debt with ' +
-        'vacuityWaiver(<id>) so it stays on the shrink-only allowlist.',
+        'substantive. Declare a real `data` shape.',
     );
   }
 
@@ -134,23 +120,6 @@ export function withCappedShape(
     ? CappedDataSchema
     : CappedDataSchema.extend({ detailRead: detailReadSchema.optional() });
   return declareOutputSchema(EnvelopeSchema(z.union([baseData, cappedData])));
-}
-
-/**
- * Declares a known-vacuous `outputSchema` against its waiver. The `id` type is
- * {@link VacuityWaiverId}, the literal union of the waived ids, so a new declaration cannot get a
- * waiver. The vacuity rule fails when a waived declaration stops being vacuous.
- *
- * `schema` defaults to `EnvelopeSchema(z.unknown())`. A declaration with a named vacuous schema
- * passes it, so the action keeps its advertised shape. The function reads nothing from `id` at run
- * time, because the rule resolves ids from the census.
- */
-export function vacuityWaiver(
-  id: VacuityWaiverId,
-  schema: z.ZodType = EnvelopeSchema(z.unknown()),
-): DeclaredOutputSchema {
-  void id;
-  return declareOutputSchema(schema);
 }
 
 /**
@@ -195,13 +164,6 @@ export type _OutputSchemaBareZodTypeIsNotDeclared = Expect<
   IsNotAssignable<z.ZodType, DeclaredOutputSchema>
 >;
 /**
- * An id that is not waived cannot get a waiver, so the waiver list can only shrink.
- * @proof
- */
-export type _OutputSchemaUnseededIdCannotBeWaived = Expect<
-  IsNotAssignable<'a_brand_new_action', VacuityWaiverId>
->;
-/**
  * The out-of-registry escape has a different brand, so it cannot satisfy
  * `BuiltinToolAction.outputSchema`. `registry/type-assertions.ts` proves that `BuiltinToolAction`
  * rejects it.
@@ -217,22 +179,14 @@ export type _OutputSchemaExtensionEscapeIsNotDeclared = Expect<
 export type _OutputSchemaDeclaredIsNotExtension = Expect<
   IsNotAssignable<ReturnType<typeof withCappedShape>, ExtensionOutputSchema>
 >;
-/** @proof */
-export type _OutputSchemaWaiverIsNotExtension = Expect<
-  IsNotAssignable<ReturnType<typeof vacuityWaiver>, ExtensionOutputSchema>
->;
 /**
- * Each of the three constructors produces its brand, so the negative proofs above reject only the
+ * Each of the two constructors produces its brand, so the negative proofs above reject only the
  * wrong brand. Without these proofs, a brand that nothing can produce leaves each negative proof
  * green.
  * @proof
  */
 export type _OutputSchemaCappedShapeIsDeclared = Expect<
   ReturnType<typeof withCappedShape> extends DeclaredOutputSchema ? true : false
->;
-/** @proof */
-export type _OutputSchemaWaiverIsDeclared = Expect<
-  ReturnType<typeof vacuityWaiver> extends DeclaredOutputSchema ? true : false
 >;
 /** @proof */
 export type _OutputSchemaEscapeIsExtension = Expect<

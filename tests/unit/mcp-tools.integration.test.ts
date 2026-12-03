@@ -49,12 +49,12 @@ describe('Unknown actions and kept composite reads', () => {
  */
 describe('Describe_UnknownName_Refuses', () => {
   it.each([
-    ['remit_workflow', 'init'],
-    ['remit_workflow', 'transition'],
-    ['remit_event', 'append'],
-    ['remit_orchestrate', 'task_claim'],
-    ['remit_view', 'telemetry'],
-  ] as const)('%s describe of %s refuses an unknown action', async (_formerTool, action) => {
+    'init',
+    'transition',
+    'append',
+    'task_claim',
+    'telemetry',
+  ] as const)('describe of %s refuses an unknown action', async (action) => {
     const result = await handleOrchestrate({ action: 'describe', actions: [action] }, ctx());
     expect(result.success).toBe(false);
     expect(result.error && 'code' in result.error ? result.error.code : undefined).toBe('UNKNOWN_ACTION');

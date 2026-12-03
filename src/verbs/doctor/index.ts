@@ -13,7 +13,12 @@ import type { ToolResult } from '../../format.js';
 import { DOCTOR_STREAM_ID } from '../../dispatch/core/infra-streams.js';
 import { buildProbes as defaultBuildProbes, DEFAULT_CHECK_BUDGET_MS } from './probes.js';
 import type { DoctorProbes } from './probes.js';
-import { DoctorOutputSchema, type CheckResult, type DoctorSummary } from './schema.js';
+import {
+  DoctorOutputSchema,
+  type CheckResult,
+  type DoctorFixSummary,
+  type DoctorSummary,
+} from './schema.js';
 import type { CheckFn } from './checks/__shared__/make-stub-probes.js';
 import {
   reconcileWithEvents,
@@ -21,7 +26,6 @@ import {
   type DetectOptions,
 } from '../../dispatch/core/onboarding/reconcile.js';
 import { buildOnboardEventCtx } from '../../dispatch/core/onboarding/event-ctx.js';
-import type { ReconcilePlan, ReconcileResult } from '../../dispatch/core/onboarding/types.js';
 import type { WriterDeps } from '../init/probes.js';
 import { buildWriterDeps } from '../init/probes.js';
 import { getAllWriters } from '../init/index.js';
@@ -173,16 +177,6 @@ export interface DoctorFixDeps {
   readonly installHook?: (step: PlanStep, ctx: ApplyCtx) => Promise<void>;
   /** Threaded into `detectDesiredState` (runtime/vcs/command overrides). */
   readonly detectOptions?: DetectOptions;
-}
-
-/** The post-fix re-diff residual surfaced on a `doctor --fix` result. */
-export interface DoctorFixSummary {
-  /** The plan that was reconciled (the structured doctor diff). */
-  readonly plan: ReconcilePlan;
-  /** The apply result (which steps applied/skipped/residual + advisories). */
-  readonly result?: ReconcileResult;
-  /** The post-apply re-diff: plan steps still outstanding after the fix. */
-  readonly residual: ReconcilePlan;
 }
 
 export type BuildProbesFn = (ctx: DispatchContext) => DoctorProbes;
