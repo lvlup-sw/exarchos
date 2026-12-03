@@ -198,7 +198,7 @@ describe('pull request lane never collects coverage', () => {
   it('keeps coverage available in CI Diagnostics', () => {
     expect(CI_TEXT).toMatch(/run: npm run test:coverage/);
     expect(CI_TEXT).toMatch(/check-coverage-ratchet\.mjs/);
-    expect(MANIFEST.diagnosticsOnly['test-mcp: npm run test:coverage']).toBeDefined();
+    expect(MANIFEST.diagnosticsOnly['test-coverage: npm run test:coverage']).toBeDefined();
   });
 
   it('plans no coverage and stops at the first failure in both modes of the tests suite', () => {

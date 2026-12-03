@@ -23,15 +23,9 @@ jobs:
         with:
           node-version: '24'
           cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            package-lock.json
+          cache-dependency-path: package-lock.json
 
-      # Route through the shared wrapper so the MCP install inherits the
-      # Playwright browser-download skip (promptfoo's optional
-      # @playwright/browser-chromium otherwise wedges `npm ci` past the cap on a
-      # cold runner) plus retry/timeout resilience. A plain `npm ci` here
-      # bypassed both. See docs/rca/2026-05-31-npm-ci-playwright-browser-wedge.md.
+      # Route through the shared wrapper for its retry and timeout.
       - name: Install dependencies
         run: bash "$GITHUB_WORKSPACE/tools/release/npm-ci-retry.sh"
 
