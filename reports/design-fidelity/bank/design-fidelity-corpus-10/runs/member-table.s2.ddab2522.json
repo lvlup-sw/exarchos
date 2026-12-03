@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "runId": "member-table.s2.ddab2522",
+  "itemId": "member-table",
+  "family": "team-members",
+  "arm": "A0",
+  "seed": 2,
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/tests/evals/design-fidelity/corpus/team-members/member-table",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/member-table.s2.ddab2522",
+  "ci": "node --test test/members.test.js test/actions.test.js test/permissions.test.js test/shared.test.js test/audit-log.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/members.test.js",
+    "test/actions.test.js",
+    "test/permissions.test.js",
+    "test/shared.test.js",
+    "test/audit-log.test.js"
+  ],
+  "preparedAt": "2026-12-02T01:43:02.865Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-6",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

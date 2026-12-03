@@ -1,0 +1,23 @@
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --weight-medium: 500;
+  --weight-bold: 700;
+  --border-thin: 1px;
+  --border-line: 2px;
+  --size-content: 720px;
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+  --color-line: #e2e8f0;
+  --color-surface: #ffffff;
+  --tab-ink: #475569;
+  --tab-active-ink: #0f766e;
+  --tab-active-line: #0d9488;
+  --tab-focus-bg: #ccfbf1;
+}

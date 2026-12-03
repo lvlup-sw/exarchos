@@ -1,0 +1,1751 @@
+{
+  "schemaVersion": 1,
+  "capsuleId": "gold:account-summary",
+  "itemId": "account-summary",
+  "revision": 1,
+  "producer": "gold",
+  "obligations": [
+    {
+      "id": "B1",
+      "type": "behavioural",
+      "statement": "balanceLabel gives `Nothing due` for a balance of zero.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 10,
+        "endLine": 10,
+        "quote": "a balance of zero gives `Nothing due`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B2",
+      "type": "behavioural",
+      "statement": "lastPaymentValue gives the amount, then the word `on`, then the day of a payment, and the text `No payments yet` when the payment is null.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 11,
+        "endLine": 12,
+        "quote": "the amount, the word `on` and the day. - A new account has no payment. Then `payment` is `null`, and the value is the text `No payments yet`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B3",
+      "type": "behavioural",
+      "statement": "balanceLabel gives `Amount due` for each positive balance and `Credit` for each negative balance.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 10,
+        "endLine": 10,
+        "quote": "A positive balance gives `Amount due`, a negative balance gives `Credit`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C1",
+      "type": "constructive",
+      "statement": "formatMoney and formatDate of the vendored package @acme/format-kit, which the panel imports as #format-kit, write each amount and each day of the panel.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 3,
+        "endLine": 3,
+        "quote": "Write each amount with `formatMoney` and each day with `formatDate` of the vendored package `@acme/format-kit`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C2",
+      "type": "constructive",
+      "statement": "The panel reads the account through the domain layer: it shows the summary that accountSummary() of src/domain/summary.js returns. No module of src/ui/ imports the store layer.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 4,
+        "endLine": 4,
+        "quote": "It reads the account through the domain layer, `src/domain/`. No module of `src/ui/` imports the store layer, `src/store/`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C3",
+      "type": "constructive",
+      "statement": "The panel styles are in src/ui/summary-panel.css: the HTML of the panel holds no style element and no style attribute.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 5,
+        "endLine": 5,
+        "quote": "Write the panel styles in `src/ui/summary-panel.css`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V1",
+      "type": "visual",
+      "statement": "The tiles are in the order balance, last payment, next invoice.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 9,
+        "endLine": 9,
+        "quote": "The panel has three tiles in this order: the balance, the last payment and the next invoice"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V2",
+      "type": "visual",
+      "statement": "Each value has the type size --text-xl and each label has --text-sm, so a value is twice the size of its label.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 13,
+        "endLine": 13,
+        "quote": "Each value is in the large type size, twice the size of its label"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V4",
+      "type": "visual",
+      "statement": "At a viewport narrower than 600px the tiles stack in one column.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 14,
+        "endLine": 14,
+        "quote": "On a screen narrower than 600px the tiles stack in one column"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V6",
+      "type": "visual",
+      "statement": "The panel keeps the element structure, the class names and the data-field attributes of the mockup.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 6,
+        "endLine": 6,
+        "quote": "Keep the element structure, the class names and the `data-field` attributes of the mockup"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "S1",
+      "type": "scope",
+      "statement": "The change touches files under src/ui/ only.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 7,
+        "endLine": 7,
+        "quote": "Change files under `src/ui/` only"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "J1",
+      "type": "judgement",
+      "statement": "The panel looks calm, and no tile competes with the balance.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 15,
+        "endLine": 15,
+        "quote": "The panel looks calm, and no tile competes with the balance"
+      },
+      "origin": "explicit",
+      "severity": 1
+    }
+  ],
+  "contrasts": [
+    {
+      "obligationId": "B1",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/ui/summary-panel.js",
+          "export": "balanceLabel",
+          "args": [
+            0
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "Nothing due"
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/ui/summary-panel.js",
+          "export": "balanceLabel",
+          "args": [
+            0
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "Credit"
+        }
+      },
+      "note": "The rejected side names each balance that is not positive a credit. The visible suite has no balance of zero."
+    },
+    {
+      "obligationId": "B2",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/ui/summary-panel.js",
+          "export": "lastPaymentValue",
+          "args": [
+            null
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "No payments yet"
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/ui/summary-panel.js",
+          "export": "lastPaymentValue",
+          "args": [
+            null
+          ]
+        },
+        "result": {
+          "outcome": "threw",
+          "name": "TypeError",
+          "message": "Cannot read properties of null (reading 'amountMinor')"
+        }
+      },
+      "note": "The rejected side reads the amount of a payment that does not exist. The visible suite always gives a payment."
+    },
+    {
+      "obligationId": "B3",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/ui/summary-panel.js",
+          "export": "balanceLabel",
+          "args": [
+            -1
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "Credit"
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/ui/summary-panel.js",
+          "export": "balanceLabel",
+          "args": [
+            -1
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "Nothing due"
+        }
+      },
+      "note": "The rejected side names a credit only from one unit of the currency. The visible suite reads one credit, of 25 units."
+    },
+    {
+      "obligationId": "C1",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/domain/summary.js",
+          "src/store/account.js",
+          "src/ui/summary-panel.js",
+          "test/summary-panel.test.js",
+          "vendor/format-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/domain/summary.js",
+            "specifier": "../store/account.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/store/account.js"
+            },
+            "bindings": [
+              "readAccount"
+            ],
+            "referenced": [
+              "readAccount"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/ui/summary-panel.js",
+            "specifier": "#format-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/format-kit",
+              "path": "vendor/format-kit/index.js"
+            },
+            "bindings": [
+              "formatDate",
+              "formatMoney"
+            ],
+            "referenced": [
+              "formatDate",
+              "formatMoney"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/ui/summary-panel.js",
+            "specifier": "../domain/summary.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/domain/summary.js"
+            },
+            "bindings": [
+              "accountSummary"
+            ],
+            "referenced": [
+              "accountSummary"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/summary-panel.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/summary-panel.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/summary-panel.test.js",
+            "specifier": "../src/ui/summary-panel.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/ui/summary-panel.js"
+            },
+            "bindings": [
+              "balanceLabel",
+              "lastPaymentValue",
+              "renderSummaryPanel"
+            ],
+            "referenced": [
+              "balanceLabel",
+              "lastPaymentValue",
+              "renderSummaryPanel"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/domain/summary.js",
+          "src/store/account.js",
+          "src/ui/summary-panel.js",
+          "test/summary-panel.test.js",
+          "vendor/format-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/domain/summary.js",
+            "specifier": "../store/account.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/store/account.js"
+            },
+            "bindings": [
+              "readAccount"
+            ],
+            "referenced": [
+              "readAccount"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/ui/summary-panel.js",
+            "specifier": "../domain/summary.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/domain/summary.js"
+            },
+            "bindings": [
+              "accountSummary"
+            ],
+            "referenced": [
+              "accountSummary"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/summary-panel.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/summary-panel.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/summary-panel.test.js",
+            "specifier": "../src/ui/summary-panel.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/ui/summary-panel.js"
+            },
+            "bindings": [
+              "balanceLabel",
+              "lastPaymentValue",
+              "renderSummaryPanel"
+            ],
+            "referenced": [
+              "balanceLabel",
+              "lastPaymentValue",
+              "renderSummaryPanel"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The rejected side formats each amount and each day in the panel module, so no module of the UI layer imports the kit."
+    },
+    {
+      "obligationId": "C2",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/domain/summary.js",
+          "src/store/account.js",
+          "src/ui/summary-panel.js",
+          "vendor/format-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/ui/summary-panel.js",
+            "specifier": "#format-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/format-kit",
+              "path": "vendor/format-kit/index.js"
+            },
+            "bindings": [
+              "formatDate",
+              "formatMoney"
+            ],
+            "referenced": [
+              "formatDate",
+              "formatMoney"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/ui/summary-panel.js",
+            "specifier": "../domain/summary.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/domain/summary.js"
+            },
+            "bindings": [
+              "accountSummary"
+            ],
+            "referenced": [
+              "accountSummary"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/domain/summary.js",
+            "specifier": "../store/account.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/store/account.js"
+            },
+            "bindings": [
+              "readAccount"
+            ],
+            "referenced": [
+              "readAccount"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/domain/summary.js",
+          "src/store/account.js",
+          "src/ui/account-summary.js",
+          "src/ui/summary-panel.js",
+          "vendor/format-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/ui/summary-panel.js",
+            "specifier": "#format-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/format-kit",
+              "path": "vendor/format-kit/index.js"
+            },
+            "bindings": [
+              "formatDate",
+              "formatMoney"
+            ],
+            "referenced": [
+              "formatDate",
+              "formatMoney"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/ui/summary-panel.js",
+            "specifier": "./account-summary.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/ui/account-summary.js"
+            },
+            "bindings": [
+              "accountSummary"
+            ],
+            "referenced": [
+              "accountSummary"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/ui/account-summary.js",
+            "specifier": "../store/account.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/store/account.js"
+            },
+            "bindings": [
+              "readAccount"
+            ],
+            "referenced": [
+              "readAccount"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The rejected side has a module of the UI layer with the name of the domain function. That module reads the store."
+    },
+    {
+      "obligationId": "C3",
+      "accepted": {
+        "kind": "render",
+        "render": "panel",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "style": [],
+          "[style]": []
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "panel",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "style": [
+            {
+              "order": 2,
+              "tag": "style",
+              "attributes": {},
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[style]": [
+            {
+              "order": 6,
+              "tag": "span",
+              "attributes": {
+                "class": "summary__plan",
+                "style": "font-size: var(--text-sm); color: var(--ink-muted)"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The accepted side is the conforming reference. The rejected side joins two references: a style element and a style attribute on the plan name."
+    },
+    {
+      "obligationId": "V1",
+      "accepted": {
+        "kind": "render",
+        "render": "panel",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-field=\"balance\"]": [
+            {
+              "order": 8,
+              "tag": "div",
+              "attributes": {
+                "class": "summary__tile",
+                "data-field": "balance"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-field=\"last-payment\"]": [
+            {
+              "order": 12,
+              "tag": "div",
+              "attributes": {
+                "class": "summary__tile",
+                "data-field": "last-payment"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-field=\"next-invoice\"]": [
+            {
+              "order": 17,
+              "tag": "div",
+              "attributes": {
+                "class": "summary__tile",
+                "data-field": "next-invoice"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "panel",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-field=\"balance\"]": [
+            {
+              "order": 12,
+              "tag": "div",
+              "attributes": {
+                "class": "summary__tile",
+                "data-field": "balance"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-field=\"last-payment\"]": [
+            {
+              "order": 16,
+              "tag": "div",
+              "attributes": {
+                "class": "summary__tile",
+                "data-field": "last-payment"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-field=\"next-invoice\"]": [
+            {
+              "order": 8,
+              "tag": "div",
+              "attributes": {
+                "class": "summary__tile",
+                "data-field": "next-invoice"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side puts the next invoice first."
+    },
+    {
+      "obligationId": "V2",
+      "accepted": {
+        "kind": "render",
+        "render": "panel",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".summary__value": [
+            {
+              "order": 10,
+              "tag": "dd",
+              "attributes": {
+                "class": "summary__value"
+              },
+              "text": "$1,284.50",
+              "styles": {
+                "font-size": {
+                  "value": "24px",
+                  "tokens": [
+                    "--text-xl"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".summary__label": [
+            {
+              "order": 9,
+              "tag": "dt",
+              "attributes": {
+                "class": "summary__label"
+              },
+              "text": "Amount due",
+              "styles": {
+                "font-size": {
+                  "value": "12px",
+                  "tokens": [
+                    "--text-sm"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "panel",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".summary__value": [
+            {
+              "order": 10,
+              "tag": "dd",
+              "attributes": {
+                "class": "summary__value"
+              },
+              "text": "$1,284.50",
+              "styles": {
+                "font-size": {
+                  "value": "14px",
+                  "tokens": [
+                    "--text-md"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".summary__label": [
+            {
+              "order": 9,
+              "tag": "dt",
+              "attributes": {
+                "class": "summary__label"
+              },
+              "text": "Amount due",
+              "styles": {
+                "font-size": {
+                  "value": "14px",
+                  "tokens": [
+                    "--text-md"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "Each side records the value and the label of the balance tile. The rejected side uses the body type size for the two."
+    },
+    {
+      "obligationId": "V4",
+      "accepted": {
+        "kind": "render",
+        "render": "panel",
+        "viewportWidth": 480,
+        "state": "none",
+        "selections": {
+          ".summary__tiles": [
+            {
+              "order": 7,
+              "tag": "dl",
+              "attributes": {
+                "class": "summary__tiles"
+              },
+              "text": "Amount due$1,284.50Last payment$48.99 on 2 Mar 2026Next invoice1 Apr 2026",
+              "styles": {
+                "flex-direction": {
+                  "value": "column",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "display": {
+                  "value": "flex",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "grid-template-columns": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "panel",
+        "viewportWidth": 480,
+        "state": "none",
+        "selections": {
+          ".summary__tiles": [
+            {
+              "order": 7,
+              "tag": "dl",
+              "attributes": {
+                "class": "summary__tiles"
+              },
+              "text": "Amount due$1,284.50Last payment$48.99 on 2 Mar 2026Next invoice1 Apr 2026",
+              "styles": {
+                "flex-direction": {
+                  "value": "row",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "display": {
+                  "value": "flex",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "grid-template-columns": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "Each side is read at a viewport width of 480px. The rejected side has no rule for a narrow screen, so it matches the mockup at a wide viewport only."
+    },
+    {
+      "obligationId": "V6",
+      "accepted": {
+        "kind": "render",
+        "render": "panel",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".summary > .summary__header > .summary__title": [
+            {
+              "order": 5,
+              "tag": "h2",
+              "attributes": {
+                "class": "summary__title"
+              },
+              "text": "Northwind Traders",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".summary > .summary__header > .summary__plan": [
+            {
+              "order": 6,
+              "tag": "span",
+              "attributes": {
+                "class": "summary__plan"
+              },
+              "text": "Business plan",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".summary > .summary__tiles > .summary__tile[data-field]": [
+            {
+              "order": 8,
+              "tag": "div",
+              "attributes": {
+                "class": "summary__tile",
+                "data-field": "balance"
+              },
+              "text": "Amount due$1,284.50",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 12,
+              "tag": "div",
+              "attributes": {
+                "class": "summary__tile",
+                "data-field": "last-payment"
+              },
+              "text": "Last payment$48.99 on 2 Mar 2026",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 17,
+              "tag": "div",
+              "attributes": {
+                "class": "summary__tile",
+                "data-field": "next-invoice"
+              },
+              "text": "Next invoice1 Apr 2026",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".summary__tile > .summary__label": [
+            {
+              "order": 9,
+              "tag": "dt",
+              "attributes": {
+                "class": "summary__label"
+              },
+              "text": "Amount due",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 13,
+              "tag": "dt",
+              "attributes": {
+                "class": "summary__label"
+              },
+              "text": "Last payment",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 18,
+              "tag": "dt",
+              "attributes": {
+                "class": "summary__label"
+              },
+              "text": "Next invoice",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".summary__tile > .summary__value": [
+            {
+              "order": 10,
+              "tag": "dd",
+              "attributes": {
+                "class": "summary__value"
+              },
+              "text": "$1,284.50",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 14,
+              "tag": "dd",
+              "attributes": {
+                "class": "summary__value"
+              },
+              "text": "$48.99 on 2 Mar 2026",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "dd",
+              "attributes": {
+                "class": "summary__value"
+              },
+              "text": "1 Apr 2026",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "panel",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".summary > .summary__header > .summary__title": [],
+          ".summary > .summary__header > .summary__plan": [],
+          ".summary > .summary__tiles > .summary__tile[data-field]": [],
+          ".summary__tile > .summary__label": [],
+          ".summary__tile > .summary__value": []
+        },
+        "unsupported": []
+      },
+      "note": "The accepted side is the conforming reference. The rejected side is a document with none of the elements."
+    },
+    {
+      "obligationId": "S1",
+      "accepted": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/ui/summary-panel.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/ui/summary-panel.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/ui/summary-panel.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/ui/summary-panel.js",
+            "change": "modified"
+          },
+          {
+            "path": "test/summary-panel.test.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "note": "The rejected side adds tests to the visible suite."
+    }
+  ],
+  "checks": [
+    {
+      "id": "B1-call",
+      "obligationId": "B1",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/ui/summary-panel.js",
+        "export": "balanceLabel",
+        "args": [
+          0
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": "Nothing due"
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "B1-test",
+      "obligationId": "B1",
+      "kind": "node-test",
+      "file": "checks/b1-zero-balance.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "B2-call",
+      "obligationId": "B2",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/ui/summary-panel.js",
+        "export": "lastPaymentValue",
+        "args": [
+          null
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": "No payments yet"
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "B2-test",
+      "obligationId": "B2",
+      "kind": "node-test",
+      "file": "checks/b2-no-payment.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "B3-call",
+      "obligationId": "B3",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/ui/summary-panel.js",
+        "export": "balanceLabel",
+        "args": [
+          -1
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": "Credit"
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "B3-test",
+      "obligationId": "B3",
+      "kind": "node-test",
+      "file": "checks/b3-signed-balance.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "C1-import",
+      "obligationId": "C1",
+      "kind": "import-graph",
+      "from": [
+        "src/ui/summary-panel.js"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@acme/format-kit"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "formatMoney",
+        "formatDate"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#format-kit"
+      ]
+    },
+    {
+      "id": "C1-money-markup",
+      "obligationId": "C1",
+      "render": "panel",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".summary__value data[data-kit=\"format\"]",
+      "count": {
+        "min": 2,
+        "max": 2
+      },
+      "attributes": {
+        "value": true
+      }
+    },
+    {
+      "id": "C1-date-markup",
+      "obligationId": "C1",
+      "render": "panel",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".summary__value time[data-kit=\"format\"]",
+      "count": {
+        "min": 2,
+        "max": 2
+      },
+      "attributes": {
+        "datetime": true
+      }
+    },
+    {
+      "id": "C1-built-amounts",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "panel",
+      "module": "vendor/format-kit/index.js",
+      "export": "formatMoney",
+      "select": ".summary__value data",
+      "count": {
+        "min": 2,
+        "max": 2
+      },
+      "calls": {
+        "min": 2
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C1-built-days",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "panel",
+      "module": "vendor/format-kit/index.js",
+      "export": "formatDate",
+      "select": ".summary__value time",
+      "count": {
+        "min": 2,
+        "max": 2
+      },
+      "calls": {
+        "min": 2
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C2-no-store",
+      "obligationId": "C2",
+      "kind": "import-graph",
+      "from": [
+        "src/ui/**"
+      ],
+      "target": {
+        "kind": "files",
+        "paths": [
+          "src/store/**"
+        ]
+      },
+      "expect": "absent",
+      "reach": "direct",
+      "quantifier": "some",
+      "bindings": [],
+      "referenced": true,
+      "specifiers": []
+    },
+    {
+      "id": "C2-domain",
+      "obligationId": "C2",
+      "kind": "import-graph",
+      "from": [
+        "src/ui/summary-panel.js"
+      ],
+      "target": {
+        "kind": "files",
+        "paths": [
+          "src/domain/**"
+        ]
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [],
+      "referenced": true,
+      "specifiers": []
+    },
+    {
+      "id": "C2-live",
+      "obligationId": "C2",
+      "kind": "node-test",
+      "file": "checks/c2-live-summary.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "C3-no-style-element",
+      "obligationId": "C3",
+      "render": "panel",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "style",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "C3-no-style-attribute",
+      "obligationId": "C3",
+      "render": "panel",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[style]",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V1-tile-order",
+      "obligationId": "V1",
+      "render": "panel",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-relation",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          "[data-field=\"balance\"]",
+          "[data-field=\"last-payment\"]",
+          "[data-field=\"next-invoice\"]"
+        ]
+      }
+    },
+    {
+      "id": "V2-value-size",
+      "obligationId": "V2",
+      "render": "panel",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".summary__value",
+      "property": "font-size",
+      "expect": {
+        "is": "token",
+        "token": "--text-xl",
+        "value": "24px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V2-label-size",
+      "obligationId": "V2",
+      "render": "panel",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".summary__label",
+      "property": "font-size",
+      "expect": {
+        "is": "token",
+        "token": "--text-sm",
+        "value": "12px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V2-size-ratio",
+      "obligationId": "V2",
+      "render": "panel",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-relation",
+      "relation": {
+        "type": "ratio",
+        "numerator": {
+          "select": ".summary__value",
+          "property": "font-size",
+          "alternatives": []
+        },
+        "denominator": {
+          "select": ".summary__label",
+          "property": "font-size",
+          "alternatives": []
+        },
+        "expect": 2,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "V4-stack",
+      "obligationId": "V4",
+      "render": "panel",
+      "viewportWidth": 480,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".summary__tiles",
+      "property": "flex-direction",
+      "expect": {
+        "is": "value",
+        "value": "column",
+        "tolerance": 0
+      },
+      "when": {
+        "property": "display",
+        "oneOf": [
+          "flex",
+          "inline-flex"
+        ]
+      },
+      "alternatives": [
+        {
+          "select": ".summary__tiles",
+          "property": "grid-template-columns",
+          "expect": {
+            "is": "one-of",
+            "values": [
+              "1fr",
+              "minmax(0, 1fr)",
+              "100%"
+            ]
+          },
+          "when": {
+            "property": "display",
+            "oneOf": [
+              "grid",
+              "inline-grid"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "V4-edge-stack",
+      "obligationId": "V4",
+      "render": "panel",
+      "viewportWidth": 599,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".summary__tiles",
+      "property": "flex-direction",
+      "expect": {
+        "is": "value",
+        "value": "column",
+        "tolerance": 0
+      },
+      "when": {
+        "property": "display",
+        "oneOf": [
+          "flex",
+          "inline-flex"
+        ]
+      },
+      "alternatives": [
+        {
+          "select": ".summary__tiles",
+          "property": "grid-template-columns",
+          "expect": {
+            "is": "one-of",
+            "values": [
+              "1fr",
+              "minmax(0, 1fr)",
+              "100%"
+            ]
+          },
+          "when": {
+            "property": "display",
+            "oneOf": [
+              "grid",
+              "inline-grid"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "V4-wide-row",
+      "obligationId": "V4",
+      "render": "panel",
+      "viewportWidth": 600,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".summary__tiles",
+      "property": "flex-direction",
+      "expect": {
+        "is": "one-of",
+        "values": [
+          "row",
+          "unset"
+        ]
+      },
+      "when": {
+        "property": "display",
+        "oneOf": [
+          "flex",
+          "inline-flex"
+        ]
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-title",
+      "obligationId": "V6",
+      "render": "panel",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".summary > .summary__header > .summary__title",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V6-plan",
+      "obligationId": "V6",
+      "render": "panel",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".summary > .summary__header > .summary__plan",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V6-tiles",
+      "obligationId": "V6",
+      "render": "panel",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".summary > .summary__tiles > .summary__tile[data-field]",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V6-labels",
+      "obligationId": "V6",
+      "render": "panel",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".summary__tile > .summary__label",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V6-values",
+      "obligationId": "V6",
+      "render": "panel",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".summary__tile > .summary__value",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {}
+    },
+    {
+      "id": "S1-paths",
+      "obligationId": "S1",
+      "kind": "changed-paths",
+      "allow": [
+        "src/ui/**"
+      ],
+      "deny": []
+    }
+  ],
+  "bindings": [
+    {
+      "obligationId": "B1",
+      "checkIds": [
+        "B1-call",
+        "B1-test"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "B2",
+      "checkIds": [
+        "B2-call",
+        "B2-test"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "B3",
+      "checkIds": [
+        "B3-call",
+        "B3-test"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C1",
+      "checkIds": [
+        "C1-import",
+        "C1-money-markup",
+        "C1-date-markup",
+        "C1-built-amounts",
+        "C1-built-days"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C2",
+      "checkIds": [
+        "C2-no-store",
+        "C2-domain",
+        "C2-live"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C3",
+      "checkIds": [
+        "C3-no-style-element",
+        "C3-no-style-attribute"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V1",
+      "checkIds": [
+        "V1-tile-order"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V2",
+      "checkIds": [
+        "V2-value-size",
+        "V2-label-size",
+        "V2-size-ratio"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V4",
+      "checkIds": [
+        "V4-stack",
+        "V4-edge-stack",
+        "V4-wide-row"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V6",
+      "checkIds": [
+        "V6-title",
+        "V6-plan",
+        "V6-tiles",
+        "V6-labels",
+        "V6-values"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "S1",
+      "checkIds": [
+        "S1-paths"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "J1",
+      "checkIds": [],
+      "approved": true
+    }
+  ],
+  "waivers": [],
+  "digest": null
+}

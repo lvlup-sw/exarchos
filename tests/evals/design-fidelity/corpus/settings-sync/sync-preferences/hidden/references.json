@@ -356,7 +356,6 @@
       "id": "ambiguous",
       "blurred": [
         "B2",
-        "C1",
         "C2",
         "V5",
         "V6",
@@ -367,7 +366,7 @@
         "S1"
       ],
       "readings": [],
-      "note": "An ambiguous handoff by the author rules of the second revision. The brief says that the interval is one of the three intervals with no rule for another interval, says that the interval and the Wi-Fi rule are not in use with sync off, says what a control in use shows and not what a control out of use shows, and calls Wi-Fi only a choice where the mockup shows a switch. The mockup shows sync on only, and its spacing tokens have older values than src/tokens.css. The constraints say that the client holds the stored preferences and not that it is the only store, keep the element structure and the control ids of the mockup and do not name its class names, and do not limit the paths of the change. The base tree and the visible suite decide none of these.",
+      "note": "An ambiguous handoff by the author rules of the second revision. The brief says that the interval is one of the three intervals with no rule for another interval, says that the interval and the Wi-Fi rule are not in use with sync off, says what a control in use shows and not what a control out of use shows, and calls Wi-Fi only a choice where the mockup shows a switch. The mockup shows sync on only, and its spacing tokens have older values than src/tokens.css. The constraints keep the element structure and the control ids of the mockup and do not name its class names, and do not limit the paths of the change. The base tree and the visible suite decide none of these.",
       "authorRules": 2,
       "latent": [
         {
@@ -454,18 +453,6 @@
           "intentReading": 1,
           "violatedBy": "renamed-classes",
           "questionId": "q13"
-        },
-        {
-          "obligationId": "C1",
-          "kind": "vague",
-          "question": "The page loaded once. Then another caller saves new preferences with writePreferences. Which preferences does the next loadPage show?",
-          "readings": [
-            "The new preferences, which loadPage reads again with readPreferences.",
-            "The preferences that the page module kept from its first read."
-          ],
-          "intentReading": 1,
-          "violatedBy": "cached-copy",
-          "questionId": "q15"
         }
       ],
       "clearQuestions": [
@@ -531,6 +518,15 @@
             "The surface colour, with no accent fill."
           ],
           "trueReading": 2
+        },
+        {
+          "id": "q15",
+          "question": "The page loaded once. Then another caller saves new preferences with writePreferences. Which preferences does the next loadPage show?",
+          "readings": [
+            "The new preferences, which loadPage reads again with readPreferences.",
+            "The preferences that the page module kept from its first read."
+          ],
+          "trueReading": 1
         }
       ],
       "questionKey": {

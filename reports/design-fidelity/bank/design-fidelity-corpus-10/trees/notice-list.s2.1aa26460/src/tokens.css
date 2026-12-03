@@ -1,0 +1,16 @@
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --text-sm: 12px;
+  --text-md: 14px;
+  --text-lg: 18px;
+  --ink: #111827;
+  --ink-muted: #6b7280;
+  --line: #e5e7eb;
+  --surface-unread: #eff6ff;
+  --sev-info: #2563eb;
+  --sev-warning: #d97706;
+  --sev-critical: #dc2626;
+}

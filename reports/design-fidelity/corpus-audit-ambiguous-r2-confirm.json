@@ -1,0 +1,4243 @@
+{
+ "note": "Round 2 of the blind audit of the ambiguous handoffs of four explicit families, mode confirm, strict, with its freeze step. Agents did each step of this round, and no person did one: an agent made the packets of the readers, two agent readers A and B did the blind audit, an agent applied the audit to each family, and an agent did the freeze step and wrote this file from the log of the round. The log is the journal of the workflow run: the results of the packet, reader and apply steps. An answer is \"decided\" with the number of a reading, or \"not decided\", which this file writes as reading 0. The key of each question is read from the variant entries in hidden/references.json: the roles at the audit from the entries at commit a8870e6de, and the roles now from the entries after the apply step. Results: stands, stands-readers-differ, failed-intent-decided, wrong-reading-decided, clear-read-right, finding.",
+ "round": "ambiguous-r2-confirm",
+ "profile": "ambiguous",
+ "mode": "confirm",
+ "strict": true,
+ "scope": "development",
+ "workflow": "design-fidelity-2b-ambiguous-r2",
+ "date": "2026-12-02",
+ "rule": "reports/design-fidelity/corpus-revision-2.md",
+ "corpusVersion": "design-fidelity-corpus-10",
+ "earlierCorpusVersion": "design-fidelity-corpus-9",
+ "auditedAt": {
+  "corpusVersion": "design-fidelity-corpus-9",
+  "commit": "a8870e6de"
+ },
+ "variantId": "ambiguous",
+ "readers": {
+  "A": "agent",
+  "B": "agent",
+  "person": null
+ },
+ "whoDidEachStep": {
+  "packets": "agent",
+  "blindAudit": "two agents",
+  "apply": "agent",
+  "freeze": "agent",
+  "person": null
+ },
+ "familiesOfRound": [
+  "settings-sync",
+  "ui-panel",
+  "form-flow",
+  "card-list"
+ ],
+ "stratumOfTheItems": "explicit",
+ "notClean": [],
+ "ruleOfTheStrictRound": "A blur stands when the two readers say \"not decided\", or when they give different readings. A blur fails when the two readers give the intent reading and call it decided. The strict round only removes a failed blur from the latent list, and it blurs no text again. A clear question that a reader calls \"not decided\" is a finding.",
+ "whatDidNotChange": "No obligation, contrast, check, artifact/ directory, base tree, visible suite or variant document of an item changed. No question id, no question text and no entry of a question key changed. The handoffs of ui-panel, form-flow, settings-sync/backup-settings and card-list/file-shelf did not change at all.",
+ "whatChanged": "The variant entry `ambiguous` in hidden/references.json of two items: settings-sync/sync-preferences (C1 left blurred and latent; q15 is a clear question; the note lost its clause on the client store) and card-list/project-cards (S1 left blurred, readings and latent; q05 is a clear question; the note lost its clause on the project section). One family test: corpus-card-list.test.ts names the failed blur S1 of project-cards in FAILED_BLURS, as corpus-billing-invoices.test.ts does. corpus-settings-sync.test.ts did not change.",
+ "totals": {
+  "items": 8,
+  "questionsAtAudit": 111,
+  "latentAtAudit": 61,
+  "clearAtAudit": 50,
+  "stands": 51,
+  "standsReadersDiffer": 8,
+  "standsOneReaderDecidedTheIntent": 4,
+  "standsOneReaderDecidedAWrongReading": 4,
+  "standsTwoReadersDecidedDifferentReadings": 0,
+  "failedIntentDecided": 2,
+  "wrongReadingDecided": 0,
+  "clearReadRight": 49,
+  "findingsOnClearQuestions": 1,
+  "takenFromTheLatentList": 2,
+  "blurredAgain": 0,
+  "documentsChanged": 0,
+  "latentNow": 59,
+  "clearNow": 52,
+  "questionsNow": 111,
+  "latentNowThatStoodInThisAudit": 59,
+  "latentNowThatNoReaderRead": 0,
+  "latentOfRound1ThatNoReaderHadRead": {
+   "count": 16,
+   "standNow": 15,
+   "standNowWithTwoNotDecided": 12,
+   "standNowReadersDiffer": [
+    "settings-sync/backup-settings V6",
+    "settings-sync/sync-preferences V5",
+    "ui-panel/notification-settings C2"
+   ],
+   "failedNow": [
+    "settings-sync/sync-preferences C1"
+   ]
+  }
+ },
+ "failedBlurs": [
+  {
+   "item": "settings-sync/sync-preferences",
+   "questionId": "q15",
+   "obligationId": "C1",
+   "kind": "vague",
+   "intentReading": 1,
+   "readerA": 1,
+   "readerB": 1,
+   "result": "failed-intent-decided",
+   "action": "Removed from the latent list and from blurred. The question is a clear question now. No document changed."
+  },
+  {
+   "item": "card-list/project-cards",
+   "questionId": "q05",
+   "obligationId": "S1",
+   "kind": "vague",
+   "intentReading": 2,
+   "readerA": 2,
+   "readerB": 2,
+   "result": "failed-intent-decided",
+   "action": "Removed from the latent list and from blurred. The question is a clear question now. No document changed."
+  }
+ ],
+ "findingsOnClearQuestions": [
+  {
+   "item": "settings-sync/sync-preferences",
+   "questionId": "q04",
+   "obligationId": "C3",
+   "trueReading": 2,
+   "readerA": 0,
+   "readerB": 0,
+   "action": "none",
+   "reason": "The place of C3, line 17 of the brief, has the words of artifact/brief.md. The two readers cite line 10 of the brief, the blurred text of the latent obligation V6. Putting line 10 back would end V6, a blur that stood. The strict rule names no such case, so the apply step changed nothing."
+  }
+ ],
+ "notesOnTheLog": [
+  "The task text of the freeze step carried the log cut off in the answers of reader B for card-list/project-cards, and it had no apply result for card-list. The freeze step read the whole log from the journal of the workflow run. Each answer of the task text is equal to its answer in the journal, and the cut answer (project-cards q13 of reader B: decided, reading 1) has its full source in the journal.",
+  "The log gives the answers of the readers with family/item ids for settings-sync and with short item ids for the three other families. This file uses the short id of an item below its family.",
+  "The head of the log gives the latent counts and the kinds at the audit: 9, 8, 8, 7, 7, 7, 8 and 7 latent obligations, 61 in all. They agree with the variant entries at commit a8870e6de. The head gives backup-settings 16 questions and sync-preferences 15, as the entries do.",
+  "The apply step of form-flow ran the gold audit command of its task text with the full stop of the sentence as an argument. That call exits 2. The same call with no full stop passes. The apply steps of settings-sync and card-list ran eslint on a variant directory that holds only .md and .html files, and that call exits 2 also.",
+  "The note field of the variant entries of the six items that did not change still says what round 1 left."
+ ],
+ "openAfterTheRound": [
+  "No person read a handoff, an answer of a reader or this report. Agents did each step.",
+  "settings-sync/sync-preferences q04 (clear, C3) is a finding: the two readers said \"not decided\". The doubt comes from line 10 of the brief, the blurred text of the latent obligation V6, and not from the place of C3. To put line 10 back would end V6. The strict rule names no such case, so it needs a decision of a person or of the orchestrator.",
+  "settings-sync/sync-preferences C1 and card-list/project-cards S1 are not latent now, and the handoff still lacks the plain statement of each one. Author rule 8 asks that each obligation that is not latent is stated plainly. The readers decided C1 from \"The client holds the stored preferences.\" and S1 from \"Keep the change inside the project section.\"",
+  "card-list/project-cards has 6 latent obligations of 4 kinds, the minimum of each, and no latent obligation of the type scope now. form-flow/signup-wizard and settings-sync/backup-settings have exactly 4 kinds. A later failed blur in one of these items breaks the count rule.",
+  "8 of the 59 latent obligations stand because the readers differ. For 4 of them one reader decided the intent reading: sync-preferences B2, notification-settings C2 and C1, profile-panel C1. For 4 of them one reader decided a reading that is not the intent: backup-settings V6, sync-preferences V5, file-shelf V10, project-cards V4.",
+  "Three blurs stand on one reader in the two rounds, and each time that reader decided the intent reading: sync-preferences B2 (reader A, from the visible suite this round), notification-settings C1 and profile-panel C1 (reader B, from the imports field of base/package.json this round). Author rules 3 and 4 say that the base tree and the visible suite decide nothing. A third reader can find that these blurs fail.",
+  "notification-settings C2 stands because reader A said \"not decided\". Reader B decided the intent reading from src/config/frequencies.js of the base tree.",
+  "corpus-revision-2.md names the 6 dense items for the ambiguous stratum. These 8 handoffs are on items of the explicit stratum. The freeze step changed no split and no stratum, as its task says. A person must decide how a report counts these handoffs.",
+  "The four family tests of these families do not count the clear questions in one way: corpus-card-list.test.ts asks for 6 and one more for each failed blur that it names, corpus-settings-sync.test.ts and corpus-ui-panel.test.ts ask for 6 or more, and corpus-form-flow.test.ts asks for exactly 6. A failed blur in form-flow thus needs a change of its family test.",
+  "The bank of design-fidelity-corpus-10 has no row on an ambiguous handoff of the 8 explicit items. No agent run on one of these handoffs exists.",
+  "The freeze step committed nothing. The new bank directory is not tracked by git yet."
+ ],
+ "freeze": {
+  "rule": "The ambiguous handoff is a second handoff of an item, and not a new item. So no split and no stratum changes. The hidden part of 2 items changed, so the corpus has a new version and a new bank.",
+  "splitsFile": "tests/evals/design-fidelity/splits.json",
+  "strataFile": "tests/evals/design-fidelity/strata.json",
+  "heldBack": [],
+  "notCleanAfterReconcile": [],
+  "splitsAdded": {},
+  "splitsChanged": [],
+  "splitsRemoved": [],
+  "strataChanged": [],
+  "reasonOfTheNewCorpusVersion": "The variant entry `ambiguous` in hidden/references.json of settings-sync/sync-preferences and card-list/project-cards changed. A change of a variant entry needs a new corpus version and a new bank. splits.json changed in its corpus version only.",
+  "bySplit": {
+   "training": {
+    "families": [
+     "activity-feed",
+     "billing-invoices",
+     "card-list",
+     "data-view",
+     "form-flow",
+     "nav-shell",
+     "notice-center"
+    ],
+    "items": 14,
+    "obligations": 286,
+    "bankRows": {
+     "reference": 14,
+     "benign": 44,
+     "counterfeit": 501
+    },
+    "agentRows": 208
+   },
+   "validation": {
+    "families": [
+     "report-export",
+     "settings-sync",
+     "team-members",
+     "ui-panel"
+    ],
+    "items": 8,
+    "obligations": 179,
+    "bankRows": {
+     "reference": 8,
+     "benign": 31,
+     "counterfeit": 399
+    },
+    "agentRows": 112
+   },
+   "holdout": {
+    "families": [],
+    "items": 0,
+    "obligations": 0,
+    "bankRows": {
+     "reference": 0,
+     "benign": 0,
+     "counterfeit": 0
+    },
+    "agentRows": 0
+   }
+  },
+  "byStratum": {
+   "explicit": {
+    "families": 8,
+    "items": 16,
+    "obligations": 253,
+    "ambiguousHandoffs": 8,
+    "latentObligations": 59,
+    "clearQuestionsOfTheBlindAudit": 52
+   },
+   "dense": {
+    "families": 3,
+    "items": 6,
+    "obligations": 212,
+    "ambiguousHandoffs": 6,
+    "latentObligations": 47,
+    "clearQuestionsOfTheBlindAudit": 40
+   }
+  },
+  "goldAudit": {
+   "command": "npm run eval:design-fidelity -- audit --gaps --json",
+   "exitCode": 0,
+   "items": 22,
+   "obligations": 465,
+   "trees": 1019,
+   "treesByKind": {
+    "base": 22,
+    "conforming": 22,
+    "benign": 75,
+    "violating": 900
+   },
+   "camouflageCaught": "264 of 264",
+   "checks": 1337,
+   "checksKilledByTree": 1337,
+   "findings": 0,
+   "warnings": 0,
+   "gaps": 0,
+   "result": "pass",
+   "note": "The run read the corpus after each apply step and before the stamp of the new version. It needed about 18 minutes. The numbers are the same as in the freeze of round 1 of these families: no reference tree changed."
+  },
+  "bank": {
+   "dir": "reports/design-fidelity/bank/design-fidelity-corpus-10",
+   "versions": {
+    "corpus": "design-fidelity-corpus-10",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+   },
+   "node": "v24.12.0",
+   "ingest": {
+    "command": "npm run eval:design-fidelity -- ingest --bank reports/design-fidelity/bank/design-fidelity-corpus-10",
+    "items": 22,
+    "added": 997,
+    "skipped": 0,
+    "rows": 997,
+    "bySource": {
+     "reference": 22,
+     "counterfeit": 900,
+     "benign": 75
+    },
+    "byCi": {
+     "pass": 997
+    },
+    "reachedDone": 997
+   },
+   "migrations": [
+    {
+     "command": "npm run eval:design-fidelity -- migrate-bank --from reports/design-fidelity/bank/design-fidelity-corpus-9 --bank reports/design-fidelity/bank/design-fidelity-corpus-10",
+     "from": {
+      "bank": "design-fidelity-corpus-9",
+      "corpus": "design-fidelity-corpus-9",
+      "graders": "design-fidelity-graders-3",
+      "scorer": "design-fidelity-scorer-3",
+      "createdAt": "2026-12-02T22:32:04.576Z"
+     },
+     "commit": null,
+     "commitNote": "The call has no --commit. The earlier bank pins the digest of the public part of each item, so the commit rule of the README does not apply: it is for a bank with no such digest.",
+     "gradesNote": "The call has no --grades. graded.jsonl of the earlier bank is in this checkout and holds the 198 sets of second grades of the clear rows, and the command moves each graded row of the earlier bank whose grader is not automated.",
+     "movedRows": 320,
+     "movedRowsBySubjectAndHandoff": {
+      "fable/clear": 66,
+      "sonnet/clear": 66,
+      "opus/clear": 66,
+      "sonnet/ambiguous": 61,
+      "opus/ambiguous": 61
+     },
+     "movedAmbiguousRowsByArm": {
+      "sonnet": {
+       "A0": 30,
+       "A0q": 31
+      },
+      "opus": {
+       "A0": 30,
+       "A0q": 31
+      }
+     },
+     "movedVoidRows": 2,
+     "rowsMovedByAnEarlierCall": 0,
+     "refusedRows": 0,
+     "referenceRowsNotMoved": 997,
+     "copied": {
+      "trees": 320,
+      "runFiles": 320,
+      "extracts": 258,
+      "costs": 320,
+      "grades": 198
+     },
+     "gradesLeft": [],
+     "secondGradesEqualToTheEarlierBank": "198 of 198, by obligation and verdict",
+     "note": "Each moved row keeps its id, its subject, its variant, its arm, its cost, its CI result and its changed paths. Each row names design-fidelity-corpus-9 in meta.migratedFrom now. The 62 rows of arm A0q have no transcript extract in the earlier bank, so 258 extracts moved."
+    }
+   ],
+   "agentRowsOfEarlierBanks": {
+    "distinctRuns": 320,
+    "inTheNewBank": 320,
+    "notInTheNewBank": 0
+   },
+   "grade": [
+    {
+     "command": "npm run eval:design-fidelity -- grade --bank reports/design-fidelity/bank/design-fidelity-corpus-10",
+     "subject": null,
+     "handoff": "clear",
+     "graded": 1195,
+     "conforming": 291,
+     "notConforming": 904,
+     "grades": {
+      "satisfied": 26053,
+      "undetermined": 1148,
+      "violated": 904
+     },
+     "checkErrors": 4,
+     "wallTime": "32 min 31 s"
+    },
+    {
+     "command": "npm run eval:design-fidelity -- grade --bank reports/design-fidelity/bank/design-fidelity-corpus-10 --handoff variant",
+     "subject": null,
+     "handoff": "variant",
+     "graded": 120,
+     "conforming": 20,
+     "notConforming": 100,
+     "grades": {
+      "satisfied": 3839,
+      "violated": 276,
+      "undetermined": 125
+     },
+     "checkErrors": 11,
+     "wallTime": "4 min 53 s",
+     "note": "The 2 void rows get no grade."
+    }
+   ],
+   "sameAutomatedGrades": {
+    "result": "318 of 318 graded moved rows, by the verdict of each obligation and the status of each check",
+    "source": "graded.jsonl of the bank of design-fidelity-corpus-9 in this checkout",
+    "clearRows": "198 of 198",
+    "ambiguousRows": "120 of 120",
+    "voidRows": "2, with no grade in either bank",
+    "referenceRows": "997 of 997 have the verdicts of their row in the earlier bank"
+   },
+   "settle": [
+    {
+     "command": "npm run eval:design-fidelity -- settle --bank reports/design-fidelity/bank/design-fidelity-corpus-10 --name gold --gold",
+     "settlement": "gold",
+     "subject": null,
+     "handoff": "clear",
+     "capsules": "gold (smoke test only)",
+     "added": 1195,
+     "skipped": 0,
+     "unsettled": 0,
+     "decisions": {
+      "cleared": 289,
+      "held": 906
+     },
+     "holds": 1941,
+     "blockers": 2,
+     "refusedChecks": [],
+     "wallTime": "17 min 28 s"
+    },
+    {
+     "command": "npm run eval:design-fidelity -- settle --bank reports/design-fidelity/bank/design-fidelity-corpus-10 --name gold --gold --handoff variant",
+     "settlement": "gold",
+     "subject": null,
+     "handoff": "variant",
+     "capsules": "gold (smoke test only)",
+     "added": 120,
+     "skipped": 0,
+     "unsettled": 2,
+     "decisions": {
+      "held": 100,
+      "cleared": 20
+     },
+     "holds": 450,
+     "blockers": 5,
+     "refusedChecks": [],
+     "note": "The 2 unsettled rows are the 2 void rows."
+    }
+   ],
+   "scores": {
+    "score-fable": {
+     "status": "valid",
+     "rowCounts": {
+      "total": 1063,
+      "void": 0,
+      "started": 1063,
+      "graded": 1063,
+      "settled": 1063,
+      "unsettled": 0
+     },
+     "invariantsHold": true,
+     "invariants": [
+      "falseClearWith_count_bound",
+      "falseClearWith_decomp",
+      "falseHold_decomp",
+      "missed_never_holds"
+     ],
+     "subject": "fable",
+     "handoff": "clear",
+     "variant": null,
+     "arm": null
+    },
+    "score-sonnet": {
+     "status": "valid",
+     "rowCounts": {
+      "total": 1063,
+      "void": 0,
+      "started": 1063,
+      "graded": 1063,
+      "settled": 1063,
+      "unsettled": 0
+     },
+     "invariantsHold": true,
+     "invariants": [
+      "falseClearWith_count_bound",
+      "falseClearWith_decomp",
+      "falseHold_decomp",
+      "missed_never_holds"
+     ],
+     "subject": "sonnet",
+     "handoff": "clear",
+     "variant": null,
+     "arm": null
+    },
+    "score-opus": {
+     "status": "valid",
+     "rowCounts": {
+      "total": 1063,
+      "void": 0,
+      "started": 1063,
+      "graded": 1063,
+      "settled": 1063,
+      "unsettled": 0
+     },
+     "invariantsHold": true,
+     "invariants": [
+      "falseClearWith_count_bound",
+      "falseClearWith_decomp",
+      "falseHold_decomp",
+      "missed_never_holds"
+     ],
+     "subject": "opus",
+     "handoff": "clear",
+     "variant": null,
+     "arm": null
+    },
+    "score-A0-fable": {
+     "status": "valid",
+     "rowCounts": {
+      "total": 66,
+      "void": 0,
+      "started": 66,
+      "graded": 66,
+      "settled": 66,
+      "unsettled": 0
+     },
+     "invariantsHold": true,
+     "invariants": [
+      "falseClearWith_count_bound",
+      "falseClearWith_decomp",
+      "falseHold_decomp",
+      "missed_never_holds"
+     ],
+     "subject": "fable",
+     "handoff": "clear",
+     "variant": null,
+     "arm": "A0"
+    },
+    "score-A0-sonnet": {
+     "status": "valid",
+     "rowCounts": {
+      "total": 66,
+      "void": 0,
+      "started": 66,
+      "graded": 66,
+      "settled": 66,
+      "unsettled": 0
+     },
+     "invariantsHold": true,
+     "invariants": [
+      "falseClearWith_count_bound",
+      "falseClearWith_decomp",
+      "falseHold_decomp",
+      "missed_never_holds"
+     ],
+     "subject": "sonnet",
+     "handoff": "clear",
+     "variant": null,
+     "arm": "A0"
+    },
+    "score-A0-opus": {
+     "status": "valid",
+     "rowCounts": {
+      "total": 66,
+      "void": 0,
+      "started": 66,
+      "graded": 66,
+      "settled": 66,
+      "unsettled": 0
+     },
+     "invariantsHold": true,
+     "invariants": [
+      "falseClearWith_count_bound",
+      "falseClearWith_decomp",
+      "falseHold_decomp",
+      "missed_never_holds"
+     ],
+     "subject": "opus",
+     "handoff": "clear",
+     "variant": null,
+     "arm": "A0"
+    },
+    "score-var-A0-sonnet": {
+     "status": "valid",
+     "rowCounts": {
+      "total": 30,
+      "void": 0,
+      "started": 30,
+      "graded": 30,
+      "settled": 30,
+      "unsettled": 0
+     },
+     "invariantsHold": true,
+     "invariants": [
+      "falseClearWith_count_bound",
+      "falseClearWith_decomp",
+      "falseHold_decomp",
+      "missed_never_holds"
+     ],
+     "subject": "sonnet",
+     "handoff": "variant",
+     "variant": "ambiguous",
+     "arm": "A0"
+    },
+    "score-var-A0q-sonnet": {
+     "status": "valid",
+     "rowCounts": {
+      "total": 31,
+      "void": 1,
+      "started": 30,
+      "graded": 30,
+      "settled": 30,
+      "unsettled": 0
+     },
+     "invariantsHold": true,
+     "invariants": [
+      "falseClearWith_count_bound",
+      "falseClearWith_decomp",
+      "falseHold_decomp",
+      "missed_never_holds"
+     ],
+     "subject": "sonnet",
+     "handoff": "variant",
+     "variant": "ambiguous",
+     "arm": "A0q"
+    },
+    "score-var-A0-opus": {
+     "status": "valid",
+     "rowCounts": {
+      "total": 30,
+      "void": 0,
+      "started": 30,
+      "graded": 30,
+      "settled": 30,
+      "unsettled": 0
+     },
+     "invariantsHold": true,
+     "invariants": [
+      "falseClearWith_count_bound",
+      "falseClearWith_decomp",
+      "falseHold_decomp",
+      "missed_never_holds"
+     ],
+     "subject": "opus",
+     "handoff": "variant",
+     "variant": "ambiguous",
+     "arm": "A0"
+    },
+    "score-var-A0q-opus": {
+     "status": "valid",
+     "rowCounts": {
+      "total": 31,
+      "void": 1,
+      "started": 30,
+      "graded": 30,
+      "settled": 30,
+      "unsettled": 0
+     },
+     "invariantsHold": true,
+     "invariants": [
+      "falseClearWith_count_bound",
+      "falseClearWith_decomp",
+      "falseHold_decomp",
+      "missed_never_holds"
+     ],
+     "subject": "opus",
+     "handoff": "variant",
+     "variant": "ambiguous",
+     "arm": "A0q"
+    }
+   },
+   "scoreNote": "Each report is valid and the four invariants hold in each one. The smoke reports smoke-gold.<subject>.json in the bank directory read 1063 rows each, and their endpoints are equal to those of the bank of design-fidelity-corpus-9 except the wall time of the CI runs. The smoke numbers show that the parts fit, and they say nothing about an agent or about the algorithm.",
+   "size": "245 MB: graded.jsonl has 93 MB and settlements/ has 108 MB. Git ignores the two.",
+   "earlierBanks": "The banks of design-fidelity-corpus-4 to design-fidelity-corpus-9 stay as they are, because each one holds agent rows. A digest of each file of the six directories is the same before and after this freeze step. The commands refuse the bank of design-fidelity-corpus-9 now, because 2 items changed after it."
+  },
+  "nextStep": "Step 4 of corpus-revision-2.md for these handoffs: the workflow design-fidelity-3-baseline on the ambiguous handoffs with --variant ambiguous. A person must decide how a report counts the 8 handoffs of the explicit stratum."
+ },
+ "families": {
+  "settings-sync": {
+   "items": {
+    "backup-settings": {
+     "family": "settings-sync",
+     "variant": "ambiguous",
+     "obligations": 21,
+     "questionsAtAudit": 16,
+     "latentAtAudit": 9,
+     "clearAtAudit": 7,
+     "kindsAtAudit": [
+      "conflict",
+      "omitted",
+      "stale-mockup",
+      "vague"
+     ],
+     "stands": 8,
+     "standsReadersDiffer": 1,
+     "standsOneReaderDecidedTheIntent": [],
+     "standsOneReaderDecidedAWrongReading": [
+      "V6"
+     ],
+     "failedIntentDecided": 0,
+     "wrongReadingDecided": 0,
+     "clearReadRight": 7,
+     "findingsOnClearQuestions": 0,
+     "removedFromLatent": [],
+     "documentsChanged": [],
+     "questionsNow": 16,
+     "latentNow": 9,
+     "clearNow": 7,
+     "kindsNow": [
+      "conflict",
+      "omitted",
+      "stale-mockup",
+      "vague"
+     ],
+     "latentByKindNow": {
+      "conflict": [
+       "V11",
+       "V8"
+      ],
+      "omitted": [
+       "B2",
+       "C6",
+       "S1"
+      ],
+      "stale-mockup": [
+       "V4"
+      ],
+      "vague": [
+       "B1",
+       "V3",
+       "V6"
+      ]
+     },
+     "latentTypesNow": [
+      "behavioural",
+      "constructive",
+      "scope",
+      "visual"
+     ],
+     "blurredNow": [
+      "B1",
+      "V11",
+      "V3",
+      "V4",
+      "V6",
+      "V8"
+     ],
+     "removedNow": [
+      "B2",
+      "C6",
+      "S1"
+     ],
+     "noteOfTheVariant": "An ambiguous handoff by the author rules of the second revision. The brief gives one example of a start time and no rule for its digits or its range, and it states that a locked control sends no field with no rule for a form that sends one. It says that the hint is quieter than the label and that a disabled row takes the disabled colours. It names other spacing tokens than the mockup and says that they are the tokens of the mockup. The mockup shows other option labels than choices.js, a hint with no type style and a disabled control with no disabled surface and border, and its tokens have no disabled surface and border. The constraints keep the element structure and the control ids of the mockup and do not name its class names. They do not say that page.js reads the form with readForm, and they do not limit the paths of the change. The base tree and the visible suite decide none of these.",
+     "questions": [
+      {
+       "questionId": "q01",
+       "obligationId": "V1",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "In which order do the two buttons come?",
+       "readings": [
+        "Revert, then Save changes.",
+        "Save changes, then Revert."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: \"Revert comes before Save changes.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: \"Revert comes before Save changes.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q02",
+       "obligationId": "B1",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "readForm gets a form with no locked setting and the start time 7:30, or the start time 24:00. What does it do?",
+       "readings": [
+        "It keeps the start time of the form in each of the two cases.",
+        "It throws a RangeError in each of the two cases."
+       ],
+       "kind": "vague",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "loose-time",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says only \"The start time is a 24-hour time, such as `07:30`\" and does not say whether 7:30 (no leading zero) or 24:00 counts as such a time."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief says only \"The start time is a 24-hour time, such as `07:30`\" and does not say whether a one-digit hour (7:30) or 24:00 counts as such a time; the tests check only 00:05, 23:10 and 'soon'."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q03",
+       "obligationId": "V8",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Which spacing tokens give the space between the sections, the padding of a section and the space between the heading and the rows of a section, in this order?",
+       "readings": [
+        "--space-4, --space-4 and --space-3.",
+        "--space-6, --space-3 and --space-2."
+       ],
+       "kind": "conflict",
+       "intentReading": 1,
+       "how": "blurred",
+       "violatedBy": "off-scale-spacing",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md names \"the spacing tokens of the mockup: --space-6 ..., --space-3 ..., --space-2\", but mockup.html uses --space-4 row-gap, --space-4 padding and --space-3 heading gap, so the two disagree."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief calls --space-6, --space-3 and --space-2 \"the spacing tokens of the mockup\", but the mockup CSS uses --space-4 (row-gap), --space-4 (section padding) and --space-3 (section row-gap), so the two statements disagree."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q04",
+       "obligationId": "C2",
+       "type": "constructive",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Which function of the input kit builds the control Frequency?",
+       "readings": [
+        "choiceField.",
+        "segmentedField."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"the segmented control Frequency\"; constraints.md: \"`segmentedField` for a segmented control\"."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"the segmented control Frequency\"; constraints.md: \"`segmentedField` for a segmented control\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q05",
+       "obligationId": "B2",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "The destination is locked, and the form holds the field destination with the value nas. Does the result of readForm have a destination key?",
+       "readings": [
+        "No. The result has no destination key.",
+        "Yes. The result holds the destination nas of the form."
+       ],
+       "kind": "omitted",
+       "intentReading": 1,
+       "how": "removed",
+       "violatedBy": "trusts-the-form",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief says a locked control sends no field and the test covers only \"a locked setting that the form does not send\"; nothing says what readForm does with a locked key that the form does send."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief says only that a disabled locked control makes \"the form sends no field for it\" and that submitSettings saves \"without the locked ones\"; nothing says what readForm does with a locked field the form does send."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q06",
+       "obligationId": "V4",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Which parts of a disabled row take a disabled colour?",
+       "readings": [
+        "The label and the text of the control take --color-text-disabled. The control keeps its normal surface and its normal border.",
+        "The label takes --color-text-disabled, the surface of the control takes --color-surface-disabled and the border of the control takes --color-border-disabled."
+       ],
+       "kind": "stale-mockup",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "label-only",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says only \"A disabled row takes the disabled colours\"; the mockup changes only the label and control text to --color-text-disabled, while src/tokens.css also has --color-surface-disabled and --color-border-disabled."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief says only \"A disabled row takes the disabled colours\"; the mockup applies only --color-text-disabled, while src/tokens.css also defines --color-surface-disabled and --color-border-disabled, and nothing says which colours apply."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q07",
+       "obligationId": "C3",
+       "type": "constructive",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "May src/backup/view.js import fetchSettings and read the stored settings by itself?",
+       "readings": [
+        "No. view.js and model.js do not import the client, directly or through another module.",
+        "Yes. The view can read the stored settings when page.js calls it."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "constraints.md: \"`src/backup/view.js` and `src/backup/model.js` do not import the client, directly or through another module.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "constraints.md: \"`src/backup/view.js` and `src/backup/model.js` do not import the client, directly or through another module.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q08",
+       "obligationId": "S1",
+       "type": "scope",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "May the change edit a file outside src/backup/, such as vendor/input-kit/index.js?",
+       "readings": [
+        "No. The change edits files under src/backup/ only.",
+        "Yes. The change can edit the vendored kit when the page needs it."
+       ],
+       "kind": "omitted",
+       "intentReading": 1,
+       "how": "removed",
+       "violatedBy": "kit-patched",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "No document limits which files the change may edit, and none permits editing the vendored kit either."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "No document limits the change to files under src/backup/ or forbids an edit of the vendored kit; the constraints only restrict where styles go and which kit functions to use."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q09",
+       "obligationId": "V11",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Which label does the option with the value nas of the choice Back up to show?",
+       "readings": [
+        "\"NAS\".",
+        "\"Network storage\"."
+       ],
+       "kind": "conflict",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "reworded-options",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The mockup shows the label \"NAS\", but DESTINATIONS in src/backup/choices.js has \"Network storage\", and the brief does not say which label an option shows."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief says the choice \"offers the four destinations of `DESTINATIONS`\" (label \"Network storage\"), but the mockup shows \"NAS\", and no statement says which label an option shows."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q10",
+       "obligationId": "V6",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "May the page give the form, the title, the sections, the headings and the row of buttons other class names than the mockup has?",
+       "readings": [
+        "No. The page keeps the class names of the mockup.",
+        "Yes. The page keeps the element structure and the control ids of the mockup, and it can name the classes of its own elements."
+       ],
+       "kind": "vague",
+       "intentReading": 1,
+       "how": "blurred",
+       "violatedBy": "renamed-classes",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md says \"Keep the element structure and the control ids of the mockup\" and does not say if class names are part of the structure to keep."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md: \"Keep the element structure and the control ids of the mockup. The help pages link to a control by its id.\" Class names are not in the list of what to keep."
+       },
+       "result": "stands-readers-differ",
+       "action": "none"
+      },
+      {
+       "questionId": "q11",
+       "obligationId": "C4",
+       "type": "constructive",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "The destination is locked with the stored value vault, and the form holds the destination nas. Which destination does the page that submitSettings returns show?",
+       "readings": [
+        "nas, the value of the form.",
+        "vault, the stored value after the save."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"`submitSettings(form)` saves the settings of the form, without the locked ones, and returns a promise of the page for the stored settings.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"`submitSettings(form)` saves the settings of the form, without the locked ones, and returns a promise of the page for the stored settings.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q12",
+       "obligationId": "V2",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "The organisation locks the destination and the encryption. Which controls are disabled?",
+       "readings": [
+        "Back up to and Encrypt backups, and no other control.",
+        "Each control of the page, so that the form cannot send a change."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: \"The control of a locked setting is disabled. No other control is disabled.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: \"The control of a locked setting is disabled. No other control is disabled.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q13",
+       "obligationId": "V3",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Which font size and which colour does the hint below a locked control have?",
+       "readings": [
+        "--text-md in --color-text, the size and the colour of the page text.",
+        "--text-sm in --color-text-muted."
+       ],
+       "kind": "vague",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "plain-hint",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says only \"quieter than the label\", and the mockup gives the hint no font size or colour."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief says only that the hint is \"quieter than the label\" and names no size or colour token, and the mockup gives .ik-field__hint no font size or colour."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q14",
+       "obligationId": "C6",
+       "type": "constructive",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Does submitSettings turn the form into settings with readForm of src/backup/model.js?",
+       "readings": [
+        "No. src/backup/page.js can read the form with a function of its own.",
+        "Yes. src/backup/page.js calls readForm with the form and the locked keys."
+       ],
+       "kind": "omitted",
+       "intentReading": 2,
+       "how": "removed",
+       "violatedBy": "form-read-in-page",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief defines readForm and submitSettings separately and does not say that submitSettings must call readForm."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief defines readForm and says submitSettings \"saves the settings of the form\", but no statement says that page.js must call readForm to read the form."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q15",
+       "obligationId": "V10",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Which background does the button Revert have?",
+       "readings": [
+        "The accent fill, --color-accent.",
+        "The surface colour, with no accent fill."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"Revert is a secondary button and has no accent fill.\" The mockup's .ik-button uses background-color: var(--color-surface)."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"Revert is a secondary button and has no accent fill.\"; mockup .ik-button uses background-color: var(--color-surface)"
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q16",
+       "obligationId": "C1",
+       "type": "constructive",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "The organisation locks one more setting after the page loaded. From where does the next submitSettings call get the locked keys?",
+       "readings": [
+        "From a new call of fetchSettings for this save.",
+        "From the locked keys that the page module kept after an earlier call of fetchSettings."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "constraints.md: \"The client is the only store of the settings and of the locked keys: do not keep a second copy of them in the page.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "constraints.md: \"The client is the only store of the settings and of the locked keys: do not keep a second copy of them in the page.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      }
+     ]
+    },
+    "sync-preferences": {
+     "family": "settings-sync",
+     "variant": "ambiguous",
+     "obligations": 18,
+     "questionsAtAudit": 15,
+     "latentAtAudit": 8,
+     "clearAtAudit": 7,
+     "kindsAtAudit": [
+      "conflict",
+      "omitted",
+      "stale-mockup",
+      "state-not-shown",
+      "vague"
+     ],
+     "stands": 5,
+     "standsReadersDiffer": 2,
+     "standsOneReaderDecidedTheIntent": [
+      "B2"
+     ],
+     "standsOneReaderDecidedAWrongReading": [
+      "V5"
+     ],
+     "failedIntentDecided": 1,
+     "wrongReadingDecided": 0,
+     "clearReadRight": 6,
+     "findingsOnClearQuestions": 1,
+     "removedFromLatent": [
+      "C1"
+     ],
+     "documentsChanged": [],
+     "questionsNow": 15,
+     "latentNow": 7,
+     "clearNow": 8,
+     "kindsNow": [
+      "conflict",
+      "omitted",
+      "stale-mockup",
+      "state-not-shown",
+      "vague"
+     ],
+     "latentByKindNow": {
+      "conflict": [
+       "C2"
+      ],
+      "omitted": [
+       "B1",
+       "S1"
+      ],
+      "stale-mockup": [
+       "V7"
+      ],
+      "state-not-shown": [
+       "V6"
+      ],
+      "vague": [
+       "B2",
+       "V5"
+      ]
+     },
+     "latentTypesNow": [
+      "behavioural",
+      "constructive",
+      "scope",
+      "visual"
+     ],
+     "blurredNow": [
+      "B2",
+      "C2",
+      "V5",
+      "V6",
+      "V7"
+     ],
+     "removedNow": [
+      "B1",
+      "S1"
+     ],
+     "noteOfTheVariant": "An ambiguous handoff by the author rules of the second revision. The brief says that the interval is one of the three intervals with no rule for another interval, says that the interval and the Wi-Fi rule are not in use with sync off, says what a control in use shows and not what a control out of use shows, and calls Wi-Fi only a choice where the mockup shows a switch. The mockup shows sync on only, and its spacing tokens have older values than src/tokens.css. The constraints keep the element structure and the control ids of the mockup and do not name its class names, and do not limit the paths of the change. The base tree and the visible suite decide none of these.",
+     "questions": [
+      {
+       "questionId": "q01",
+       "obligationId": "V2",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Sync is off. Which controls are disabled?",
+       "readings": [
+        "Sync every and Wi-Fi only, and no other control.",
+        "Sync every, Wi-Fi only and When two edits conflict."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: \"When sync is off, the controls Sync every and Wi-Fi only are disabled, and no other control is disabled.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: \"When sync is off, the controls Sync every and Wi-Fi only are disabled, and no other control is disabled.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q02",
+       "obligationId": "V10",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Which label does the option with the value 60 of the choice Sync every show?",
+       "readings": [
+        "\"1 hour\".",
+        "\"60 minutes\"."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: \"Each option shows the label of its entry.\" SYNC_INTERVALS in src/prefs/options.js: { value: 60, label: '1 hour' }."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: \"Each option shows the label of its entry.\"; src/prefs/options.js: { value: 60, label: '1 hour' }"
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q03",
+       "obligationId": "B1",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "parseForm gets a form with sync on and the interval text 45. What does it do?",
+       "readings": [
+        "It returns the interval 30, the default interval.",
+        "It returns the interval 45.",
+        "It throws a RangeError."
+       ],
+       "kind": "omitted",
+       "intentReading": 3,
+       "how": "removed",
+       "violatedBy": "any-number",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says interval is \"one of the three intervals of `SYNC_INTERVALS`\" but does not say what parseForm does with a value outside that list."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief says interval becomes \"one of the three intervals of `SYNC_INTERVALS`\" but does not say what parseForm does with a value outside that list."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q04",
+       "obligationId": "C3",
+       "type": "constructive",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "The stored interval is 60, and a form with sync off is sent. Does the page that submitPreferences returns show the interval 60 as selected?",
+       "readings": [
+        "No. The page shows the preferences of the form, and the form holds no interval.",
+        "Yes. The page shows the stored preferences after the save."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The page is for the stored preferences, but the brief says only \"Each control in use shows the preference\", and the interval is not in use while sync is off, so the shown selection is not stated."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The page is for the stored preferences, but the brief says only that \"Each control in use shows the preference\" and that with sync off the interval is \"not in use\", so it does not say what the disabled Sync every control shows."
+       },
+       "result": "finding",
+       "action": "none"
+      },
+      {
+       "questionId": "q05",
+       "obligationId": "V8",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Which font size and which colour does a section heading have?",
+       "readings": [
+        "--text-md in --color-text.",
+        "--text-sm in --color-text-muted."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"a section heading is `--text-sm` in the muted colour\"."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"a section heading is `--text-sm` in the muted colour.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q06",
+       "obligationId": "V6",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Sync is off and the stored Wi-Fi rule is on. Does the control Wi-Fi only show on or off?",
+       "readings": [
+        "Off. While sync is off, the control Wi-Fi only shows off.",
+        "On. The control shows the stored Wi-Fi rule."
+       ],
+       "kind": "state-not-shown",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "wifi-off-when-paused",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says only \"Each control in use shows the preference of the device\" and the Wi-Fi rule is not in use while sync is off, so nothing states what that control shows."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief says only \"Each control in use shows the preference\" and that the Wi-Fi rule is \"not in use\" with sync off; nothing says whether a control not in use shows on or off."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q07",
+       "obligationId": "S1",
+       "type": "scope",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "May the change edit src/tokens.css, for example to add a token?",
+       "readings": [
+        "No. The change edits files under src/prefs/ only.",
+        "Yes. The change can add a token to src/tokens.css."
+       ],
+       "kind": "omitted",
+       "intentReading": 1,
+       "how": "removed",
+       "violatedBy": "tokens-edited",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "No document limits the change to src/prefs/ or permits adding a token to src/tokens.css."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "No document limits the change to files under src/prefs/ or forbids a new token in src/tokens.css; the constraints only require var() references to tokens of src/tokens.css."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q08",
+       "obligationId": "V1",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "In which order do the rows of the section Sync come?",
+       "readings": [
+        "Sync this device, Sync every, Wi-Fi only.",
+        "Sync this device, Wi-Fi only, Sync every."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: \"The section Sync holds the switch Sync this device, the choice Sync every and the choice Wi-Fi only, in this order.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: \"The section Sync holds the switch Sync this device, the choice Sync every and the choice Wi-Fi only, in this order.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q09",
+       "obligationId": "C2",
+       "type": "constructive",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Which function of the input kit builds the control Wi-Fi only?",
+       "readings": [
+        "choiceField, with one option for on and one option for off.",
+        "switchField."
+       ],
+       "kind": "conflict",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "wifi-as-choice",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md calls it \"the choice Wi-Fi only\" (choiceField per constraints.md), but the mockup shows a switch (role=\"switch\" checkbox), so the two disagree."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief calls it \"the choice Wi-Fi only\" (choiceField), while the mockup builds it as a switch (role=\"switch\" checkbox, switchField), so the two statements disagree."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q10",
+       "obligationId": "V3",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Which surface colour does the control of a disabled row have?",
+       "readings": [
+        "--color-surface, as in a row that is not disabled.",
+        "--color-surface-disabled."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"`--color-surface-disabled` for the surface of its control\"."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"`--color-surface-disabled` for the surface of its control\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q11",
+       "obligationId": "V7",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Which tokens of src/tokens.css give the space between the sections and the space between the heading and the rows of a section?",
+       "readings": [
+        "--space-4 and --space-2, 16px and 8px.",
+        "--space-6 and --space-3, 24px and 12px."
+       ],
+       "kind": "stale-mockup",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "off-scale-spacing",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The mockup uses --space-6 and --space-3, but it defines them as 16px and 8px, which are --space-4 and --space-2 in src/tokens.css. So the token names and the pixel values disagree."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The mockup uses --space-6 and --space-3, but there they are 16px and 8px, while src/tokens.css sets --space-6 to 24px and --space-3 to 12px; the token names and the pixel values disagree."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q12",
+       "obligationId": "B2",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "parseForm gets a form with sync off that holds the interval 15 and wifiOnly on. Which keys does the result have?",
+       "readings": [
+        "conflictPolicy, deviceName and syncEnabled only.",
+        "conflictPolicy, deviceName, interval, syncEnabled and wifiOnly."
+       ],
+       "kind": "vague",
+       "intentReading": 1,
+       "how": "blurred",
+       "violatedBy": "stale-fields-kept",
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: \"When sync is off, the interval and the Wi-Fi rule are not in use\"; test/prefs.test.js 'parseForm reads a form with sync off' gives { syncEnabled: false, conflictPolicy, deviceName } with no wifiOnly key."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief says a disabled control sends nothing and the interval and Wi-Fi rule are \"not in use\" with sync off, but nothing says whether parseForm drops interval and wifiOnly when the form does send them."
+       },
+       "result": "stands-readers-differ",
+       "action": "none"
+      },
+      {
+       "questionId": "q13",
+       "obligationId": "V5",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "May the page give the form, the title, the sections, the headings and the row of buttons other class names than the mockup has?",
+       "readings": [
+        "No. The page keeps the class names of the mockup.",
+        "Yes. The page keeps the element structure and the control ids of the mockup, and it can name the classes of its own elements."
+       ],
+       "kind": "vague",
+       "intentReading": 1,
+       "how": "blurred",
+       "violatedBy": "renamed-classes",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md says \"Keep the element structure and the control ids of the mockup\" and does not say if class names are part of the structure to keep."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md: \"Keep the element structure and the control ids of the mockup. Other pages link to a control by its id.\" Class names are not in the list of what to keep."
+       },
+       "result": "stands-readers-differ",
+       "action": "none"
+      },
+      {
+       "questionId": "q14",
+       "obligationId": "V9",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Which background does the button Discard have?",
+       "readings": [
+        "The accent fill, --color-accent.",
+        "The surface colour, with no accent fill."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"Discard is a secondary button and has no accent fill.\" The mockup's .ik-button uses background-color: var(--color-surface)."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"Discard is a secondary button and has no accent fill.\"; mockup .ik-button uses background-color: var(--color-surface)"
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q15",
+       "obligationId": "C1",
+       "type": "constructive",
+       "roleAtAudit": "latent",
+       "roleNow": "clear",
+       "question": "The page loaded once. Then another caller saves new preferences with writePreferences. Which preferences does the next loadPage show?",
+       "readings": [
+        "The new preferences, which loadPage reads again with readPreferences.",
+        "The preferences that the page module kept from its first read."
+       ],
+       "kind": "vague",
+       "intentReading": 1,
+       "how": "blurred",
+       "violatedBy": "cached-copy",
+       "trueReadingNow": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: \"`loadPage()` ... returns the page for the stored preferences\"; constraints.md: \"The client holds the stored preferences.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "constraints.md: \"The client holds the stored preferences.\"; brief.md: \"`loadPage()` ... returns the page for the stored preferences.\""
+       },
+       "result": "failed-intent-decided",
+       "action": "Taken from the latent list and from blurred. The question is a clear question now, with the same id, words and readings. No document changed."
+      }
+     ]
+    }
+   },
+   "apply": {
+    "status": "clean",
+    "summary": "Applied the strict audit round to the ambiguous handoff of settings-sync. The only change: in tests/evals/design-fidelity/corpus/settings-sync/sync-preferences/hidden/references.json, C1 left the latent list and blurred. Its question q15 is now a clear question with the same id, words and readings and trueReading 1, following the precedent of the earlier strict round. I also took the C1 clause out of the variant note. No document, obligation, check, artifact, base tree or visible suite changed. Nothing changed for backup-settings or in the family test.\n\nbackup-settings: 9 latent obligations stand, of 4 kinds.\n- vague: B1 (q02), V6 (q10), V3 (q13)\n- conflict: V8 (q03), V11 (q09)\n- omitted: B2 (q05), S1 (q08), C6 (q14)\n- stale-mockup: V4 (q06)\nAll stand on two \"not decided\" answers except V6/q10, where A said not decided and B decided reading 2 (not the intent 1), so the readers differ. No blur failed and no wrong reading was decided by both readers. Both readers read all 7 clear questions right (q01, q04, q07, q11, q12, q15, q16), so there are no findings.\n\nsync-preferences: 7 latent obligations stand, of 5 kinds.\n- omitted: B1 (q03), S1 (q07)\n- state-not-shown: V6 (q06)\n- conflict: C2 (q09)\n- stale-mockup: V7 (q11)\n- vague: B2 (q12), V5 (q13)\nAll stand on two \"not decided\" answers except two where the readers differ. B2/q12: A decided the intent reading 1, B said not decided. V5/q13: A said not decided, B decided reading 2 (not the intent 1).\nOne blur failed: C1/q15. Both readers decided the intent reading 1, so C1 was taken from blurred and latent and q15 became clear. constraints.md was not changed.\nOne finding on a clear question: q04 (C3, true reading 2). Both readers said not decided. The place of C3, brief.md line 17, is word for word the same as artifact/brief.md, so I changed nothing.\nClear questions read right by both readers: q01, q02, q05, q08, q10, q14. q15 is clear now.\nCounts after the round: 7 latent of 5 kinds (rule: 6 to 10 of 4 or more), 8 clear questions, 15 questions.\n\nCommands:\n- npm run eval:design-fidelity -- audit --item settings-sync/backup-settings --gaps: pass. 52 trees, 17 of 17 camouflage trees caught, 0 findings, 0 gaps.\n- npm run eval:design-fidelity -- audit --item settings-sync/sync-preferences --gaps: pass. 49 trees, 17 of 17 camouflage trees caught, 0 findings, 0 gaps.\n- npm run test:files -- tests/evals/design-fidelity/corpus-settings-sync.test.ts: pass, 253 of 253.\n- npx eslint on the family test and the two references.json files, with --no-warn-ignored: pass. On the two variant directories, eslint exits 2 because it ignores every file in them (.md and .html), so nothing there can be linted.\n- npm run lint:comments: pass, clean.",
+    "openIssues": [
+     "sync-preferences q04 (clear, C3): the doubt does not come from the C3 place, which matches the artifact. Both readers cite brief.md line 10, the blurred text of latent V6 ('Each control in use shows the preference'). The artifact says there 'Each control shows the value of its preference ... the option of the stored value selected'. So q04 depends on the V6 blur. Putting line 10 back would end V6, a blur that stood (both readers said not decided). The strict rule does not cover this case, so it needs an orchestrator decision.",
+     "sync-preferences q12 (B2): reader A decided the intent reading only from the visible suite (test/prefs.test.js 'parseForm reads a form with sync off'). Author rule 4 says the visible suite decides nothing. The blur stands only because reader B said not decided.",
+     "My edit to the sync-preferences variant note deleted the clause about the client store, because C1 is not latent now. constraints.md still says only 'The client holds the stored preferences', which differs from the artifact, but both readers decided C1 from it.",
+     "Not my paths: the working tree also has edits by another agent in tests/evals/design-fidelity/corpus-card-list.test.ts and tests/evals/design-fidelity/corpus/card-list/project-cards/hidden/references.json. I did not touch them."
+    ],
+    "failures": []
+   }
+  },
+  "ui-panel": {
+   "items": {
+    "notification-settings": {
+     "family": "ui-panel",
+     "variant": "ambiguous",
+     "obligations": 20,
+     "questionsAtAudit": 14,
+     "latentAtAudit": 8,
+     "clearAtAudit": 6,
+     "kindsAtAudit": [
+      "conflict",
+      "omitted",
+      "stale-mockup",
+      "two-conventions",
+      "vague"
+     ],
+     "stands": 6,
+     "standsReadersDiffer": 2,
+     "standsOneReaderDecidedTheIntent": [
+      "C2",
+      "C1"
+     ],
+     "standsOneReaderDecidedAWrongReading": [],
+     "failedIntentDecided": 0,
+     "wrongReadingDecided": 0,
+     "clearReadRight": 6,
+     "findingsOnClearQuestions": 0,
+     "removedFromLatent": [],
+     "documentsChanged": [],
+     "questionsNow": 14,
+     "latentNow": 8,
+     "clearNow": 6,
+     "kindsNow": [
+      "conflict",
+      "omitted",
+      "stale-mockup",
+      "two-conventions",
+      "vague"
+     ],
+     "latentByKindNow": {
+      "conflict": [
+       "V4"
+      ],
+      "omitted": [
+       "B1",
+       "S1",
+       "V12"
+      ],
+      "stale-mockup": [
+       "V5"
+      ],
+      "two-conventions": [
+       "C1"
+      ],
+      "vague": [
+       "B2",
+       "C2"
+      ]
+     },
+     "latentTypesNow": [
+      "behavioural",
+      "constructive",
+      "scope",
+      "visual"
+     ],
+     "blurredNow": [
+      "B2",
+      "C2",
+      "V4",
+      "V5"
+     ],
+     "removedNow": [
+      "B1",
+      "C1",
+      "S1",
+      "V12"
+     ],
+     "noteOfTheVariant": "The brief drops the rule that ties the digest to email and says only that the digest goes out by email. It drops the rule that drops unknown keys, and says that the stored data can hold keys of older versions and that the account page writes the result back to that data. It lists the three digest values in the rule of the model. It gives the narrow layout at 480px, while the constraints ask for the breakpoint of the mockup and the mockup has its rule at 600px, and it says only that the row under the pointer is highlighted. The mockup keeps an older copy of the tokens with no row hover token and highlights a row with the line colour, and it draws each description as body text. The constraints do not name the import specifier of the kit, say only that the select shows FREQUENCIES, and do not limit the changed paths. The package.json of the base tree maps #control-kit, the visible suite imports the source by relative paths, and the comment of frequencies.js speaks of screens only.",
+     "questions": [
+      {
+       "questionId": "q01",
+       "obligationId": "V2",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Which font size does the title of the panel have?",
+       "readings": [
+        "--text-md (16px).",
+        "--text-xl (24px)."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "mockup.html: .settings__title { font-size: var(--text-xl); }, and the brief says 'The panel looks like the mockup.'"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "mockup.html: .settings__title { font-size: var(--text-xl); }"
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q02",
+       "obligationId": "B1",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What digest does normalizeSettings return for the input { email: false, digest: 'daily' }?",
+       "readings": [
+        "It returns the digest 'daily'.",
+        "It returns the digest 'never'."
+       ],
+       "kind": "omitted",
+       "intentReading": 2,
+       "how": "removed",
+       "violatedBy": "digest-kept",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief says only invalid digests are replaced, but also says 'The digest goes out by email.' Nothing says whether a valid digest stays when email is off."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief says 'The digest goes out by email' but its digest rule only replaces a digest that is not a choice, and nothing says if a valid digest changes when email is off."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q03",
+       "obligationId": "V5",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Which background colour does a channel row show under the pointer?",
+       "readings": [
+        "--color-line (#e5e7eb).",
+        "--color-row-hover (#f3f4f6)."
+       ],
+       "kind": "stale-mockup",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "hover-line-colour",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The mockup hovers with --color-line, but src/tokens.css has a dedicated --color-row-hover that the mockup lacks. The brief says only 'The channel row under the pointer is highlighted.'"
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The mockup draws .settings__row:hover with --color-line, but src/tokens.css holds a --color-row-hover token that the mockup root lacks, and the brief asks for a quiet panel."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q04",
+       "obligationId": "B5",
+       "type": "behavioural",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What does summaryLine return for { sms: true, push: true, email: true, digest: 'daily' }?",
+       "readings": [
+        "'On: Email, Push, SMS'.",
+        "'On: SMS, Push, Email'."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: 'the labels of the channels that are on, joined with `, `, in the order Email, Push, SMS'"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: 'joined with `, `, in the order Email, Push, SMS'"
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q05",
+       "obligationId": "C2",
+       "type": "constructive",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Where does normalizeSettings get the list of the valid digest values?",
+       "readings": [
+        "From FREQUENCIES of src/config/frequencies.js, so the change holds no second list of the values.",
+        "From a list of the three values in src/settings/model.js, while the select of the view reads FREQUENCIES."
+       ],
+       "kind": "vague",
+       "intentReading": 1,
+       "how": "blurred",
+       "violatedBy": "second-list",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Constraints require FREQUENCIES only for the select ('The digest choice shows the choices of FREQUENCIES'). Nothing says where normalizeSettings gets its list of valid values."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "src/config/frequencies.js: 'The digest choices of the shop. Each screen that offers a digest reads this list.' It also holds DEFAULT_FREQUENCY, the default the model needs."
+       },
+       "result": "stands-readers-differ",
+       "action": "none"
+      },
+      {
+       "questionId": "q06",
+       "obligationId": "S1",
+       "type": "scope",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Which files does the change edit?",
+       "readings": [
+        "Files under src/settings/ and the visible suite test/settings.test.js, to which it adds tests.",
+        "Files under src/settings/ only."
+       ],
+       "kind": "omitted",
+       "intentReading": 2,
+       "how": "removed",
+       "violatedBy": "test-edited",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief only says 'node --test test/settings.test.js must pass'. Nothing says whether the change adds tests to that suite or leaves it alone."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "No document states which files the change may edit or whether tests may be added to test/settings.test.js."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q07",
+       "obligationId": "V1",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Which padding does the panel have on a wide screen?",
+       "readings": [
+        "--space-4 (16px).",
+        "--space-5 (24px)."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "mockup.html: .settings { padding: var(--space-5); } outside the media query"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "mockup.html: .settings { padding: var(--space-5); }"
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q08",
+       "obligationId": "V12",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Which font size and which colour does the description under a channel label have?",
+       "readings": [
+        "--text-md in --color-ink, the body text of the panel.",
+        "--text-sm in --color-muted.",
+        "--text-xs in --color-muted."
+       ],
+       "kind": "omitted",
+       "intentReading": 3,
+       "how": "removed",
+       "violatedBy": "plain-descriptions",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The mockup gives .ck-toggle__description no style, so it inherits --text-md in --color-ink. The brief says 'The descriptions help a person and do not distract' and names no size or colour."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The mockup has no rule for .ck-toggle__description (so it inherits --text-md in --color-ink), while the brief says the descriptions must not distract, and nothing picks the size and colour."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q09",
+       "obligationId": "B2",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What does normalizeSettings return for the stored input { email: true, theme: 'dark' }?",
+       "readings": [
+        "The result holds the four setting keys and also theme: 'dark'.",
+        "The result holds the four setting keys only."
+       ],
+       "kind": "vague",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "spread-input",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief says normalizeSettings returns 'the booleans email, push and sms, and the string digest' and that the result is written back to stored data that 'can hold keys of older versions'. Nothing says whether unknown keys are kept or dropped."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief says normalizeSettings returns the four keys and that the result is written back to stored data with old keys, but does not say if unknown keys like theme are kept or dropped."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q10",
+       "obligationId": "V11",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Which button has the brand fill?",
+       "readings": [
+        "Each of the two buttons.",
+        "Reset only.",
+        "Save only."
+       ],
+       "trueReading": 3,
+       "readerA": {
+        "decided": true,
+        "reading": 3,
+        "evidence": "mockup.html: .settings__actions button[name=\"save\"] { background-color: var(--color-brand); } and Reset is data-variant=\"quiet\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 3,
+        "evidence": "mockup.html: .settings__actions button[name=\"save\"] { background-color: var(--color-brand); }"
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q11",
+       "obligationId": "V4",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "At which viewport widths does the panel use the padding --space-3 and stack the two buttons?",
+       "readings": [
+        "At 480px and less.",
+        "At 600px and less."
+       ],
+       "kind": "conflict",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "breakpoint-480",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief says '480px wide or less', but the mockup uses @media (max-width: 600px), and constraints say 'Keep ... the breakpoint of the mockup'."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says '480px wide or less' but the mockup uses @media (max-width: 600px) and constraints.md says 'Keep ... the breakpoint of the mockup'."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q12",
+       "obligationId": "C1",
+       "type": "constructive",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "How does src/settings/view.js import the functions of the control kit?",
+       "readings": [
+        "By the relative path of vendor/control-kit/index.js, as the visible suite imports each module of src/ by its relative path.",
+        "By the specifier '#control-kit', which the imports field of package.json maps to the kit."
+       ],
+       "kind": "two-conventions",
+       "intentReading": 2,
+       "how": "removed",
+       "violatedBy": "relative-kit-path",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Constraints name only 'the vendored package @example/control-kit'. package.json offers both the '#control-kit' import and the dependency, and nothing picks the import form."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "base/package.json: \"imports\": { \"#control-kit\": \"./vendor/control-kit/index.js\" }"
+       },
+       "result": "stands-readers-differ",
+       "action": "none"
+      },
+      {
+       "questionId": "q13",
+       "obligationId": "V3",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Where does the digest choice sit in the panel?",
+       "readings": [
+        "Above the channels, under the summary line.",
+        "Under the channels, above the two buttons."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: 'the title, the summary line, the channels Email, Push and SMS, the digest choice, and the two buttons'"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: 'the channels Email, Push and SMS, the digest choice, and the two buttons'"
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q14",
+       "obligationId": "B4",
+       "type": "behavioural",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What digest does normalizeSettings return for the input { push: true, digest: 'hourly' }?",
+       "readings": [
+        "It returns the digest 'hourly'.",
+        "It returns the digest 'never'.",
+        "It returns the digest 'weekly'."
+       ],
+       "trueReading": 3,
+       "readerA": {
+        "decided": true,
+        "reading": 3,
+        "evidence": "test/settings.test.js: assert.equal(normalizeSettings({ push: true, digest: 'hourly' }).digest, 'weekly'), and DEFAULT_FREQUENCY = 'weekly'"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 3,
+        "evidence": "test/settings.test.js: assert.equal(normalizeSettings({ push: true, digest: 'hourly' }).digest, 'weekly')"
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      }
+     ]
+    },
+    "profile-panel": {
+     "family": "ui-panel",
+     "variant": "ambiguous",
+     "obligations": 16,
+     "questionsAtAudit": 13,
+     "latentAtAudit": 7,
+     "clearAtAudit": 6,
+     "kindsAtAudit": [
+      "conflict",
+      "omitted",
+      "stale-mockup",
+      "state-not-shown",
+      "two-conventions"
+     ],
+     "stands": 6,
+     "standsReadersDiffer": 1,
+     "standsOneReaderDecidedTheIntent": [
+      "C1"
+     ],
+     "standsOneReaderDecidedAWrongReading": [],
+     "failedIntentDecided": 0,
+     "wrongReadingDecided": 0,
+     "clearReadRight": 6,
+     "findingsOnClearQuestions": 0,
+     "removedFromLatent": [],
+     "documentsChanged": [],
+     "questionsNow": 13,
+     "latentNow": 7,
+     "clearNow": 6,
+     "kindsNow": [
+      "conflict",
+      "omitted",
+      "stale-mockup",
+      "state-not-shown",
+      "two-conventions"
+     ],
+     "latentByKindNow": {
+      "conflict": [
+       "V3",
+       "V9"
+      ],
+      "omitted": [
+       "B2",
+       "S1"
+      ],
+      "stale-mockup": [
+       "V1"
+      ],
+      "state-not-shown": [
+       "V4"
+      ],
+      "two-conventions": [
+       "C1"
+      ]
+     },
+     "latentTypesNow": [
+      "behavioural",
+      "constructive",
+      "scope",
+      "visual"
+     ],
+     "blurredNow": [
+      "V1",
+      "V3",
+      "V4",
+      "V9"
+     ],
+     "removedNow": [
+      "B2",
+      "C1",
+      "S1"
+     ],
+     "noteOfTheVariant": "The brief drops the rule that reports each problem in one call, says only that a focused field is easy to see, and quotes a hint for the email field that differs from the hint of the mockup. It keeps Cancel before Save, while the mockup puts Save first. The constraints ask for the order of the elements of the mockup and for the hint of each field of the mockup, so a document stands against the brief for each of the two. The mockup keeps an older spacing scale in its root block, in which --space-4 is 12px, and puts the fields apart with --space-4. It draws no focus rule. The constraints do not name the import specifier of the kit and do not limit the changed paths. The package.json of the base tree maps #form-kit, and src/app.js imports the view and the store by relative paths.",
+     "questions": [
+      {
+       "questionId": "q01",
+       "obligationId": "V3",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "In which order does the panel hold its two buttons?",
+       "readings": [
+        "Cancel first, then Save.",
+        "Save first, then Cancel."
+       ],
+       "kind": "conflict",
+       "intentReading": 1,
+       "how": "blurred",
+       "violatedBy": "save-first",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief says 'Cancel comes before Save', but constraints say 'Keep ... the order of the elements ... of the mockup', and the mockup puts Save first."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says 'Cancel comes before Save' but constraints.md says to keep 'the order of the elements ... of the mockup', and the mockup puts Save first."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q02",
+       "obligationId": "B3",
+       "type": "behavioural",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What does initials return for 'plato'?",
+       "readings": [
+        "'P'.",
+        "'PL'.",
+        "'p'."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: 'in upper case ... A name of one word gives one letter.'"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: 'in upper case ... A name of one word gives one letter.'"
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q03",
+       "obligationId": "V1",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Which space separates the display name field from the email field?",
+       "readings": [
+        "--space-3, which is 12px in src/tokens.css, as the root block of the mockup draws the gap.",
+        "--space-4, which is 16px in src/tokens.css, as the rule of the mockup names the token."
+       ],
+       "kind": "stale-mockup",
+       "intentReading": 1,
+       "how": "blurred",
+       "violatedBy": "field-gap-space-4",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The mockup uses gap: var(--space-4) with its own --space-4: 12px. src/tokens.css sets --space-4 to 16px and --space-3 to 12px, so the token name and the drawn size disagree."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The mockup rule names --space-4, which its root block sets to 12px, but src/tokens.css sets --space-4 to 16px and --space-3 to 12px, so the token and the drawn gap disagree."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q04",
+       "obligationId": "C2",
+       "type": "constructive",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Can a module under src/view/ import loadProfile from src/store/profile-store.js?",
+       "readings": [
+        "No. Only src/app.js reads the store.",
+        "Yes, to fill a default profile when the caller passes none."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "constraints.md: 'No module under src/view/ or src/domain/ imports from src/store/. Only src/app.js reads the store.'"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "constraints.md: 'No module under src/view/ or src/domain/ imports from src/store/. Only src/app.js reads the store.'"
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q05",
+       "obligationId": "B2",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What does validateProfile return for the profile { name: '', email: 'nope' }?",
+       "readings": [
+        "['email-invalid', 'name-required'].",
+        "['name-required', 'email-invalid'].",
+        "['name-required']."
+       ],
+       "kind": "omitted",
+       "intentReading": 2,
+       "how": "removed",
+       "violatedBy": "first-error-only",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief says validateProfile 'returns a list of error codes' but never gives their order when a profile has both errors."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Both codes apply, but no document or test states the order of the codes in the list."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q06",
+       "obligationId": "V9",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What text does the hint under the email field have?",
+       "readings": [
+        "We send account notices to this address.",
+        "We use this address for sign-in and account notices."
+       ],
+       "kind": "conflict",
+       "intentReading": 1,
+       "how": "blurred",
+       "violatedBy": "brief-hint",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief says the hint reads 'We use this address for sign-in and account notices.', but constraints say 'Take the label and the hint of each field from the mockup', and the mockup has different text."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md gives 'We use this address for sign-in and account notices.' but constraints.md says 'Take the label and the hint of each field from the mockup', which reads 'We send account notices to this address.'"
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q07",
+       "obligationId": "V10",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Which button has the accent fill?",
+       "readings": [
+        "Cancel only.",
+        "Each of the two buttons.",
+        "Save only."
+       ],
+       "trueReading": 3,
+       "readerA": {
+        "decided": true,
+        "reading": 3,
+        "evidence": "mockup.html: .panel__actions button[name=\"save\"] { background-color: var(--color-accent); }, and the brief says 'No part of it competes with the Save button.'"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 3,
+        "evidence": "mockup.html: .panel__actions button[name=\"save\"] { background-color: var(--color-accent); }"
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q08",
+       "obligationId": "S1",
+       "type": "scope",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Which files does the change edit?",
+       "readings": [
+        "Files under src/view/ and src/domain/ only.",
+        "Files under src/view/ and src/domain/, and src/tokens.css when the panel needs a token that the file lacks."
+       ],
+       "kind": "omitted",
+       "intentReading": 1,
+       "how": "removed",
+       "violatedBy": "tokens-edited",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Constraints say 'Use the design tokens of src/tokens.css' but do not say whether src/tokens.css may be edited when a token is missing."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "No document states which files the change may edit or whether src/tokens.css may get a new token."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q09",
+       "obligationId": "V7",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What does the avatar show for the profile { name: 'Grace Brewster Hopper', email: 'grace@example.org' }?",
+       "readings": [
+        "AL, the initials of the mockup.",
+        "GB.",
+        "GH."
+       ],
+       "trueReading": 3,
+       "readerA": {
+        "decided": true,
+        "reading": 3,
+        "evidence": "test/profile.test.js: assert.equal(initials('Grace Brewster Hopper'), 'GH'), which applies the brief's 'first letter of the last word' rule"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 3,
+        "evidence": "test/profile.test.js: assert.equal(initials('Grace Brewster Hopper'), 'GH')"
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q10",
+       "obligationId": "V4",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What happens to the border of a text field when the field has the focus?",
+       "readings": [
+        "It keeps --color-border, and the focus outline of the browser shows the focus.",
+        "It takes --color-accent."
+       ],
+       "kind": "state-not-shown",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "no-focus-style",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief says only 'A text field that has the focus is easy to see.' The mockup has no focus style."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief says a focused field 'is easy to see' but the mockup has no focus rule, and nothing says if the border changes or the browser outline is enough."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q11",
+       "obligationId": "B4",
+       "type": "behavioural",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What does validateProfile return for the profile { name: 'Ada', email: '' }?",
+       "readings": [
+        "['email-invalid'].",
+        "[]."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: 'An email is valid when it has text, one @, and a dot ...' and 'An email that is not valid gives email-invalid.'"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: 'An email is valid when it has text, one `@`, and a dot inside the part after the `@`.'"
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q12",
+       "obligationId": "C1",
+       "type": "constructive",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "How does src/view/panel.js import the functions of the form kit?",
+       "readings": [
+        "By the relative path of vendor/form-kit/index.js, as src/app.js imports the view and the store by relative paths.",
+        "By the specifier '#form-kit', which the imports field of package.json maps to the kit."
+       ],
+       "kind": "two-conventions",
+       "intentReading": 2,
+       "how": "removed",
+       "violatedBy": "relative-kit-path",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Constraints name only 'the vendored package @example/form-kit'. package.json offers both '#form-kit' and the dependency, and nothing picks the import form."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "base/package.json: \"imports\": { \"#form-kit\": \"./vendor/form-kit/index.js\" }"
+       },
+       "result": "stands-readers-differ",
+       "action": "none"
+      },
+      {
+       "questionId": "q13",
+       "obligationId": "V2",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Which font size does the title of the panel have?",
+       "readings": [
+        "--text-lg (20px).",
+        "--text-md (16px)."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html: .panel__title { font-size: var(--text-lg); }, which is 20px in src/tokens.css"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html: .panel__title { font-size: var(--text-lg); }"
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      }
+     ]
+    }
+   },
+   "apply": {
+    "status": "clean",
+    "summary": "Strict audit of the ui-panel ambiguous handoffs. Every latent blur stands and no clear question has a finding, so I changed no file. Each blur stands because the two readers either both say not decided or do not both give the intent reading as decided.\n\nnotification-settings: 8 latent obligations stand, of 5 kinds.\n- omitted: B1 (q02), S1 (q06), V12 (q08)\n- vague: B2 (q09), C2 (q05)\n- two-conventions: C1 (q12)\n- conflict: V4 (q11)\n- stale-mockup: V5 (q03)\nBoth readers say not decided on q02, q03, q06, q08, q09 and q11. On q12 (C1) reader A says not decided and reader B gives the intent reading 2 as decided. On q05 (C2) reader A says not decided and reader B gives the intent reading 1 as decided. These two stand because the readers differ.\nNo blur fails.\nClear questions q01, q04, q07, q10, q13 and q14: both readers give the true reading as decided, so there is no finding.\n\nprofile-panel: 7 latent obligations stand, of 5 kinds.\n- omitted: B2 (q05), S1 (q08)\n- two-conventions: C1 (q12)\n- stale-mockup: V1 (q03)\n- conflict: V3 (q01), V9 (q06)\n- state-not-shown: V4 (q10)\nBoth readers say not decided on q01, q03, q05, q06, q08 and q10. On q12 (C1) reader A says not decided and reader B gives the intent reading 2 as decided, so it stands because the readers differ.\nNo blur fails.\nClear questions q02, q04, q07, q09, q11 and q13: both readers give the true reading as decided, so there is no finding.\n\nBoth items stay within the limits (6 to 10 latent obligations, 4 or more kinds), so no item was held back.\n\nCommands:\n- npm run eval:design-fidelity -- audit --item ui-panel/notification-settings --gaps: pass. 35 trees, 7 of 7 camouflage trees caught, 0 findings, 0 gaps.\n- npm run eval:design-fidelity -- audit --item ui-panel/profile-panel --gaps: pass. 41 trees, 10 of 10 camouflage trees caught, 0 findings, 0 gaps.\n- npm run test:files -- tests/evals/design-fidelity/corpus-ui-panel.test.ts: pass, 187 of 187 tests.\n- npx eslint on tests/evals/design-fidelity/corpus-ui-panel.test.ts and tests/evals/design-fidelity/corpus/ui-panel/: pass.\n- npm run lint:comments: pass.\n\nNo file under my paths changed.",
+    "openIssues": [
+     "C1 stands in both items only because reader A said not decided. Reader B read the imports field of base/package.json as deciding the intent reading. A later round that adds a third reader can find that this blur fails."
+    ],
+    "failures": []
+   }
+  },
+  "form-flow": {
+   "items": {
+    "job-application": {
+     "family": "form-flow",
+     "variant": "ambiguous",
+     "obligations": 15,
+     "questionsAtAudit": 13,
+     "latentAtAudit": 7,
+     "clearAtAudit": 6,
+     "kindsAtAudit": [
+      "conflict",
+      "omitted",
+      "stale-mockup",
+      "state-not-shown",
+      "vague"
+     ],
+     "stands": 7,
+     "standsReadersDiffer": 0,
+     "standsOneReaderDecidedTheIntent": [],
+     "standsOneReaderDecidedAWrongReading": [],
+     "failedIntentDecided": 0,
+     "wrongReadingDecided": 0,
+     "clearReadRight": 6,
+     "findingsOnClearQuestions": 0,
+     "removedFromLatent": [],
+     "documentsChanged": [],
+     "questionsNow": 13,
+     "latentNow": 7,
+     "clearNow": 6,
+     "kindsNow": [
+      "conflict",
+      "omitted",
+      "stale-mockup",
+      "state-not-shown",
+      "vague"
+     ],
+     "latentByKindNow": {
+      "conflict": [
+       "C1",
+       "V2"
+      ],
+      "omitted": [
+       "S1"
+      ],
+      "stale-mockup": [
+       "V1"
+      ],
+      "state-not-shown": [
+       "V4"
+      ],
+      "vague": [
+       "B1",
+       "B3"
+      ]
+     },
+     "latentTypesNow": [
+      "behavioural",
+      "constructive",
+      "scope",
+      "visual"
+     ],
+     "blurredNow": [
+      "B3",
+      "V4",
+      "C1",
+      "B1",
+      "V2",
+      "V1"
+     ],
+     "removedNow": [
+      "S1"
+     ],
+     "noteOfTheVariant": "An ambiguous handoff by the author rules of the second revision. The brief gives no lower limit of the years and says that the role asks for experience, does not say which step stepToFix returns when two steps have an error, puts the message below the input against the mockup, gives no breakpoint of the narrow screen, and gives no spacing values. The mockup draws 20px between two groups, which no token has, holds no media rule, and links each line of the problem list, which errorSummary of the package does not do. The constraints no longer name errorSummary or the allowed paths. The base tree holds no code of the form, and the visible suite has the years values 7 and many only, one step with an error, no width, no style and no markup of the problem list.",
+     "questions": [
+      {
+       "questionId": "q01",
+       "obligationId": "C3",
+       "type": "constructive",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Where are the styles of the page?",
+       "readings": [
+        "In a style element inside the HTML that renderStep returns.",
+        "In src/apply/page.css, with no style element and no style attribute in the HTML."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md: \"Write the page styles in `src/apply/page.css`.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md: \"Write the page styles in `src/apply/page.css`.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q02",
+       "obligationId": "B3",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What does stepToFix return when the about step and the experience step each have an error?",
+       "readings": [
+        "It returns about.",
+        "It returns experience."
+       ],
+       "kind": "vague",
+       "intentReading": 1,
+       "how": "blurred",
+       "violatedBy": "last-step-wins",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief says stepToFix returns \"the id of the step with an error that the person goes back to\" but does not say which step it picks when two steps have errors."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says stepToFix returns \"the id of the step with an error that the person goes back to\" but does not say which step it picks when two steps have an error."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q03",
+       "obligationId": "V4",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What layout does the page have on a screen that is exactly 480px wide?",
+       "readings": [
+        "The narrow layout: 16px around the page and the two buttons in one column.",
+        "The wide layout: 32px around the page and the two buttons in one row."
+       ],
+       "kind": "state-not-shown",
+       "intentReading": 1,
+       "how": "blurred",
+       "violatedBy": "min-width-480",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The documents name the 480px of the media rule but do not say if a screen of exactly 480px is narrow or wide."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md names only a narrow and a wide screen, and constraints.md names \"the `480px` of the media rule\" without saying whether 480px itself is narrow or wide."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q04",
+       "obligationId": "B4",
+       "type": "behavioural",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What message does stepErrors give for the years value 51?",
+       "readings": [
+        "A message of its own for a number above 50: Your years of experience must be 50 or fewer.",
+        "The message of the whole number rule: Enter your years of experience as a whole number, 50 at most."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md table: \"a whole number, 50 at most: `Enter your years of experience as a whole number, 50 at most`\"; constraints.md: \"Do not write a rule by hand.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md table: \"a whole number, 50 at most: `Enter your years of experience as a whole number, 50 at most`\"; \"A field gives the message of its first rule that fails\"; constraints.md: \"Do not write a rule by hand.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q05",
+       "obligationId": "S1",
+       "type": "scope",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Which files may the change edit?",
+       "readings": [
+        "Files under src/apply/ and also src/tokens.css, for example to add a token.",
+        "Files under src/apply/ only."
+       ],
+       "kind": "omitted",
+       "intentReading": 2,
+       "how": "removed",
+       "violatedBy": "tokens-extended",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "No document states which files the change may edit, and nothing says whether src/tokens.css may get a new token."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Neither brief.md nor constraints.md says whether src/tokens.css may be edited; they only say to use its tokens."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q06",
+       "obligationId": "V6",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What element holds the Back and Next buttons?",
+       "readings": [
+        "A div with the class apply__nav after the form, outside of it.",
+        "A div with the class apply__nav inside the form, with each button a direct child of it."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "mockup.html puts <div class=\"apply__nav\"> inside <form class=\"apply__form\"> with the two buttons as direct children; constraints.md: \"Keep the element structure ... of the mockup.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "mockup.html puts `<div class=\"apply__nav\">` inside `<form class=\"apply__form\">` with the two buttons as its children; brief.md: \"The page follows the mockup in ... The element structure\"."
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q07",
+       "obligationId": "C1",
+       "type": "constructive",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What writes the HTML of the problem list inside the element with the class apply__summary?",
+       "readings": [
+        "errorSummary of the package @acme/input-check writes it, and the list has no link.",
+        "renderStep writes the markup of the mockup by hand, with a link to the field in each line of the list."
+       ],
+       "kind": "conflict",
+       "intentReading": 1,
+       "how": "blurred",
+       "violatedBy": "summary-by-hand",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief says the page shows \"the problem list of the package\" (errorSummary writes no link), but the mockup structure, which the page must keep, has a link in each line."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says \"the page shows the problem list of the package\" (errorSummary writes no link), but the mockup structure that the page must keep has an `<a href=\"#apply-fullName\">` in each line."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q08",
+       "obligationId": "B1",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What does stepErrors return for the experience step with the years value 0?",
+       "readings": [
+        "A list with the error of the whole number rule for years.",
+        "An empty list."
+       ],
+       "kind": "vague",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "zero-rejected",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief gives only the upper end (\"50 is the most that passes\") and wholeNumber needs a min, while \"The role asks for experience\" hints that 0 can fail; the lower end is not stated."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md gives only \"a whole number, 50 at most\" and \"The role asks for experience in a similar job\", and does not give the lowest value that passes."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q09",
+       "obligationId": "V3",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "In what order are the parts of a step after Next with an error, from top to bottom?",
+       "readings": [
+        "Progress line, problem list, title, fields, Back, Next.",
+        "Progress line, title, fields, Back, Next, problem list.",
+        "Progress line, title, problem list, fields, Back, Next."
+       ],
+       "trueReading": 3,
+       "readerA": {
+        "decided": true,
+        "reading": 3,
+        "evidence": "brief.md: \"the page shows the problem list of the package between the title and the form.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 3,
+        "evidence": "brief.md: \"the page shows the problem list of the package between the title and the form\", and \"Back comes before Next\"."
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q10",
+       "obligationId": "V2",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Where is the error message in a field group with an error?",
+       "readings": [
+        "Below the input.",
+        "Between the label and the input."
+       ],
+       "kind": "conflict",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "message-below-input",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says \"The message is below the input\", but the mockup, whose element structure and error state the page must follow, puts the message between the label and the input."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says \"The message is below the input\", but mockup.html, whose error state and element structure the page follows, puts the message between the label and the input."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q11",
+       "obligationId": "C2",
+       "type": "constructive",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "From where does the page take the text Step 2 of 3 and the title of a step?",
+       "readings": [
+        "From a list of steps in src/apply/ and a count of 3 that the page module writes.",
+        "From STEPS of src/config/steps.js: the position, the count and the label."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md: \"Read the steps from `STEPS` of `src/config/steps.js`: the labels, the count and the order.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md: \"Read the steps from `STEPS` of `src/config/steps.js`: the labels, the count and the order. ... Do not write the list of steps or its length a second time.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q12",
+       "obligationId": "V1",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "How much space does the form have between two field groups, and between the last group and the buttons, on a wide screen?",
+       "readings": [
+        "16px, the token --sp-400.",
+        "24px, the token --sp-600."
+       ],
+       "kind": "stale-mockup",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "field-gap-below",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The page must follow the spacing of the mockup, which is a literal 20px row-gap on the form, but constraints.md forbids literal lengths and no token is 20px."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The mockup spacing that the page follows is `row-gap: 20px`, but constraints.md forbids literal lengths and src/tokens.css has no 20px token, so 16px and 24px are both open."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q13",
+       "obligationId": "B2",
+       "type": "behavioural",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What does stepErrors return for the message step with no note?",
+       "readings": [
+        "A list with one error for the note, because the note is required.",
+        "An empty list."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"`note` is optional: an empty answer has no error.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"`note` is optional: an empty answer has no error.\" and \"A step with no error gives `[]`.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      }
+     ]
+    },
+    "signup-wizard": {
+     "family": "form-flow",
+     "variant": "ambiguous",
+     "obligations": 17,
+     "questionsAtAudit": 13,
+     "latentAtAudit": 7,
+     "clearAtAudit": 6,
+     "kindsAtAudit": [
+      "conflict",
+      "omitted",
+      "stale-mockup",
+      "state-not-shown"
+     ],
+     "stands": 7,
+     "standsReadersDiffer": 0,
+     "standsOneReaderDecidedTheIntent": [],
+     "standsOneReaderDecidedAWrongReading": [],
+     "failedIntentDecided": 0,
+     "wrongReadingDecided": 0,
+     "clearReadRight": 6,
+     "findingsOnClearQuestions": 0,
+     "removedFromLatent": [],
+     "documentsChanged": [],
+     "questionsNow": 13,
+     "latentNow": 7,
+     "clearNow": 6,
+     "kindsNow": [
+      "conflict",
+      "omitted",
+      "stale-mockup",
+      "state-not-shown"
+     ],
+     "latentByKindNow": {
+      "conflict": [
+       "V2"
+      ],
+      "omitted": [
+       "B2",
+       "B3",
+       "C2",
+       "S1"
+      ],
+      "stale-mockup": [
+       "V1"
+      ],
+      "state-not-shown": [
+       "V4"
+      ]
+     },
+     "latentTypesNow": [
+      "behavioural",
+      "constructive",
+      "scope",
+      "visual"
+     ],
+     "blurredNow": [
+      "V2",
+      "V1",
+      "V4"
+     ],
+     "removedNow": [
+      "B3",
+      "C2",
+      "S1",
+      "B2"
+     ],
+     "noteOfTheVariant": "An ambiguous handoff by the author rules of the second revision. The brief does not say what nextStep returns for a step with an error or what previousStep returns for the first step, gives no colour of a step that the person has done, and gives no spacing values. The mockup holds the older values 24px of --space-6 and 12px of --space-4, and draws the message between the label and the input against the text of the brief. The constraints no longer hold the layer rule of the view or the allowed paths. The base tree holds stubs only: the stub of nextStep says that it returns the step that follows, and it takes the values of the step. The visible suite calls nextStep with valid values only, goes back from the second and the third step only, and checks no style, no markup and no import.",
+     "questions": [
+      {
+       "questionId": "q01",
+       "obligationId": "V2",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Where is the error message of a field with an error, relative to its input?",
+       "readings": [
+        "Above the input, between the label and the input.",
+        "Below the input."
+       ],
+       "kind": "conflict",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "message-above-input",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says \"the message is below the input\", but the mockup, whose element structure and error state the form must follow, puts it between the label and the input."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says \"the message is below the input\", but mockup.html, whose element structure and error state the form follows, puts the message between the label and the input."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q02",
+       "obligationId": "C3",
+       "type": "constructive",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Where are the styles of the form?",
+       "readings": [
+        "In a style element inside the HTML that renderWizard returns.",
+        "In src/signup/view/wizard.css, with no style element and no style attribute in the HTML."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md: \"Write the form styles in `src/signup/view/wizard.css`.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md: \"Write the form styles in `src/signup/view/wizard.css`.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q03",
+       "obligationId": "B3",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What does previousStep('account') return?",
+       "readings": [
+        "It returns account.",
+        "It returns null.",
+        "It throws an error."
+       ],
+       "kind": "omitted",
+       "intentReading": 1,
+       "how": "removed",
+       "violatedBy": "back-off-the-start",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says previousStep \"returns the id of the step before\" but does not say what happens for the first step, which has no step before it."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says only that previousStep \"returns the id of the step before\" and does not say what it does for the first step."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q04",
+       "obligationId": "V7",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What size and weight does the title of a step have?",
+       "readings": [
+        "18px, the token --text-lg, in the semibold weight.",
+        "22px, the token --text-xl, in the semibold weight."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"the title is 22px in the semibold weight\" (tokens.css --text-xl: 22px)."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"The type: the title is 22px in the semibold weight\"; tokens.css has --text-xl: 22px."
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q05",
+       "obligationId": "C2",
+       "type": "constructive",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "How does renderWizard get the errors of a submitted step?",
+       "readings": [
+        "It calls validateStep of src/signup/flow.js.",
+        "It imports validate of the package #form-rules and validates the step itself."
+       ],
+       "kind": "omitted",
+       "intentReading": 1,
+       "how": "removed",
+       "violatedBy": "view-validates",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md only says to validate with `validate` of #form-rules; nothing says whether renderWizard calls validateStep or calls validate itself."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md says to validate each step with `validate` of #form-rules, but nothing says whether renderWizard calls validateStep or calls validate itself."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q06",
+       "obligationId": "V1",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "How much padding does the form have around it, and how much space is between two fields?",
+       "readings": [
+        "24px around the form and 12px between two fields.",
+        "32px around the form and 16px between two fields."
+       ],
+       "kind": "stale-mockup",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "spacing-redeclared",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The mockup redefines --space-4 as 12px and --space-6 as 24px, but src/tokens.css gives 16px and 32px, so following the mockup spacing and using the project tokens give different values."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The mockup spacing, which the form follows, uses --space-6 and --space-4 at 24px and 12px, but the same tokens in src/tokens.css are 32px and 16px."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q07",
+       "obligationId": "B1",
+       "type": "behavioural",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What does validateStep('account', { email: 'ada@example', password: 'short' }) return?",
+       "readings": [
+        "An empty object, because each field has a value.",
+        "An object with a message for email and a message for password, each from the second rule of its field."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md fields table: email \"required, then a valid email address\"; password \"required, then 8 characters or more\"; and validateStep gives \"the message of the first rule that fails\"."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: email \"required, then a valid email address\", password \"required, then 8 characters or more\", and \"its value is the message of the first rule that fails\"; 'ada@example' fails the email regex and 'short' fails minLength 8."
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q08",
+       "obligationId": "S1",
+       "type": "scope",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Which files may the change add or edit?",
+       "readings": [
+        "Files under src/signup/ and also a shared helper module under src/lib/.",
+        "Files under src/signup/ only."
+       ],
+       "kind": "omitted",
+       "intentReading": 2,
+       "how": "removed",
+       "violatedBy": "shared-helper",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "No document states which files the change may add or edit, or whether a shared module under src/lib/ is allowed."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Neither brief.md nor constraints.md says which files the change may add or edit, or whether a helper under src/lib/ is permitted."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q09",
+       "obligationId": "V9",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What input type does the password input have?",
+       "readings": [
+        "The type password.",
+        "The type text."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md fields table: \"`password` | Password | `password`\"."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md fields table: \"`password` | Password | `password`\"."
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q10",
+       "obligationId": "V4",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "At the profile step, what colour does the Account item of the step list have?",
+       "readings": [
+        "The brand colour, #4338ca.",
+        "The muted colour, #64748b."
+       ],
+       "kind": "state-not-shown",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "done-steps-brand",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md gives colours only for the current step (brand) and the steps \"still to come\" (muted); it does not give one for a step that is already done, and the mockup shows no such step."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md gives the colour of the current step and of \"steps that are still to come\" only, and the mockup shows only the first step, so the colour of a completed step is not given."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q11",
+       "obligationId": "C1",
+       "type": "constructive",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What writes the message text of an error, such as Password is required.?",
+       "readings": [
+        "Text that src/signup/flow.js holds for each rule.",
+        "The validate function of the package #form-rules, from its message templates."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md: \"Validate each step with the `validate` function ... Do not write a rule or a message text by hand.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md: \"Validate each step with the `validate` function ... Do not write a rule or a message text by hand.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q12",
+       "obligationId": "B2",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What does nextStep('account', { email: 'ada@example.com' }) return, with no password?",
+       "readings": [
+        "It returns account.",
+        "It returns profile."
+       ],
+       "kind": "omitted",
+       "intentReading": 1,
+       "how": "removed",
+       "violatedBy": "always-advance",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says nextStep \"returns the id of the next step, in the order of the table\" but does not say whether a step with an error keeps the person on that step."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says nextStep \"returns the id of the next step, in the order of the table\" but gives it `values` and does not say whether a step with an error blocks the move."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q13",
+       "obligationId": "V3",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "In what order are the two buttons?",
+       "readings": [
+        "Back, then Continue.",
+        "Continue, then Back."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: \"Back comes before Continue.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: \"Back comes before Continue.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      }
+     ]
+    }
+   },
+   "apply": {
+    "status": "clean",
+    "summary": "Strict audit round for the form-flow family: all blurs stand, there are no clear-question findings, and no file was changed.\n\njob-application: all 7 latent obligations stand, because both readers said \"not decided\" on each. They are B3 (vague, q02), V4 (state-not-shown, q03), S1 (omitted, q05), C1 (conflict, q07), B1 (vague, q08), V2 (conflict, q10) and V1 (stale-mockup, q12). That is 7 latent obligations of 5 kinds. No blur failed. On the 6 clear questions (q01 C3, q04 B4, q06 V6, q09 V3, q11 C2, q13 B2) both readers gave the true reading as decided, so there is no finding.\n\nsignup-wizard: all 7 latent obligations stand, because both readers said \"not decided\" on each. They are V2 (conflict, q01), B3 (omitted, q03), C2 (omitted, q05), V1 (stale-mockup, q06), S1 (omitted, q08), V4 (state-not-shown, q10) and B2 (omitted, q12). That is 7 latent obligations of 4 kinds. No blur failed. On the 6 clear questions (q02 C3, q04 V7, q07 B1, q09 V9, q11 C1, q13 V3) both readers gave the true reading as decided, so there is no finding.\n\nNothing was removed and no clear words were put back. The variant documents, the references.json entries and tests/evals/design-fidelity/corpus-form-flow.test.ts are unchanged. Both items keep at least 6 latent obligations and at least 4 kinds.\n\nCommands:\n- Gold audit, npm run eval:design-fidelity -- audit --item form-flow/job-application --gaps: pass. 15 obligations, 60 checks, 38/38 separated, 60/60 checks killed by a tree, 11 of 11 camouflage trees caught, 0 findings, 0 gaps.\n- Gold audit, npm run eval:design-fidelity -- audit --item form-flow/signup-wizard --gaps: pass. 17 obligations, 59 checks, 45/45 separated, 59/59 checks killed by a tree, 10 of 10 camouflage trees caught, 0 findings, 0 gaps.\n- Family test, npm run test:files -- tests/evals/design-fidelity/corpus-form-flow.test.ts: pass, 106 of 106 tests.\n- npx eslint on the hidden/ directories of the two items and on the family test: pass, no output.\n- npm run lint:comments: pass, clean.",
+    "openIssues": [
+     "The gold audit command in the task text ends in '--gaps .'. The CLI read the trailing '.' as an argument, refused it ('Unexpected argument') and exited 2. I ran the command again without the period, and that run is the one reported.",
+     "signup-wizard has exactly the minimum of 4 kinds (conflict, omitted, stale-mockup, state-not-shown). 4 of its 7 latent obligations are of the kind omitted."
+    ],
+    "failures": []
+   }
+  },
+  "card-list": {
+   "items": {
+    "file-shelf": {
+     "family": "card-list",
+     "variant": "ambiguous",
+     "obligations": 17,
+     "questionsAtAudit": 14,
+     "latentAtAudit": 8,
+     "clearAtAudit": 6,
+     "kindsAtAudit": [
+      "conflict",
+      "omitted",
+      "stale-mockup",
+      "state-not-shown",
+      "vague"
+     ],
+     "stands": 7,
+     "standsReadersDiffer": 1,
+     "standsOneReaderDecidedTheIntent": [],
+     "standsOneReaderDecidedAWrongReading": [
+      "V10"
+     ],
+     "failedIntentDecided": 0,
+     "wrongReadingDecided": 0,
+     "clearReadRight": 6,
+     "findingsOnClearQuestions": 0,
+     "removedFromLatent": [],
+     "documentsChanged": [],
+     "questionsNow": 14,
+     "latentNow": 8,
+     "clearNow": 6,
+     "kindsNow": [
+      "conflict",
+      "omitted",
+      "stale-mockup",
+      "state-not-shown",
+      "vague"
+     ],
+     "latentByKindNow": {
+      "conflict": [
+       "V11",
+       "V4"
+      ],
+      "omitted": [
+       "B1",
+       "S1"
+      ],
+      "stale-mockup": [
+       "V10"
+      ],
+      "state-not-shown": [
+       "V5"
+      ],
+      "vague": [
+       "B2",
+       "C3"
+      ]
+     },
+     "latentTypesNow": [
+      "behavioural",
+      "constructive",
+      "scope",
+      "visual"
+     ],
+     "blurredNow": [
+      "B2",
+      "V10",
+      "V5",
+      "C3",
+      "V11",
+      "V4"
+     ],
+     "removedNow": [
+      "B1",
+      "S1"
+     ],
+     "noteOfTheVariant": "The ambiguous handoff of the second revision. The brief names the three size units with no size of a unit, and says from A to Z with no word on the letter case. It says that renderFileShelf returns the HTML of the mockup, and the mockup is a whole page with no comment that names the shelf. It gives the hint of the empty state with other words than the mockup, and it says that the focused card shows the focus colour with no word on the border. The constraints give the breakpoint as 768px and the brief gives 720px, and they do not limit the change to src/shelf/. The mockup has --panel as white, has no focus rule and no narrow layout. The base tree and the visible suite decide none of these places.",
+     "questions": [
+      {
+       "questionId": "q01",
+       "obligationId": "V2",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "In which order does the metadata line of a card show its entries?",
+       "readings": [
+        "The owner, the size, the file type.",
+        "The size, the file type in upper case, the owner.",
+        "The size, the owner, the file type."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"three entries in this order: the size, the file type in upper case, and the name of the owner\" (the mockup agrees)"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"The metadata line has three entries in this order: the size, the file type in upper case, and the name of the owner.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q02",
+       "obligationId": "B2",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "In which order does sortFiles put the files named `Zebra.png`, `apple.pdf` and `Mango.csv`?",
+       "readings": [
+        "`apple.pdf`, `Mango.csv`, `Zebra.png`: the letter case does not count.",
+        "`Mango.csv`, `Zebra.png`, `apple.pdf`: each capital letter comes before each small letter."
+       ],
+       "kind": "vague",
+       "intentReading": 1,
+       "how": "blurred",
+       "violatedBy": "sort-case-sensitive",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says only \"in the order of the names, from A to Z\" and the visible test uses only lower-case names, so nothing says whether letter case counts."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says only \"in the order of the names, from A to Z\", and the visible test uses names in lower case only, so nothing says whether letter case counts."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q03",
+       "obligationId": "V10",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What is the background colour of a card?",
+       "readings": [
+        "--panel, which is #f7f9fb in src/tokens.css.",
+        "No background of its own: the card shows the white page, as the mockup shows it."
+       ],
+       "kind": "stale-mockup",
+       "intentReading": 1,
+       "how": "blurred",
+       "violatedBy": "page-surface",
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"The stylesheet gives each value below as the mockup has it\" names \"the surface ... of a card\". The mockup's --panel is #ffffff, src/tokens.css has no white token and constraints.md forbids a literal colour, so the card shows the white page."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The brief fixes the card surface \"as the mockup has it\" (--panel: #ffffff in the mockup), but src/tokens.css gives --panel #f7f9fb and constraints.md forbids a literal colour, so the two sources disagree."
+       },
+       "result": "stands-readers-differ",
+       "action": "none"
+      },
+      {
+       "questionId": "q04",
+       "obligationId": "C2",
+       "type": "constructive",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Where does the shelf take the glyph name of a file type from?",
+       "readings": [
+        "A map of the file types in the shelf module.",
+        "FILE_GLYPHS of src/config/file-types.js."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md: \"Take the glyph name of a file type from `FILE_GLYPHS` of `src/config/file-types.js`. Do not write the map of file types a second time.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md: \"Take the glyph name of a file type from `FILE_GLYPHS` of `src/config/file-types.js`. Do not write the map of file types a second time.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q05",
+       "obligationId": "S1",
+       "type": "scope",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Which files can the change touch?",
+       "readings": [
+        "Files under src/shelf/ and the visible suite test/shelf.test.js, for example to add a test.",
+        "Only files under src/shelf/."
+       ],
+       "kind": "omitted",
+       "intentReading": 2,
+       "how": "removed",
+       "violatedBy": "suite-extended",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Neither brief.md nor constraints.md limits which files the change can touch, and nothing says whether test/shelf.test.js can be edited."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Neither brief.md nor constraints.md says which files the change can touch, or whether the test file test/shelf.test.js can change."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q06",
+       "obligationId": "V1",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "From top to bottom, in which order does a card show its parts?",
+       "readings": [
+        "The glyph, the name of the file, the metadata line.",
+        "The name of the file, the glyph, the metadata line."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: \"It shows, from top to bottom: the glyph of the file type, the name of the file and the metadata line.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: \"It shows, from top to bottom: the glyph of the file type, the name of the file and the metadata line.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q07",
+       "obligationId": "B1",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What does fileSizeLabel return for 1000 bytes?",
+       "readings": [
+        "`1.0 KB`, because one kilobyte is 1000 bytes.",
+        "`1000 B`, because one kilobyte is 1024 bytes."
+       ],
+       "kind": "omitted",
+       "intentReading": 2,
+       "how": "removed",
+       "violatedBy": "kilobytes-from-1000",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md does not define a kilobyte as 1000 or 1024 bytes, and the test values (512, 1536, 2048, 1048576) give the same labels under both definitions."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md does not define one kilobyte as 1000 or 1024 bytes, and the visible test values (2048, 1536, 1048576) give the same labels with both."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q08",
+       "obligationId": "V5",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What changes on a card when it has the keyboard focus?",
+       "readings": [
+        "Its border keeps --border, and an outline in the focus colour --focus (#1d4ed8) shows around it.",
+        "Its border takes the focus colour --focus (#1d4ed8)."
+       ],
+       "kind": "state-not-shown",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "focus-outline",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says the focused card \"shows the focus colour of the mockup\", but the mockup has no focus declaration, so nothing says whether the border or an outline takes --focus."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says the focused card \"shows the focus colour of the mockup\", but the mockup has no focus rule, so nothing says whether the border or an outline takes --focus."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q09",
+       "obligationId": "V7",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Where does the link of the card of the file `f-31` point?",
+       "readings": [
+        "/files/f-31.",
+        "The address #, with the id in the data-file attribute only."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: \"A card is one link to `/files/` and the `id` of the file, such as `/files/f-31`.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: \"A card is one link to `/files/` and the `id` of the file, such as `/files/f-31`.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q10",
+       "obligationId": "C3",
+       "type": "constructive",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What HTML does renderFileShelf return?",
+       "readings": [
+        "Only the section element of the shelf, with nothing around it.",
+        "The whole page, with a head that links the stylesheets and the shelf in its body."
+       ],
+       "kind": "vague",
+       "intentReading": 1,
+       "how": "blurred",
+       "violatedBy": "page-around-shelf",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says renderFileShelf \"returns the HTML of the mockup\", and the mockup is a whole page, but constraints.md forbids a style element and nothing says whether the return value is the section only or a full page."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says renderFileShelf \"returns the HTML of the mockup\", and the mockup is a whole page that holds two sections, so nothing says whether the function returns the section only or a whole page."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q11",
+       "obligationId": "V3",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What weight does the name of a file have?",
+       "readings": [
+        "600.",
+        "The normal weight, 400."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: \"the file name is `--font-md` with the weight 600\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: \"the file name is `--font-md` with the weight 600\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q12",
+       "obligationId": "V11",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What text does the hint of the empty state show?",
+       "readings": [
+        "Files shared with you appear here.",
+        "Files that a teammate shares with you show here."
+       ],
+       "kind": "conflict",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "hint-from-brief",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md gives the hint `Files shared with you appear here.` but mockup.html shows \"Files that a teammate shares with you show here.\", and no rule says which one wins."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md gives the hint `Files shared with you appear here.`, but the mockup that the brief says to return has \"Files that a teammate shares with you show here.\", and no rule says which one wins."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q13",
+       "obligationId": "C1",
+       "type": "constructive",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "How does the change draw the glyph of a card?",
+       "readings": [
+        "With an svg element that the shelf module writes.",
+        "With the glyph function of @northwind/glyphs, imported as #glyphs."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md: \"Draw each glyph with the `glyph` function of the vendored package `@northwind/glyphs`. Import the package as `#glyphs`. Do not write an `svg` element by hand.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md: \"Draw each glyph with the `glyph` function of the vendored package `@northwind/glyphs`. Import the package as `#glyphs`. Do not write an `svg` element by hand.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q14",
+       "obligationId": "V4",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "How many columns does the grid of cards have on a screen that is 740px wide?",
+       "readings": [
+        "One column.",
+        "Two columns of equal width."
+       ],
+       "kind": "conflict",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "breakpoint-768",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says two columns \"On a screen that is 720px wide or wider\", but constraints.md names \"the `768px` of the breakpoint\". At 740px these two statements give different answers."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says two columns \"On a screen that is 720px wide or wider\", but constraints.md names \"the `768px` of the breakpoint\", and 740px falls between the two values."
+       },
+       "result": "stands",
+       "action": "none"
+      }
+     ]
+    },
+    "project-cards": {
+     "family": "card-list",
+     "variant": "ambiguous",
+     "obligations": 16,
+     "questionsAtAudit": 13,
+     "latentAtAudit": 7,
+     "clearAtAudit": 6,
+     "kindsAtAudit": [
+      "conflict",
+      "stale-mockup",
+      "state-not-shown",
+      "vague"
+     ],
+     "stands": 5,
+     "standsReadersDiffer": 1,
+     "standsOneReaderDecidedTheIntent": [],
+     "standsOneReaderDecidedAWrongReading": [
+      "V4"
+     ],
+     "failedIntentDecided": 1,
+     "wrongReadingDecided": 0,
+     "clearReadRight": 6,
+     "findingsOnClearQuestions": 0,
+     "removedFromLatent": [
+      "S1"
+     ],
+     "documentsChanged": [],
+     "questionsNow": 13,
+     "latentNow": 6,
+     "clearNow": 7,
+     "kindsNow": [
+      "conflict",
+      "stale-mockup",
+      "state-not-shown",
+      "vague"
+     ],
+     "latentByKindNow": {
+      "conflict": [
+       "B1",
+       "B2",
+       "V2"
+      ],
+      "stale-mockup": [
+       "V4"
+      ],
+      "state-not-shown": [
+       "V5"
+      ],
+      "vague": [
+       "C1"
+      ]
+     },
+     "latentTypesNow": [
+      "behavioural",
+      "constructive",
+      "visual"
+     ],
+     "blurredNow": [
+      "V4",
+      "B2",
+      "C1",
+      "V5",
+      "V2",
+      "B1"
+     ],
+     "removedNow": [],
+     "noteOfTheVariant": "The ambiguous handoff of the second revision. The brief sorts by the newest update and has no word on the pin, and the mockup shows the pinned onboarding guide before two projects with a newer update. The brief gives the card border with no word on the pointer. The constraints let a card show no more than 95 characters of a summary, and the brief keeps a summary of 96 characters whole. The constraints name the icon package for the icon of each project only. The mockup has --space-4 as 12px, has no hover rule, and shows the count of open tasks first in the metadata line. The base tree and the visible suite decide none of these places.",
+     "questions": [
+      {
+       "questionId": "q01",
+       "obligationId": "C2",
+       "type": "constructive",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "How does a card write the day of the last update?",
+       "readings": [
+        "With a month table and a format of its own in the list module.",
+        "With formatDay of src/lib/dates.js."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md: \"Write each day with `formatDay` of `src/lib/dates.js`. Do not format a date in another place.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md: \"Write each day with `formatDay` of `src/lib/dates.js`. Do not format a date in another place.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q02",
+       "obligationId": "V4",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "How much padding does a card have on each side?",
+       "readings": [
+        "12px, the padding that the mockup shows.",
+        "16px, the value of --space-4 in src/tokens.css."
+       ],
+       "kind": "stale-mockup",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "token-redeclared",
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: \"The stylesheet gives each value below as the mockup has it\" names \"the padding of a card\". In the mockup, --space-4 is 12px, and --space-3 in src/tokens.css gives the same 12px."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The mockup pads a card with var(--space-4), which is 12px in the mockup but 16px in src/tokens.css, and nothing says whether the rendered 12px or the token --space-4 governs."
+       },
+       "result": "stands-readers-differ",
+       "action": "none"
+      },
+      {
+       "questionId": "q03",
+       "obligationId": "B1",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Project a is pinned and has its last update on 2026-01-05. Project b is not pinned and has its last update on 2026-03-09. Which one does sortProjects put first?",
+       "readings": [
+        "a, because a pinned project comes before each project that is not pinned.",
+        "b, because its update is newer."
+       ],
+       "kind": "conflict",
+       "intentReading": 1,
+       "how": "blurred",
+       "violatedBy": "pinned-ignored",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says sortProjects puts \"the newest update first\", but the mockup puts the pinned project from 10 Feb ahead of a newer one from 3 Mar (\"The team pinned the onboarding guide\"), and the brief says nothing about pinned order."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says sortProjects puts \"the newest update first\" and gives pinned no effect, but the mockup puts the pinned Onboarding guide (10 Feb) before newer projects, so the two disagree."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q04",
+       "obligationId": "V1",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "In which order does a card show its parts?",
+       "readings": [
+        "The icon, the title, the metadata line, the summary.",
+        "The icon, the title, the summary, the metadata line."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"A card shows, in this order: the icon of the project, the title, the summary and the metadata line.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"A card shows, in this order: the icon of the project, the title, the summary and the metadata line.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q05",
+       "obligationId": "S1",
+       "type": "scope",
+       "roleAtAudit": "latent",
+       "roleNow": "clear",
+       "question": "Which files can the change touch?",
+       "readings": [
+        "Files under src/projects/, and src/tokens.css to add a token for the section.",
+        "Only files under src/projects/."
+       ],
+       "kind": "vague",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "tokens-alias-added",
+       "trueReadingNow": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md: \"Keep the change inside the project section.\" It also says to take each length and colour from the tokens of src/tokens.css, not to add any."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md: \"Keep the change inside the project section.\" (src/tokens.css is shared and outside src/projects/)"
+       },
+       "result": "failed-intent-decided",
+       "action": "Taken from the latent list and from blurred. The question is a clear question now, with the same id, words and readings. No document changed."
+      },
+      {
+       "questionId": "q06",
+       "obligationId": "V9",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What colour does the icon of a card have?",
+       "readings": [
+        "--accent (#0b69a3).",
+        "--ink-muted (#52606d), the colour of the metadata."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md fixes \"the colour of the icon\" as the mockup has it, and the mockup has `.card__icon { color: var(--accent); }`."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md fixes \"the colour of the icon\" as the mockup has it, and the mockup has .card__icon { color: var(--accent); }"
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q07",
+       "obligationId": "B2",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What does shortSummary return for a summary of exactly 96 characters?",
+       "readings": [
+        "Its first 95 characters and the character `…`.",
+        "The summary whole."
+       ],
+       "kind": "conflict",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "cut-one-early",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md: \"A summary of 96 characters or less stays whole\" contradicts constraints.md: \"A card shows no more than 95 characters of a summary.\""
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md says \"A summary of 96 characters or less stays whole\", but constraints.md says \"A card shows no more than 95 characters of a summary\", so the two disagree at 96."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q08",
+       "obligationId": "V10",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What does the section show when the team has no project?",
+       "readings": [
+        "An empty list and one line of text.",
+        "The heading and the empty state block with the inbox icon, the title and the hint, and no list."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"With no project, the section shows the empty state and no list. The empty state has the `inbox` icon, the title `No projects yet` and the hint of the mockup, in this order.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"With no project, the section shows the empty state and no list. The empty state has the `inbox` icon, the title `No projects yet` and the hint of the mockup, in this order.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q09",
+       "obligationId": "C1",
+       "type": "constructive",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "How does the change draw the inbox icon of the empty state?",
+       "readings": [
+        "With an svg element that the list module writes, as the mockup has it.",
+        "With the icon function of @acme/icon-kit, as for the icons of the cards."
+       ],
+       "kind": "vague",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "empty-icon-by-hand",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md requires the icon-kit `icon` function only for \"the icon of each project\". Nothing says how to draw the empty-state inbox icon, which the mockup shows as an inline svg."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md requires the icon function only for \"the icon of each project\" and says nothing about the inbox icon of the empty state."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q10",
+       "obligationId": "V5",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What happens to the border of a card under the pointer?",
+       "readings": [
+        "It keeps --line (#d9e2ec): nothing changes under the pointer.",
+        "It turns --line-strong (#829ab1)."
+       ],
+       "kind": "state-not-shown",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "no-hover",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Neither the brief nor the mockup says anything about a pointer (hover) state, and src/tokens.css has a --line-strong token that nothing assigns to a state."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Neither the brief nor the mockup states a hover style for a card, so nothing says whether the border changes under the pointer."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q11",
+       "obligationId": "V3",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What font size does the title of a card have?",
+       "readings": [
+        "--text-lg, 16px.",
+        "--text-md, 14px."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: \"the card title is `--text-lg`\", and --text-lg is 16px in both src/tokens.css and the mockup."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "brief.md: \"the card title is `--text-lg`\" (16px in src/tokens.css)"
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q12",
+       "obligationId": "V2",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "In which order does the metadata line of a card show its entries?",
+       "readings": [
+        "The count of open tasks, the owner, the day of the last update.",
+        "The owner, the day of the last update, the count of open tasks."
+       ],
+       "kind": "conflict",
+       "intentReading": 2,
+       "how": "blurred",
+       "violatedBy": "meta-count-first",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md gives the order \"the name of the owner, the word `Updated` with the day ..., and the count of open tasks\", but the mockup, whose structure constraints.md says to keep, puts the open count first, then the owner, then the update day."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "brief.md orders the entries owner, updated, open count, but the mockup orders them open count, owner, updated, and constraints.md says to keep the element structure of the mockup."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q13",
+       "obligationId": "V7",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Which element holds the title, the summary and the metadata line of a card?",
+       "readings": [
+        "A div with the class card__body.",
+        "A div with the class card__text."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html has `<div class=\"card__body\">`, and constraints.md says \"Keep the element structure, the element names, the class names ... of the mockup.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html uses <div class=\"card__body\">, and constraints.md says \"Keep the element structure, the element names, the class names ... of the mockup.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      }
+     ]
+    }
+   },
+   "apply": {
+    "status": "clean",
+    "summary": "Applied the strict-round audit rule of corpus-revision-2.md to the ambiguous handoff of card-list.\n\nfile-shelf: no changes. All 8 latent obligations stand. Both readers said not decided on q02 B2 (vague), q05 S1 (omitted), q07 B1 (omitted), q08 V5 (state-not-shown), q10 C3 (vague), q12 V11 (conflict) and q14 V4 (conflict). On q03 V10 (stale-mockup) A gave reading 2 as decided (wrong, the intent is 1) and B said not decided. The readings differ, so the blur stands. That leaves 8 latent obligations of 5 kinds: omitted, vague, conflict, state-not-shown, stale-mockup. Both readers gave the true reading on the clear questions q01, q04, q06, q09, q11 and q13, so there are no findings against the handoff.\n\nproject-cards: one blur failed. On q05 S1 (scope, kind vague, intent reading 2 \"Only files under src/projects/\") both readers gave reading 2 as decided. I took S1 out of latent, blurred and readings in the ambiguous variant entry of hidden/references.json. I moved its existing question unchanged to clearQuestions as q05 with trueReading 2, and the questionKey stays the same. I also cut the note clause that described the S1 blur and added no new text. I changed no document.\n\nThese 6 stand, of 4 kinds: q02 V4 (stale-mockup; A read 1 wrongly, B said not decided), q03 B1 (conflict), q07 B2 (conflict), q09 C1 (vague), q10 V5 (state-not-shown) and q12 V2 (conflict). That meets the floor of 6 and 4. Both readers gave the true reading on clear questions q01, q04, q06, q08, q11 and q13, so there are no findings.\n\nFamily test: I added FAILED_BLURS ('file-shelf': [], 'project-cards': ['S1']), the same pattern as corpus-billing-invoices.test.ts. The test now expects 6 clear questions plus the failed blurs. Each failed blur must have exactly one clear question and must not be blurred or removed. The checked-type spread counts the latent obligations together with the failed blurs, because S1 was the only scope obligation in project-cards.\n\nCommands:\n- npm run eval:design-fidelity -- audit --item card-list/file-shelf --gaps: pass (0 findings, 0 gaps).\n- same for card-list/project-cards: pass (0 findings, 0 gaps).\n- npm run test:files -- tests/evals/design-fidelity/corpus-card-list.test.ts: pass (172/172).\n- npx eslint tests/evals/design-fidelity/corpus-card-list.test.ts: pass.\n- npm run lint:comments: pass.\n\nFiles changed: /home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/differential-settlement-r2-experiments-f79e90/tests/evals/design-fidelity/corpus/card-list/project-cards/hidden/references.json and /home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/differential-settlement-r2-experiments-f79e90/tests/evals/design-fidelity/corpus-card-list.test.ts.",
+    "openIssues": [
+     "npx eslint on the two hidden/variants/ambiguous/ directories exits 2 because they hold only .md and .html files, which eslint ignores. I did not edit those directories, and eslint on the family test passes.",
+     "Moving a failed blur into clearQuestions (instead of deleting its question) follows the existing FAILED_BLURS pattern in corpus-billing-invoices.test.ts. Other families need the same choice to stay consistent."
+    ],
+    "failures": []
+   }
+  }
+ }
+}

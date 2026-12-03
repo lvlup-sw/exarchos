@@ -1,0 +1,11 @@
+{
+  "name": "severity-digest",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#day-kit": "./vendor/day-kit/index.js"
+  },
+  "dependencies": {
+    "@acme/day-kit": "file:./vendor/day-kit"
+  }
+}

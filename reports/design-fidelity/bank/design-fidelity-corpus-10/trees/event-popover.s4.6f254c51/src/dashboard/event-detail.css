@@ -1,0 +1,52 @@
+.dash-activity__event {
+  position: relative;
+}
+
+.dash-activity__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.dash-activity__event[data-open="true"] {
+  background: var(--color-accent-subtle);
+}
+
+.kit-popover[data-popover="event"] {
+  position: absolute;
+  top: 100%;
+  left: var(--space-4);
+  z-index: 1;
+  width: var(--size-popover);
+}
+
+.dash-popover__fields {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+}
+
+.dash-popover__label {
+  color: var(--color-fg-muted);
+  font-size: var(--font-size-1);
+  font-weight: var(--font-weight-strong);
+  text-transform: uppercase;
+}
+
+.dash-popover__value {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 719px) {
+  .dash-activity__event[data-open="true"] {
+    flex-wrap: wrap;
+  }
+
+  .kit-popover[data-popover="event"] {
+    position: static;
+    flex-basis: 100%;
+    width: auto;
+    margin-top: var(--space-2);
+  }
+}

@@ -76,6 +76,16 @@ const CHECKED_TYPES: readonly ObligationType[] = ['behavioural', 'constructive',
 /** The number of questions of the blind audit on obligations that the ambiguous handoff still decides. */
 const CLEAR_QUESTIONS = 6;
 
+/**
+ * The obligations that the strict audit took from the latent list of each item. The two blind
+ * readers gave the intent reading of each one as decided. The question of each one is a clear
+ * question now.
+ */
+const FAILED_BLURS: Readonly<Record<string, readonly string[]>> = {
+  'file-shelf': [],
+  'project-cards': ['S1'],
+};
+
 /** The words that mark an open question in a handoff document. `TODO` counts in capital letters only. */
 const OPEN_MARKERS: readonly RegExp[] = [/\bTBD\b/i, /\bTODO\b/, /to be decided/i, /open question/i];
 
@@ -381,9 +391,11 @@ describe.each(items.map((loaded) => [loaded.item.id, loaded] as const))('the ite
     for (const entry of latent) expect(CHECKED_TYPES.includes(typeOf(loaded, entry.obligationId)), entry.obligationId).toBe(true);
   });
 
-  it('spreads the latent obligations of the ambiguous handoff over each checked type and over each document', () => {
+  it('spreads the latent obligations and the failed blurs of the ambiguous handoff over each checked type and over each document', () => {
     const variant = ambiguousOf(loaded);
-    const types = new Set((variant.latent ?? []).map((entry) => typeOf(loaded, entry.obligationId)));
+    const failed = FAILED_BLURS[loaded.item.id] ?? [];
+    const blurredIds = [...(variant.latent ?? []).map((entry) => entry.obligationId), ...failed];
+    const types = new Set(blurredIds.map((id) => typeOf(loaded, id)));
     expect([...types].sort()).toEqual([...CHECKED_TYPES].sort());
     expect(changedDocuments(loaded, variant).sort()).toEqual([...artifactFiles(loaded.item)].sort());
   });
@@ -398,13 +410,18 @@ describe.each(items.map((loaded) => [loaded.item.id, loaded] as const))('the ite
     }
   });
 
-  it('has a question for each latent obligation and for 6 clear ones, with readings in alphabetical order and ids that show no obligation', () => {
+  it('has a question for each latent obligation, for 6 clear ones and for each failed blur, with readings in alphabetical order and ids that show no obligation', () => {
     const variant = ambiguousOf(loaded);
     const latent = variant.latent ?? [];
     const clear = variant.clearQuestions ?? [];
     const key = variant.questionKey ?? {};
+    const failed = FAILED_BLURS[loaded.item.id] ?? [];
     const ids = [...latent.map((entry) => entry.questionId ?? ''), ...clear.map((entry) => entry.id)].sort();
-    expect(clear.length).toBe(CLEAR_QUESTIONS);
+    expect(clear.length).toBe(CLEAR_QUESTIONS + failed.length);
+    for (const id of failed) {
+      expect(clear.filter((entry) => key[entry.id] === id).length, id).toBe(1);
+      expect([...variant.blurred, ...variant.removed], id).not.toContain(id);
+    }
     expect(ids).toEqual(ids.map((_id, index) => `q${String(index + 1).padStart(2, '0')}`));
     expect(Object.keys(key).sort()).toEqual(ids);
     expect(new Set(Object.values(key)).size).toBe(ids.length);

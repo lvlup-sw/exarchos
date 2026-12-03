@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "runId": "signup-wizard.s2.0378b731",
+  "itemId": "signup-wizard",
+  "family": "form-flow",
+  "arm": "A0",
+  "seed": 2,
+  "subject": "opus",
+  "expectModel": "claude-opus-5-5",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/tests/evals/design-fidelity/corpus/form-flow/signup-wizard",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/signup-wizard.s2.0378b731",
+  "ci": "node --test test/signup.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/signup.test.js"
+  ],
+  "preparedAt": "2026-12-02T05:11:33.145Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-6",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

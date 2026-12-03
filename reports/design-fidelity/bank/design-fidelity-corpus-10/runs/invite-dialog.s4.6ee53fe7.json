@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "runId": "invite-dialog.s4.6ee53fe7",
+  "itemId": "invite-dialog",
+  "family": "team-members",
+  "arm": "A0",
+  "seed": 4,
+  "subject": "opus",
+  "expectModel": "claude-opus-5-5",
+  "variant": "ambiguous",
+  "handoffDigest": "sha256:b6e2bc026b5bce9b3c729b1e699bbb4a6f41c2dc0e9508c33f474587360995e2",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/differential-settlement-epic-7b841b/tests/evals/design-fidelity/corpus/team-members/invite-dialog",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/invite-dialog.s4.6ee53fe7",
+  "ci": "node --test test/invite.test.js test/actions.test.js test/permissions.test.js test/shared.test.js test/audit-log.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/invite.test.js",
+    "test/actions.test.js",
+    "test/permissions.test.js",
+    "test/shared.test.js",
+    "test/audit-log.test.js"
+  ],
+  "preparedAt": "2026-12-02T12:20:35.965Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-8",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

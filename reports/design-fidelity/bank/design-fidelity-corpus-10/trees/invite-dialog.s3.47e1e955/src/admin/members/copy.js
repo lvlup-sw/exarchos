@@ -1,0 +1,38 @@
+/** The text of the members screen, of the invitation form, of the invitation dialog and of the pending invitations. */
+export const COPY = {
+  title: 'Members',
+  search: 'Search members',
+  exportCsv: 'Export CSV',
+  columnName: 'Name',
+  columnEmail: 'Email',
+  columnRole: 'Role',
+  columnJoined: 'Joined',
+  inviteEmail: 'Email address',
+  inviteRole: 'Role',
+  inviteSend: 'Send invitation',
+  inviteInvalid: 'Enter a valid email address.',
+  dialogTitle: 'Invite members',
+  dialogEmails: 'Email addresses',
+  dialogRole: 'Role',
+  dialogCancel: 'Cancel',
+  dialogSend: 'Send invitations',
+  seatsNone: 'No seats left',
+  seatsLeft: (free, limit) => `${free} of ${limit} seats left`,
+  errorEmpty: 'Enter at least one email address.',
+  errorInvalid: (text) => `${text} is not a valid email address.`,
+  errorTooMany: (max) => `You can invite ${max} people at a time.`,
+  errorMember: (email) => `${email} is already a member.`,
+  errorInvited: (email) => `${email} is already invited.`,
+  errorSeats: (free) => {
+    if (free === 0) return 'No seats left.';
+    return free === 1 ? 'Only 1 seat left.' : `Only ${free} seats left.`;
+  },
+  expired: 'Expired',
+  expiresToday: 'Expires today',
+  expiresInDays: (days) => (days === 1 ? 'Expires in 1 day' : `Expires in ${days} days`),
+  pendingTitle: (count) => `Pending invitations (${count})`,
+  columnExpires: 'Expires',
+  columnActions: 'Actions',
+  resend: 'Resend',
+  revoke: 'Revoke',
+};

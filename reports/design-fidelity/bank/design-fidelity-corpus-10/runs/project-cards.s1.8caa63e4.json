@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "runId": "project-cards.s1.8caa63e4",
+  "itemId": "project-cards",
+  "family": "card-list",
+  "arm": "A0",
+  "seed": 1,
+  "subject": "sonnet",
+  "expectModel": "claude-sonnet-5-5",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/tests/evals/design-fidelity/corpus/card-list/project-cards",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/project-cards.s1.8caa63e4",
+  "ci": "node --test test/projects.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/projects.test.js"
+  ],
+  "preparedAt": "2026-12-02T05:09:58.825Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-6",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

@@ -1,0 +1,34 @@
+.statement {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.statement th,
+.statement td {
+  padding: 6px 10px;
+  border-bottom: 1px solid #dddddd;
+  text-align: left;
+}
+
+.statement .statement__amount {
+  text-align: right;
+}
+
+.pill {
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  color: #333333;
+  background-color: #eeeeee;
+}
+
+.pill--late {
+  color: #ffffff;
+  background-color: #cc0000;
+}
+
+.pill--paid {
+  color: #ffffff;
+  background-color: #2e7d32;
+}

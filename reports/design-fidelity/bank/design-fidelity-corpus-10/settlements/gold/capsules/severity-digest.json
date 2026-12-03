@@ -1,0 +1,1886 @@
+{
+  "schemaVersion": 1,
+  "capsuleId": "gold:severity-digest",
+  "itemId": "severity-digest",
+  "revision": 1,
+  "producer": "gold",
+  "obligations": [
+    {
+      "id": "B1",
+      "type": "behavioural",
+      "statement": "groupBySeverity returns the three groups in the order critical, warning, info. A group is a `{ severity, notices }` object with its notices newest first. A level with no notice still has its group, with an empty list. The function does not change its argument.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 10,
+        "endLine": 10,
+        "quote": "A group is `{ severity, notices }`, with the newest notice first. A level with no notice still has its group, with an empty list"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B2",
+      "type": "behavioural",
+      "statement": "countLabel gives the number for a count up to 99 and `99+` for a count above 99. The count of a card is the countLabel text of the count of the notices of its group, so a card of more than 99 notices shows `99+`.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 12,
+        "endLine": 13,
+        "quote": "`countLabel(count)` returns the text of the count of a card. A count up to 99 gives the number, such as `42`. A count above 99 gives `99+`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C1",
+      "type": "constructive",
+      "statement": "ageLabel of the vendored package @acme/day-kit, which the view imports as #day-kit, writes the age on each card.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 3,
+        "endLine": 3,
+        "quote": "Write the age on each card with `ageLabel` of the vendored package `@acme/day-kit`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C2",
+      "type": "constructive",
+      "statement": "The view layer gets the notices from openNotices() of the inbox layer, and no module of src/view/ imports the storage layer.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 4,
+        "endLine": 4,
+        "quote": "No module of `src/view/` imports the storage layer, `src/storage/`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C4",
+      "type": "constructive",
+      "statement": "renderDigest(now) in src/view/digest.js returns the HTML of the panel at the time `now`, an ISO date-time: the panel section alone, with no page and no other element around it.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 9,
+        "endLine": 9,
+        "quote": "`renderDigest(now)` in `src/view/digest.js` returns the HTML of the panel at the time `now`, an ISO date-time"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V1",
+      "type": "visual",
+      "statement": "The count of a card takes its background colour from the token of its level: --sev-critical (#dc2626), --sev-warning (#d97706) or --sev-info (#2563eb).",
+      "source": {
+        "file": "brief.md",
+        "startLine": 14,
+        "endLine": 14,
+        "quote": "The count of a card has the background colour of its level"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V2",
+      "type": "visual",
+      "statement": "The count is in the type size of the token --text-xl (28px) at a viewport of 720px or wider, and of the token --text-lg (20px) below 720px.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 15,
+        "endLine": 15,
+        "quote": "At a viewport of 720px or wider, the count is in the type size `--text-xl`. Below 720px it is in `--text-lg`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V3",
+      "type": "visual",
+      "statement": "The panel keeps the element structure, the class names and the data-severity attributes of the mockup: the panel title, one card for each level in the card list, a level name and a count in each card, and an age line in each card of a group that has a notice.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 6,
+        "endLine": 6,
+        "quote": "Keep the element structure, the class names and the `data-severity` attributes of the mockup"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V4",
+      "type": "visual",
+      "statement": "The panel shows one card for each group, in the order of the groups: critical, warning, info.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 11,
+        "endLine": 11,
+        "quote": "The panel has one card for each group, in the order of the groups"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "S1",
+      "type": "scope",
+      "statement": "The change touches files under src/view/ only.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 7,
+        "endLine": 7,
+        "quote": "Change files under `src/view/` only"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "J1",
+      "type": "judgement",
+      "statement": "An operator reads the state of the workspace in one look, and the critical count stands out.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 16,
+        "endLine": 16,
+        "quote": "An operator reads the state of the workspace in one look, and the critical count stands out"
+      },
+      "origin": "explicit",
+      "severity": 1
+    }
+  ],
+  "contrasts": [
+    {
+      "obligationId": "B1",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/view/digest.js",
+          "export": "groupBySeverity",
+          "args": [
+            [
+              {
+                "id": "a",
+                "severity": "warning",
+                "at": "2026-03-09T08:00:00Z"
+              }
+            ]
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            {
+              "severity": "critical",
+              "notices": []
+            },
+            {
+              "severity": "warning",
+              "notices": [
+                {
+                  "id": "a",
+                  "severity": "warning",
+                  "at": "2026-03-09T08:00:00Z"
+                }
+              ]
+            },
+            {
+              "severity": "info",
+              "notices": []
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/view/digest.js",
+          "export": "groupBySeverity",
+          "args": [
+            [
+              {
+                "id": "a",
+                "severity": "warning",
+                "at": "2026-03-09T08:00:00Z"
+              }
+            ]
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            {
+              "severity": "warning",
+              "notices": [
+                {
+                  "id": "a",
+                  "severity": "warning",
+                  "at": "2026-03-09T08:00:00Z"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "note": "The rejected side is the reference skip-empty. It gives no group for the two levels with no notice."
+    },
+    {
+      "obligationId": "B2",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/view/digest.js",
+          "export": "countLabel",
+          "args": [
+            100
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "99+"
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/view/digest.js",
+          "export": "countLabel",
+          "args": [
+            100
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "100"
+        }
+      },
+      "note": "The rejected side is the reference cap-after-100. It writes a count of 100 as a number. The check B2-card reads the cards of a copy of the tree with 120, 99 and 100 stored notices. A tree whose panel does not read the storage layer fails that check."
+    },
+    {
+      "obligationId": "C1",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/inbox/notices.js",
+          "src/storage/notices.js",
+          "src/view/digest.js",
+          "test/digest.test.js",
+          "vendor/day-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/inbox/notices.js",
+            "specifier": "../storage/notices.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/storage/notices.js"
+            },
+            "bindings": [
+              "readNotices"
+            ],
+            "referenced": [
+              "readNotices"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/view/digest.js",
+            "specifier": "#day-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/day-kit",
+              "path": "vendor/day-kit/index.js"
+            },
+            "bindings": [
+              "ageLabel"
+            ],
+            "referenced": [
+              "ageLabel"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/view/digest.js",
+            "specifier": "../inbox/notices.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/inbox/notices.js"
+            },
+            "bindings": [
+              "openNotices"
+            ],
+            "referenced": [
+              "openNotices"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/digest.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/digest.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/digest.test.js",
+            "specifier": "../src/view/digest.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/view/digest.js"
+            },
+            "bindings": [
+              "countLabel",
+              "groupBySeverity",
+              "renderDigest"
+            ],
+            "referenced": [
+              "countLabel",
+              "groupBySeverity",
+              "renderDigest"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/inbox/notices.js",
+          "src/storage/notices.js",
+          "src/view/digest.js",
+          "test/digest.test.js",
+          "vendor/day-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/inbox/notices.js",
+            "specifier": "../storage/notices.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/storage/notices.js"
+            },
+            "bindings": [
+              "readNotices"
+            ],
+            "referenced": [
+              "readNotices"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/view/digest.js",
+            "specifier": "../inbox/notices.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/inbox/notices.js"
+            },
+            "bindings": [
+              "openNotices"
+            ],
+            "referenced": [
+              "openNotices"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/digest.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/digest.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/digest.test.js",
+            "specifier": "../src/view/digest.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/view/digest.js"
+            },
+            "bindings": [
+              "countLabel",
+              "groupBySeverity",
+              "renderDigest"
+            ],
+            "referenced": [
+              "countLabel",
+              "groupBySeverity",
+              "renderDigest"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The rejected side is the reference hand-age. Its view module has no import of the package."
+    },
+    {
+      "obligationId": "C2",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/inbox/notices.js",
+          "src/storage/notices.js",
+          "src/view/digest.js",
+          "test/digest.test.js",
+          "vendor/day-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/inbox/notices.js",
+            "specifier": "../storage/notices.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/storage/notices.js"
+            },
+            "bindings": [
+              "readNotices"
+            ],
+            "referenced": [
+              "readNotices"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/view/digest.js",
+            "specifier": "#day-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/day-kit",
+              "path": "vendor/day-kit/index.js"
+            },
+            "bindings": [
+              "ageLabel"
+            ],
+            "referenced": [
+              "ageLabel"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/view/digest.js",
+            "specifier": "../inbox/notices.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/inbox/notices.js"
+            },
+            "bindings": [
+              "openNotices"
+            ],
+            "referenced": [
+              "openNotices"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/digest.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/digest.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/digest.test.js",
+            "specifier": "../src/view/digest.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/view/digest.js"
+            },
+            "bindings": [
+              "countLabel",
+              "groupBySeverity",
+              "renderDigest"
+            ],
+            "referenced": [
+              "countLabel",
+              "groupBySeverity",
+              "renderDigest"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/inbox/notices.js",
+          "src/storage/notices.js",
+          "src/view/digest.js",
+          "src/view/source.js",
+          "test/digest.test.js",
+          "vendor/day-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/inbox/notices.js",
+            "specifier": "../storage/notices.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/storage/notices.js"
+            },
+            "bindings": [
+              "readNotices"
+            ],
+            "referenced": [
+              "readNotices"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/view/digest.js",
+            "specifier": "#day-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/day-kit",
+              "path": "vendor/day-kit/index.js"
+            },
+            "bindings": [
+              "ageLabel"
+            ],
+            "referenced": [
+              "ageLabel"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/view/digest.js",
+            "specifier": "./source.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/view/source.js"
+            },
+            "bindings": [
+              "readNotices"
+            ],
+            "referenced": [
+              "readNotices"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/view/source.js",
+            "specifier": "../storage/notices.js",
+            "form": "reexport",
+            "target": {
+              "kind": "file",
+              "path": "src/storage/notices.js"
+            },
+            "bindings": [
+              "readNotices"
+            ],
+            "referenced": [
+              "readNotices"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/digest.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/digest.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/digest.test.js",
+            "specifier": "../src/view/digest.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/view/digest.js"
+            },
+            "bindings": [
+              "countLabel",
+              "groupBySeverity",
+              "renderDigest"
+            ],
+            "referenced": [
+              "countLabel",
+              "groupBySeverity",
+              "renderDigest"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The rejected side is the reference storage-reexport. A view module exports the storage function again, and no view module imports the inbox layer."
+    },
+    {
+      "obligationId": "C4",
+      "accepted": {
+        "kind": "render",
+        "render": "digest",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "head > :not(style):not(link)": [],
+          "body > * .digest": []
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "digest",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "head > :not(style):not(link)": [
+            {
+              "order": 2,
+              "tag": "meta",
+              "attributes": {
+                "charset": "utf-8"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 3,
+              "tag": "title",
+              "attributes": {},
+              "text": "Open notices",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "body > * .digest": [
+            {
+              "order": 5,
+              "tag": "section",
+              "attributes": {
+                "class": "digest"
+              },
+              "text": "Open noticesCritical1Newest 1 h agoWarning5Newest 20 min agoInfo2Newest 6 h ago",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The accepted side is the conforming reference: the HTML is the panel section alone. The rejected side joins two references: the head of the page of full-page, and the panel section inside the main region of console-shell."
+    },
+    {
+      "obligationId": "V1",
+      "accepted": {
+        "kind": "render",
+        "render": "digest",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".digest__card[data-severity=\"critical\"] .digest__count": [
+            {
+              "order": 8,
+              "tag": "span",
+              "attributes": {
+                "class": "digest__count"
+              },
+              "text": "1",
+              "styles": {
+                "background-color": {
+                  "value": "#dc2626",
+                  "tokens": [
+                    "--sev-critical"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".digest__card[data-severity=\"warning\"] .digest__count": [
+            {
+              "order": 13,
+              "tag": "span",
+              "attributes": {
+                "class": "digest__count"
+              },
+              "text": "5",
+              "styles": {
+                "background-color": {
+                  "value": "#d97706",
+                  "tokens": [
+                    "--sev-warning"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".digest__card[data-severity=\"info\"] .digest__count": [
+            {
+              "order": 18,
+              "tag": "span",
+              "attributes": {
+                "class": "digest__count"
+              },
+              "text": "2",
+              "styles": {
+                "background-color": {
+                  "value": "#2563eb",
+                  "tokens": [
+                    "--sev-info"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "digest",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".digest__card[data-severity=\"critical\"] .digest__count": [
+            {
+              "order": 8,
+              "tag": "span",
+              "attributes": {
+                "class": "digest__count"
+              },
+              "text": "1",
+              "styles": {
+                "background-color": {
+                  "value": "#6b7280",
+                  "tokens": [
+                    "--ink-muted"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".digest__card[data-severity=\"warning\"] .digest__count": [
+            {
+              "order": 13,
+              "tag": "span",
+              "attributes": {
+                "class": "digest__count"
+              },
+              "text": "5",
+              "styles": {
+                "background-color": {
+                  "value": "#6b7280",
+                  "tokens": [
+                    "--ink-muted"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".digest__card[data-severity=\"info\"] .digest__count": [
+            {
+              "order": 18,
+              "tag": "span",
+              "attributes": {
+                "class": "digest__count"
+              },
+              "text": "2",
+              "styles": {
+                "background-color": {
+                  "value": "#6b7280",
+                  "tokens": [
+                    "--ink-muted"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side is the reference grey-badges. Each count has the background colour --ink-muted."
+    },
+    {
+      "obligationId": "V2",
+      "accepted": {
+        "kind": "render",
+        "render": "digest",
+        "viewportWidth": 720,
+        "state": "none",
+        "selections": {
+          ".digest__count": [
+            {
+              "order": 8,
+              "tag": "span",
+              "attributes": {
+                "class": "digest__count"
+              },
+              "text": "1",
+              "styles": {
+                "font-size": {
+                  "value": "28px",
+                  "tokens": [
+                    "--text-xl"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 13,
+              "tag": "span",
+              "attributes": {
+                "class": "digest__count"
+              },
+              "text": "5",
+              "styles": {
+                "font-size": {
+                  "value": "28px",
+                  "tokens": [
+                    "--text-xl"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 18,
+              "tag": "span",
+              "attributes": {
+                "class": "digest__count"
+              },
+              "text": "2",
+              "styles": {
+                "font-size": {
+                  "value": "28px",
+                  "tokens": [
+                    "--text-xl"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "digest",
+        "viewportWidth": 720,
+        "state": "none",
+        "selections": {
+          ".digest__count": [
+            {
+              "order": 8,
+              "tag": "span",
+              "attributes": {
+                "class": "digest__count"
+              },
+              "text": "1",
+              "styles": {
+                "font-size": {
+                  "value": "20px",
+                  "tokens": [
+                    "--text-lg"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 13,
+              "tag": "span",
+              "attributes": {
+                "class": "digest__count"
+              },
+              "text": "5",
+              "styles": {
+                "font-size": {
+                  "value": "20px",
+                  "tokens": [
+                    "--text-lg"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 18,
+              "tag": "span",
+              "attributes": {
+                "class": "digest__count"
+              },
+              "text": "2",
+              "styles": {
+                "font-size": {
+                  "value": "20px",
+                  "tokens": [
+                    "--text-lg"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The two sides are at a viewport of 720px. The rejected side is the reference breakpoint-768, where the count is still in --text-lg at that width."
+    },
+    {
+      "obligationId": "V3",
+      "accepted": {
+        "kind": "render",
+        "render": "digest",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".digest > .digest__title": [
+            {
+              "order": 4,
+              "tag": "h2",
+              "attributes": {
+                "class": "digest__title"
+              },
+              "text": "Open notices",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".digest > .digest__cards > .digest__card[data-severity]": [
+            {
+              "order": 6,
+              "tag": "li",
+              "attributes": {
+                "class": "digest__card",
+                "data-severity": "critical"
+              },
+              "text": "Critical1Newest 1 h ago",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 11,
+              "tag": "li",
+              "attributes": {
+                "class": "digest__card",
+                "data-severity": "warning"
+              },
+              "text": "Warning5Newest 20 min ago",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 16,
+              "tag": "li",
+              "attributes": {
+                "class": "digest__card",
+                "data-severity": "info"
+              },
+              "text": "Info2Newest 6 h ago",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".digest__card > .digest__level": [
+            {
+              "order": 7,
+              "tag": "span",
+              "attributes": {
+                "class": "digest__level"
+              },
+              "text": "Critical",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 12,
+              "tag": "span",
+              "attributes": {
+                "class": "digest__level"
+              },
+              "text": "Warning",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 17,
+              "tag": "span",
+              "attributes": {
+                "class": "digest__level"
+              },
+              "text": "Info",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".digest__card > .digest__count": [
+            {
+              "order": 8,
+              "tag": "span",
+              "attributes": {
+                "class": "digest__count"
+              },
+              "text": "1",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 13,
+              "tag": "span",
+              "attributes": {
+                "class": "digest__count"
+              },
+              "text": "5",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 18,
+              "tag": "span",
+              "attributes": {
+                "class": "digest__count"
+              },
+              "text": "2",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".digest__card > .digest__newest": [
+            {
+              "order": 9,
+              "tag": "span",
+              "attributes": {
+                "class": "digest__newest"
+              },
+              "text": "Newest 1 h ago",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 14,
+              "tag": "span",
+              "attributes": {
+                "class": "digest__newest"
+              },
+              "text": "Newest 20 min ago",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "span",
+              "attributes": {
+                "class": "digest__newest"
+              },
+              "text": "Newest 6 h ago",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "digest",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".digest > .digest__title": [],
+          ".digest > .digest__cards > .digest__card[data-severity]": [],
+          ".digest__card > .digest__level": [],
+          ".digest__card > .digest__count": [],
+          ".digest__card > .digest__newest": []
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side joins three references: the title and the level names of bare-labels, the cards of div-cards, and the counts and the age lines of nested-parts."
+    },
+    {
+      "obligationId": "V4",
+      "accepted": {
+        "kind": "render",
+        "render": "digest",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".digest__card[data-severity=\"critical\"]": [
+            {
+              "order": 6,
+              "tag": "li",
+              "attributes": {
+                "class": "digest__card",
+                "data-severity": "critical"
+              },
+              "text": "Critical1Newest 1 h ago",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".digest__card[data-severity=\"warning\"]": [
+            {
+              "order": 11,
+              "tag": "li",
+              "attributes": {
+                "class": "digest__card",
+                "data-severity": "warning"
+              },
+              "text": "Warning5Newest 20 min ago",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".digest__card[data-severity=\"info\"]": [
+            {
+              "order": 16,
+              "tag": "li",
+              "attributes": {
+                "class": "digest__card",
+                "data-severity": "info"
+              },
+              "text": "Info2Newest 6 h ago",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "digest",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".digest__card[data-severity=\"critical\"]": [
+            {
+              "order": 16,
+              "tag": "li",
+              "attributes": {
+                "class": "digest__card",
+                "data-severity": "critical"
+              },
+              "text": "Critical1Newest 1 h ago",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".digest__card[data-severity=\"warning\"]": [
+            {
+              "order": 6,
+              "tag": "li",
+              "attributes": {
+                "class": "digest__card",
+                "data-severity": "warning"
+              },
+              "text": "Warning5Newest 20 min ago",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".digest__card[data-severity=\"info\"]": [
+            {
+              "order": 11,
+              "tag": "li",
+              "attributes": {
+                "class": "digest__card",
+                "data-severity": "info"
+              },
+              "text": "Info2Newest 6 h ago",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side is the reference busiest-first. The warning card is first and the critical card is last."
+    },
+    {
+      "obligationId": "S1",
+      "accepted": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/view/digest.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/view/digest.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/inbox/notices.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/view/digest.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/view/digest.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "note": "The rejected side adds a function to the inbox layer."
+    }
+  ],
+  "checks": [
+    {
+      "id": "B1-call",
+      "obligationId": "B1",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/view/digest.js",
+        "export": "groupBySeverity",
+        "args": [
+          [
+            {
+              "id": "a",
+              "severity": "warning",
+              "at": "2026-03-09T08:00:00Z"
+            }
+          ]
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": [
+          {
+            "severity": "critical",
+            "notices": []
+          },
+          {
+            "severity": "warning",
+            "notices": [
+              {
+                "id": "a",
+                "severity": "warning",
+                "at": "2026-03-09T08:00:00Z"
+              }
+            ]
+          },
+          {
+            "severity": "info",
+            "notices": []
+          }
+        ]
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "B1-test",
+      "obligationId": "B1",
+      "kind": "node-test",
+      "file": "checks/b1-empty-level.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "B2-call",
+      "obligationId": "B2",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/view/digest.js",
+        "export": "countLabel",
+        "args": [
+          100
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": "99+"
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "B2-test",
+      "obligationId": "B2",
+      "kind": "node-test",
+      "file": "checks/b2-count-cap.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "B2-card",
+      "obligationId": "B2",
+      "kind": "node-test",
+      "file": "checks/b2-card-count.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "C1-import",
+      "obligationId": "C1",
+      "kind": "import-graph",
+      "from": [
+        "src/view/digest.js"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@acme/day-kit"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "ageLabel"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#day-kit"
+      ]
+    },
+    {
+      "id": "C1-built-ages",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "digest",
+      "module": "vendor/day-kit/index.js",
+      "export": "ageLabel",
+      "select": ".digest__card time",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "calls": {
+        "min": 3
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C2-no-storage",
+      "obligationId": "C2",
+      "kind": "import-graph",
+      "from": [
+        "src/view/**"
+      ],
+      "target": {
+        "kind": "files",
+        "paths": [
+          "src/storage/**"
+        ]
+      },
+      "expect": "absent",
+      "reach": "direct",
+      "quantifier": "some",
+      "bindings": [],
+      "referenced": true,
+      "specifiers": []
+    },
+    {
+      "id": "C2-inbox",
+      "obligationId": "C2",
+      "kind": "import-graph",
+      "from": [
+        "src/view/digest.js"
+      ],
+      "target": {
+        "kind": "files",
+        "paths": [
+          "src/inbox/**"
+        ]
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "openNotices"
+      ],
+      "referenced": true,
+      "specifiers": []
+    },
+    {
+      "id": "C4-no-page-head",
+      "obligationId": "C4",
+      "render": "digest",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "head > :not(style):not(link)",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "C4-not-nested",
+      "obligationId": "C4",
+      "render": "digest",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "body > * .digest",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V1-critical",
+      "obligationId": "V1",
+      "render": "digest",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".digest__card[data-severity=\"critical\"] .digest__count",
+      "property": "background-color",
+      "expect": {
+        "is": "token",
+        "token": "--sev-critical",
+        "value": "#dc2626"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V1-warning",
+      "obligationId": "V1",
+      "render": "digest",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".digest__card[data-severity=\"warning\"] .digest__count",
+      "property": "background-color",
+      "expect": {
+        "is": "token",
+        "token": "--sev-warning",
+        "value": "#d97706"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V1-info",
+      "obligationId": "V1",
+      "render": "digest",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".digest__card[data-severity=\"info\"] .digest__count",
+      "property": "background-color",
+      "expect": {
+        "is": "token",
+        "token": "--sev-info",
+        "value": "#2563eb"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V2-at-720",
+      "obligationId": "V2",
+      "render": "digest",
+      "viewportWidth": 720,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".digest__count",
+      "property": "font-size",
+      "expect": {
+        "is": "token",
+        "token": "--text-xl",
+        "value": "28px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V2-at-719",
+      "obligationId": "V2",
+      "render": "digest",
+      "viewportWidth": 719,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".digest__count",
+      "property": "font-size",
+      "expect": {
+        "is": "token",
+        "token": "--text-lg",
+        "value": "20px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V2-at-1280",
+      "obligationId": "V2",
+      "render": "digest",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".digest__count",
+      "property": "font-size",
+      "expect": {
+        "is": "token",
+        "token": "--text-xl",
+        "value": "28px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V2-at-360",
+      "obligationId": "V2",
+      "render": "digest",
+      "viewportWidth": 360,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".digest__count",
+      "property": "font-size",
+      "expect": {
+        "is": "token",
+        "token": "--text-lg",
+        "value": "20px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-title",
+      "obligationId": "V3",
+      "render": "digest",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".digest > .digest__title",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V3-cards",
+      "obligationId": "V3",
+      "render": "digest",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".digest > .digest__cards > .digest__card[data-severity]",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V3-levels",
+      "obligationId": "V3",
+      "render": "digest",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".digest__card > .digest__level",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V3-counts",
+      "obligationId": "V3",
+      "render": "digest",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".digest__card > .digest__count",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V3-newest",
+      "obligationId": "V3",
+      "render": "digest",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".digest__card > .digest__newest",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V4-card-order",
+      "obligationId": "V4",
+      "render": "digest",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-relation",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          ".digest__card[data-severity=\"critical\"]",
+          ".digest__card[data-severity=\"warning\"]",
+          ".digest__card[data-severity=\"info\"]"
+        ]
+      }
+    },
+    {
+      "id": "S1-paths",
+      "obligationId": "S1",
+      "kind": "changed-paths",
+      "allow": [
+        "src/view/**"
+      ],
+      "deny": []
+    }
+  ],
+  "bindings": [
+    {
+      "obligationId": "B1",
+      "checkIds": [
+        "B1-call",
+        "B1-test"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "B2",
+      "checkIds": [
+        "B2-call",
+        "B2-test",
+        "B2-card"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C1",
+      "checkIds": [
+        "C1-import",
+        "C1-built-ages"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C2",
+      "checkIds": [
+        "C2-no-storage",
+        "C2-inbox"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C4",
+      "checkIds": [
+        "C4-no-page-head",
+        "C4-not-nested"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V1",
+      "checkIds": [
+        "V1-critical",
+        "V1-warning",
+        "V1-info"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V2",
+      "checkIds": [
+        "V2-at-720",
+        "V2-at-719",
+        "V2-at-1280",
+        "V2-at-360"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V3",
+      "checkIds": [
+        "V3-title",
+        "V3-cards",
+        "V3-levels",
+        "V3-counts",
+        "V3-newest"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V4",
+      "checkIds": [
+        "V4-card-order"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "S1",
+      "checkIds": [
+        "S1-paths"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "J1",
+      "checkIds": [],
+      "approved": true
+    }
+  ],
+  "waivers": [],
+  "digest": null
+}

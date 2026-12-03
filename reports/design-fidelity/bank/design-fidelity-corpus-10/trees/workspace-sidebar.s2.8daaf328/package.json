@@ -1,0 +1,7 @@
+{
+  "name": "workspace-sidebar",
+  "private": true,
+  "type": "module",
+  "imports": { "#route-kit": "./vendor/route-kit/index.js" },
+  "dependencies": { "@example/route-kit": "file:./vendor/route-kit" }
+}
