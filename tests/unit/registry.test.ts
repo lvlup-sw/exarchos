@@ -1327,40 +1327,36 @@ describe('Plugin Integration Registry Wiring', () => {
 /**
  * `WorkflowSetOutputSchema`, `WorkflowTransitionOutputSchema` and `WorkflowUpdateOutputSchema` are deprecated wrappers.
  * Each one derives from the `EnvelopeSchema` factory in `contract/schemas/envelope.ts`.
+ * `wrap()` and `wrapError()` build the envelopes. The transition and set wrappers must also accept a deprecation block in `_meta`.
  */
-describe('Registry_OutputSchema (Wave 0 / G.2)', () => {
-  /** `wrap()` builds the envelope. The transition and set wrappers must also accept a deprecation block in `_meta`. */
-  it('WorkflowTransitionOutputSchema_DerivedFromEnvelopeFactory_ParsesValidSuccessEnvelope', () => {
-    const env = wrap(
-      { phase: 'plan' },
-      { deprecation: { since: '2.10', removeIn: '2.12', replacement: 'transition' } },
-    );
-    expect(WorkflowTransitionOutputSchema.safeParse(env).success).toBe(true);
+describe('deprecated workflow write output schemas', () => {
+  const deprecatedSuccess = wrap(
+    { phase: 'plan' },
+    { deprecation: { since: '2.10', removeIn: '2.12', replacement: 'transition' } },
+  );
+  const concurrencyError = wrapError(
+    new ConcurrencyError({
+      streamId: 'stream-x',
+      reducerId: 'reducer-y',
+      expectedVersion: 1,
+      actualVersion: 2,
+    }),
+  );
 
-    expect(WorkflowSetOutputSchema.safeParse(env).success).toBe(true);
-    const updateEnv = wrap({ phase: 'plan' }, {});
-    expect(WorkflowUpdateOutputSchema.safeParse(updateEnv).success).toBe(true);
-  });
-
-  it('WorkflowTransitionOutputSchema_DerivedFromEnvelopeFactory_ParsesValidErrorEnvelope', () => {
-    const errEnv = wrapError(
-      new ConcurrencyError({
-        streamId: 'stream-x',
-        reducerId: 'reducer-y',
-        expectedVersion: 1,
-        actualVersion: 2,
-      }),
-    );
-    expect(WorkflowTransitionOutputSchema.safeParse(errEnv).success).toBe(true);
-    expect(WorkflowSetOutputSchema.safeParse(errEnv).success).toBe(true);
-    expect(WorkflowUpdateOutputSchema.safeParse(errEnv).success).toBe(true);
+  it.each([
+    { name: 'WorkflowTransitionOutputSchema', schema: WorkflowTransitionOutputSchema, success: deprecatedSuccess },
+    { name: 'WorkflowSetOutputSchema', schema: WorkflowSetOutputSchema, success: deprecatedSuccess },
+    { name: 'WorkflowUpdateOutputSchema', schema: WorkflowUpdateOutputSchema, success: wrap({ phase: 'plan' }, {}) },
+  ])('$name parses a success envelope and an error envelope', ({ schema, success }) => {
+    expect(schema.safeParse(success).success).toBe(true);
+    expect(schema.safeParse(concurrencyError).success).toBe(true);
   });
 
   /**
    * A `RESERVED_FIELD` error carries a typed `data` block with `rejectedPath`, `rule` and `alternateWritePath`.
    * The error branch of the `update` output schema must accept that envelope and keep `data`.
    */
-  it('WorkflowUpdate_ErrorBranch_OutputSchemaPermitsTypedData', () => {
+  it('WorkflowUpdateOutputSchema keeps the typed data of a RESERVED_FIELD error', () => {
     const reservedFieldEnv = {
       success: false as const,
       error: {
@@ -1967,11 +1963,18 @@ function buildEffectiveBudgetMap(): Record<string, number> {
   return map;
 }
 
+/** Finds an action of the `remit` tool by name, or throws. */
+function findRemitAction(name: string): ToolAction {
+  const action = TOOL_REGISTRY.find((tool) => tool.name === 'remit')?.actions.find((entry) => entry.name === name);
+  if (action === undefined) throw new Error(`action 'remit.${name}' not registered`);
+  return action;
+}
+
 /**
  * Each action resolves a concrete response budget: its declared `economy.budgetTokens` or the registry default.
  * These tests do not cover the enforcement of the budget at dispatch.
  */
-describe('registry economy budgets (DR-1)', () => {
+describe('registry economy budgets', () => {
   /**
    * Each budget must also be a finite, positive number.
    * The dispatch seam fails open on a budget that is not, so the registry must not hold one.
@@ -1995,29 +1998,15 @@ describe('registry economy budgets (DR-1)', () => {
    * The last assertion pins the full list of actions that declare an economy block, so a new declaration fails here.
    */
   it('registryEconomy_VerboseByDesignAllowlist_DeclaresExplicitHigherBudget', () => {
-    const findAction = (tool: string, action: string): ToolAction => {
-      const found = TOOL_REGISTRY.find((t) => t.name === tool)?.actions.find(
-        (a) => a.name === action,
-      );
-      expect(found, `${tool}.${action} must exist`).toBeDefined();
-      return found as ToolAction;
-    };
-
-    const verbose: ReadonlyArray<{ tool: string; action: string; expected: number }> = [
-      { tool: 'remit', action: 'describe', expected: EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS },
-    ];
-
-    for (const { tool, action, expected } of verbose) {
-      const a = findAction(tool, action);
-      expect(
-        a.economy?.budgetTokens,
-        `${tool}.${action} must declare an explicit economy.budgetTokens`,
-      ).toBe(expected);
-      expect(
-        resolveEconomyBudget(a),
-        `${tool}.${action} must resolve above the default`,
-      ).toBeGreaterThan(DEFAULT_ECONOMY_BUDGET_TOKENS);
-    }
+    const describeAction = findRemitAction('describe');
+    expect(
+      describeAction.economy?.budgetTokens,
+      'remit.describe must declare an explicit economy.budgetTokens',
+    ).toBe(EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS);
+    expect(
+      resolveEconomyBudget(describeAction),
+      'remit.describe must resolve above the default',
+    ).toBeGreaterThan(DEFAULT_ECONOMY_BUDGET_TOKENS);
 
     expect(EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS).toBeGreaterThan(DESCRIBE_ECONOMY_BUDGET_TOKENS);
 
@@ -2044,13 +2033,10 @@ describe('registry economy budgets (DR-1)', () => {
   it.each(['settle'])(
     'registryEconomy_%s_DeclaresAMeasuredBudgetAndARealSummarizer',
     (name) => {
-      const action = TOOL_REGISTRY.find((t) => t.name === 'remit')?.actions.find(
-        (a) => a.name === name,
-      );
-      expect(action).toBeDefined();
-      expect(action?.economy?.budgetTokens).toBeLessThan(DEFAULT_ECONOMY_BUDGET_TOKENS);
-      expect(resolveEconomyBudget(action as ToolAction)).toBe(action?.economy?.budgetTokens);
-      expect(typeof action?.economy?.summarize).toBe('function');
+      const action = findRemitAction(name);
+      expect(action.economy?.budgetTokens).toBeLessThan(DEFAULT_ECONOMY_BUDGET_TOKENS);
+      expect(resolveEconomyBudget(action)).toBe(action.economy?.budgetTokens);
+      expect(typeof action.economy?.summarize).toBe('function');
     },
   );
 
@@ -2114,549 +2100,397 @@ describe('registry economy budgets (DR-1)', () => {
   });
 });
 
+/** The `<tool>.<action>` key and the action of each registry action whose success `data` is typed. */
+const TYPED_OUTPUT_ACTIONS: [string, ToolAction][] = TOOL_REGISTRY.flatMap((tool) =>
+  tool.actions
+    .filter((action) => envelopeDataSchemaIsTyped(action.outputSchema))
+    .map((action): [string, ToolAction] => [`${tool.name}.${action.name}`, action]),
+);
+
 /**
- * Covers the input parameters of the response-economy work and the capped output shape.
- * The schemas declare the parameters, so the CLI builds a flag for each one.
- * Each action with a typed `data` output schema must accept its baseline shape and the capped shape `{summary, counts, firstPage}`.
- *
- * `typedOutputActions` lists the actions whose success `data` is typed.
- * `cappedData` and the cutover fixtures are literals, because a fixture that derives from the schema under test cannot disagree with it.
- * Each disagreement tally holds all five classes, because the contract declares them exhaustively.
- * `baselineDataByAction` holds, for each typed action, the smallest `data` that the action really emits.
+ * The capped `data` shape. It is a literal, because a fixture that derives from the schema under test cannot disagree with it.
  */
-describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
-  function findAction(toolName: string, actionName: string): ToolAction {
-    const action = TOOL_REGISTRY.flatMap((tool) => tool.actions).find((entry) => entry.name === actionName);
-    if (action === undefined) throw new Error(`action '${toolName}.${actionName}' not registered`);
-    return action;
-  }
-
-  function typedOutputActions(): Array<{ tool: string; action: ToolAction }> {
-    const out: Array<{ tool: string; action: ToolAction }> = [];
-    for (const tool of TOOL_REGISTRY) {
-      for (const action of tool.actions) {
-        if (envelopeDataSchemaIsTyped(action.outputSchema)) {
-          out.push({ tool: tool.name, action });
-        }
-      }
-    }
-    return out;
-  }
-
-  const cappedData = {
-    summary: 'Response exceeded budget — showing counts + first page.',
-    counts: { pending: 12, done: 3 },
-    firstPage: [{ id: 'a' }, { id: 'b' }],
+function cappedEnvelope(): Record<string, unknown> {
+  return {
+    success: true,
+    data: {
+      summary: 'Response exceeded budget — showing counts + first page.',
+      counts: { pending: 12, done: 3 },
+      firstPage: [{ id: 'a' }, { id: 'b' }],
+    },
+    _meta: { truncated: true },
+    _perf: { ms: 0, bytes: 0, tokens: 0 },
   };
-  function cappedEnvelope(): Record<string, unknown> {
-    return {
-      success: true,
-      data: { ...cappedData },
-      _meta: { truncated: true },
-      _perf: { ms: 0, bytes: 0, tokens: 0 },
-    };
-  }
+}
 
-  const baselineDataByAction: Record<string, Record<string, unknown> | readonly Record<string, unknown>[]> = {
-    'remit_event.append': { streamId: 'f', sequence: 1, type: 'task.progressed' },
-    'remit_event.batch_append': [{ streamId: 'f', sequence: 1, type: 'task.assigned' }],
-    'remit_event.query': {
-      events: [], page: { total: 0, offset: 0, limit: 20, hasMore: false },
-    },
-    'remit.inspect': {
-      featureId: 'f', workflowExists: false, recentEvents: [], eventCount: 0,
-    },
-    'remit.export': {
-      featureId: 'f', workflowExists: false, exported: false,
-    },
-    'remit.receipt': {
-      featureId: 'f', workflowExists: false, written: false,
-    },
-    'remit.find': {
-      query: 'f', scope: 'all', total: 0, hits: [],
-    },
-    'remit.check_invariant_conformance': {
-      verdict: 'APPROVED', high: 0, medium: 0, low: 0, findings: [],
-      auditPrompt: '', auditInvariantIds: [], auditProjection: 'no-audit-entries',
-      applicableCount: 0, report: 'PASS',
-    },
-    'remit.settle': {
-      operationId: 'op-1', streamId: 'feat-x',
-      capsule: {
-        workflowId: 'wf-1', definitionVersion: 'a'.repeat(64), designVersion: 'design-1',
-        capsuleVersion: 1, batchId: 'batch-0001',
-      },
-      outcome: 'settled', acceptedTasks: [], findings: [],
-      adjudicated: { claims: 0, requiredResults: 0, fields: 0, evidence: 0, deviations: 0 },
-      requestDigest: `sha256:${'a'.repeat(64)}`, tailSequence: 0,
-    },
-    'remit.read_prepared_capsule': {
-      "operationId": "prepare:detail-fixture",
-      "capsule": {
-        "workflowId": "detail-fixture",
-        "capsuleVersion": 1,
-        "definitionVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "designVersion": "design-v1"
-      },
-      "capsuleDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-      "bundleRefs": [
-        {
-          "artifactId": "run-bundle:detail-fixture",
-          "digest": {
-            "algorithm": "sha256",
-            "value": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
-          }
-        }
-      ],
-      "total": 2,
-      "offset": 0,
-      "limit": 1,
-      "count": 1,
-      "items": [
-        {
-          "taskId": "task-a",
-          "stage": {
-            "kind": "task-batch",
-            "stepId": "delegate"
-          },
-          "context": {
-            "taskId": "task-a",
-            "title": "Add bounded detail reads",
-            "instructions": "Return the pinned task context.",
-            "files": [
-              "src/detail.ts"
-            ],
-            "testFiles": [
-              "tests/detail.test.ts"
-            ],
-            "acceptance": [
-              "The pinned context is returned without writes."
-            ],
-            "riskTier": "low",
-            "boundaryTouching": false,
-            "testLayer": "unit",
-            "blockedBy": [],
-            "source": {
-              "reference": "docs/specs/detail.md",
-              "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-              "span": {
-                "start": 0,
-                "end": 100,
-                "startLine": 1,
-                "endLine": 5
-              }
-            },
-            "resultContractRef": "task-a",
-            "knowledgeSlice": {
-              "invariantIds": [],
-              "adrRefs": [],
-              "symbols": [],
-              "files": []
-            }
-          },
-          "resultContract": [
-            {
-              "name": "worktreePath",
-              "type": "string",
-              "required": true
-            }
-          ]
-        }
-      ],
-      "continuation": {
-        "action": "read_prepared_capsule",
-        "arguments": {
-          "streamId": "detail-fixture",
-          "capsuleVersion": 1,
-          "offset": 1,
-          "limit": 1
-        }
-      }
-    },
-    'remit.prepare': {
-      operationId: `prepare:${'a'.repeat(64)}`, streamId: 'feat-x', workflowId: 'feat-x',
-      capsuleVersion: 1, capsuleDigest: 'a'.repeat(64), definitionVersion: 'a'.repeat(64),
-      capsule: {}, tailSequence: 0,
-    },
-    'remit_workflow.get': { phase: 'plan' },
-    'remit_workflow.init': { featureId: 'f', workflowType: 'feature', phase: 'plan', phaseAttemptId: 'p' },
-    'remit_workflow.transition': { phase: 'plan', updatedAt: '2026-10-24T00:00:00.000Z', idempotent: true },
-    'remit_workflow.update': { phase: 'plan', workflowType: 'feature', updatedAt: '2026-10-24T00:00:00.000Z' },
-    'remit_workflow.cancel': { dryRun: true, actions: [], currentPhase: 'plan', wouldTransitionTo: 'cancelled' },
-    'remit_workflow.cleanup': { phase: 'completed', previousPhase: 'review', phaseAttemptId: 'p' },
-    'remit_workflow.reconcile': { reconciled: false, eventsApplied: 0 },
-    'remit_workflow.checkpoint': { phase: 'plan', phasePlaybook: null },
-    'remit.feedback': {
-      recorded: true, stream: 'meta/feedback', sequence: 1, message: 'm',
-      upstreamConfigured: false, configuredEndpoint: null, upstreamDelivered: false,
-    },
-    'remit_workflow.rehydrate': {
-      v: 4, projectionSequence: 0, workflowState: { featureId: '', phase: '', workflowType: '' },
-      taskProgress: [], decisions: [], artifacts: {}, blockers: [], recentHandoffs: [], phasePlaybook: null,
-    },
-    'remit.describe': {
-      actions: ['feedback'],
-      config: { message: 'No .remit.yml project config loaded. Using all defaults.' },
-    },
-    'remit_workflow.describe': {
-      config: { message: 'No .remit.yml project config loaded. Using all defaults.' },
-    },
-  };
-  function baselineEnvelope(
-    data: Record<string, unknown> | readonly Record<string, unknown>[],
-  ): Record<string, unknown> {
-    return {
-      success: true,
-      data,
-      _meta: {},
-      _perf: { ms: 0, bytes: 0, tokens: 0 },
-    };
-  }
+/** A success envelope around the given `data`. */
+function baselineEnvelope(data: Record<string, unknown>): Record<string, unknown> {
+  return { success: true, data, _meta: {}, _perf: { ms: 0, bytes: 0, tokens: 0 } };
+}
 
-  describe('registrySchemas_TypedOutputActions_AcceptCappedShape', () => {
-    /**
-     * Pins the count of typed-output actions, so a new typed action or a lost one fails here.
-     * A schema whose `data` is `z.unknown()`, such as a waived view output schema, does not count as typed.
-     * The count grows when a new action declares its `data`, or when an action leaves the vacuity allowlist.
-     */
-    it('every typed-output action validates a {summary,counts,firstPage} capped envelope', () => {
-      const actions = typedOutputActions();
-      expect(actions.length).toBe(9);
-      for (const { tool, action } of actions) {
-        const parsed = action.outputSchema.safeParse(cappedEnvelope());
-        expect(
-          parsed.success,
-          `${tool}.${action.name} must accept the capped shape: ${
-            parsed.success ? '' : JSON.stringify(parsed.error.issues)
-          }`,
-        ).toBe(true);
-      }
-    });
+/** The `data` of a settled receipt with no accepted task, the smallest receipt that `settle` emits. */
+const SETTLE_RECEIPT: Record<string, unknown> = {
+  operationId: 'op-1', streamId: 'feat-x',
+  capsule: {
+    workflowId: 'wf-1', definitionVersion: 'a'.repeat(64), designVersion: 'design-1',
+    capsuleVersion: 1, batchId: 'batch-0001',
+  },
+  outcome: 'settled', acceptedTasks: [], findings: [],
+  adjudicated: { claims: 0, requiredResults: 0, fields: 0, evidence: 0, deviations: 0 },
+  requestDigest: `sha256:${'a'.repeat(64)}`, tailSequence: 0,
+};
+
+/** For each typed-output action, the smallest `data` that the action really emits. */
+const BASELINE_DATA_BY_ACTION: Readonly<Record<string, Record<string, unknown>>> = {
+  'remit.inspect': { featureId: 'f', workflowExists: false, recentEvents: [], eventCount: 0 },
+  'remit.export': { featureId: 'f', workflowExists: false, exported: false },
+  'remit.receipt': { featureId: 'f', workflowExists: false, written: false },
+  'remit.find': { query: 'f', scope: 'all', total: 0, hits: [] },
+  'remit.settle': SETTLE_RECEIPT,
+  'remit.read_prepared_capsule': {
+    operationId: 'prepare:detail-fixture',
+    capsule: {
+      workflowId: 'detail-fixture', capsuleVersion: 1,
+      definitionVersion: 'a'.repeat(64), designVersion: 'design-v1',
+    },
+    capsuleDigest: 'b'.repeat(64),
+    bundleRefs: [
+      { artifactId: 'run-bundle:detail-fixture', digest: { algorithm: 'sha256', value: 'c'.repeat(64) } },
+    ],
+    total: 2, offset: 0, limit: 1, count: 1,
+    items: [
+      {
+        taskId: 'task-a',
+        stage: { kind: 'task-batch', stepId: 'delegate' },
+        context: {
+          taskId: 'task-a',
+          title: 'Add bounded detail reads',
+          instructions: 'Return the pinned task context.',
+          files: ['src/detail.ts'],
+          testFiles: ['tests/detail.test.ts'],
+          acceptance: ['The pinned context is returned without writes.'],
+          riskTier: 'low',
+          boundaryTouching: false,
+          testLayer: 'unit',
+          blockedBy: [],
+          source: {
+            reference: 'docs/specs/detail.md',
+            digest: 'd'.repeat(64),
+            span: { start: 0, end: 100, startLine: 1, endLine: 5 },
+          },
+          resultContractRef: 'task-a',
+          knowledgeSlice: { invariantIds: [], adrRefs: [], symbols: [], files: [] },
+        },
+        resultContract: [{ name: 'worktreePath', type: 'string', required: true }],
+      },
+    ],
+    continuation: {
+      action: 'read_prepared_capsule',
+      arguments: { streamId: 'detail-fixture', capsuleVersion: 1, offset: 1, limit: 1 },
+    },
+  },
+  'remit.prepare': {
+    operationId: `prepare:${'a'.repeat(64)}`, streamId: 'feat-x', workflowId: 'feat-x',
+    capsuleVersion: 1, capsuleDigest: 'a'.repeat(64), definitionVersion: 'a'.repeat(64),
+    capsule: {}, tailSequence: 0,
+  },
+  'remit.feedback': {
+    recorded: true, stream: 'meta/feedback', sequence: 1, message: 'm',
+    upstreamConfigured: false, configuredEndpoint: null, upstreamDelivered: false,
+  },
+  'remit.describe': {
+    actions: ['feedback'],
+    config: { message: 'No .remit.yml project config loaded. Using all defaults.' },
+  },
+};
+
+/**
+ * Each action with a typed `data` output schema must accept its baseline shape and the capped shape `{summary, counts, firstPage}`.
+ * A schema whose `data` is `z.unknown()` does not count as typed.
+ */
+describe('typed output schemas admit the baseline data and the capped data', () => {
+  /**
+   * Pins the count of typed-output actions, so a new typed action or a lost one fails here.
+   * The count grows when a new action declares its `data`. Each typed action needs a baseline fixture, and each fixture names a typed action.
+   */
+  it('nine actions declare a typed data schema, and each one has a baseline fixture', () => {
+    expect(TYPED_OUTPUT_ACTIONS).toHaveLength(9);
+    expect(TYPED_OUTPUT_ACTIONS.map(([key]) => key).sort()).toEqual(Object.keys(BASELINE_DATA_BY_ACTION).sort());
   });
 
-  describe('registrySchemas_TypedOutputActions_SchemaTotalOverEmittableShapes', () => {
-    /** Each typed action needs a fixture in `baselineDataByAction`. Its schema must accept the baseline envelope and the capped envelope. */
-    it('every typed-output action admits BOTH its baseline and the capped shape', () => {
-      const actions = typedOutputActions();
-      for (const { tool, action } of actions) {
-        const key = `${tool}.${action.name}`;
-        const baseline = baselineDataByAction[key];
-        expect(baseline, `missing baseline fixture for ${key}`).toBeDefined();
+  it.each(TYPED_OUTPUT_ACTIONS)('%s admits its baseline data and the capped data', (key, action) => {
+    const baseline = BASELINE_DATA_BY_ACTION[key];
+    expect(baseline, `missing baseline fixture for ${key}`).toBeDefined();
+    const baselineParsed = action.outputSchema.safeParse(baselineEnvelope(baseline ?? {}));
+    expect(
+      baselineParsed.success,
+      `${key} must admit its baseline shape: ${baselineParsed.success ? '' : JSON.stringify(baselineParsed.error.issues)}`,
+    ).toBe(true);
+    const cappedParsed = action.outputSchema.safeParse(cappedEnvelope());
+    expect(
+      cappedParsed.success,
+      `${key} must admit the capped shape: ${cappedParsed.success ? '' : JSON.stringify(cappedParsed.error.issues)}`,
+    ).toBe(true);
+  });
+});
 
-        const baselineParsed = action.outputSchema.safeParse(baselineEnvelope(baseline));
-        expect(
-          baselineParsed.success,
-          `${key} must admit its baseline shape: ${
-            baselineParsed.success ? '' : JSON.stringify(baselineParsed.error.issues)
-          }`,
-        ).toBe(true);
+/**
+ * The receipt of `settle` and the claims of its input, as the schemas in the registry declare them.
+ * The receipt object passes unknown fields through. Thus a refused receipt proves that the schema declares the field.
+ */
+describe('settle input and output schemas', () => {
+  const settle = findRemitAction('settle');
+  const parseReceipt = (fields: Record<string, unknown>) =>
+    settle.outputSchema.safeParse(baselineEnvelope({ ...SETTLE_RECEIPT, ...fields }));
 
-        const cappedParsed = action.outputSchema.safeParse(cappedEnvelope());
-        expect(
-          cappedParsed.success,
-          `${key} must admit the capped shape: ${
-            cappedParsed.success ? '' : JSON.stringify(cappedParsed.error.issues)
-          }`,
-        ).toBe(true);
-      }
-    });
-
-    /**
-     * The receipt of `settle` names its outcome from a closed list. The schema admits the three names
-     * that a replayed claim of an earlier build carries and the three that this build adds.
-     * A name outside the list is refused, so the list stays closed.
-     */
-    it('the settle output schema admits each of the six outcomes and refuses an unknown one', () => {
-      const settle = findAction('remit_orchestrate', 'settle');
-      const baseline = baselineDataByAction['remit.settle'];
-      expect(baseline).toBeDefined();
-      const outcomes = [
-        'settled',
-        'rejected',
-        'deviation-pending',
-        'recompile-required',
-        'corrective-capsule',
-        'accepted-with-rationale',
-      ];
-      for (const outcome of outcomes) {
-        const parsed = settle.outputSchema.safeParse(baselineEnvelope({ ...baseline, outcome }));
-        expect(parsed.success, `${outcome}: ${parsed.success ? '' : JSON.stringify(parsed.error.issues)}`).toBe(true);
-      }
-      expect(settle.outputSchema.safeParse(baselineEnvelope({ ...baseline, outcome: 'mostly-fine' })).success).toBe(false);
-    });
-
-    /**
-     * A receipt that needs a correction names its unresolved tasks. The schema admits an entry with
-     * the task and the cause, with or without the halted leaf and the operation id. A task that its
-     * claim reports as not completed has neither. A receipt with no list parses too, as a replayed
-     * claim of an earlier build carries none.
-     * The receipt object passes unknown fields through. Thus the refused lists prove that the
-     * schema declares the field.
-     */
-    it('the settle output schema admits a list of unresolved tasks and refuses a malformed one', () => {
-      const settle = findAction('remit_orchestrate', 'settle');
-      const baseline = baselineDataByAction['remit.settle'];
-      expect(baseline).toBeDefined();
-      expect(baseline).not.toHaveProperty('unresolved');
-      const withList = (unresolved: unknown): boolean =>
-        settle.outputSchema.safeParse(baselineEnvelope({ ...baseline, outcome: 'corrective-capsule', unresolved }))
-          .success;
-
-      expect(withList([{ taskId: 'task-a', cause: 'verification-failed' }])).toBe(true);
-      expect(
-        withList([
-          { taskId: 'task-a', cause: 'task-blocked' },
-          { taskId: 'task-b', cause: 'task-failed' },
-          { taskId: 'task-c', cause: 'task-skipped' },
-        ]),
-      ).toBe(true);
-      expect(
-        withList([
-          { taskId: 'task-a', cause: 'verification-failed', failedLeaf: 'task_complete', operationId: 'settle-task:1' },
-          { taskId: 'task-b', cause: 'a-cause-of-a-later-build' },
-        ]),
-      ).toBe(true);
-      expect(settle.outputSchema.safeParse(baselineEnvelope({ ...baseline, outcome: 'corrective-capsule' })).success).toBe(true);
-
-      expect(withList([{ taskId: 'task-a' }])).toBe(false);
-      expect(withList([{ cause: 'verification-failed' }])).toBe(false);
-      expect(withList([{ taskId: 'task-a', cause: 'verification-failed', failedLeaf: '' }])).toBe(false);
-      expect(withList(['task-a'])).toBe(false);
-      expect(withList('task-a')).toBe(false);
-    });
-
-    /**
-     * A claim of the `settle` input can record delegated choices. The schema that the registry
-     * declares admits up to four of them, each with a statement of up to 280 characters. It
-     * refuses a fifth choice, a longer statement and an entry key that it does not declare.
-     *
-     * The receipt of a batch that is accepted with rationale has the fields of a settled receipt.
-     * The outcome says that a claim records a choice, so the output schema declares no new field.
-     */
-    it('the settle input schema admits a rationale on a claim, and the receipt needs no new field', () => {
-      const settle = findAction('remit_orchestrate', 'settle');
-      const choice = { delegatedDecision: 'implementation-approach', statement: 'x'.repeat(280) };
-      const admits = (rationale: unknown): boolean =>
-        settle.schema.safeParse({
-          featureId: 'feat-x',
-          capsuleVersion: 1,
-          batchId: 'batch-0001',
-          claims: [{ taskId: 'task-a', fields: {}, evidence: [], rationale }],
-        }).success;
-
-      expect(admits(undefined)).toBe(true);
-      expect(admits([])).toBe(true);
-      expect(admits([choice])).toBe(true);
-      expect(admits([choice, choice, choice, choice])).toBe(true);
-
-      expect(admits([choice, choice, choice, choice, choice])).toBe(false);
-      expect(admits([{ ...choice, statement: 'x'.repeat(281) }])).toBe(false);
-      expect(admits([{ ...choice, statement: '' }])).toBe(false);
-      expect(admits([{ ...choice, delegatedDecision: '' }])).toBe(false);
-      expect(admits([{ delegatedDecision: 'execution-order' }])).toBe(false);
-      expect(admits([{ ...choice, grants: 'a waiver' }])).toBe(false);
-      expect(admits(choice)).toBe(false);
-
-      const baseline = baselineDataByAction['remit.settle'];
-      expect(baseline).toBeDefined();
-      expect(baseline).not.toHaveProperty('rationales');
-      const accepted = settle.outputSchema.safeParse(
-        baselineEnvelope({ ...baseline, outcome: 'accepted-with-rationale', acceptedTasks: ['task-a'] }),
-      );
-      expect(accepted.success, accepted.success ? '' : JSON.stringify(accepted.error.issues)).toBe(true);
-    });
+  /** The receipt fixture holds no unresolved list and no rationales, so the rows below prove that the schema needs neither field. */
+  it('the receipt fixture holds no unresolved list and no rationales', () => {
+    expect(SETTLE_RECEIPT).not.toHaveProperty('unresolved');
+    expect(SETTLE_RECEIPT).not.toHaveProperty('rationales');
   });
 
   /**
-   * The first two tests use fixtures. The other tests read each emission that `TOOL_REGISTRY` declares, through `liveEmissionEdges`.
-   * Thus a new action or a new declaration file is in scope with no list to update.
-   *
-   * The `owner` of an edge is the declaration area of its action under `src/registry/actions/`.
-   * `actions/workflow.ts` is the `workflow` area. The modules under `actions/orchestrate/` and `actions/view/` are the `orchestrate` and `view` areas.
-   * The area tells which module group declares the action, not which event the action emits.
+   * The receipt names its outcome from a closed list. The schema admits the three names that a
+   * replayed claim of an earlier build carries and the three that this build adds.
+   * A `corrective-capsule` receipt with no unresolved list parses, as a replayed claim of an earlier build carries none.
+   * An `accepted-with-rationale` receipt has the fields of a settled receipt, so the output schema declares no new field.
    */
-  describe('AutoEmission role, owner, and recovery expiry', () => {
-    /**
-     * The role of an edge is its declared value and does not depend on the position of the edge in a list.
-     * The primary edge and the edge with no role are not recovery edges, so `validateAutoEmission` passes them.
-     * The recovery edge passes because its `recoveryExpiresAt` is in the future.
-     */
-    it('AutoEmission_DeclaredRole_IsNotInferred', () => {
-      const farFuture = '2999-01-01T00:00:00.000Z';
+  it.each<[string, string[]]>([
+    ['settled', []],
+    ['rejected', []],
+    ['deviation-pending', []],
+    ['recompile-required', []],
+    ['corrective-capsule', []],
+    ['accepted-with-rationale', []],
+    ['accepted-with-rationale', ['task-a']],
+  ])('the output schema admits the outcome %s with the accepted tasks %j', (outcome, acceptedTasks) => {
+    const parsed = parseReceipt({ outcome, acceptedTasks });
+    expect(parsed.success, `${outcome}: ${parsed.success ? '' : JSON.stringify(parsed.error.issues)}`).toBe(true);
+  });
 
-      const primary: AutoEmission = {
-        event: 'workflow.updated',
-        condition: 'always',
-        role: 'primary',
-        owner: 'workflow-core',
-      };
-      const recovery: AutoEmission = {
-        event: 'workflow.updated',
-        condition: 'conditional',
-        role: 'recovery',
-        owner: 'workflow-core',
-        recoveryExpiresAt: farFuture,
-      };
-      const undeclared: AutoEmission = {
-        event: 'workflow.updated',
-        condition: 'always',
-      };
+  /** A name outside the list is refused, so the list stays closed. */
+  it('the output schema refuses an unknown outcome', () => {
+    expect(parseReceipt({ outcome: 'mostly-fine' }).success).toBe(false);
+  });
 
-      expect(primary.role).toBe('primary');
-      expect(recovery.role).toBe('recovery');
-      expect(undeclared.role).toBeUndefined();
+  /**
+   * A receipt that needs a correction names its unresolved tasks. The schema admits an entry with
+   * the task and the cause, with or without the halted leaf and the operation id. A task that its
+   * claim reports as not completed has neither.
+   */
+  it.each<[string, boolean, unknown]>([
+    ['an entry with a task and a cause', true, [{ taskId: 'task-a', cause: 'verification-failed' }]],
+    [
+      'entries for tasks that their claims report as not completed',
+      true,
+      [
+        { taskId: 'task-a', cause: 'task-blocked' },
+        { taskId: 'task-b', cause: 'task-failed' },
+        { taskId: 'task-c', cause: 'task-skipped' },
+      ],
+    ],
+    [
+      'an entry with the halted leaf and the operation id, and a cause of a later build',
+      true,
+      [
+        { taskId: 'task-a', cause: 'verification-failed', failedLeaf: 'task_complete', operationId: 'settle-task:1' },
+        { taskId: 'task-b', cause: 'a-cause-of-a-later-build' },
+      ],
+    ],
+    ['an entry with no cause', false, [{ taskId: 'task-a' }]],
+    ['an entry with no task', false, [{ cause: 'verification-failed' }]],
+    ['an entry with an empty halted leaf', false, [{ taskId: 'task-a', cause: 'verification-failed', failedLeaf: '' }]],
+    ['a list of task ids', false, ['task-a']],
+    ['a task id that is not in a list', false, 'task-a'],
+  ])('the output schema, for an unresolved list of %s, admits it: %s', (_label, admitted, unresolved) => {
+    expect(parseReceipt({ outcome: 'corrective-capsule', unresolved }).success).toBe(admitted);
+  });
 
-      const forward = [primary, recovery, undeclared];
-      const reversed = [...forward].reverse();
-      expect(reversed.map((edge) => edge.role)).toEqual(
-        [...forward.map((edge) => edge.role)].reverse(),
-      );
+  const choice = { delegatedDecision: 'implementation-approach', statement: 'x'.repeat(280) };
 
-      for (const edge of forward) {
-        expect(validateAutoEmission(edge).ok).toBe(true);
-      }
-      for (const edge of reversed) {
-        expect(validateAutoEmission(edge).ok).toBe(true);
-      }
+  /**
+   * A claim of the `settle` input can record delegated choices. The schema that the registry
+   * declares admits up to four of them, each with a statement of up to 280 characters. It
+   * refuses a fifth choice, a longer statement and an entry key that it does not declare.
+   */
+  it.each<[string, boolean, unknown]>([
+    ['no rationale', true, undefined],
+    ['an empty list', true, []],
+    ['one choice with a 280-character statement', true, [choice]],
+    ['four choices', true, [choice, choice, choice, choice]],
+    ['five choices', false, [choice, choice, choice, choice, choice]],
+    ['a 281-character statement', false, [{ ...choice, statement: 'x'.repeat(281) }]],
+    ['an empty statement', false, [{ ...choice, statement: '' }]],
+    ['an empty decision id', false, [{ ...choice, delegatedDecision: '' }]],
+    ['a choice with no statement', false, [{ delegatedDecision: 'execution-order' }]],
+    ['an entry key that the schema does not declare', false, [{ ...choice, grants: 'a waiver' }]],
+    ['one choice that is not in a list', false, choice],
+  ])('the input schema, for a claim rationale of %s, admits it: %s', (_label, admitted, rationale) => {
+    const parsed = settle.schema.safeParse({
+      featureId: 'feat-x',
+      capsuleVersion: 1,
+      batchId: 'batch-0001',
+      claims: [{ taskId: 'task-a', fields: {}, evidence: [], rationale }],
     });
+    expect(parsed.success).toBe(admitted);
+  });
+});
 
-    /** The same recovery edge with a future expiry must pass. Thus the failure comes from the expiry time and not from the recovery role. */
-    it('AutoEmission_RecoveryEdgeWithExpiredOwner_Fails', () => {
-      const expiredAt = '2000-01-01T00:00:00.000Z';
-      const recovery: AutoEmission = {
-        event: 'gate.executed',
-        condition: 'conditional',
-        role: 'recovery',
-        owner: 'gate-provider-registry',
-        recoveryExpiresAt: expiredAt,
-      };
-
-      const verdict = validateAutoEmission(recovery, new Date('2026-01-01T00:00:00.000Z'));
-
-      expect(verdict.ok).toBe(false);
-      expect(verdict.reason).toContain('gate.executed');
-      expect(verdict.reason).toContain('gate-provider-registry');
-      expect(verdict.reason).toContain(expiredAt);
-
-      const notYetExpired: AutoEmission = {
-        ...recovery,
-        recoveryExpiresAt: '2999-01-01T00:00:00.000Z',
-      };
-      expect(validateAutoEmission(notYetExpired, new Date('2026-01-01T00:00:00.000Z')).ok).toBe(
-        true,
-      );
-    });
-
-    function liveEmissionEdges(): readonly {
-      tool: string;
-      action: string;
-      emission: AutoEmission;
-    }[] {
-      const edges: { tool: string; action: string; emission: AutoEmission }[] = [];
-      for (const tool of withInternalSteps(TOOL_REGISTRY)) {
-        for (const action of tool.actions) {
-          for (const emission of contractEmissionsOf(action)) {
-            edges.push({ tool: tool.name, action: action.name, emission });
-          }
-        }
+/** Each emission that `TOOL_REGISTRY` declares, with its tool and action, including the internal steps. */
+function liveEmissionEdges(): readonly {
+  tool: string;
+  action: string;
+  emission: AutoEmission;
+}[] {
+  const edges: { tool: string; action: string; emission: AutoEmission }[] = [];
+  for (const tool of withInternalSteps(TOOL_REGISTRY)) {
+    for (const action of tool.actions) {
+      for (const emission of contractEmissionsOf(action)) {
+        edges.push({ tool: tool.name, action: action.name, emission });
       }
-      return edges;
     }
+  }
+  return edges;
+}
 
-    /**
-     * The test first asserts a floor on the edge count, because a property over an empty edge set always passes.
-     * The floor is a ratchet on the denominator and not a pin on the exact count.
-     * The owner values must be exactly the declaration areas that hold emissions.
-     * The shipped `validateAutoEmission` runs on each edge, so a recovery edge fails here after its declared expiry.
-     */
-    it('EmissionRoles_EveryLiveEdge_CarriesRoleAndOwner', () => {
-      const edges = liveEmissionEdges();
+/**
+ * The first tests use fixtures. The other tests read each emission that `TOOL_REGISTRY` declares, through `liveEmissionEdges`.
+ * Thus a new action or a new declaration file is in scope with no list to update.
+ *
+ * The `owner` of an edge is the declaration area of its action under `src/registry/actions/`.
+ * `actions/workflow.ts` is the `workflow` area. The modules under `actions/orchestrate/` and `actions/view/` are the `orchestrate` and `view` areas.
+ * The area tells which module group declares the action, not which event the action emits.
+ */
+describe('AutoEmission role, owner, and recovery expiry', () => {
+  const now = new Date('2026-01-01T00:00:00.000Z');
+  const expiredRecovery: AutoEmission = {
+    event: 'gate.executed',
+    condition: 'conditional',
+    role: 'recovery',
+    owner: 'gate-provider-registry',
+    recoveryExpiresAt: '2000-01-01T00:00:00.000Z',
+  };
 
-      expect(
-        edges.length,
-        'the live emission-edge denominator collapsed — totality below would be vacuous',
-      ).toBeGreaterThanOrEqual(33);
-      expect(new Set(edges.map((e) => e.tool)).size).toBeGreaterThanOrEqual(1);
+  /**
+   * The role of an edge is its declared value. The primary edge and the edge with no role are not recovery edges, so `validateAutoEmission` passes them.
+   * A recovery edge passes while its `recoveryExpiresAt` is in the future.
+   */
+  it.each<[string, AutoEmission]>([
+    ['a primary edge', { event: 'workflow.updated', condition: 'always', role: 'primary', owner: 'workflow-core' }],
+    [
+      'a recovery edge with a future expiry',
+      {
+        event: 'workflow.updated',
+        condition: 'conditional',
+        role: 'recovery',
+        owner: 'workflow-core',
+        recoveryExpiresAt: '2999-01-01T00:00:00.000Z',
+      },
+    ],
+    ['an edge with no role', { event: 'workflow.updated', condition: 'always' }],
+    ['the expired recovery edge with a future expiry', { ...expiredRecovery, recoveryExpiresAt: '2999-01-01T00:00:00.000Z' }],
+  ])('validateAutoEmission passes %s', (_label, edge) => {
+    expect(validateAutoEmission(edge, now).ok).toBe(true);
+  });
 
-      const unannotated = edges
-        .filter((e) => e.emission.role === undefined || e.emission.owner === undefined)
-        .map(
-          (e) =>
-            `${e.tool}.${e.action} -> ${e.emission.event} (role=${String(
-              e.emission.role,
-            )}, owner=${String(e.emission.owner)})`,
-        );
-      expect(
-        unannotated,
-        `every live emission edge must declare both a role and an owner:\n${unannotated.join('\n')}`,
-      ).toEqual([]);
+  /** The same edge with a future expiry passes. Thus the failure comes from the expiry time and not from the recovery role. */
+  it('AutoEmission_RecoveryEdgeWithExpiredOwner_Fails', () => {
+    const verdict = validateAutoEmission(expiredRecovery, now);
+    expect(verdict.ok).toBe(false);
+    expect(verdict.reason).toContain('gate.executed');
+    expect(verdict.reason).toContain('gate-provider-registry');
+    expect(verdict.reason).toContain('2000-01-01T00:00:00.000Z');
+  });
 
-      for (const { tool, action, emission } of edges) {
-        expect(['primary', 'recovery'], `${tool}.${action} -> ${emission.event}`).toContain(
-          emission.role,
-        );
-        expect((emission.owner ?? '').trim().length, `${tool}.${action} -> ${emission.event}`)
-          .toBeGreaterThan(0);
+  /**
+   * The test first asserts a floor on the edge count, because a property over an empty edge set always passes.
+   * The floor is a ratchet on the denominator and not a pin on the exact count.
+   * Each edge declares the role `primary` or `recovery` and a non-blank owner.
+   * The owner values must be exactly the declaration areas that hold emissions.
+   * The shipped `validateAutoEmission` runs on each edge, so a recovery edge fails here after its declared expiry.
+   */
+  it('EmissionRoles_EveryLiveEdge_CarriesRoleAndOwner', () => {
+    const edges = liveEmissionEdges();
+
+    expect(
+      edges.length,
+      'the live emission-edge denominator collapsed — totality below would be vacuous',
+    ).toBeGreaterThanOrEqual(33);
+
+    const unannotated = edges
+      .filter(
+        (e) =>
+          (e.emission.role !== 'primary' && e.emission.role !== 'recovery') ||
+          (e.emission.owner ?? '').trim().length === 0,
+      )
+      .map(
+        (e) =>
+          `${e.tool}.${e.action} -> ${e.emission.event} (role=${String(
+            e.emission.role,
+          )}, owner=${String(e.emission.owner)})`,
+      );
+    expect(
+      unannotated,
+      `every live emission edge must declare both a role and an owner:\n${unannotated.join('\n')}`,
+    ).toEqual([]);
+
+    expect([...new Set(edges.map((e) => e.emission.owner))].sort()).toEqual([
+      'orchestrate',
+      'view',
+      'workflow',
+    ]);
+
+    const lapsed = edges
+      .map((e) => ({ e, verdict: validateAutoEmission(e.emission) }))
+      .filter(({ verdict }) => !verdict.ok)
+      .map(({ e, verdict }) => `${e.tool}.${e.action}: ${verdict.reason ?? 'unknown'}`);
+    expect(lapsed, `expired recovery edges:\n${lapsed.join('\n')}`).toEqual([]);
+  });
+
+  /**
+   * More than one action can declare one event, and that is conforming.
+   * The test names that set of events, so the property has a denominator.
+   * `task.completed` is not in the set: `settle` runs `task_complete` as a leaf and does not declare the events of its leaves.
+   * Prepare and settle both declare phase entry with owner `workflow`.
+   *
+   * All primary declarations for one event name the same owner.
+   * Only the bootstrap of prepare declares `state.patched`, with the workflow owner.
+   */
+  it('EmissionRoles_MultiDeclarerEvent_IsConforming', () => {
+    const byEvent = new Map<string, { tool: string; action: string; emission: AutoEmission }[]>();
+    for (const edge of liveEmissionEdges()) {
+      const bucket = byEvent.get(edge.emission.event) ?? [];
+      bucket.push(edge);
+      byEvent.set(edge.emission.event, bucket);
+    }
+    const multiDeclarer = [...byEvent].filter(([, edges]) => edges.length > 1);
+
+    expect(multiDeclarer.map(([event]) => event).sort()).toEqual([
+      'admission.evidence-recorded',
+      'gate.executed',
+      'onboard.executed',
+      'onboard.requested',
+      'phase.entered',
+    ]);
+
+    const violations: string[] = [];
+    for (const [event, edges] of multiDeclarer) {
+      const primaries = edges.filter((edge) => edge.emission.role === 'primary');
+      const primaryOwners = new Set(primaries.map((edge) => edge.emission.owner));
+      if (primaryOwners.size > 1) {
+        violations.push(`${event}: multiple primary owners [${[...primaryOwners].join(', ')}]`);
       }
+    }
+    expect(violations, `owner-set inconsistency:\n${violations.join('\n')}`).toEqual([]);
 
-      expect([...new Set(edges.map((e) => e.emission.owner))].sort()).toEqual([
-        'orchestrate',
-        'view',
-        'workflow',
-      ]);
+    const gateExecuted = byEvent.get('gate.executed') ?? [];
+    expect(gateExecuted).toHaveLength(7);
+    expect([...new Set(gateExecuted.map((e) => e.emission.owner))]).toEqual(['orchestrate']);
 
-      const lapsed = edges
-        .map((e) => ({ e, verdict: validateAutoEmission(e.emission) }))
-        .filter(({ verdict }) => !verdict.ok)
-        .map(({ e, verdict }) => `${e.tool}.${e.action}: ${verdict.reason ?? 'unknown'}`);
-      expect(lapsed, `expired recovery edges:\n${lapsed.join('\n')}`).toEqual([]);
-    });
-
-    /**
-     * More than one action can declare one event, and that is conforming.
-     * The test names that set of events, so the property has a denominator.
-     * `task.completed` is not in the set: `settle` runs `task_complete` as a leaf and does not declare the events of its leaves.
-     * Prepare and settle both declare phase entry with owner `workflow`.
-     *
-     * All primary declarations for one event name the same owner.
-     * Only the bootstrap of prepare declares `state.patched`, with the workflow owner.
-     */
-    it('EmissionRoles_MultiDeclarerEvent_IsConforming', () => {
-      const byEvent = new Map<string, { tool: string; action: string; emission: AutoEmission }[]>();
-      for (const edge of liveEmissionEdges()) {
-        const bucket = byEvent.get(edge.emission.event) ?? [];
-        bucket.push(edge);
-        byEvent.set(edge.emission.event, bucket);
-      }
-      const multiDeclarer = [...byEvent].filter(([, edges]) => edges.length > 1);
-
-      expect(multiDeclarer.map(([event]) => event).sort()).toEqual([
-        'admission.evidence-recorded',
-        'gate.executed',
-        'onboard.executed',
-        'onboard.requested',
-        'phase.entered',
-      ]);
-
-      const violations: string[] = [];
-      for (const [event, edges] of multiDeclarer) {
-        const primaries = edges.filter((edge) => edge.emission.role === 'primary');
-        const primaryOwners = new Set(primaries.map((edge) => edge.emission.owner));
-        if (primaryOwners.size > 1) {
-          violations.push(`${event}: multiple primary owners [${[...primaryOwners].join(', ')}]`);
-        }
-      }
-      expect(violations, `owner-set inconsistency:\n${violations.join('\n')}`).toEqual([]);
-
-      const gateExecuted = byEvent.get('gate.executed') ?? [];
-      expect(gateExecuted).toHaveLength(7);
-      expect([...new Set(gateExecuted.map((e) => e.emission.owner))]).toEqual(['orchestrate']);
-
-      const statePatched = byEvent.get('state.patched') ?? [];
-      expect(statePatched.map(({ action, emission }) => [action, emission.owner, emission.role])).toEqual([
-        ['prepare', 'workflow', 'primary'],
-      ]);
-    });
+    const statePatched = byEvent.get('state.patched') ?? [];
+    expect(statePatched.map(({ action, emission }) => [action, emission.owner, emission.role])).toEqual([
+      ['prepare', 'workflow', 'primary'],
+    ]);
   });
 });
 
