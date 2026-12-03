@@ -31,7 +31,7 @@
     "branches": { "pct": 85.38, "spread": 0.04, "epsilon": 0.1 }
   },
   "laneConfig": {
-    "RUN_EVALS": "unset — the \"Coverage-instrumented suite (DR-5, RUN_EVALS pinned off)\" step in .github/workflows/ci.yml's test-mcp job sets `env.RUN_EVALS: ''`, overriding the job-level derivation from `needs.changes.outputs.prompts`, so the measured lane never varies with prompts-touching PRs."
+    "RUN_EVALS": "unset — the \"Coverage-instrumented suite (DR-5, RUN_EVALS pinned off)\" step in .github/workflows/ci.yml's test-coverage job (then named test-mcp) sets `env.RUN_EVALS: ''`, overriding the job-level derivation from `needs.changes.outputs.prompts`, so the measured lane never varies with prompts-touching PRs."
   },
   "sourceRuns": [
     {

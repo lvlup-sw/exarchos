@@ -108,8 +108,7 @@ jobs:
         with:
           bun-version-file: .bun-version
 
-      # Route through the shared wrapper for the Playwright browser-download
-      # skip + retry/timeout (see docs/rca/2026-05-31-npm-ci-playwright-browser-wedge.md).
+      # Route through the shared wrapper for its retry and timeout.
       - run: bash "$GITHUB_WORKSPACE/tools/release/npm-ci-retry.sh"
       - run: npm run typecheck
       - run: npm run test:run
@@ -229,11 +228,10 @@ jobs:
             package-lock.json
 
       - name: Install root dependencies
-        # The MCP build entry transitively imports `src/install/runtimes/load.ts`
+        # The binary entry transitively imports `src/install/runtimes/load.ts`
         # which requires `js-yaml`; without root deps the bun --compile step
         # fails with "Could not resolve: js-yaml". Route through the shared
-        # wrapper for the Playwright browser-download skip + retry/timeout
-        # (see docs/rca/2026-05-31-npm-ci-playwright-browser-wedge.md).
+        # wrapper for its retry and timeout.
         run: bash "$GITHUB_WORKSPACE/tools/release/npm-ci-retry.sh"
 
       - name: Build binary for ${{ matrix.target }}

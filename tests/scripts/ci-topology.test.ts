@@ -20,8 +20,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const REPO_ROOT = resolve(__dirname, '../..');
 const CI_WORKFLOW_PATH = join(REPO_ROOT, '.github', 'workflows', 'ci.yml');
-/** The nightly workflow that runs the `core` project on Windows. */
-const WINDOWS_NIGHTLY_PATH = join(REPO_ROOT, '.github', 'workflows', 'windows-nightly.yml');
 const FIXTURES_DIR = join(__dirname, '__fixtures__', 'ci-topology');
 
 /** The aggregator job. The completeness scan skips it, because it cannot be in its own `needs:` list. */
@@ -29,7 +27,7 @@ const AGGREGATOR_JOB = 'ci-gate';
 /** The prefix of an action in the private org repository. A public repository cannot resolve it. */
 const PRIVATE_ORG_ACTION_PREFIX = 'lvlup-sw/.github/';
 /** The jobs that `ci-gate` needs. */
-const GATED_JOBS = ['test-root', 'test-mcp', 'test-windows-root', 'grep-gates', 'outcome-tests', 'e2e-process', 'testgen'];
+const GATED_JOBS = ['test-root', 'test-coverage', 'test-windows-root', 'grep-gates', 'outcome-tests', 'e2e-process', 'testgen'];
 
 interface WorkflowStep {
   readonly name?: string;
@@ -77,7 +75,7 @@ const NON_BLOCKING_ALLOWLIST: Record<string, AllowlistEntry> = {
   },
   'test-windows': {
     rationale:
-      'The Windows core suite takes about 15 minutes. It runs on dispatch and in windows-nightly.yml.',
+      'The Windows core suite takes about 25 minutes. It runs on dispatch only.',
   },
 };
 
@@ -227,7 +225,7 @@ describe('CI path-filter & guard coverage (DR-22)', () => {
   /**
    * The `core` vitest project collects `auditLayerBoundaries`. Linux hosts that
    * project as `test:coverage`, on a job that `ci-gate` needs. Windows hosts it as
-   * `test:core`, on demand in CI Diagnostics and in the nightly workflow.
+   * `test:core`, on demand in CI Diagnostics.
    *
    * The decoys prove the matchers. An echo of the script name, a soft-fail step
    * and a suffixed script name are not hosts. An expression in `continue-on-error`
@@ -263,13 +261,6 @@ describe('CI path-filter & guard coverage (DR-22)', () => {
       windowsHosts.some((job) => job.needs === undefined && String(job.if ?? '').trim() === '${{ !cancelled() }}'),
       'the Windows layer census must run on dispatch',
     ).toBe(true);
-
-    const nightly = loadWorkflow(WINDOWS_NIGHTLY_PATH);
-    expect(nightly.on?.schedule, 'windows-nightly.yml has no schedule').toBeDefined();
-    const nightlyHosts = Object.values(nightly.jobs).filter(
-      (job) => job['runs-on'] === 'windows-latest' && coreScripts.some((s) => jobRunsCoreProjectScript(job, s)),
-    );
-    expect(nightlyHosts, 'windows-nightly.yml does not host the layer census').not.toEqual([]);
 
     const decoy: WorkflowJob = {
       'runs-on': 'ubuntu-latest',

@@ -1,13 +1,13 @@
 # `tools/conformance`
 
 First-party architectural conformance censuses, extracted from the tree they
-govern (task 018a).
+govern.
 
 ## Why there is no `package.json` here
 
-The plan called for `tools/conformance/{package.json,tsconfig.json,src/,tests/}`
-— a real, independently-installable package. The tree does not permit it, and
-the reason is structural rather than incidental.
+A real, independently installable package here would need its own
+`package.json`. The tree does not permit it, and the reason is structural
+rather than incidental.
 
 Every census in this package is pure with respect to its subject: it takes the
 tables, schemas and directories it needs as parameters. The composition root
@@ -15,8 +15,8 @@ tables, schemas and directories it needs as parameters. The composition root
 imports the real values from the subject. That single edge is what keeps the
 censuses asserting against what actually ships rather than against a copy — but
 it also means this package inherits the subject's dependency closure. An
-independent `npm install` here would have to duplicate the MCP server's entire
-dependency tree to type-check one import.
+independent `npm install` here would have to duplicate the entire dependency
+tree of Remit to type-check one import.
 
 So the conformance code resolves its dependencies from the repository root, and
 carries no manifest. `tests/architecture/build-graph.test.ts` enforces that every
@@ -38,8 +38,7 @@ guessing when it cannot be found. It replaces the
 fails silently across a move: a stale hop count still resolves to a real
 directory, so a census scans the wrong tree, finds nothing, and reports green.
 
-Relocating the subject tree — task 019 folds `servers/remit-mcp/src/` up to
-`src/` — is a one-line change to `SUBJECT_SRC_REL`.
+Relocating the subject tree is a one-line change to `SUBJECT_SRC_REL`.
 
 ## What is here, and what stayed behind
 

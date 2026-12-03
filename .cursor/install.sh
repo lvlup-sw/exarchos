@@ -92,13 +92,10 @@ if [ "$BUN_BIN" != "/usr/local/bin/bun" ]; then
 fi
 echo "==> bun $(bun --version) on PATH at $(command -v bun)"
 
-# 2. Dependencies. ONE workspace: the MCP server is a subcommand of the root
-#    package, not a separate npm project, and the root lockfile is the only
-#    tracked one. `npm ci` is deterministic/idempotent (it wipes and rebuilds
-#    node_modules from the lockfile). The retry wrapper survives transient
-#    registry/CDN stalls, and PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD avoids the
-#    eval-only chromium download. This mirrors what CI installs.
-export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+# 2. Dependencies. ONE workspace: the root lockfile is the only tracked one.
+#    `npm ci` is deterministic/idempotent (it wipes and rebuilds node_modules
+#    from the lockfile). The retry wrapper survives transient registry/CDN
+#    stalls. This mirrors what CI installs.
 echo "==> Installing dependencies"
 bash tools/release/npm-ci-retry.sh
 

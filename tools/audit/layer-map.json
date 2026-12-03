@@ -1,8 +1,6 @@
 {
-  "capturedAt": "2026-12-02",
-  "tree": "4ad43cffae8af9a5c3290a9bbbf5861fac8e35b2",
   "source": "src",
-  "authority": "This file maps first-level src/ directories onto the published L1-L9 targets. Nested layer ids (adapters/cli, adapters/mcp) are named by LAYER_ALLOWED_IMPORTS and resolved by longest declared prefix; they are not first-level map keys. docs/system-design.html is orientation prose, not the nameability of those nested ids.",
+  "authority": "This file maps first-level src/ directories onto the published L1-L9 targets. Nested layer ids (adapters/cli) are named by LAYER_ALLOWED_IMPORTS and resolved by longest declared prefix; they are not first-level map keys. docs/system-design.html is orientation prose, not the nameability of those nested ids.",
   "counts": {
     "directories": 21,
     "mapped": 20,
@@ -77,7 +75,7 @@
       "disposition": "mapped",
       "target": "adapters",
       "layer": "L8",
-      "reason": "CLI and MCP over one dispatch core — L8 itself."
+      "reason": "The CLI and the channel transport over one dispatch core — L8 itself."
     },
     "architecture": {
       "disposition": "mapped",
