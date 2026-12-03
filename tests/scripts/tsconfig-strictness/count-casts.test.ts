@@ -158,6 +158,32 @@ describe('DR-24: cast census counts assertions, not text', () => {
     expect(countCastsInSource(src).asAny).toBe(0);
   });
 
+  /** A double assertion through `unknown` counts once on its own axis and twice on `asCast`. */
+  it('CountCastsInSource_DoubleAssertionThroughUnknown_CountedOnAsUnknownAsAxis', () => {
+    const forms: Array<[string, string]> = [
+      ['as form', 'const a = x as unknown as Foo;'],
+      ['parenthesised operand', 'const a = (x as unknown) as Foo;'],
+      ['angle-bracket form', 'const a = <Foo><unknown>x;'],
+    ];
+    for (const [label, src] of forms) {
+      expect(countCastsInSource(src).asUnknownAs, label).toBe(1);
+      expect(countCastsInSource(src).asCast, label).toBe(2);
+    }
+  });
+
+  /** Only an operand asserted to `unknown` makes a double assertion. Prose and template text do not count. */
+  it('CountCastsInSource_NotADoubleAssertionThroughUnknown_NotCountedOnAsUnknownAsAxis', () => {
+    const sources = [
+      'const a = x as unknown;',
+      'const a = (x as Bar) as Foo;',
+      '// cast x as unknown as Foo here',
+      'const s = `deepFreeze(r as unknown as RuntimeMap)`;',
+    ];
+    for (const src of sources) {
+      expect(countCastsInSource(src).asUnknownAs, src).toBe(0);
+    }
+  });
+
   it('CountCastsInSource_NonNullAssertion_CountedOnlyInRealCode', () => {
     expect(countCastsInSource('const a = x!.y;').nonNull).toBe(1);
     expect(countCastsInSource('// wow! not an assertion\nconst n = 1;').nonNull).toBe(0);
@@ -206,7 +232,7 @@ describe('DR-24: cast census counts assertions, not text', () => {
       mkdirSync(join(dir, 'nested', '__tests__'));
       writeFileSync(join(dir, 'nested', '__tests__', 'c.ts'), 'const e = r as Baz;\n');
 
-      expect(countCasts([{ dir }])).toEqual({ nonNull: 1, asCast: 2, asAny: 1 });
+      expect(countCasts([{ dir }])).toEqual({ nonNull: 1, asCast: 2, asAny: 1, asUnknownAs: 0 });
     } finally {
       rmrf(dir);
     }

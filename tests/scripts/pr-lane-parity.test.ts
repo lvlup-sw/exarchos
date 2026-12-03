@@ -162,7 +162,7 @@ describe('pull request lane parity with ci.yml', () => {
 
   it('reports a self-test that maps to a lane step that runs another command', () => {
     const seeded = structuredClone(MANIFEST);
-    seeded.ciCoverage['grep-gates: bash tests/scripts/lint-comments.test.sh'] = 'selftest:type-debt-self-test';
+    seeded.ciCoverage['grep-gates: bash tests/scripts/lint-comments.test.sh'] = 'selftest:coverage-ratchet-self-test';
     expect(parityProblems(CI_TEXT, seeded)).toContain('self-test without a matching lane self-test: grep-gates: bash tests/scripts/lint-comments.test.sh');
   });
 
@@ -241,8 +241,8 @@ describe('pull request lane selection', () => {
 
   it('runs a self-test only when its gate, its test or a shared trigger changes, and all of them in full mode', () => {
     expect(selectSelfTests(MANIFEST, 'selected', ['src/index.ts'])).toEqual([]);
-    const byGate = selectSelfTests(MANIFEST, 'selected', ['tools/audit/gates/check-type-debt.mjs']).map((s) => s.id);
-    expect(byGate).toEqual(['type-debt-self-test']);
+    const byGate = selectSelfTests(MANIFEST, 'selected', ['tools/audit/gates/check-coverage-ratchet.mjs']).map((s) => s.id);
+    expect(byGate).toEqual(['coverage-ratchet-self-test']);
     expect(selectSelfTests(MANIFEST, 'selected', ['tools/audit/lib/git-base.mjs'])).toHaveLength(MANIFEST.static.selfTests.length);
     expect(selectSelfTests(MANIFEST, 'full', [])).toHaveLength(MANIFEST.static.selfTests.length);
   });

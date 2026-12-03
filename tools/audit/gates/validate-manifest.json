@@ -57,10 +57,10 @@
       "why": "#1554 — one canonical workflow-state reducer, not a second fold that can disagree."
     },
     {
-      "id": "gate-runner-ownership",
-      "command": "node",
-      "args": ["tools/audit/gates/check-gate-runner-ownership.mjs"],
-      "why": "v2.12 DR-5 — every proof-substrate finding has an exact typed owner."
+      "id": "gate-ownership-census",
+      "command": "npx",
+      "args": ["--no-install", "vitest", "run", "--project", "core", "tests/unit/verbs/gates/gate-ownership-census.test.ts"],
+      "why": "One emitter of admission evidence, and an exact typed owner for each gate producer in the tree."
     }
   ]
 }

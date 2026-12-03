@@ -479,29 +479,12 @@ jobs:
       - name: Windows-portability gate self-test (#1623)
         run: bash tests/scripts/check-windows-portability.test.sh
 
-      # Proof-substrate ownership census. Exact typed dispositions reject new direct gate
-      # emitters, provider registrations, and custom-shell transition guards, and keep
-      # the audited v3.0 migration reserve.
-      - name: Gate-runner ownership census (v2.12 DR-5)
-        run: node tools/audit/gates/check-gate-runner-ownership.mjs
-
-      - name: Gate-runner ownership census self-test (v2.12 DR-5)
-        run: bash tests/scripts/check-gate-runner-ownership.test.sh
-
-      # Zero-dependency register and node-only re-asserts. They use the node set up above
+      # Zero-dependency node-only re-asserts. They use the node set up above
       # with no install, on the UNFILTERED host, so they fire on every PR.
       # See docs/guides/ci-gate-hosting.md.
 
-      # Type-debt register: a per-file `as unknown as` count budget, compared with
-      # tools/audit/gates/type-debt-baseline.json. It is BLOCKING. It scans the whole src
-      # tree, not a PR diff. Host class: zero-dep prefix, unfiltered.
-      - name: Type-debt count-budget register (DR-9)
-        run: node tools/audit/gates/check-type-debt.mjs
-
-      # Self-test re-asserts: a check script's self-test runs on every PR, unfiltered.
-      # These two are zero-dep node.
-      - name: check-type-debt self-test re-assert (DR-10)
-        run: bash tests/scripts/check-type-debt.test.sh
+      # Self-test re-assert: a check script's self-test runs on every PR, unfiltered.
+      # It is zero-dep node.
       - name: check-coverage-ratchet self-test re-assert (DR-10)
         run: bash tests/scripts/check-coverage-ratchet.test.sh
 
@@ -648,17 +631,24 @@ jobs:
       - name: scripts/ typecheck coverage self-test (task 066, DR-24)
         run: npx --no-install vitest run tests/scripts/tsconfig-scripts-coverage.test.ts
 
-      # Cast-census scope: the census roots must cover every tree that the tsconfig
-      # projects compile, so no directory is typechecked by one gate and missed by the
-      # other. It runs unfiltered for the same reason as the typechecks above.
+      # Cast-census scope and budget: the census roots must cover every tree that the
+      # tsconfig projects compile, so no directory is typechecked by one gate and missed
+      # by the other. The budget holds the `x!`, `as`, `as any` and `as unknown as`
+      # counts. It runs unfiltered for the same reason as the typechecks above.
       - name: Cast-census scope + budget ratchet (DR-14, task 066)
         run: npx --no-install vitest run --project core tests/unit/tsconfig-strictness.test.ts
+
+      # Gate ownership census: one emitter of admission evidence, a registered provider
+      # for each enforceable gate, a durable runner, and an exact typed owner for each
+      # gate emitter, runner call, provider registration and custom-shell guard. It
+      # scans the whole tree, so it runs unfiltered.
+      - name: Gate ownership census (unfiltered)
+        run: npx --no-install vitest run --project core tests/unit/verbs/gates/gate-ownership-census.test.ts
 
       # Bun setup for grep-gates, with the same oven-sh/setup-bun@v2 step as test-mcp.
       # No later step of this job needs bun now. The step stays, so the set of setup-bun
       # steps that tests/scripts/bun-version-pin.test.ts reads does not change. The
-      # self-test re-asserts (type-debt, coverage-ratchet) are zero-dep node in the
-      # prefix above.
+      # coverage-ratchet self-test re-assert is zero-dep node in the prefix above.
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: .bun-version

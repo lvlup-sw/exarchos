@@ -3,6 +3,7 @@
 // The flag turns each indexed access into `T | undefined`. The fix prefers real
 // narrowing over the two escape hatches: the non-null assertion `x!` and the `as`
 // type assertion. Both silence the checker and prove nothing. `as any` is barred.
+// The double assertion `x as unknown as T` drops all type relation, so it has a zero budget.
 // `tests/unit/tsconfig-strictness.test.ts` holds each count inside a baseline
 // window with a tight budget.
 //
@@ -30,6 +31,11 @@ export interface CastCounts {
    * `as Record<string, any>` count too.
    */
   asAny: number;
+  /**
+   * Assertions whose operand is an assertion to `unknown`: `x as unknown as T` and the
+   * legacy `<T><unknown>x` form. Each one also counts on `asCast`.
+   */
+  asUnknownAs: number;
 }
 
 /** Directories that hold non-test TypeScript we scan for casts. */
@@ -113,18 +119,29 @@ function mentionsAny(type: ts.TypeNode): boolean {
   return found;
 }
 
+/** True when the operand of an assertion is itself an assertion to `unknown`. */
+function assertsThroughUnknown(node: ts.AsExpression | ts.TypeAssertion): boolean {
+  let operand = node.expression;
+  while (ts.isParenthesizedExpression(operand)) operand = operand.expression;
+  return (
+    (ts.isAsExpression(operand) || ts.isTypeAssertionExpression(operand)) &&
+    operand.type.kind === ts.SyntaxKind.UnknownKeyword
+  );
+}
+
 /**
  * Counts the casts in one source file. `x as T` and the legacy `<T>x` form are
  * the same escape hatch, so both count.
  */
 export function countCastsInSource(src: string, fileName = 'source.ts'): CastCounts {
   const sourceFile = parseOrThrow(src, fileName);
-  const counts: CastCounts = { nonNull: 0, asCast: 0, asAny: 0 };
+  const counts: CastCounts = { nonNull: 0, asCast: 0, asAny: 0, asUnknownAs: 0 };
 
   const visit = (node: ts.Node): void => {
     if (ts.isAsExpression(node) || ts.isTypeAssertionExpression(node)) {
       counts.asCast++;
       if (mentionsAny(node.type)) counts.asAny++;
+      if (assertsThroughUnknown(node)) counts.asUnknownAs++;
     } else if (ts.isNonNullExpression(node)) {
       counts.nonNull++;
     }
@@ -148,7 +165,7 @@ export function countCasts(roots: ScanRoot[]): CastCounts {
     );
   }
 
-  const total: CastCounts = { nonNull: 0, asCast: 0, asAny: 0 };
+  const total: CastCounts = { nonNull: 0, asCast: 0, asAny: 0, asUnknownAs: 0 };
   for (const root of roots) {
     const files: string[] = [];
     collectTsFiles(root.dir, files);
@@ -164,6 +181,7 @@ export function countCasts(roots: ScanRoot[]): CastCounts {
       total.nonNull += counts.nonNull;
       total.asCast += counts.asCast;
       total.asAny += counts.asAny;
+      total.asUnknownAs += counts.asUnknownAs;
     }
   }
   return total;
