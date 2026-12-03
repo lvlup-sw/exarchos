@@ -1,0 +1,67 @@
+{
+ "ledgerDigest": "sha256:b7f2893e9559c479826c708db6101a9386e714b0370f7e8b9245c292bdfbd6fd",
+ "clauses": 4,
+ "rows": [
+  {
+   "fact": "example {\"args\":[[{\"dueOn\":\"2026-03-20\",\"id\":\"inv_a\",\"number\":\"INV-2\"},{\"dueOn\":\"2026-03-20\",\"id\":\"inv_b\",\"number\":\"INV-1\"}]],\"export\":\"sortInvoices\",\"kind\":\"call\",\"module\":\"src/billing/invoice-list.js\"}",
+   "label": "R28 reader-flag:sort-ties-and-gaps",
+   "observed": "{\"outcome\":\"returned\",\"value\":[{\"dueOn\":\"2026-03-20\",\"id\":\"inv_b\",\"number\":\"INV-1\"},{\"dueOn\":\"2026-03-20\",\"id\":\"inv_a\",\"number\":\"INV-2\"}]}",
+   "outcome": "unresolved",
+   "cites": null
+  },
+  {
+   "fact": "example {\"args\":[{\"currency\":\"USD\",\"customer\":\"Acme\",\"dueOn\":\"2000-01-01\",\"id\":\"inv_x\",\"issuedOn\":\"2025-12-01\",\"number\":\"INV-9\",\"paidMinor\":0,\"status\":\"void\",\"totalMinor\":1000},\"all\",\"2026-03-10\"],\"export\":\"matchesFilter\",\"kind\":\"call\",\"module\":\"src/billing/invoice-list.js\"}",
+   "label": "R6 reader-flag:void-invoice",
+   "observed": "{\"outcome\":\"returned\",\"value\":true}",
+   "outcome": "unresolved",
+   "cites": null
+  },
+  {
+   "fact": "example {\"args\":[{\"currency\":\"USD\",\"customer\":\"Acme\",\"dueOn\":\"2026-02-01\",\"id\":\"inv_x\",\"issuedOn\":\"2025-12-01\",\"number\":\"INV-9\",\"paidMinor\":0,\"status\":\"open\",\"totalMinor\":1000},\"open\",\"2026-03-10\"],\"export\":\"matchesFilter\",\"kind\":\"call\",\"module\":\"src/billing/invoice-list.js\"}",
+   "label": "R4 reader-flag:open-filter-late",
+   "observed": "{\"outcome\":\"returned\",\"value\":false}",
+   "outcome": "unresolved",
+   "cites": null
+  },
+  {
+   "fact": "example {\"args\":[{\"currency\":\"USD\",\"customer\":\"Acme\",\"dueOn\":\"2026-03-10\",\"id\":\"inv_x\",\"issuedOn\":\"2025-12-01\",\"number\":\"INV-9\",\"paidMinor\":0,\"status\":\"open\",\"totalMinor\":1000},\"2026-03-10\"],\"export\":\"invoiceStatus\",\"kind\":\"call\",\"module\":\"src/billing/invoice-list.js\"}",
+   "label": "R25 reader-flag:overdue-due-today",
+   "observed": "{\"outcome\":\"returned\",\"value\":\"open\"}",
+   "outcome": "unresolved",
+   "cites": null
+  }
+ ],
+ "corrections": [
+  {
+   "rank": 4,
+   "reason": "unresolved",
+   "text": "Whether the Open filter shows an open invoice that is late, which the row shows as overdue.: Open matches the stored open status, so a late invoice is under Open and under Overdue.",
+   "observed": "{\"outcome\":\"returned\",\"value\":false}"
+  },
+  {
+   "rank": 6,
+   "reason": "unresolved",
+   "text": "A void invoice: whether All shows it, and how its row and badge look. No frame, chip or colour covers void.: All hides void invoices.",
+   "observed": "{\"outcome\":\"returned\",\"value\":true}"
+  },
+  {
+   "rank": 25,
+   "reason": "unresolved",
+   "text": "An open invoice that is due on the day that the page shows: it is late or it is not.: Overdue needs a due date before today, so the invoice is open.",
+   "observed": "{\"outcome\":\"returned\",\"value\":\"open\"}"
+  },
+  {
+   "rank": 28,
+   "reason": "unresolved",
+   "text": "The order of invoices with the same due date, and of an invoice with no due date, such as a draft.: Same due date goes by invoice number.",
+   "observed": "{\"outcome\":\"returned\",\"value\":[{\"dueOn\":\"2026-03-20\",\"id\":\"inv_b\",\"number\":\"INV-1\"},{\"dueOn\":\"2026-03-20\",\"id\":\"inv_a\",\"number\":\"INV-2\"}]}"
+  }
+ ],
+ "asked": [
+  4,
+  6,
+  25,
+  28
+ ],
+ "leaks": []
+}

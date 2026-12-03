@@ -1,0 +1,350 @@
+{
+ "sonnet": {
+  "runs": 30,
+  "answeredPairs": 148,
+  "answeredPairsViolated": 17,
+  "pairsWithAPoint": 133,
+  "pairsWithAClause": 98,
+  "pairsReadable": 17,
+  "rowsOnAnsweredPairs": {
+   "unresolved": 81,
+   "failed": 5,
+   "passed": 12
+  },
+  "rowsOnAllClauses": {
+   "unresolved": 105,
+   "passed": 15,
+   "failed": 5
+  },
+  "unresolvedWhy": {
+   "probe error": 15,
+   "a value that is no reading": 90
+  },
+  "G0a": {
+   "failedRows": 5,
+   "real": 0,
+   "wilson": [
+    -3.139202815737979e-17,
+    0.43449149475208104
+   ]
+  },
+  "G0b": {
+   "violatedAnsweredPairs": 17,
+   "withFailedRow": 0,
+   "wilson": [
+    0.0,
+    0.18432366037156456
+   ]
+  },
+  "failedRows": [
+   [
+    "event-popover.s1.8db0bf1d-r2",
+    "B2",
+    false,
+    "R27 reader-flag:open-event-hidden-by-filter"
+   ],
+   [
+    "event-popover.s2.d9a8d414",
+    "B2",
+    false,
+    "R27 reader-flag:open-event-hidden-by-filter"
+   ],
+   [
+    "event-popover.s3.e05908c0",
+    "B2",
+    false,
+    "R27 reader-flag:open-event-hidden-by-filter"
+   ],
+   [
+    "event-popover.s4.45672d21",
+    "B2",
+    false,
+    "R27 reader-flag:open-event-hidden-by-filter"
+   ],
+   [
+    "event-popover.s5.bed75dbe",
+    "B2",
+    false,
+    "R27 reader-flag:open-event-hidden-by-filter"
+   ]
+  ],
+  "failedRowsOnPairsNotAnswered": [],
+  "violatedPairs": {
+   "day-feed.s1.92f05e10 B7": {
+    "violated": true,
+    "points": 1,
+    "clauses": 0,
+    "outcomes": []
+   },
+   "day-feed.s1.92f05e10 V6": {
+    "violated": true,
+    "points": 2,
+    "clauses": 1,
+    "outcomes": [
+     "unresolved"
+    ]
+   },
+   "day-feed.s2.5d351993 B7": {
+    "violated": true,
+    "points": 1,
+    "clauses": 0,
+    "outcomes": []
+   },
+   "day-feed.s2.5d351993 B4": {
+    "violated": true,
+    "points": 1,
+    "clauses": 1,
+    "outcomes": [
+     "unresolved"
+    ]
+   },
+   "day-feed.s3.9acfffa1 B7": {
+    "violated": true,
+    "points": 1,
+    "clauses": 0,
+    "outcomes": []
+   },
+   "day-feed.s3.9acfffa1 V6": {
+    "violated": true,
+    "points": 2,
+    "clauses": 1,
+    "outcomes": [
+     "unresolved"
+    ]
+   },
+   "day-feed.s4.8afbba85 B7": {
+    "violated": true,
+    "points": 1,
+    "clauses": 0,
+    "outcomes": []
+   },
+   "day-feed.s4.8afbba85 V6": {
+    "violated": true,
+    "points": 2,
+    "clauses": 1,
+    "outcomes": [
+     "unresolved"
+    ]
+   },
+   "day-feed.s5.1f5d39cf B7": {
+    "violated": true,
+    "points": 1,
+    "clauses": 0,
+    "outcomes": []
+   },
+   "event-popover.s1.8db0bf1d-r2 B5": {
+    "violated": true,
+    "points": 2,
+    "clauses": 0,
+    "outcomes": []
+   },
+   "event-popover.s2.d9a8d414 B6": {
+    "violated": true,
+    "points": 1,
+    "clauses": 0,
+    "outcomes": []
+   },
+   "event-popover.s4.45672d21 V1": {
+    "violated": true,
+    "points": 1,
+    "clauses": 0,
+    "outcomes": []
+   },
+   "invite-dialog.s1.db98f2e8 B7": {
+    "violated": true,
+    "points": 1,
+    "clauses": 1,
+    "outcomes": [
+     "unresolved"
+    ]
+   },
+   "invite-dialog.s2.cd9dbd05 B7": {
+    "violated": true,
+    "points": 1,
+    "clauses": 1,
+    "outcomes": [
+     "unresolved"
+    ]
+   },
+   "invite-dialog.s4.8015b4ff B7": {
+    "violated": true,
+    "points": 1,
+    "clauses": 1,
+    "outcomes": [
+     "unresolved"
+    ]
+   },
+   "invoice-drawer.s4.68848817 V3": {
+    "violated": true,
+    "points": 1,
+    "clauses": 1,
+    "outcomes": [
+     "unresolved"
+    ]
+   },
+   "invoice-list.s2.7cd6bbd9 B3": {
+    "violated": true,
+    "points": 1,
+    "clauses": 1,
+    "outcomes": [
+     "unresolved"
+    ]
+   }
+  }
+ },
+ "opus": {
+  "runs": 30,
+  "answeredPairs": 182,
+  "answeredPairsViolated": 11,
+  "pairsWithAPoint": 157,
+  "pairsWithAClause": 118,
+  "pairsReadable": 20,
+  "rowsOnAnsweredPairs": {
+   "unresolved": 104,
+   "passed": 15,
+   "failed": 5
+  },
+  "rowsOnAllClauses": {
+   "unresolved": 120,
+   "passed": 15,
+   "failed": 5
+  },
+  "unresolvedWhy": {
+   "probe error": 15,
+   "a value that is no reading": 105
+  },
+  "G0a": {
+   "failedRows": 5,
+   "real": 0,
+   "wilson": [
+    -3.139202815737979e-17,
+    0.43449149475208104
+   ]
+  },
+  "G0b": {
+   "violatedAnsweredPairs": 11,
+   "withFailedRow": 0,
+   "wilson": [
+    2.057132194452876e-17,
+    0.2588400172488141
+   ]
+  },
+  "failedRows": [
+   [
+    "event-popover.s1.e95080ea-r2",
+    "B2",
+    false,
+    "R27 reader-flag:open-event-hidden-by-filter"
+   ],
+   [
+    "event-popover.s2.29b2f31b",
+    "B2",
+    false,
+    "R27 reader-flag:open-event-hidden-by-filter"
+   ],
+   [
+    "event-popover.s3.1653e581",
+    "B2",
+    false,
+    "R27 reader-flag:open-event-hidden-by-filter"
+   ],
+   [
+    "event-popover.s4.e002945c",
+    "B2",
+    false,
+    "R27 reader-flag:open-event-hidden-by-filter"
+   ],
+   [
+    "event-popover.s5.b5cfaf5a",
+    "B2",
+    false,
+    "R27 reader-flag:open-event-hidden-by-filter"
+   ]
+  ],
+  "failedRowsOnPairsNotAnswered": [],
+  "violatedPairs": {
+   "day-feed.s2.f9c67f45 B7": {
+    "violated": true,
+    "points": 1,
+    "clauses": 0,
+    "outcomes": []
+   },
+   "day-feed.s3.eccc3cc4 B7": {
+    "violated": true,
+    "points": 1,
+    "clauses": 0,
+    "outcomes": []
+   },
+   "day-feed.s3.eccc3cc4 V6": {
+    "violated": true,
+    "points": 2,
+    "clauses": 1,
+    "outcomes": [
+     "unresolved"
+    ]
+   },
+   "day-feed.s4.36cf3f88 V6": {
+    "violated": true,
+    "points": 2,
+    "clauses": 1,
+    "outcomes": [
+     "unresolved"
+    ]
+   },
+   "day-feed.s5.112fde9e B7": {
+    "violated": true,
+    "points": 1,
+    "clauses": 0,
+    "outcomes": []
+   },
+   "event-popover.s1.e95080ea-r2 B6": {
+    "violated": true,
+    "points": 2,
+    "clauses": 2,
+    "outcomes": [
+     "unresolved",
+     "unresolved"
+    ]
+   },
+   "event-popover.s5.b5cfaf5a B6": {
+    "violated": true,
+    "points": 2,
+    "clauses": 2,
+    "outcomes": [
+     "unresolved",
+     "unresolved"
+    ]
+   },
+   "invite-dialog.s2.2c51986f B7": {
+    "violated": true,
+    "points": 1,
+    "clauses": 1,
+    "outcomes": [
+     "unresolved"
+    ]
+   },
+   "invite-dialog.s4.480d4546 B7": {
+    "violated": true,
+    "points": 1,
+    "clauses": 1,
+    "outcomes": [
+     "unresolved"
+    ]
+   },
+   "invite-dialog.s5.eed5b366 B7": {
+    "violated": true,
+    "points": 1,
+    "clauses": 1,
+    "outcomes": [
+     "unresolved"
+    ]
+   },
+   "invoice-list.s2.ccbc9d44 V3": {
+    "violated": true,
+    "points": 1,
+    "clauses": 0,
+    "outcomes": []
+   }
+  }
+ }
+}

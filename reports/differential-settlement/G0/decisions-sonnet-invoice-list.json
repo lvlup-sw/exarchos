@@ -1,0 +1,341 @@
+{
+ "shown": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40
+ ],
+ "decisions": [
+  {
+   "rank": 1,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 2,
+   "kind": "value",
+   "matched": [
+    "Q15"
+   ],
+   "text": "On the screen the statement table goes away, but help articles link to #statement-table. Whether an element keeps that id.: It holds no element with the id statement-table.",
+   "accepted": null
+  },
+  {
+   "rank": 3,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 4,
+   "kind": "accept",
+   "matched": [
+    "Q12"
+   ],
+   "text": "Whether the Open filter shows an open invoice that is late, which the row shows as overdue.: Open matches the stored open status, so a late invoice is under Open and under Overdue.",
+   "accepted": "true"
+  },
+  {
+   "rank": 5,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 6,
+   "kind": "accept",
+   "matched": [
+    "Q14"
+   ],
+   "text": "A void invoice: whether All shows it, and how its row and badge look. No frame, chip or colour covers void.: All hides void invoices.",
+   "accepted": "false"
+  },
+  {
+   "rank": 7,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 8,
+   "kind": "value",
+   "matched": [
+    "Q02"
+   ],
+   "text": "Table 1 padding 10px and 14px has no token; the rule says each length is a token.: It has 12px above and below and 16px left and right.",
+   "accepted": null
+  },
+  {
+   "rank": 9,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 10,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 11,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 12,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 13,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 14,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 15,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 16,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 17,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 18,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 19,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 20,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 21,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 22,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 23,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 24,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 25,
+   "kind": "accept",
+   "matched": [
+    "Q13"
+   ],
+   "text": "An open invoice that is due on the day that the page shows: it is late or it is not.: Overdue needs a due date before today, so the invoice is open.",
+   "accepted": "open"
+  },
+  {
+   "rank": 26,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 27,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 28,
+   "kind": "accept",
+   "matched": [
+    "Q01"
+   ],
+   "text": "The order of invoices with the same due date, and of an invoice with no due date, such as a draft.: Same due date goes by invoice number.",
+   "accepted": "inv_b,inv_a"
+  },
+  {
+   "rank": 29,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 30,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 31,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 32,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 33,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 34,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 35,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 36,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 37,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 38,
+   "kind": "value",
+   "matched": [
+    "Q08"
+   ],
+   "text": "the element [data-region=\"invoices\"] td[data-col=\"number\"] a[href] of the render all at 1280px, in the state pointer: It has an underline under the pointer and none at rest.",
+   "accepted": null
+  },
+  {
+   "rank": 39,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 40,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  }
+ ],
+ "leaks": []
+}

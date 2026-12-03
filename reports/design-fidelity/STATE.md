@@ -145,6 +145,26 @@ criteria that the build can run. The proposal page (`index.html`, revision 15 of
 - The next step is a decision of the maintainer. `T-stage0.md` lists four options.
 - No person validated a point, a label, a match or the report.
 
+## The guided decomposition experiments (2026-12-02)
+
+The maintainer then proposed a hybrid: a skill that guides the agent through the decomposition of a design, kept
+only where runs show that it helps, and a mechanical check that each approved point is in the code. The record is
+`reports/differential-settlement/G-guided-record.md` (commit `7193ae491`). The maintainer approved G0 only.
+
+| Stage | Report | Result | Label |
+|---|---|---|---|
+| G0, a replay of criteria on the 60 banked runs of A0q | `reports/differential-settlement/G0.md` | failed rows on a confirmed violation 0 of 5; answered pairs with a violation that have a failed row 0 of 17; a check reads 11.5% of the answered pairs | refuted: **the arm A7c does not run before a repair** |
+| G1, the guides on the development handoffs | none | not started; the maintainer decides | not shown |
+| G2 and G3 | none | not run | not shown |
+
+- A clause from a value that a reader predicted does not resolve: the forms differ, an example does not run, or an
+  example does not put the product in the condition of its point. D3r was precise because each value was observed.
+- After the fact, with the two forms made equal, a check reads about half of the answered pairs, and it is still
+  not precise. `G0.md` states this as an estimate with no label.
+- No subject ran, and no code of the tool changed.
+- The next step is a decision of the maintainer. `G0.md` lists five options.
+- No person validated a point, an example, a row or the report.
+
 ## Where each record is
 
 | Subject | File |

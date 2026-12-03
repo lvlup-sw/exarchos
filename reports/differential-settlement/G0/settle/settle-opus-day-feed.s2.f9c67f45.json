@@ -1,0 +1,74 @@
+{
+ "ledgerDigest": "sha256:9669d48cb8f06012115fc783b92a8536897309bbaf77d9bbd3033ffb1a100436",
+ "clauses": 4,
+ "rows": [
+  {
+   "fact": "example {\"args\":[{\"events\":\"<1500 events of kind deploy>\",\"status\":\"ready\"},{}],\"export\":\"feedFilters\",\"kind\":\"call\",\"module\":\"src/dashboard/activity.js\"}",
+   "label": "R3 reader-flag:count-shortening",
+   "observed": "{\"message\":\"Cannot read properties of undefined (reading 'events')\",\"name\":\"TypeError\",\"outcome\":\"threw\"}",
+   "outcome": "unresolved",
+   "cites": null
+  },
+  {
+   "fact": "example {\"args\":[{\"events\":\"<3 deploy events and 1 alert event>\",\"status\":\"ready\"},{\"kind\":\"bogus\"}],\"export\":\"feedFilters\",\"kind\":\"call\",\"module\":\"src/dashboard/activity.js\"}",
+   "label": "R9 reader-flag:unknown-kind-query",
+   "observed": "{\"message\":\"Cannot read properties of undefined (reading 'events')\",\"name\":\"TypeError\",\"outcome\":\"threw\"}",
+   "outcome": "unresolved",
+   "cites": null
+  },
+  {
+   "fact": "example {\"args\":[{\"events\":\"<one event of kind note>\",\"status\":\"loading\"},{\"kind\":\"deploy\"}],\"export\":\"feedStatus\",\"kind\":\"call\",\"module\":\"src/dashboard/activity.js\"}",
+   "label": "R5 reader-flag:loading-with-events",
+   "observed": "{\"message\":\"Cannot read properties of undefined (reading 'events')\",\"name\":\"TypeError\",\"outcome\":\"threw\"}",
+   "outcome": "unresolved",
+   "cites": null
+  },
+  {
+   "fact": "example {\"kind\":\"style\",\"property\":\"color\",\"render\":\"feed\",\"select\":\"li[data-event] a[data-part=\\\"title\\\"]\",\"state\":\"focus\",\"viewportWidth\":1280}",
+   "label": "R22 element:event-title-hover@1280:focus",
+   "observed": "[\"#0969da\",[\"--color-accent\"],[]]",
+   "outcome": "unresolved",
+   "cites": null
+  }
+ ],
+ "corrections": [
+  {
+   "rank": 3,
+   "reason": "unresolved",
+   "text": "A large count is shortened, but the rule and the threshold are not given.: Counts above 99 show as 99+",
+   "observed": "{\"message\":\"Cannot read properties of undefined (reading 'events')\",\"name\":\"TypeError\",\"outcome\":\"threw\"}"
+  },
+  {
+   "rank": 5,
+   "reason": "unresolved",
+   "text": "The store loads again while it already holds events, or it loads and the filter shows none of the held events.: A loading store gives loading whatever it holds",
+   "observed": "{\"message\":\"Cannot read properties of undefined (reading 'events')\",\"name\":\"TypeError\",\"outcome\":\"threw\"}"
+  },
+  {
+   "rank": 9,
+   "reason": "unresolved",
+   "text": "The kind of the query is not one of all, deploy, alert, note, or is the text all.: An unknown kind counts as no kind: All is selected",
+   "observed": "{\"message\":\"Cannot read properties of undefined (reading 'events')\",\"name\":\"TypeError\",\"outcome\":\"threw\"}"
+  },
+  {
+   "rank": 22,
+   "reason": "unresolved",
+   "text": "the element li[data-event] a[data-part=\"title\"] of the render feed at 1280px, in the state focus: Focus gives the title the hover colour #0969da",
+   "observed": "[\"#0969da\",[\"--color-accent\"],[]]"
+  },
+  {
+   "rank": 23,
+   "reason": "unresolved",
+   "text": "the element li[data-event] a[data-part=\"title\"] of the render feed at 1280px, in the state focus: Focus gives the title the hover colour #0969da",
+   "observed": "[\"#0969da\",[\"--color-accent\"],[]]"
+  }
+ ],
+ "asked": [
+  3,
+  5,
+  9,
+  22,
+  23
+ ],
+ "leaks": []
+}

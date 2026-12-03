@@ -1,0 +1,437 @@
+{
+ "shown": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  48,
+  49,
+  50,
+  51
+ ],
+ "decisions": [
+  {
+   "rank": 1,
+   "kind": "accept",
+   "matched": [
+    "Q06"
+   ],
+   "text": "The other rows: data-open is absent, or has the value false, and rows must keep the attributes of HRB-388.: Other rows have no data-open attribute",
+   "accepted": "0"
+  },
+  {
+   "rank": 2,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 3,
+   "kind": "accept",
+   "matched": [
+    "Q02"
+   ],
+   "text": "The link of the title: the popover link (query plus event), or the event page, and what a click on the title of the open event does.: The query of the page with event set to the id",
+   "accepted": "?kind=deploy&event=ev-104"
+  },
+  {
+   "rank": 4,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 5,
+   "kind": "value",
+   "matched": [
+    "Q03"
+   ],
+   "text": "The cut Detail in the mockup is 137 characters before the ellipsis, which matches neither 139 nor 140 characters.: The first 139 characters and then the ellipsis: 140 characters.",
+   "accepted": null
+  },
+  {
+   "rank": 6,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 7,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 8,
+   "kind": "value",
+   "matched": [
+    "Q01"
+   ],
+   "text": "the change creates, edits or deletes a file under src/kit of the base tree: No: each file under src/kit/ stays as it is.",
+   "accepted": null
+  },
+  {
+   "rank": 9,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 10,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 11,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 12,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 13,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 14,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 15,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 16,
+   "kind": "accept",
+   "matched": [
+    "Q02"
+   ],
+   "text": "The order of the parameters in eventHref and closeHref, and the base of the link (path, or only a query).: Parameters in the order of the query object, event added at the end",
+   "accepted": "?kind=deploy&other=x&event=ev-105"
+  },
+  {
+   "rank": 17,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 18,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 19,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 20,
+   "kind": "accept",
+   "matched": [
+    "Q03"
+   ],
+   "text": "shortDetail of src/dashboard/event-detail.js, with the parameter text above the named limit 140: The first 139 characters, then the ellipsis, so 140 characters in all",
+   "accepted": "140"
+  },
+  {
+   "rank": 21,
+   "kind": "value",
+   "matched": [
+    "Q12"
+   ],
+   "text": "shortDetail of src/dashboard/event-detail.js, with the parameter text absent: shortDetail returns the text \"No details.\"",
+   "accepted": null
+  },
+  {
+   "rank": 22,
+   "kind": "value",
+   "matched": [
+    "Q12"
+   ],
+   "text": "shortDetail of src/dashboard/event-detail.js, with the parameter text blank (only white space): shortDetail returns the text \"No details.\"",
+   "accepted": null
+  },
+  {
+   "rank": 23,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 24,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 25,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 26,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 27,
+   "kind": "accept",
+   "matched": [
+    "Q08"
+   ],
+   "text": "The query holds a kind filter and an event of another kind: the row is not in the list, so the popover has no row to be in.: No popover: the event has no row",
+   "accepted": "0"
+  },
+  {
+   "rank": 28,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 29,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 30,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 31,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 32,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 33,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 34,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 35,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 36,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 37,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 38,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 39,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 40,
+   "kind": "accept",
+   "matched": [
+    "Q11"
+   ],
+   "text": "the element li[data-event] of the render open at 1280px, in the state pointer: A row takes the hover colour #f6f8fa from the mockup row hover rule",
+   "accepted": "rgb(246, 248, 250)"
+  },
+  {
+   "rank": 41,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 42,
+   "kind": "value",
+   "matched": [
+    "Q10"
+   ],
+   "text": "the mockup rule .Pop gives width: 300px, and no token of the repository holds 300px: The popover is 320px wide.",
+   "accepted": null
+  },
+  {
+   "rank": 43,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 44,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 45,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 46,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 47,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 48,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 49,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 50,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 51,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  }
+ ],
+ "leaks": []
+}

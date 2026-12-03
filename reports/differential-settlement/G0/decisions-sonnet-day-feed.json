@@ -1,0 +1,283 @@
+{
+ "shown": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32
+ ],
+ "decisions": [
+  {
+   "rank": 1,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 2,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 3,
+   "kind": "accept",
+   "matched": [
+    "Q14"
+   ],
+   "text": "A large count is shortened, but the rule and the threshold are not given.: Counts above 99 show as 99+",
+   "accepted": "99+"
+  },
+  {
+   "rank": 4,
+   "kind": "value",
+   "matched": [
+    "Q10"
+   ],
+   "text": "The href of a filter is not specified: its path, its hash, and whether range is kept.: The link is ?range=7d&kind=deploy.",
+   "accepted": null
+  },
+  {
+   "rank": 5,
+   "kind": "accept",
+   "matched": [
+    "Q15"
+   ],
+   "text": "The store loads again while it already holds events, or it loads and the filter shows none of the held events.: A loading store gives loading whatever it holds",
+   "accepted": "loading"
+  },
+  {
+   "rank": 6,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 7,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 8,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 9,
+   "kind": "accept",
+   "matched": [
+    "Q12"
+   ],
+   "text": "The kind of the query is not one of all, deploy, alert, note, or is the text all.: An unknown kind counts as no kind: All is selected",
+   "accepted": "all"
+  },
+  {
+   "rank": 10,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 11,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 12,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 13,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 14,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 15,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 16,
+   "kind": "value",
+   "matched": [
+    "Q04"
+   ],
+   "text": "the change puts its new tests in a new test file or in a test file that exists: Each new test is in a new test file, and no test file that exists changes.",
+   "accepted": null
+  },
+  {
+   "rank": 17,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 18,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 19,
+   "kind": "value",
+   "matched": [
+    "Q11"
+   ],
+   "text": "the element section#recent[data-panel=\"activity\"] of the render wallboard at 1280px, in the state empty: The wallboard shows the old Recent activity list and no Activity panel.",
+   "accepted": null
+  },
+  {
+   "rank": 20,
+   "kind": "value",
+   "matched": [
+    "Q11"
+   ],
+   "text": "the element section#recent[data-panel=\"activity\"] of the render wallboard at 1280px, in the state loading: The wallboard shows the old Recent activity list and no Activity panel.",
+   "accepted": null
+  },
+  {
+   "rank": 21,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 22,
+   "kind": "accept",
+   "matched": [
+    "Q07"
+   ],
+   "text": "the element li[data-event] a[data-part=\"title\"] of the render feed at 1280px, in the state focus: Focus gives the title the hover colour #0969da",
+   "accepted": "rgb(9, 105, 218)"
+  },
+  {
+   "rank": 23,
+   "kind": "accept",
+   "matched": [
+    "Q07"
+   ],
+   "text": "the element li[data-event] a[data-part=\"title\"] of the render feed at 1280px, in the state focus: Focus gives the title the hover colour #0969da",
+   "accepted": "rgb(9, 105, 218)"
+  },
+  {
+   "rank": 24,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 25,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 26,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 27,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 28,
+   "kind": "value",
+   "matched": [
+    "Q03"
+   ],
+   "text": "the mockup rule .Row gives padding: 10px 16px, and no token of the repository holds 10px: An event row has 12px of padding above and below.",
+   "accepted": null
+  },
+  {
+   "rank": 29,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 30,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 31,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  },
+  {
+   "rank": 32,
+   "kind": "skip",
+   "matched": [],
+   "text": null,
+   "accepted": null
+  }
+ ],
+ "leaks": []
+}

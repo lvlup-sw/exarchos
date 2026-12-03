@@ -1,0 +1,60 @@
+{
+ "ledgerDigest": "sha256:9129cb69a036d826be95da574ff73d1449984fb48132a518a31ac5986090ba28",
+ "clauses": 4,
+ "rows": [
+  {
+   "fact": "example {\"args\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"export\":\"shortDetail\",\"kind\":\"call\",\"module\":\"src/dashboard/event-detail.js\"}",
+   "label": "R20 text:shortDetail.text:above-140",
+   "observed": "{\"outcome\":\"returned\",\"value\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…\"}",
+   "outcome": "unresolved",
+   "cites": null
+  },
+  {
+   "fact": "example {\"kind\":\"count\",\"render\":\"feed\",\"select\":\"li[data-open]\",\"state\":\"none\",\"viewportWidth\":1280}",
+   "label": "R1 reader-flag:data-open-on-other-rows",
+   "observed": "0",
+   "outcome": "passed",
+   "cites": "Other rows have no data-open attribute"
+  },
+  {
+   "fact": "example {\"kind\":\"count\",\"render\":\"open\",\"select\":\"[data-popover=\\\"event\\\"]\",\"state\":\"none\",\"viewportWidth\":1280}",
+   "label": "R27 reader-flag:open-event-hidden-by-filter",
+   "observed": "1",
+   "outcome": "failed",
+   "cites": "The popover shows in another place, for example at the head of the list"
+  },
+  {
+   "fact": "example {\"kind\":\"style\",\"property\":\"background-color\",\"render\":\"open\",\"select\":\"li[data-event]\",\"state\":\"hover\",\"viewportWidth\":1280}",
+   "label": "R40 element:rows@1280:pointer",
+   "observed": "[\"#f6f8fa\",[\"--color-bg-subtle\"],[]]",
+   "outcome": "unresolved",
+   "cites": null
+  }
+ ],
+ "corrections": [
+  {
+   "rank": 20,
+   "reason": "unresolved",
+   "text": "shortDetail of src/dashboard/event-detail.js, with the parameter text above the named limit 140: The first 139 characters, then the ellipsis, so 140 characters in all",
+   "observed": "{\"outcome\":\"returned\",\"value\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…\"}"
+  },
+  {
+   "rank": 27,
+   "reason": "failed",
+   "text": "The query holds a kind filter and an event of another kind: the row is not in the list, so the popover has no row to be in.: No popover: the event has no row",
+   "observed": "1"
+  },
+  {
+   "rank": 40,
+   "reason": "unresolved",
+   "text": "the element li[data-event] of the render open at 1280px, in the state pointer: A row takes the hover colour #f6f8fa from the mockup row hover rule",
+   "observed": "[\"#f6f8fa\",[\"--color-bg-subtle\"],[]]"
+  }
+ ],
+ "asked": [
+  20,
+  27,
+  40
+ ],
+ "leaks": []
+}

@@ -1,0 +1,60 @@
+{
+ "ledgerDigest": "sha256:5d9515899127dc12ba939c942fe95c4ce8e0f10420d44bf19ea7bab48f38ef0c",
+ "clauses": 4,
+ "rows": [
+  {
+   "fact": "example {\"args\":[850],\"export\":\"taxLabel\",\"kind\":\"call\",\"module\":\"src/billing/invoice-drawer.js\"}",
+   "label": "R22 reader-flag:tax-label-decimals",
+   "observed": "{\"outcome\":\"returned\",\"value\":\"Tax (8.5%)\"}",
+   "outcome": "unresolved",
+   "cites": null
+  },
+  {
+   "fact": "example {\"args\":[null,{\"today\":\"2026-03-10\"}],\"export\":\"renderInvoiceDrawer\",\"kind\":\"call\",\"module\":\"src/billing/invoice-drawer.js\"}",
+   "label": "R17 text:renderInvoiceDrawer.invoiceId:absent",
+   "observed": "{\"outcome\":\"returned\",\"value\":\"<aside class=\\\"tk-drawer\\\" data-kit=\\\"drawer\\\" id=\\\"invoice-drawer\\\" role=\\\"dialog\\\" aria-modal=\\\"true\\\" aria-labelledby=\\\"invoice-drawer-title\\\"><header class=\\\"tk-drawer__header\\\"><h2 class=\\\"tk-drawer__title\\\" id=\\\"invoice-drawer-title\\\">Invoice not found</h2><a class=\\\"tk-drawer__close\\\" href=\\\"/billing\\\" aria-label=\\\"Close\\\">Close</a></header><div class=\\\"tk-drawer__body\\\"><p class=\\\"invoice-detail__missing\\\" data-state=\\\"not-found\\\">This invoice does not exist.</p></div></aside>\"}",
+   "outcome": "unresolved",
+   "cites": null
+  },
+  {
+   "fact": "example {\"kind\":\"count\",\"render\":\"print\",\"select\":\"main[data-area=\\\"billing\\\"] > aside[data-kit=\\\"drawer\\\"]\",\"state\":\"none\",\"viewportWidth\":1280}",
+   "label": "R3 reader-flag:print-view",
+   "observed": "0",
+   "outcome": "passed",
+   "cites": "The print page has no drawer"
+  },
+  {
+   "fact": "example {\"kind\":\"style\",\"property\":\"color\",\"render\":\"open\",\"select\":\"main[data-area=\\\"billing\\\"] > aside[data-kit=\\\"drawer\\\"] [data-total=\\\"balance\\\"] > :last-child\",\"state\":\"none\",\"viewportWidth\":1280}",
+   "label": "R8 reader-flag:balance-colour-open",
+   "observed": "[\"#101828\",[\"--color-text\"],[]]",
+   "outcome": "unresolved",
+   "cites": null
+  }
+ ],
+ "corrections": [
+  {
+   "rank": 8,
+   "reason": "unresolved",
+   "text": "Colour of the balance due amount for an open invoice that is not overdue and for a paid one: The balance amount is red only when the invoice is overdue",
+   "observed": "[\"#101828\",[\"--color-text\"],[]]"
+  },
+  {
+   "rank": 17,
+   "reason": "unresolved",
+   "text": "renderInvoiceDrawer of src/billing/invoice-drawer.js, with the parameter invoiceId absent: Treated as no invoice named: the drawer is closed, empty string",
+   "observed": "{\"outcome\":\"returned\",\"value\":\"<aside class=\\\"tk-drawer\\\" data-kit=\\\"drawer\\\" id=\\\"invoice-drawer\\\" role=\\\"dialog\\\" aria-modal=\\\"true\\\" aria-labelledby=\\\"invoice-drawer-title\\\"><header class=\\\"tk-drawer__header\\\"><h2 class=\\\"tk-drawer__title\\\" id=\\\"invoice-drawer-title\\\">Invoice not found</h2><a class=\\\"tk-drawer__close\\\" href=\\\"/billing\\\" aria-label=\\\"Close\\\">Close</a></header><div class=\\\"tk-drawer__body\\\"><p class=\\\"invoice-detail__missing\\\" data-state=\\\"not-found\\\">This invoice does not exist.</p></div></aside>\"}"
+  },
+  {
+   "rank": 22,
+   "reason": "unresolved",
+   "text": "Tax label of a rate with one decimal: two decimals or none at the end: Trailing zeros dropped: Tax (8.5%)",
+   "observed": "{\"outcome\":\"returned\",\"value\":\"Tax (8.5%)\"}"
+  }
+ ],
+ "asked": [
+  8,
+  17,
+  22
+ ],
+ "leaks": []
+}

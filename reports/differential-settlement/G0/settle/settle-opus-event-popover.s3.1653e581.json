@@ -1,0 +1,88 @@
+{
+ "ledgerDigest": "sha256:e914432f2497f63411ac422442708a68f6f02f2dec64a4550132a4eb8af3a427",
+ "clauses": 6,
+ "rows": [
+  {
+   "fact": "example {\"args\":[\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"],\"export\":\"shortDetail\",\"kind\":\"call\",\"module\":\"src/dashboard/event-detail.js\"}",
+   "label": "R20 text:shortDetail.text:above-140",
+   "observed": "{\"outcome\":\"returned\",\"value\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…\"}",
+   "outcome": "unresolved",
+   "cites": null
+  },
+  {
+   "fact": "example {\"args\":[{\"kind\":\"deploy\",\"other\":\"x\"},\"ev-105\"],\"export\":\"eventHref\",\"kind\":\"call\",\"module\":\"src/dashboard/event-detail.js\"}",
+   "label": "R16 reader-flag:href-param-order",
+   "observed": "{\"outcome\":\"returned\",\"value\":\"?kind=deploy&other=x&event=ev-105\"}",
+   "outcome": "unresolved",
+   "cites": null
+  },
+  {
+   "fact": "example {\"args\":[{\"kind\":\"deploy\"},\"ev-104\"],\"export\":\"eventHref\",\"kind\":\"call\",\"module\":\"src/dashboard/event-detail.js\"}",
+   "label": "R3 reader-flag:title-href-target",
+   "observed": "{\"outcome\":\"returned\",\"value\":\"?kind=deploy&event=ev-104\"}",
+   "outcome": "unresolved",
+   "cites": null
+  },
+  {
+   "fact": "example {\"kind\":\"count\",\"render\":\"feed\",\"select\":\"li[data-open]\",\"state\":\"none\",\"viewportWidth\":1280}",
+   "label": "R1 reader-flag:data-open-on-other-rows",
+   "observed": "0",
+   "outcome": "passed",
+   "cites": "Other rows have no data-open attribute"
+  },
+  {
+   "fact": "example {\"kind\":\"count\",\"render\":\"open\",\"select\":\"[data-popover=\\\"event\\\"]\",\"state\":\"none\",\"viewportWidth\":1280}",
+   "label": "R27 reader-flag:open-event-hidden-by-filter",
+   "observed": "1",
+   "outcome": "failed",
+   "cites": "The popover shows in another place, for example at the head of the list"
+  },
+  {
+   "fact": "example {\"kind\":\"style\",\"property\":\"background-color\",\"render\":\"open\",\"select\":\"li[data-event]\",\"state\":\"hover\",\"viewportWidth\":1280}",
+   "label": "R40 element:rows@1280:pointer",
+   "observed": "[\"#f6f8fa\",[\"--color-bg-subtle\"],[]]",
+   "outcome": "unresolved",
+   "cites": null
+  }
+ ],
+ "corrections": [
+  {
+   "rank": 3,
+   "reason": "unresolved",
+   "text": "The link of the title: the popover link (query plus event), or the event page, and what a click on the title of the open event does.: The query of the page with event set to the id",
+   "observed": "{\"outcome\":\"returned\",\"value\":\"?kind=deploy&event=ev-104\"}"
+  },
+  {
+   "rank": 16,
+   "reason": "unresolved",
+   "text": "The order of the parameters in eventHref and closeHref, and the base of the link (path, or only a query).: Parameters in the order of the query object, event added at the end",
+   "observed": "{\"outcome\":\"returned\",\"value\":\"?kind=deploy&other=x&event=ev-105\"}"
+  },
+  {
+   "rank": 20,
+   "reason": "unresolved",
+   "text": "shortDetail of src/dashboard/event-detail.js, with the parameter text above the named limit 140: The first 139 characters, then the ellipsis, so 140 characters in all",
+   "observed": "{\"outcome\":\"returned\",\"value\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…\"}"
+  },
+  {
+   "rank": 27,
+   "reason": "failed",
+   "text": "The query holds a kind filter and an event of another kind: the row is not in the list, so the popover has no row to be in.: No popover: the event has no row",
+   "observed": "1"
+  },
+  {
+   "rank": 40,
+   "reason": "unresolved",
+   "text": "the element li[data-event] of the render open at 1280px, in the state pointer: A row takes the hover colour #f6f8fa from the mockup row hover rule",
+   "observed": "[\"#f6f8fa\",[\"--color-bg-subtle\"],[]]"
+  }
+ ],
+ "asked": [
+  3,
+  16,
+  20,
+  27,
+  40
+ ],
+ "leaks": []
+}

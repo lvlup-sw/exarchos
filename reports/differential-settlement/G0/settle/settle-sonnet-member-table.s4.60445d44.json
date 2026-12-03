@@ -1,0 +1,95 @@
+{
+ "ledgerDigest": "sha256:e4fd0b38971d7418e47de3cb43f5ab1d4847854374d618c5e5c3643331fab688",
+ "clauses": 6,
+ "rows": [
+  {
+   "fact": "example {\"args\":[\"2026-03-10T11:00:00Z\",\"2026-03-10T12:00:00Z\"],\"export\":\"lastActiveLabel\",\"kind\":\"call\",\"module\":\"src/admin/members/model.js\"}",
+   "label": "R33 reader-flag:active-hour-edge",
+   "observed": "{\"outcome\":\"returned\",\"value\":\"1 h ago\"}",
+   "outcome": "unresolved",
+   "cites": null
+  },
+  {
+   "fact": "example {\"args\":[[\"zz\"],[{\"email\":\"x@x.example\",\"id\":\"m-4\",\"name\":\"Priya\",\"role\":\"member\"}],{\"id\":\"m-1\",\"role\":\"owner\"}],\"export\":\"bulkSummary\",\"kind\":\"call\",\"module\":\"src/admin/members/model.js\"}",
+   "label": "R27 list:bulk-summary.selection:unknown",
+   "observed": "{\"outcome\":\"returned\",\"value\":{\"canChangeRole\":false,\"canRemove\":false,\"count\":0,\"label\":\"0 members selected\"}}",
+   "outcome": "unresolved",
+   "cites": null
+  },
+  {
+   "fact": "example {\"kind\":\"count\",\"render\":\"empty-all\",\"select\":\"#members-table\",\"state\":\"none\",\"viewportWidth\":1280}",
+   "label": "R12 element:table-empty-all@1280:empty",
+   "observed": "0",
+   "outcome": "unresolved",
+   "cites": null
+  },
+  {
+   "fact": "example {\"kind\":\"count\",\"render\":\"loading\",\"select\":\"#members-table\",\"state\":\"none\",\"viewportWidth\":1280}",
+   "label": "R14 element:table-in-loading@1280:loading",
+   "observed": "0",
+   "outcome": "unresolved",
+   "cites": null
+  },
+  {
+   "fact": "example {\"kind\":\"style\",\"property\":\"display\",\"render\":\"ready\",\"select\":\"#members-table thead th:last-child\",\"state\":\"none\",\"viewportWidth\":640}",
+   "label": "R3 reader-flag:breakpoint-at-640",
+   "observed": "[\"none\",[],[]]",
+   "outcome": "unresolved",
+   "cites": null
+  },
+  {
+   "fact": "example {\"kind\":\"text\",\"render\":\"ready\",\"select\":\"#members-table tbody tr[data-member-id=\\\"m-6\\\"] td:nth-child(3)\",\"state\":\"none\",\"viewportWidth\":1280}",
+   "label": "R2 reader-flag:viewer-badge-label",
+   "observed": "Read-only",
+   "outcome": "passed",
+   "cites": "Badge reads Read-only"
+  }
+ ],
+ "corrections": [
+  {
+   "rank": 3,
+   "reason": "unresolved",
+   "text": "The narrow layout starts below 640px in the constraints and at 640px and narrower in the mockup.: Joined is hidden at exactly 640px",
+   "observed": "[\"none\",[],[]]"
+  },
+  {
+   "rank": 12,
+   "reason": "unresolved",
+   "text": "the element #members-table of the render empty-all at 1280px, in the state empty: No member at all gives the empty-state heading and no table",
+   "observed": "0"
+  },
+  {
+   "rank": 14,
+   "reason": "unresolved",
+   "text": "the element #members-table of the render loading at 1280px, in the state loading: The table is absent, only the banner shows",
+   "observed": "0"
+  },
+  {
+   "rank": 16,
+   "reason": "unresolved",
+   "text": "the element #members-table of the render ready at 1280px, in the state loading: The table is absent, only the banner shows",
+   "observed": "0"
+  },
+  {
+   "rank": 27,
+   "reason": "unresolved",
+   "text": "bulkSummary of src/admin/members/model.js, with the parameter selection with a member that the store does not hold: An id that is not in members is ignored",
+   "observed": "{\"outcome\":\"returned\",\"value\":{\"canChangeRole\":false,\"canRemove\":false,\"count\":0,\"label\":\"0 members selected\"}}"
+  },
+  {
+   "rank": 33,
+   "reason": "unresolved",
+   "text": "Exactly 60 minutes ago is not placed: within the last hour or the next band.: 60 minutes is 1 h ago",
+   "observed": "{\"outcome\":\"returned\",\"value\":\"1 h ago\"}"
+  }
+ ],
+ "asked": [
+  3,
+  12,
+  14,
+  16,
+  27,
+  33
+ ],
+ "leaks": []
+}

@@ -1,0 +1,67 @@
+{
+ "ledgerDigest": "sha256:9281d56c7d0843b932d99d435e183b8c191916913d16359d82c7ce6a46b4747d",
+ "clauses": 4,
+ "rows": [
+  {
+   "fact": "example {\"args\":[{\"email\":\"a@x.example\",\"id\":\"i\",\"role\":\"member\",\"sentAt\":\"2026-03-05T00:00:00Z\"},\"2026-03-10T12:00:00Z\"],\"export\":\"expiryLabel\",\"kind\":\"call\",\"module\":\"src/admin/members/model.js\"}",
+   "label": "R17 reader-flag:expiry-day-rounding",
+   "observed": "{\"outcome\":\"returned\",\"value\":\"Expires in 2 days\"}",
+   "outcome": "unresolved",
+   "cites": null
+  },
+  {
+   "fact": "example {\"args\":[{\"invitations\":[{\"email\":\"k@x.example\",\"id\":\"i1\",\"role\":\"member\",\"sentAt\":\"2026-03-01T00:00:00Z\"}],\"members\":[{\"email\":\"a@x.example\",\"id\":\"m1\",\"name\":\"A\",\"role\":\"member\"},{\"email\":\"b@x.example\",\"id\":\"m2\",\"name\":\"B\",\"role\":\"member\"}],\"seatLimit\":5},\"2026-03-10T00:00:00Z\"],\"export\":\"seatsLeft\",\"kind\":\"call\",\"module\":\"src/admin/members/model.js\"}",
+   "label": "R4 reader-flag:expired-holds-seat",
+   "observed": "{\"outcome\":\"returned\",\"value\":3}",
+   "outcome": "unresolved",
+   "cites": null
+  },
+  {
+   "fact": "example {\"kind\":\"style\",\"property\":\"border-top-color\",\"render\":\"dialog\",\"select\":\"#invite-form select[name=\\\"role\\\"]\",\"state\":\"focus\",\"viewportWidth\":1280}",
+   "label": "R27 element:dlg-role@1280:focus",
+   "observed": "[\"#2f6fed\",[\"--color-accent\"],[]]",
+   "outcome": "unresolved",
+   "cites": null
+  },
+  {
+   "fact": "example {\"kind\":\"style\",\"property\":\"border-top-color\",\"render\":\"dialog-admin\",\"select\":\"#invite-form select[name=\\\"role\\\"]\",\"state\":\"focus\",\"viewportWidth\":1280}",
+   "label": "R25 element:dlg-role-admin@1280:focus",
+   "observed": "[\"#2f6fed\",[\"--color-accent\"],[]]",
+   "outcome": "unresolved",
+   "cites": null
+  }
+ ],
+ "corrections": [
+  {
+   "rank": 4,
+   "reason": "unresolved",
+   "text": "Whether an expired invitation still holds a seat in seatsLeft.: An expired invitation holds no seat",
+   "observed": "{\"outcome\":\"returned\",\"value\":3}"
+  },
+  {
+   "rank": 17,
+   "reason": "unresolved",
+   "text": "How N is computed in Expires in N days when the time left is not a whole number of days.: N rounds down: 36 hours left reads 1 day",
+   "observed": "{\"outcome\":\"returned\",\"value\":\"Expires in 2 days\"}"
+  },
+  {
+   "rank": 25,
+   "reason": "unresolved",
+   "text": "the element #invite-form select[name=\"role\"] of the render dialog-admin at 1280px, in the state focus: Focus draws the blue border, as the address field has in frame 1",
+   "observed": "[\"#2f6fed\",[\"--color-accent\"],[]]"
+  },
+  {
+   "rank": 27,
+   "reason": "unresolved",
+   "text": "the element #invite-form select[name=\"role\"] of the render dialog at 1280px, in the state focus: Focus draws the blue border, as the address field has in frame 1",
+   "observed": "[\"#2f6fed\",[\"--color-accent\"],[]]"
+  }
+ ],
+ "asked": [
+  4,
+  17,
+  25,
+  27
+ ],
+ "leaks": []
+}

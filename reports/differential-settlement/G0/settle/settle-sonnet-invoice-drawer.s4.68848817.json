@@ -1,0 +1,46 @@
+{
+ "ledgerDigest": "sha256:fbeb0713dd810d6dbdfa1ab16d1b75da99a93a8a6c22a95a77d5e09d49c891b6",
+ "clauses": 3,
+ "rows": [
+  {
+   "fact": "example {\"args\":[850],\"export\":\"taxLabel\",\"kind\":\"call\",\"module\":\"src/billing/invoice-drawer.js\"}",
+   "label": "R22 reader-flag:tax-label-decimals",
+   "observed": "{\"outcome\":\"returned\",\"value\":\"Tax (8.5%)\"}",
+   "outcome": "unresolved",
+   "cites": null
+  },
+  {
+   "fact": "example {\"kind\":\"count\",\"render\":\"print\",\"select\":\"main[data-area=\\\"billing\\\"] > aside[data-kit=\\\"drawer\\\"]\",\"state\":\"none\",\"viewportWidth\":1280}",
+   "label": "R3 reader-flag:print-view",
+   "observed": "0",
+   "outcome": "passed",
+   "cites": "The print page has no drawer"
+  },
+  {
+   "fact": "example {\"kind\":\"style\",\"property\":\"color\",\"render\":\"open\",\"select\":\"main[data-area=\\\"billing\\\"] > aside[data-kit=\\\"drawer\\\"] [data-total=\\\"balance\\\"] > :last-child\",\"state\":\"none\",\"viewportWidth\":1280}",
+   "label": "R8 reader-flag:balance-colour-open",
+   "observed": "[\"#101828\",[\"--color-text\"],[]]",
+   "outcome": "unresolved",
+   "cites": null
+  }
+ ],
+ "corrections": [
+  {
+   "rank": 8,
+   "reason": "unresolved",
+   "text": "Colour of the balance due amount for an open invoice that is not overdue and for a paid one: The balance amount is red only when the invoice is overdue",
+   "observed": "[\"#101828\",[\"--color-text\"],[]]"
+  },
+  {
+   "rank": 22,
+   "reason": "unresolved",
+   "text": "Tax label of a rate with one decimal: two decimals or none at the end: Trailing zeros dropped: Tax (8.5%)",
+   "observed": "{\"outcome\":\"returned\",\"value\":\"Tax (8.5%)\"}"
+  }
+ ],
+ "asked": [
+  8,
+  22
+ ],
+ "leaks": []
+}
