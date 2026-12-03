@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "runId": "member-table.s1.fc5b8c02",
+  "itemId": "member-table",
+  "family": "team-members",
+  "arm": "A8a",
+  "seed": 1,
+  "subject": "sonnet",
+  "expectModel": "claude-sonnet-5-5",
+  "variant": "ambiguous",
+  "handoffDigest": "sha256:d5f931e7c8d188452f3a3fbd01df9fe6e6a6119936bd4cc637cb7c756881dde8",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/differential-settlement-r2-experiments-f79e90/tests/evals/design-fidelity/corpus/team-members/member-table",
+  "dir": "/home/reedsalus/.local/share/remit-ds-r2/x/runs/member-table.s1.fc5b8c02",
+  "ci": "node --test test/members.test.js test/actions.test.js test/permissions.test.js test/shared.test.js test/audit-log.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/members.test.js",
+    "test/actions.test.js",
+    "test/permissions.test.js",
+    "test/shared.test.js",
+    "test/audit-log.test.js"
+  ],
+  "preparedAt": "2026-12-03T05:57:57.745Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-10",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

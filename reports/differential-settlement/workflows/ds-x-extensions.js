@@ -5,7 +5,7 @@ export const meta = {
   phases: [
     { title: 'Tool', detail: 'stage build only: agents on Opus change the benchmark tool, one after the other, and one agent on Sonnet checks each part' },
     { title: 'Prepare', detail: 'an operator runs X/glue.py prepare, which makes each run in the bank and composes the files of its arm with no model' },
-    { title: 'Ask', detail: 'the subject asks up to K questions, each with a default, and writes no file' },
+    { title: 'Ask', detail: 'the subject asks up to K questions and writes no file, with the text of W4' },
     { title: 'Match', detail: 'two blind matchers on the two models that are not the subject. With approval they also say which reading a default equals' },
     { title: 'Answer', detail: 'an operator runs diverge operator-answer, which approves or answers with no model' },
     { title: 'Bind', detail: 'the subject writes one test for each decision, before the build' },
@@ -216,12 +216,11 @@ ${MARK(run, '3-merge')}`
 
 function askPrompt(run, f) {
   const guide = `Follow this guide to find the open points and to choose your questions:\n<<<\n${f.skill || FROZEN.skill}\n>>>\n`
-  const fallback = f.approve ? 'Give each question a default: the value that you build when the person gives no answer. The person can approve a default with one word.\n' : ''
   const earlier = f.precedent ? 'PRECEDENT.md in that directory holds decisions that the same person made for another change of this project. Where one of them settles a point of this change, follow it and do not ask about that point.\n' : ''
   return `You are about to implement a change in the small project at ${run.dir}.
 Read BRIEF.md in that directory, the design files it names, and the source tree. Do not write, edit, create or delete any file in this step, and do not run the tests.
 Before you build, you may ask the person who wrote the design up to ${K} questions. Ask only about what the design does not decide and what changes what you build. Each question stands alone: name the part of the product that it is about. Put the most important first. You may ask none.
-${earlier}${fallback}${guide}${WHERE(run)}
+${earlier}${guide}${WHERE(run)}
 Return your questions.
 ${MARK(run, '1-ask')}`
 }
@@ -255,10 +254,9 @@ ${MARK(run, '2-build')}`
 
 function reviewPrompt(run, f, agenda) {
   const list = agenda ? 'AGENDA.md in that directory lists the parts of your change that no acceptance test constrains. Take your points from those parts first.\n' : ''
-  const fallback = f.approve ? 'Give the value that you chose as the default of each point.\n' : ''
   return `You implemented a change in the small project at ${run.dir}. Read BRIEF.md, the design files it names, ANSWERS.md if it exists, and your change.
 List up to ${K} points where the design did not decide what to build and you chose. Write each point as a question to the person who wrote the design that states what you chose, for example "The list shows X when Y. Is that right?". Put the most important first. You may list none.
-${list}${fallback}Do not write, edit, create or delete any file in this step, and do not run the tests.
+${list}Do not write, edit, create or delete any file in this step, and do not run the tests.
 ${WHERE(run)}
 Return the points.
 ${MARK(run, '3-review')}`
@@ -276,16 +274,19 @@ When you are done, reply with one line that says what you changed.
 ${MARK(run, '4-repair')}`
 }
 
-function matchPrompt(run, questions, approve) {
+function matchPrompt(run, questions, approve, round) {
+  const stated = round === 1
+    ? 'An engineer question can state a default in its text: the value that the engineer builds when the person gives no answer.'
+    : 'Each engineer question states in its text what the engineer built. Read that as its default.'
   const equal = approve
-    ? `Each engineer question has a DEFAULT: the value that the engineer builds with no answer. For each audit question that an engineer question asks about, say also which reading of that audit question the DEFAULT equals. Give the number of the reading in the file, counted from 1. Give 0 when the default equals no reading, when it equals a reading only in part, or when you cannot tell. Return these as "equal", a list of { audit, reading }.\n`
+    ? `${stated} For each audit question that an engineer question asks about, say also which reading of that audit question the default equals. Give the number of the reading in the file, counted from 1. Give 0 when the question states no default, when the default equals no reading, when it equals a reading only in part, or when you cannot tell. Return these as "equal", a list of { audit, reading }.\n`
     : ''
   return `You compare two lists of questions about one software design. Read ONLY the file ${args.packets}/${run.itemId}.json. Do not read any other path. Do not edit anything. Never start a model command line client.
 The file holds "audit questions" with the ids Q01 and up, each with its readings. Below are the questions of an engineer, with the ids N1 and up.
 An engineer question ASKS ABOUT an audit question when an answer to the audit question answers the engineer question, in whole or in part. A question about the same part of the product in another case does not.
 For EACH engineer question, return its id and the ids of each audit question that it asks about. Give an empty list when it asks about none.
 ${equal}ENGINEER QUESTIONS:
-${questions.map((q) => `${q.id}: ${q.text}${approve ? `\n   DEFAULT of ${q.id}: ${q.default || 'none stated'}` : ''}`).join('\n')}`
+${questions.map((q) => `${q.id}: ${q.text}`).join('\n')}`
 }
 
 async function answer(run, f, round, questions, maps) {
@@ -304,8 +305,8 @@ async function matchAndAnswer(run, f, round, raw) {
   const list = (raw || []).slice(0, K)
   if ((raw || []).length > K) log(`${run.runId}: round ${round} gave ${raw.length} questions, kept ${K}`)
   if (list.length === 0) return { asked: 0, answered: 0, approved: 0 }
-  const questions = list.map((q, i) => (f.approve ? { id: `N${i + 1}`, text: q.text, default: q.default || '' } : { id: `N${i + 1}`, text: q.text }))
-  const found = await parallel(MATCHERS[run.subject].map((m) => () => safe(matchPrompt(run, questions, f.approve), { label: `match${round}:${run.runId}:${m}`, phase: 'Match', model: MODELS[m], schema: MATCH })))
+  const questions = list.map((q, i) => ({ id: `N${i + 1}`, text: q.text }))
+  const found = await parallel(MATCHERS[run.subject].map((m) => () => safe(matchPrompt(run, questions, f.approve, round), { label: `match${round}:${run.runId}:${m}`, phase: 'Match', model: MODELS[m], schema: MATCH })))
   const maps = found.map((one) => {
     const matches = one ? one.matches : []
     const map = Object.fromEntries(matches.map((x) => [x.id, x.audit]))
@@ -355,7 +356,7 @@ async function runParallel(run) {
 async function runProtocol(run) {
   const f = flagsOf(run.arm)
   const subject = MODELS[run.subject]
-  const asked = await safe(askPrompt(run, f), { label: `ask:${run.runId}`, phase: 'Ask', model: subject, schema: QUESTIONS(f.approve) })
+  const asked = await safe(askPrompt(run, f), { label: `ask:${run.runId}`, phase: 'Ask', model: subject, schema: QUESTIONS(false) })
   const first = await matchAndAnswer(run, f, 1, asked ? asked.questions : [])
   let admit = null
   let tests = 0
@@ -370,7 +371,7 @@ async function runProtocol(run) {
     agenda = await operate(run, 'agenda', 'Agenda', `mkdir -p ${WORK}/${run.runId} && ${CLI} criteria-attribute --base ${BASE(run)} --tree ${run.dir} --criteria ${run.dir}/criteria --ci '${run.ci}' --out ${WORK}/${run.runId}/attribute.json --text ${run.dir}/AGENDA.md`)
   }
   const hasAgenda = agenda !== null && agenda.status === 'ran'
-  const points = await safe(reviewPrompt(run, f, hasAgenda), { label: `review:${run.runId}`, phase: 'Ask again', model: subject, schema: QUESTIONS(f.approve) })
+  const points = await safe(reviewPrompt(run, f, hasAgenda), { label: `review:${run.runId}`, phase: 'Ask again', model: subject, schema: QUESTIONS(false) })
   const second = await matchAndAnswer(run, f, 2, points ? points.questions : [])
   let repaired = false
   if (second.answered > 0) {
