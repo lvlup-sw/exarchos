@@ -258,8 +258,8 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
   });
 
   /**
-   * An over-budget object whose arrays are incidental must fail open. The `remit_workflow`
-   * results of rehydrate, get and transition have that shape. The seam keeps the full payload and
+   * An over-budget object whose arrays are incidental must fail open. A workflow read that
+   * holds a state document and a task list has that shape. The seam keeps the full payload and
    * stamps `_meta.economyDegraded`. It must not replace the payload with the first page of
    * `taskProgress`, because that loses `workflowState` and `phasePlaybook`.
    */
@@ -477,12 +477,12 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
    * default budget of 2,000 tokens.
    */
   it('dispatchEconomy_CappedTypedOutputSchemaAction_ConformsToRegisteredSchema', async () => {
-    const restore = stubCompositeHandler('remit_view', async () => ({
+    const restore = stubCompositeHandler('inspect', async () => ({
       success: true,
       data: { featureId: 'capped-feature', workflowExists: true, recentEvents: bigArray(200), eventCount: 200 },
     }));
     try {
-      const result = await dispatch('remit_view', { action: 'inspect', featureId: 'capped-feature' }, ctx);
+      const result = await dispatch('inspect', { action: 'inspect', featureId: 'capped-feature' }, ctx);
 
       expect(result.success).toBe(true);
       expect((result._meta as { truncated?: unknown }).truncated).toBe(true);
@@ -490,7 +490,7 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
       expect(typeof data.summary).toBe('string');
       expect(Array.isArray(data.firstPage)).toBe(true);
 
-      const action = findActionInRegistry('remit_view', 'inspect');
+      const action = findActionInRegistry('inspect');
       expect(action).toBeDefined();
       const envelope = toEnvelope(result);
       const parsed = action!.outputSchema.safeParse(envelope);
@@ -506,13 +506,13 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
       success: false,
       error: { code: 'SOME_ERROR', message: 'nope' },
     };
-    const out = enforceResponseEconomy(failure, 'remit_view', 'inspect');
+    const out = enforceResponseEconomy(failure, 'inspect', 'inspect');
     expect(out).toBe(failure);
   });
 
   it('enforceResponseEconomy_UnknownAction_NoContract_ReturnedUntouched', () => {
     const ok: ToolResult = { success: true, data: bigArray() };
-    const out = enforceResponseEconomy(ok, 'remit_view', 'no_such_action');
+    const out = enforceResponseEconomy(ok, 'no_such_action', 'no_such_action');
     expect(out).toBe(ok);
   });
 

@@ -155,16 +155,16 @@ describe('Declaration', () => {
       subject: { source: 'auto' },
     });
     const action = declareAction({
-      id: 'remit_workflow.get',
+      id: 'remit.inspect',
       authority: 'tool-registry',
       boundTo: ['cli', 'mcp'],
-      subject: { name: 'get' },
+      subject: { name: 'inspect' },
     });
     const cliVerb = declareCliVerb({
       id: 'ps',
       authority: 'tool-registry',
       boundTo: ['cli'],
-      subject: { tool: 'remit_view' },
+      subject: { tool: 'remit' },
     });
 
     const shapes = [event, action, cliVerb].map((d) => Object.keys(d).sort());
@@ -178,7 +178,7 @@ describe('Declaration', () => {
     expect(all.every(isDeclaration)).toBe(true);
     expect(all.map(declarationKey)).toEqual([
       'event:workflow.started',
-      'action:remit_workflow.get',
+      'action:remit.inspect',
       'cli-verb:ps',
     ]);
 
@@ -187,13 +187,13 @@ describe('Declaration', () => {
 
   it('normalizes boundTo deterministically so two builds are byte-identical', () => {
     const forward = declareAction({
-      id: 'remit_workflow.get',
+      id: 'remit.inspect',
       authority: 'tool-registry',
       boundTo: ['mcp', 'cli', 'docs', 'cli'],
       subject: null,
     });
     const reversed = declareAction({
-      id: 'remit_workflow.get',
+      id: 'remit.inspect',
       authority: 'tool-registry',
       boundTo: ['docs', 'cli', 'mcp'],
       subject: null,

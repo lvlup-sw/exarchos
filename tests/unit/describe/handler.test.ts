@@ -286,7 +286,7 @@ describe('handleEventDescribe emissionGuide', () => {
 });
 
 /**
- * Parses a reply against the `outputSchema` of `remit_event.describe`, after the same wrap that
+ * Parses a reply against the `outputSchema` of the event `describe` action, after the same wrap that
  * the composite and the MCP adapter apply. It returns `ok`, or the issues as JSON.
  */
 function eventDescribeVerdict(result: ToolResult): string {
@@ -387,7 +387,7 @@ describe('handleEventDescribe economy budget', () => {
    */
   it('EventDescribe_TypicalRequests_StayWithinTheEconomyBudget', async () => {
     const action = eventTool.actions.find((candidate) => candidate.name === 'describe');
-    if (action === undefined) throw new Error('remit_event.describe is not registered');
+    if (action === undefined) throw new Error('the event describe action is not registered');
     expect(resolveEconomyBudget(action)).toBe(EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS);
 
     const actionNames = eventTool.actions.map((candidate) => candidate.name);
@@ -404,7 +404,7 @@ describe('handleEventDescribe economy budget', () => {
       expect(estimateOutputTokens(result.data), label).toBeLessThanOrEqual(
         EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS,
       );
-      expect(enforceResponseEconomy(result, 'remit_event', 'describe'), label).toBe(result);
+      expect(enforceResponseEconomy(result, 'describe', 'describe'), label).toBe(result);
     }
   });
 });

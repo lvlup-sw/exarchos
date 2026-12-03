@@ -43,7 +43,7 @@ const byString = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 const sortedUnique = (values: readonly string[]): string[] =>
   [...new Set(values)].sort(byString);
 
-/** Composite-tool → its CLI command name (`remit_workflow` → `wf`). */
+/** The CLI command name of a tool group. It is the alias of the group, or else the group name without a `remit_` prefix. */
 export function toolCliName(tool: CompositeTool): string {
   return tool.cli?.alias ?? tool.name.replace(/^remit_/, '');
 }

@@ -309,16 +309,16 @@ describe('initializeContext — projectConfig (YAML)', () => {
         receivedCtx = c;
         return { success: true as const, data: { ok: true } };
       };
-      const original = (COMPOSITE_HANDLERS as Record<string, unknown>)['remit_workflow'];
-      (COMPOSITE_HANDLERS as Record<string, unknown>)['remit_workflow'] = spy;
+      const original = (COMPOSITE_HANDLERS as Record<string, unknown>)['describe'];
+      (COMPOSITE_HANDLERS as Record<string, unknown>)['describe'] = spy;
 
       try {
-        await dispatch('remit_workflow', { action: 'describe' }, ctx);
+        await dispatch('describe', { action: 'describe' }, ctx);
         const capturedCtx = receivedCtx as typeof ctx;
         expect(capturedCtx.projectConfig).toBeDefined();
         expect(capturedCtx.projectConfig!.tools.defaultBranch).toBe('release');
       } finally {
-        (COMPOSITE_HANDLERS as Record<string, unknown>)['remit_workflow'] = original;
+        (COMPOSITE_HANDLERS as Record<string, unknown>)['describe'] = original;
       }
     } finally {
       await rmrfAsync(projectRoot);

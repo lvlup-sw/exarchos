@@ -442,8 +442,8 @@ async function seedViewOnlyRows(streamId: string): Promise<void> {
     { type: 'shepherd.started', data: { featureId: streamId } },
     { type: 'shepherd.iteration', data: { iteration: 1, prsAssessed: 2, fixesApplied: 1, status: 'tending' } },
     { type: 'worktree.created', data: { taskId: 't1', path: '/tmp/wt-t1', branch: 'feat/t1' } },
-    { type: 'tool.invoked', data: { tool: 'remit_view' } },
-    { type: 'tool.completed', data: { tool: 'remit_view', durationMs: 4, responseBytes: 120, tokenEstimate: 30 } },
+    { type: 'tool.invoked', data: { tool: 'remit' } },
+    { type: 'tool.completed', data: { tool: 'remit', durationMs: 4, responseBytes: 120, tokenEstimate: 30 } },
   ];
   const result = await eventStore.getAppender().appendUnkeyed(
     streamId, rows.map(row => ({ ...row, schemaVersion: '1.0' })),

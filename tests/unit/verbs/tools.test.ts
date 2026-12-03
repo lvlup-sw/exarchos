@@ -1,5 +1,5 @@
 /**
- * Envelope tests for the `remit_orchestrate` composite.
+ * Envelope tests for the verb router.
  *
  * Each sampled action that runs through `handleOrchestrate` must return the `Envelope<T>` shape:
  * `success`, `data`, `_meta`, and `_perf.ms`.

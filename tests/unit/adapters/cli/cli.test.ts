@@ -43,7 +43,7 @@ vi.mock('../../../../src/adapters/cli/cli-format.js', () => ({
 vi.mock('../../../../src/adapters/cli/schema-introspection.js', () => ({
   listSchemas: vi.fn(() => [
     {
-      tool: 'remit_workflow',
+      tool: 'remit_visible_fixture',
       hidden: false,
       actions: [
         { name: 'init', description: 'Initialize a new workflow' },
@@ -258,7 +258,7 @@ describe('schema command', () => {
     await program.parseAsync(['node', 'remit', 'schema']);
 
     const output = stdoutSpy.mock.calls.map(([s]) => s).join('');
-    expect(output).toContain('remit_workflow');
+    expect(output).toContain('remit_visible_fixture');
     expect(output).toContain('init');
 
     stdoutSpy.mockRestore();
@@ -275,7 +275,7 @@ describe('schema command', () => {
     await program.parseAsync(['node', 'remit', 'schema']);
 
     const output = stdoutSpy.mock.calls.map(([s]) => s).join('');
-    expect(output).toMatch(/^remit_workflow:$/m);
+    expect(output).toMatch(/^remit_visible_fixture:$/m);
     expect(output).toMatch(/^remit_hidden_fixture \(hidden\):$/m);
 
     stdoutSpy.mockRestore();

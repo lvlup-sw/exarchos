@@ -171,7 +171,7 @@ describe('SkillProse — the outcome table and the retired kill probe', () => {
 
     const seeded = new Map(files).set(
       'content/seeded/SKILL.md',
-      '```typescript\nremit_orchestrate({\n  action: "check_test_adequacy",\n})\n```\n',
+      '```typescript\nremit({\n  action: "check_test_adequacy",\n})\n```\n',
     );
     expect(probeCallCensus(seeded)).toEqual(['content/seeded/SKILL.md calls the retired check_test_adequacy']);
   });

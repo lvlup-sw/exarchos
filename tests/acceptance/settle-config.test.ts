@@ -104,7 +104,7 @@ const CallResultSchema = z.object({
 type CallResult = z.infer<typeof CallResultSchema>;
 
 async function call(action: string, args: Record<string, unknown>, context: DispatchContext): Promise<CallResult> {
-  return CallResultSchema.parse(await dispatch('remit_orchestrate', { action, ...args }, context));
+  return CallResultSchema.parse(await dispatch('remit', { action, ...args }, context));
 }
 
 /** The fields of a prepare receipt that the cases read. */

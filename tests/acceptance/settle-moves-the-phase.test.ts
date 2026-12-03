@@ -140,7 +140,7 @@ async function walkToAPreparedBatch(context: DispatchContext): Promise<number> {
   const tasks = TASK_IDS.map((id) => ({ id, title: id, status: 'pending', blockedBy: [], riskTier: 'low', boundaryTouching: false }));
   await seedPatch(eventStore, STREAM, { 'synthesis.integrationBranch': INTEGRATION_BRANCH, tasks });
   const intent = await approvedPlanIntent(repository.checkout, TASK_IDS.map(id => task(id)), INTEGRATION_BRANCH);
-  const prepared = await succeed('remit_orchestrate', { action: 'prepare', repoRoot: repository.checkout, intent }, context);
+  const prepared = await succeed('prepare', { action: 'prepare', repoRoot: repository.checkout, intent }, context);
   for (const id of TASK_IDS) await repository.worktreeFor(id, { [`${id}.ts`]: 'export {};' });
   for (const id of TASK_IDS) await repository.land(id);
   return PreparedView.parse(prepared.data).capsuleVersion;
@@ -153,7 +153,7 @@ async function settle(context: DispatchContext, capsuleVersion: number): Promise
     const worktreePath = await repository.worktreeFor(taskId);
     claims.push({ taskId, fields: { worktreePath }, evidence: [] });
   }
-  const settled = await succeed('remit_orchestrate', { action: 'settle', capsuleVersion, batchId: 'batch-1', claims }, context);
+  const settled = await succeed('settle', { action: 'settle', capsuleVersion, batchId: 'batch-1', claims }, context);
   return SettledView.parse(settled.data);
 }
 

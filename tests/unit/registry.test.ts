@@ -619,25 +619,14 @@ describe('TOOL_REGISTRY', () => {
     }
   });
 
-  describe('remit_workflow', () => {
-    /** The workflow tool keeps only `feedback` and `describe`. The retired-action table refuses every other workflow action. */
-    it('WorkflowActions_AfterTheWritersRetire_HoldFeedbackAndDescribe', () => {
-      const composite = findComposite('remit_workflow');
-      expect(composite).toBeDefined();
-      const actionNames = composite!.actions.map((a) => a.name);
-      expect(actionNames).toContain('feedback');
-      expect(actionNames).toContain('describe');
-    });
-  });
-
-  describe('remit_orchestrate', () => {
+  describe('remit verb group', () => {
     /**
-     * Pins the action count of `remit_orchestrate` and names actions that must exist.
+     * Pins the action count of the `remit` group and names actions that must exist.
      * The count alone passes when a different action takes the place of a named action.
      * Each new capability is an action on this tool and not a new visible tool.
      */
     it('OrchestrateActions_AfterTheCoordinationRowsRetire_HoldTheSixLiveActions', () => {
-      const composite = findComposite('remit_orchestrate');
+      const composite = findComposite('remit');
       expect(composite).toBeDefined();
       const actionNames = composite!.actions.map((a) => a.name);
       expect(actionNames).toEqual([
@@ -665,7 +654,7 @@ describe('TOOL_REGISTRY', () => {
    * The suite of each handler covers its behavior.
    */
   it('OrchestrateActions_MatchCompositeHandlers_InSync', async () => {
-    const composite = findComposite('remit_orchestrate');
+    const composite = findComposite('remit');
     expect(composite).toBeDefined();
     const registryNames = new Set(composite!.actions.map((a) => a.name));
 
@@ -746,14 +735,14 @@ describe('TOOL_REGISTRY', () => {
   });
 
   /**
-   * `check_invariant_conformance` is an internal step of `remit_orchestrate`, not a new tool.
+   * `check_invariant_conformance` is an internal step, not a new tool.
    * It declares a `gate.executed` emission, so it cannot be `readOnly`: `RegistryDrift_AutoEmitsImpliesNotReadOnly` forbids that.
    * Its safety class is `local-mutation`, and it is not destructive.
    * The visible tools must stay at 15 or fewer.
    */
   it('Registry_CheckInvariantConformance_RegisteredReadOnlyUnder15Tools', () => {
-    const action = findAction('remit_orchestrate', 'check_invariant_conformance');
-    expect(action, 'check_invariant_conformance must be an internal step of remit_orchestrate').toBeDefined();
+    const action = findAction('remit', 'check_invariant_conformance');
+    expect(action, 'check_invariant_conformance must be an internal step').toBeDefined();
 
     expect(action!.annotations).toBeDefined();
     expect(action!.annotations!.safety).toBe('local-mutation');
@@ -773,7 +762,7 @@ describe('TOOL_REGISTRY', () => {
   /** `init` has no phases by design. Its guard checks that no workflow is active, and does not match a phase. */
   it('should have non-empty phases for every action except init', () => {
     const EMPTY_PHASE_ACTIONS = new Set([
-      'remit_workflow.init',
+      'remit.init',
     ]);
 
     for (const composite of TOOL_REGISTRY) {
@@ -834,31 +823,16 @@ describe('TOOL_REGISTRY', () => {
     }
   });
 
-  describe('view actions are the stored-workflow reads', () => {
-
-    /** The workflow views are retired. The view tool keeps inspect, export and the shared describe action. */
-    it('TOOL_REGISTRY_ViewActions_AreInspectExportAndDescribe', () => {
-      const viewComposite = findComposite('remit_view');
-      expect(viewComposite).toBeDefined();
-      const actionNames = viewComposite!.actions.map((a) => a.name);
-      expect(actionNames).toEqual([
-        'doctor', 'onboard', 'prepare', 'read_prepared_capsule', 'settle',
-        'feedback', 'inspect', 'export', 'receipt', 'find', 'describe',
-      ]);
-    });
-
-  });
-
   /**
-   * Covers `inspect` and `export` on `remit_view`.
+   * Covers the `inspect` and `export` reads.
    * The registry runs `validateAction` on each action at module load.
    * Thus a missing `outputSchema` or a malformed `annotations` block throws at import.
    * These tests give that regression a named failure.
    */
   describe('stored-workflow read registration floor', () => {
     const NEW_ACTIONS: ReadonlyArray<readonly [string, string]> = [
-      ['remit_view', 'inspect'],
-      ['remit_view', 'export'],
+      ['remit', 'inspect'],
+      ['remit', 'export'],
     ];
 
     /**
@@ -903,8 +877,8 @@ describe('TOOL_REGISTRY', () => {
         ).toBe('boolean');
       }
 
-      const inspect = findAction('remit_view', 'inspect');
-      const exportAction = findAction('remit_view', 'export');
+      const inspect = findAction('remit', 'inspect');
+      const exportAction = findAction('remit', 'export');
       expect(inspect!.annotations!.safety).toBe('read-only');
       expect(inspect!.annotations!.readOnly).toBe(true);
       expect(inspect!.annotations!.destructive).toBe(false);
@@ -940,7 +914,7 @@ describe('TOOL_REGISTRY', () => {
 
   describe('schema validation', () => {
     it('should accept valid workflow feedback input', () => {
-      const action = findAction('remit_workflow', 'feedback');
+      const action = findAction('remit', 'feedback');
       expect(action).toBeDefined();
 
       const result = action!.schema.safeParse({ message: 'the hint named a retired action' });
@@ -948,7 +922,7 @@ describe('TOOL_REGISTRY', () => {
     });
 
     it('should reject an empty workflow feedback message', () => {
-      const action = findAction('remit_workflow', 'feedback');
+      const action = findAction('remit', 'feedback');
       expect(action).toBeDefined();
 
       const result = action!.schema.safeParse({ message: '' });
@@ -956,7 +930,7 @@ describe('TOOL_REGISTRY', () => {
     });
 
     it('should accept valid view inspect input', () => {
-      const action = findAction('remit_view', 'inspect');
+      const action = findAction('remit', 'inspect');
       expect(action).toBeDefined();
 
       const result = action!.schema.safeParse({ featureId: 'wf-123', limit: 10 });
@@ -964,7 +938,7 @@ describe('TOOL_REGISTRY', () => {
     });
 
     it('should coerce a string limit in the view inspect schema', () => {
-      const action = findAction('remit_view', 'inspect');
+      const action = findAction('remit', 'inspect');
       expect(action).toBeDefined();
 
       const result = action!.schema.safeParse({ featureId: 'wf-123', limit: '5' });
@@ -1063,27 +1037,27 @@ describe('CLI hints on core workflow actions', () => {
 
 describe('CLI examples on common actions', () => {
   it('CliHints_ExamplesPresent_ForCommonActions', () => {
-    const feedbackAction = findAction('remit_workflow', 'feedback');
+    const feedbackAction = findAction('remit', 'feedback');
     expect(feedbackAction!.cli?.examples).toBeDefined();
     expect(feedbackAction!.cli!.examples!.length).toBeGreaterThan(0);
 
-    const inspectAction = findAction('remit_view', 'inspect');
+    const inspectAction = findAction('remit', 'inspect');
     expect(inspectAction!.cli?.examples).toBeDefined();
     expect(inspectAction!.cli!.examples!.length).toBeGreaterThan(0);
 
-    const exportAction = findAction('remit_view', 'export');
+    const exportAction = findAction('remit', 'export');
     expect(exportAction!.cli?.examples).toBeDefined();
     expect(exportAction!.cli!.examples!.length).toBeGreaterThan(0);
 
   });
 
   it('FeedbackAction_ExamplesContainExpectedContent', () => {
-    const action = findAction('remit_workflow', 'feedback');
+    const action = findAction('remit', 'feedback');
     expect(action!.cli!.examples!.some((e) => e.startsWith('remit feedback '))).toBe(true);
   });
 
   it('InspectAction_ExamplesContainExpectedContent', () => {
-    const action = findAction('remit_view', 'inspect');
+    const action = findAction('remit', 'inspect');
     expect(action!.cli!.examples).toContain('remit inspect -f my-feature');
   });
 });
@@ -1092,7 +1066,7 @@ describe('CLI examples on common actions', () => {
 describe('Closed Tool Registry', () => {
   it('GetFullRegistry_ReturnsTheBuiltInRegistry', () => {
     expect(getFullRegistry()).toBe(TOOL_REGISTRY);
-    expect(findActionInRegistry('remit_orchestrate', 'settle')?.name).toBe('settle');
+    expect(findActionInRegistry('settle')?.name).toBe('settle');
     expect(findActionInRegistry('remit_deploy', 'trigger')).toBeUndefined();
   });
 });
@@ -1129,7 +1103,7 @@ describe('Gate Metadata', () => {
 
   /** The gate blocks on a violation of a check-mode invariant, so its gate metadata must declare `blocking: true`. */
   it('GateMetadata_CheckInvariantConformance_IsBlocking', () => {
-    const action = findAction('remit_orchestrate', 'check_invariant_conformance');
+    const action = findAction('remit', 'check_invariant_conformance');
     expect(action, 'check_invariant_conformance must be an internal step').toBeDefined();
     expect(action!.gate, 'check_invariant_conformance must carry gate metadata').toBeDefined();
     expect(action!.gate!.blocking).toBe(true);
@@ -1171,13 +1145,13 @@ describe('buildToolDescription dual mode', () => {
 
 describe('findActionInRegistry', () => {
   it('FindActionInRegistry_ValidAction_ReturnsAction', () => {
-    const action = findActionInRegistry('remit_workflow', 'feedback');
+    const action = findActionInRegistry('feedback');
     expect(action).toBeDefined();
     expect(action!.name).toBe('feedback');
   });
 
   it('FindActionInRegistry_InvalidAction_ReturnsUndefined', () => {
-    expect(findActionInRegistry('remit_workflow', 'nonexistent')).toBeUndefined();
+    expect(findActionInRegistry('nonexistent')).toBeUndefined();
   });
 
   it('FindActionInRegistry_InvalidTool_ReturnsUndefined', () => {
@@ -1283,7 +1257,7 @@ describe('AutoEmits Drift Tests', () => {
 describe('Plugin Integration Registry Wiring', () => {
   /** The parsed data must keep `pluginFindings`. A schema that does not declare the field strips it. */
   it('RegistryActions_CheckReviewVerdict_HasPluginFindingsInSchema', () => {
-    const action = findAction('remit_orchestrate', 'check_review_verdict');
+    const action = findAction('remit', 'check_review_verdict');
     expect(action).toBeDefined();
 
     const result = action!.schema.safeParse({
@@ -1366,7 +1340,7 @@ describe('deprecated workflow write output schemas', () => {
           rejectedPath: 'phase',
           rule: '`phase` is top-level immutable — set once at init, never directly mutated thereafter.',
           alternateWritePath:
-            'Use `remit_workflow.transition({featureId, toPhase})` — phase changes are HSM-validated and emit transition events.',
+            'Use `remit settle` — phase changes are HSM-validated and emit transition events.',
         },
       },
       _meta: {},
@@ -1636,13 +1610,13 @@ describe('validateAction', () => {
     expect(() =>
       validateAction(
         { name: 'noOutput', annotations: validAnnotations },
-        'remit_workflow',
+        'remit',
       ),
-    ).toThrow(/remit_workflow\.noOutput/);
+    ).toThrow(/remit\.noOutput/);
     expect(() =>
       validateAction(
         { name: 'noOutput', annotations: validAnnotations },
-        'remit_workflow',
+        'remit',
       ),
     ).toThrow(/outputSchema/);
   });
@@ -1652,9 +1626,9 @@ describe('validateAction', () => {
     expect(() =>
       validateAction(
         { name: 'noAnnotations', outputSchema: z.object({}) },
-        'remit_view',
+        'remit',
       ),
-    ).toThrow(/remit_view\.noAnnotations/);
+    ).toThrow(/remit\.noAnnotations/);
   });
 
   it('ValidateAction_ValidAction_DoesNotThrow', async () => {
@@ -1676,7 +1650,7 @@ describe('validateAction', () => {
             emissions: reasonedNone,
           },
         },
-        'remit_event',
+        'remit',
       ),
     ).not.toThrow();
   });
@@ -1701,7 +1675,7 @@ describe('validateAction', () => {
           outputSchema: z.object({ success: z.boolean() }),
           annotations: validAnnotations,
         },
-        'remit_workflow',
+        'remit',
         'load',
       ),
     ).toThrow(ActionContractError);
@@ -1781,7 +1755,6 @@ describe('validateAction', () => {
   it('DescribeFactory_EmitsCompleteContract', () => {
     const factories = [
       makeDescribeAction('remit.describe'),
-      makeDescribeAction('remit_orchestrate.describe'),
       makeWorkflowDescribeAction(),
       makeEventDescribeAction(),
     ];

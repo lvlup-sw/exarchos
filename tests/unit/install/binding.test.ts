@@ -5,15 +5,15 @@ import {
   BINDING_MARKER_END,
 } from '../../../src/install/binding.js';
 
-/** A directive body in the runtime-neutral `remit:remit_*` form. It holds no `{{...}}` token. */
+/** A directive body in the runtime-neutral form. It holds no `{{...}}` token. */
 const NEUTRAL_BODY =
-  'Route workflow operations through the `remit:remit_workflow` MCP tool.';
+  'Route workflow operations through the `remit prepare` and `remit settle` verbs.';
 
 describe('renderBindingBlock (#1485 T3; neutralized DR-5)', () => {
   /** The output keeps the logical tool name. It holds no placeholder token and no per-harness `mcp__` prefix. */
   it('renderBindingBlock_NoPlaceholders_RuntimeNeutralOutput', () => {
     const out = renderBindingBlock(NEUTRAL_BODY);
-    expect(out).toContain('remit:remit_workflow');
+    expect(out).toContain('remit prepare');
     expect(out).not.toContain('{{');
     expect(out).not.toContain('}}');
     expect(out).not.toContain('mcp__');
@@ -33,7 +33,7 @@ describe('renderBindingBlock (#1485 T3; neutralized DR-5)', () => {
   /** A `{{TOKEN}}` in the body is a build error. The literal token does not go into the block. */
   it('RenderBindingBlock_StrayPlaceholder_ThrowsGuard', () => {
     expect(() =>
-      renderBindingBlock('Route through `{{MCP_PREFIX}}remit_workflow`.'),
+      renderBindingBlock('Route through `{{MCP_PREFIX}}remit`.'),
     ).toThrow(/harness-specific/i);
   });
 });

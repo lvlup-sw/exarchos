@@ -359,7 +359,7 @@ const DIAGNOSTIC_SEEDS: readonly DiagnosticSeed[] = [
       {
         event: 'seeded.zero-primary',
         action: 'recovery-only',
-        declaringTool: 'remit_orchestrate',
+        declaringTool: 'fixture_orchestrate',
         role: 'recovery',
         owner: 'orchestrate',
       },
@@ -376,14 +376,14 @@ const DIAGNOSTIC_SEEDS: readonly DiagnosticSeed[] = [
       {
         event: 'seeded.multi-primary',
         action: 'orchestrate-claims',
-        declaringTool: 'remit_orchestrate',
+        declaringTool: 'fixture_orchestrate',
         role: 'primary',
         owner: 'orchestrate',
       },
       {
         event: 'seeded.multi-primary',
         action: 'workflow-claims',
-        declaringTool: 'remit_workflow',
+        declaringTool: 'fixture_workflow',
         role: 'primary',
         owner: 'workflow',
       },
@@ -725,14 +725,14 @@ describe('StartupAssertion — the severity axis on the boot refusal', () => {
         {
           event: 'seeded.same-owner-dup',
           action: 'first-claim',
-          declaringTool: 'remit_orchestrate',
+          declaringTool: 'fixture_orchestrate',
           role: 'primary',
           owner: 'orchestrate',
         },
         {
           event: 'seeded.same-owner-dup',
           action: 'second-claim',
-          declaringTool: 'remit_workflow',
+          declaringTool: 'fixture_workflow',
           role: 'primary',
           owner: 'orchestrate',
         },
@@ -1023,7 +1023,7 @@ describe('ProviderComparison — the declaring tool against the declared provide
       EFFECT_OWNERSHIP,
       WELD_RESOLUTION_POLICY,
       DIAGNOSTIC_SEVERITY_POLICY,
-      [{ event: 'seeded.not-in-the-catalog', action: 'a', declaringTool: 'remit_view' }],
+      [{ event: 'seeded.not-in-the-catalog', action: 'a', declaringTool: 'fixture_view' }],
     );
     expect(offTier.emissionEdgeCount).toBe(1);
     expect(offTier.comparedEmissionEdgeCount).toBe(0);
@@ -1244,8 +1244,8 @@ describe('ComparisonDenominator — the size of the set the provider comparison 
 const FIXTURE_DISAGREEMENT = Object.freeze({
   event: 'fixture.disagreed',
   action: 'fixture_action',
-  declaredProvider: 'remit_workflow',
-  declaringTool: 'remit_orchestrate',
+  declaredProvider: 'fixture_workflow',
+  declaringTool: 'fixture_orchestrate',
 });
 
 /** The ledger row that answers for {@link FIXTURE_DISAGREEMENT}. */
@@ -1402,8 +1402,8 @@ describe('ProviderBreakSet — every reported disagreement is answered for', () 
     const ghost = {
       event: 'ghost.event',
       action: 'ghost_action',
-      declaredProvider: 'remit_workflow',
-      declaringTool: 'remit_orchestrate',
+      declaredProvider: 'fixture_workflow',
+      declaringTool: 'fixture_orchestrate',
       classification: 'genuine-mismatch',
       rationale: 'seeded row answering for a disagreement the comparison does not report',
     } as const;
@@ -1937,7 +1937,7 @@ describe('StaleCoverBreakSet — every active unnamed weld is answered for', () 
   it('StaleCoverBreakSet_RowCoveringNothing_IsReportedObsolete', () => {
     const ghost = {
       event: 'ghost.event',
-      declaredProvider: 'remit_workflow',
+      declaredProvider: 'fixture_workflow',
       lifecycle: 'active',
       classification: 'unmodelled-emitter',
       appendSite: 'src/ghost/nowhere.ts',
@@ -1971,7 +1971,7 @@ describe('StaleCoverBreakSet — every active unnamed weld is answered for', () 
   it('StaleCoverBreakSet_MatchIncludesTheLifecycleSide', () => {
     const covered = {
       event: 'seeded.lifecycle-keyed.event',
-      declaredProvider: 'remit_workflow',
+      declaredProvider: 'fixture_workflow',
       lifecycle: 'active',
     } as const;
     const otherLifecycle = EVENT_LIFECYCLES.find((value) => value !== covered.lifecycle);

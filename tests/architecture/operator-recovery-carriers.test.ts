@@ -85,7 +85,7 @@ const CARRIED: readonly CarriedRecovery[] = [
   },
   {
     id: 'completion-rerun',
-    notes: 'Recovery: run `remit_orchestrate check_static_analysis`',
+    notes: 'Under `settle`, correct the cause and settle the claim under a new batch id instead',
     carrier: {
       kind: 'produced',
       test: 'tests/unit/tasks/tools.test.ts',

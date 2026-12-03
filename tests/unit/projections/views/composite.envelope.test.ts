@@ -1,6 +1,6 @@
 // @oracle-sources: ../../../../src/verbs/composite.ts, seeded workflow streams and expected error envelopes in this test
 /**
- * Envelope conformance for the `remit_view` tool. For each tested action,
+ * Envelope conformance for the read verbs. For each tested action,
  * `handleOrchestrate` must return the envelope: `success`, `data`,
  * `_meta` and `_perf`. Mocks replace the handlers of those actions, so the suite
  * asserts only the wrap at the tool boundary.

@@ -69,7 +69,7 @@ describe('consumer closure', () => {
       'seeded.event': {
         lifecycle: 'active',
         tier: 'capability',
-        provider: 'remit_orchestrate',
+        provider: 'remit',
         consumedBy: ['ghost-consumer@v1'],
       },
     };

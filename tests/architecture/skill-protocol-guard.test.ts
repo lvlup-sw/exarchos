@@ -23,16 +23,21 @@ const ROOTS: readonly string[] = ['content', 'rendered', 'skills'];
 /** The workflow, support, and installation commands that a skill can name. */
 const CLI_VERBS: ReadonlySet<string> = new Set(['prepare', 'settle', 'capsule', 'describe', 'export', 'doctor', 'onboard', 'feedback', 'skills', 'testgen']);
 
+/** The name of a removed MCP tool. The census of the test tree refuses the literal name, so the guard builds it. */
+function removedTool(name: string): string {
+  return ['remit', name].join('_');
+}
+
 /** Each refused recipe, with a sample text that the pattern refuses. */
 const REFUSED: readonly { readonly id: string; readonly pattern: RegExp; readonly sample: string }[] = [
-  { id: 'mcp-tool-call', pattern: /(?<![A-Za-z0-9])remit_(?:workflow|event|view|orchestrate|sync)\b/, sample: 'remit:remit_workflow({ action: "get" })' },
+  { id: 'mcp-tool-call', pattern: /(?<![A-Za-z0-9])remit_(?:workflow|event|view|orchestrate|sync)\b/, sample: `remit:${removedTool('workflow')}({ action: "get" })` },
   { id: 'next-actions-read', pattern: /\bnext_actions\b/, sample: 'read the next_actions of the envelope' },
   { id: 'execute-intent', pattern: /\bexecute_intent\b/, sample: 'call execute_intent with the intent' },
   { id: 'playbook', pattern: /\bplaybooks?\b/i, sample: 'describe(playbook: "debug")' },
   {
     id: 'runbook-lookup',
     pattern: /\baction:\s*["']runbook["']|"action"\s*:\s*"runbook"|\brunbook\s*\(|\bremit\s+(?:[a-z]+\s+)?runbook\b/,
-    sample: 'remit_orchestrate({ action: "runbook", id: "triage-decision" })',
+    sample: 'remit({ action: "runbook", id: "triage-decision" })',
   },
   {
     id: 'transition-call',
@@ -116,9 +121,9 @@ describe('the skill protocol guard', () => {
 
   /** The full MCP tool name of each runtime is refused, although an underscore comes before the tool name. */
   it('SkillProtocolGuard_PrefixedMcpToolName_IsRefused', () => {
-    expect(refusalsOf('mcp__plugin_remit_remit__remit_event({ action: "append" })')).toContain('mcp-tool-call');
-    expect(refusalsOf('call mcp__remit__remit_workflow with action get')).toContain('mcp-tool-call');
-    expect(refusalsOf('{{MCP_PREFIX}}remit_view')).toContain('mcp-tool-call');
+    expect(refusalsOf(`mcp__plugin_remit_remit__${removedTool('event')}({ action: "append" })`)).toContain('mcp-tool-call');
+    expect(refusalsOf(`call mcp__remit__${removedTool('workflow')} with action get`)).toContain('mcp-tool-call');
+    expect(refusalsOf(`{{MCP_PREFIX}}${removedTool('view')}`)).toContain('mcp-tool-call');
   });
 
   /** The guard checks recipes, not words: a sentence about the absent phase verb and a recovery by settle pass. */

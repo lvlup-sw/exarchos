@@ -4,17 +4,17 @@ import type { RunbookStep, RunbookDefinition, ResolvedRunbookStep } from '../../
 describe('Runbook types', () => {
   it('RunbookStep_ValidStep_Compiles', () => {
     const step: RunbookStep = {
-      tool: 'remit_orchestrate',
+      tool: 'verb',
       action: 'check_tdd_compliance',
       onFail: 'stop',
     };
-    expect(step.tool).toBe('remit_orchestrate');
+    expect(step.tool).toBe('verb');
     expect(step.onFail).toBe('stop');
   });
 
   it('RunbookStep_WithOptionalFields_Compiles', () => {
     const step: RunbookStep = {
-      tool: 'remit_event',
+      tool: 'verb',
       action: 'append',
       onFail: 'continue',
       params: { type: 'team.spawned' },
@@ -30,7 +30,7 @@ describe('Runbook types', () => {
       phase: 'delegate',
       description: 'A test runbook',
       steps: [
-        { tool: 'remit_orchestrate', action: 'task_complete', onFail: 'stop' },
+        { tool: 'verb', action: 'task_complete', onFail: 'stop' },
       ],
       templateVars: ['taskId'],
       autoEmits: ['task.completed'],
@@ -42,7 +42,7 @@ describe('Runbook types', () => {
   it('ResolvedRunbookStep_HasSeqAndSchema', () => {
     const resolved: ResolvedRunbookStep = {
       seq: 1,
-      tool: 'remit_orchestrate',
+      tool: 'verb',
       action: 'check_tdd_compliance',
       onFail: 'stop',
       schema: { type: 'object', properties: {} },
@@ -74,7 +74,7 @@ describe('Runbook types', () => {
 
   it('RunbookStep_WithoutDecide_StillValid', () => {
     const step: RunbookStep = {
-      tool: 'remit_orchestrate',
+      tool: 'verb',
       action: 'check_tdd_compliance',
       onFail: 'stop' as const,
     };

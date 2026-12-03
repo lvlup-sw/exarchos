@@ -125,7 +125,7 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
       expect(h.ctx.callerIdentity).toBeUndefined();
       await seedWorkflowStart(h.eventStore, featureId, { workflowType: 'feature', stateDir: h.stateDir, repoRoot: gitFixture });
 
-      const refused = await h.runAction('remit_orchestrate', 'check_integration_suite', request, {
+      const refused = await h.runAction('check_integration_suite', 'check_integration_suite', request, {
         timeoutMs: 180_000,
       });
       expect(refused.result?.success).toBe(false);
@@ -145,7 +145,7 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
         await seedWorkflowStart(h.eventStore, featureId, { workflowType: 'feature', stateDir: h.stateDir, repoRoot: gitFixture });
 
         const produced = await h.runAction(
-          'remit_orchestrate',
+          'check_integration_suite',
           'check_integration_suite',
           request,
           { timeoutMs: 180_000 },
@@ -178,7 +178,7 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
         await seedWorkflowStart(h.eventStore, featureId, { workflowType: 'feature', stateDir: h.stateDir, repoRoot: gitFixture });
 
         const run = await h.runAction(
-          'remit_orchestrate',
+          'check_integration_suite',
           'check_integration_suite',
           {
             featureId,
@@ -220,7 +220,7 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
         expect(signal.passed).toBe(persisted.verdict === 'pass');
 
         const skipped = await h.runAction(
-          'remit_orchestrate',
+          'check_integration_suite',
           'check_integration_suite',
           {
             featureId,
@@ -280,7 +280,7 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
         };
 
         const high = await h.runAction(
-          'remit_orchestrate',
+          'check_integration_suite',
           'check_integration_suite',
           { ...base, taskId: 'T-high', riskTier: 'high', boundaryTouching: true },
           { timeoutMs: 180_000 },
@@ -290,7 +290,7 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
         expect(data(high).skipped).toBeFalsy();
 
         const low = await h.runAction(
-          'remit_orchestrate',
+          'check_integration_suite',
           'check_integration_suite',
           { ...base, taskId: 'T-low', riskTier: 'low', boundaryTouching: true },
           { timeoutMs: 180_000 },
@@ -342,9 +342,9 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
   /** The anti-stub invariant of this tier. The test asserts the returned list. */
   it('Governance_EvidenceTier_DrivesRealCompositeHandlers', async () => {
     await withHarness({}, async (h) => {
-      await h.runAction('remit_workflow', 'describe', { actions: ['feedback'] });
-      await h.runAction('remit_orchestrate', 'describe', { actions: ['settle'] });
-      await h.probe('remit_event', { action: 'describe', eventTypes: ['task.completed'] });
+      await h.runAction('describe', 'describe', { actions: ['feedback'] });
+      await h.runAction('describe', 'describe', { actions: ['settle'] });
+      await h.probe('describe', { action: 'describe', eventTypes: ['task.completed'] });
 
       const verified = await assertNoStubbedCompositeHandlers();
       expect(verified).toContain('verb');

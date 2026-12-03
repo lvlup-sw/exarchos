@@ -797,7 +797,7 @@ describe('DR-1 acceptance: check_static_analysis → task_complete', () => {
     const ctx = await startedWorkflow(featureId, repoRoot);
 
     const gate = await dispatch(
-      'remit_orchestrate',
+      'check_static_analysis',
       { action: 'check_static_analysis', featureId, taskId, repoRoot },
       ctx,
     );
@@ -805,7 +805,7 @@ describe('DR-1 acceptance: check_static_analysis → task_complete', () => {
     expect((gate.data as { passed?: boolean }).passed).toBe(true);
 
     const complete = await dispatch(
-      'remit_orchestrate',
+      'task_complete',
       { action: 'task_complete', taskId, streamId: featureId },
       ctx,
     );
@@ -825,7 +825,7 @@ describe('DR-1 acceptance: check_static_analysis → task_complete', () => {
     const ctx = await startedWorkflow(featureId, repoRoot);
 
     const gate = await dispatch(
-      'remit_orchestrate',
+      'check_static_analysis',
       { action: 'check_static_analysis', featureId, taskId, repoRoot },
       ctx,
     );
@@ -833,7 +833,7 @@ describe('DR-1 acceptance: check_static_analysis → task_complete', () => {
     expect((gate.data as { passed?: boolean }).passed).toBe(false);
 
     const complete = await dispatch(
-      'remit_orchestrate',
+      'task_complete',
       { action: 'task_complete', taskId, streamId: featureId },
       ctx,
     );

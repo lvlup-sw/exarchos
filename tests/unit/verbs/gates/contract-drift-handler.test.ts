@@ -65,7 +65,7 @@ describe('check_contract_drift registration + dispatch + steer', () => {
    * When the import of `registry.ts` throws, the test fails before it reaches an assertion.
    */
   it('CheckContractDrift_Registration_DoesNotThrow', () => {
-    const action = findInternalStep('remit_orchestrate', 'check_contract_drift');
+    const action = findInternalStep('check_contract_drift');
     expect(action).toBeDefined();
     expect(action!.outputSchema).toBeDefined();
   });

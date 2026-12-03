@@ -77,14 +77,14 @@ describe('elicitation-dispatch (#1274)', () => {
     expect(resolver.isElicitationDeclared()).toBe(false);
 
     let handlerCalled = false;
-    const restore = stubCompositeHandler('remit_view', async () => {
+    const restore = stubCompositeHandler('inspect', async () => {
       handlerCalled = true;
       return { success: true, data: {} };
     });
 
     try {
       const result = await dispatch(
-        'remit_view',
+        'inspect',
         { action: 'inspect' },
         {
           stateDir: tmpDir,

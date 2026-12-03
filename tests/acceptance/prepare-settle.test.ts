@@ -164,7 +164,7 @@ async function prepareApprovedBatch(
     files: entry.files ?? [`src/${entry.id}.ts`],
     testFiles: entry.testFiles ?? [],
   })), INTEGRATION_BRANCH);
-  return call('remit_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: checkout, intent }, context);
+  return call('prepare', { action: 'prepare', featureId: STREAM, repoRoot: checkout, intent }, context);
 }
 
 /** A claim that one task is complete in one worktree: where the work is, and what it touched. */
@@ -204,14 +204,14 @@ function expectRetiredGenericWrite(result: { readonly success: boolean; readonly
 
 /** The task list of the stream, as remit describe reads it. */
 async function described(): Promise<{ success: boolean; data: { tasks: { id: string; status: string }[] } }> {
-  const result = await call('remit_view', { action: 'inspect', featureId: STREAM });
+  const result = await call('inspect', { action: 'inspect', featureId: STREAM });
   const progress = (result.data as { taskProgress?: { tasks?: { id: string; status: string }[] } } | undefined)?.taskProgress;
   return { success: result.success, data: { tasks: progress?.tasks ?? [] } };
 }
 
 /** The phase of the stream, as remit describe reads it. Settle moves the phase, and no operator call moves it. */
 async function phaseOf(): Promise<string | undefined> {
-  const result = await call('remit_view', { action: 'inspect', featureId: STREAM });
+  const result = await call('inspect', { action: 'inspect', featureId: STREAM });
   return (result.data as { state?: { phase?: string } } | undefined)?.state?.phase;
 }
 
@@ -278,7 +278,7 @@ async function expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(
   const blobs = await blobCount();
   expect(before.length).toBeGreaterThan(0);
 
-  const replayed = await call('remit_orchestrate', { ...args }, context);
+  const replayed = await call('remit', { ...args }, context);
   expect(replayed.success, JSON.stringify(replayed)).toBe(true);
   expect(replayed.data).toEqual(first.data);
   expect(await eventStore.query(STREAM)).toEqual(before);
@@ -563,7 +563,7 @@ describe('prepare then settle, through the dispatcher', () => {
     const estimatedTokens = Math.ceil(Buffer.byteLength(JSON.stringify(prepared.data), 'utf8') / 4);
     expect(estimatedTokens).toBeLessThan(PREPARE_ECONOMY_BUDGET_TOKENS);
 
-    const settled = await call('remit_orchestrate', {
+    const settled = await call('settle', {
       action: 'settle',
       featureId: STREAM,
       capsuleVersion: receipt.capsuleVersion,
@@ -591,10 +591,10 @@ describe('prepare then settle, through the dispatcher', () => {
     const { capsuleVersion } = prepared.data as PreparedReceipt;
     const args = { action: 'settle', featureId: STREAM, capsuleVersion, batchId: 'batch-1', claims: await completedClaims() };
 
-    const first = await call('remit_orchestrate', args);
+    const first = await call('remit', args);
     expect(first.data).toMatchObject({ outcome: 'settled', acceptedTasks: ['task-a', 'task-b', 'task-c'] });
     const blobs = await blobCount();
-    const retried = await call('remit_orchestrate', args);
+    const retried = await call('remit', args);
 
     expect(retried.data).toEqual(first.data);
     await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(args, first);
@@ -613,7 +613,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
     const { capsuleVersion } = prepared.data as PreparedReceipt;
     const args = { action: 'settle', featureId: STREAM, capsuleVersion, batchId: 'batch-1', claims: await completedClaims() };
-    const first = await call('remit_orchestrate', args, shipped);
+    const first = await call('remit', args, shipped);
     expect(first.data).toMatchObject({ outcome: 'settled', acceptedTasks: ['task-a', 'task-b', 'task-c'] });
 
     expect(first._perf?.bytes).toBeGreaterThan(0);
@@ -641,7 +641,7 @@ describe('prepare then settle, through the dispatcher', () => {
     await seedDelegatingFeature();
     const prepared = await prepareApprovedBatch();
     const { capsuleVersion } = prepared.data as PreparedReceipt;
-    const settled = await call('remit_orchestrate', {
+    const settled = await call('settle', {
       action: 'settle',
       featureId: STREAM,
       capsuleVersion,
@@ -707,7 +707,7 @@ describe('prepare then settle, through the dispatcher', () => {
         { deviationKind: 'missing-context', statement: 'the capsule does not say which cache the endpoint reads' },
       ],
     };
-    const held = await call('remit_orchestrate', heldBatch);
+    const held = await call('remit', heldBatch);
     expect(held.success, JSON.stringify(held)).toBe(true);
     const heldReceipt = held.data as { outcome: string; pendingDeviations?: { deviationId: string }[] };
     expect(heldReceipt.outcome).toBe('deviation-pending');
@@ -730,7 +730,7 @@ describe('prepare then settle, through the dispatcher', () => {
         rationale: 'the capsule really does not name the cache',
       })),
     };
-    const decided = await call('remit_orchestrate', decision);
+    const decided = await call('remit', decision);
     expect(decided.success, JSON.stringify(decided)).toBe(true);
     expect((decided.data as { outcome: string; round: number }).outcome).toBe('settled');
     expect((decided.data as { outcome: string; round: number }).round).toBe(1);
@@ -759,7 +759,7 @@ describe('prepare then settle, through the dispatcher', () => {
       i === 0 ? { ...claim, fields: { worktreePath: 42 } } : claim,
     );
     const wrongBatch = { action: 'settle', featureId: STREAM, capsuleVersion, batchId: 'batch-wrong', claims };
-    const settled = await call('remit_orchestrate', wrongBatch);
+    const settled = await call('remit', wrongBatch);
     expect(settled).toMatchObject({ success: false, error: { code: 'INVALID_INPUT' } });
     expect(settled.error?.message).toContain('worktreePath');
     expect(await rowsOf('execution.settled')).toEqual([]);
@@ -779,7 +779,7 @@ describe('prepare then settle, through the dispatcher', () => {
     for (const task of TASKS) await repository.worktreeFor(task.id, RED_PROJECT);
     const prepared = await prepareApprovedBatch();
     const { capsuleVersion } = prepared.data as PreparedReceipt;
-    const settled = await call('remit_orchestrate', {
+    const settled = await call('settle', {
       action: 'settle',
       featureId: STREAM,
       capsuleVersion,
@@ -860,7 +860,7 @@ describe('prepare then settle, through the dispatcher', () => {
       batchId: 'batch-1',
       claims: await completedClaims(['task-a', 'task-b', 'task-c']),
     };
-    const first = await call('remit_orchestrate', firstBatch);
+    const first = await call('remit', firstBatch);
     expect(first.success, JSON.stringify(first)).toBe(true);
     expect(first.data).toMatchObject({
       outcome: 'corrective-capsule',
@@ -906,7 +906,7 @@ describe('prepare then settle, through the dispatcher', () => {
       batchId: 'batch-1-correction',
       claims: await completedClaims(['task-b']),
     };
-    const corrected = await call('remit_orchestrate', correction);
+    const corrected = await call('remit', correction);
     expect(corrected.success, JSON.stringify(corrected)).toBe(true);
     expect(corrected.data).toMatchObject({
       outcome: 'settled',
@@ -976,7 +976,7 @@ describe('prepare then settle, through the dispatcher', () => {
       claims: [claimOn(first.id, worktrees.passing, 'src/a.js'), claimOn(second.id, worktrees.linted, 'src/b.js')],
     };
     await git(worktrees.checkout, ['merge', '-q', '--no-edit', first.id, second.id]);
-    const halted = await call('remit_orchestrate', firstBatch);
+    const halted = await call('remit', firstBatch);
     expect(halted.success, JSON.stringify(halted)).toBe(true);
     expect(halted.data).toMatchObject({
       outcome: 'corrective-capsule',
@@ -1037,7 +1037,7 @@ describe('prepare then settle, through the dispatcher', () => {
       batchId: 'batch-medium-correction',
       claims: receipt.unresolved.map((task) => claimOn(task.taskId, worktrees.linted, 'src/b.js')),
     };
-    const corrected = await call('remit_orchestrate', correction);
+    const corrected = await call('remit', correction);
     expect(corrected.success, JSON.stringify(corrected)).toBe(true);
     expect(corrected.data).toMatchObject({
       outcome: 'settled',
@@ -1093,7 +1093,7 @@ describe('prepare then settle, through the dispatcher', () => {
       batchId: 'batch-1',
       claims: [...(await completedClaims(['task-a'])), blocked, ...(await completedClaims(['task-c']))],
     };
-    const first = await call('remit_orchestrate', firstBatch);
+    const first = await call('remit', firstBatch);
     expect(first.success, JSON.stringify(first)).toBe(true);
     expect(first.data).toMatchObject({
       outcome: 'corrective-capsule',
@@ -1120,7 +1120,7 @@ describe('prepare then settle, through the dispatcher', () => {
     await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(firstBatch, first);
 
     const tail = (await eventStore.query(STREAM)).length;
-    const withFields = await call('remit_orchestrate', {
+    const withFields = await call('settle', {
       action: 'settle',
       featureId: STREAM,
       capsuleVersion,
@@ -1139,7 +1139,7 @@ describe('prepare then settle, through the dispatcher', () => {
       batchId: 'batch-1-correction',
       claims: await completedClaims(['task-b']),
     };
-    const corrected = await call('remit_orchestrate', correction);
+    const corrected = await call('remit', correction);
     expect(corrected.success, JSON.stringify(corrected)).toBe(true);
     expect(corrected.data).toMatchObject({
       outcome: 'settled',
@@ -1183,7 +1183,7 @@ describe('prepare then settle, through the dispatcher', () => {
       batchId: 'batch-1',
       claims: [...(await completedClaims(['task-a'])), failed, ...(await completedClaims(['task-c']))],
     };
-    const first = await call('remit_orchestrate', firstBatch);
+    const first = await call('remit', firstBatch);
     expect(first.success, JSON.stringify(first)).toBe(true);
     expect(first.data).toMatchObject({
       outcome: 'corrective-capsule',
@@ -1211,7 +1211,7 @@ describe('prepare then settle, through the dispatcher', () => {
     await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(firstBatch, first);
 
     const stillFailed = { action: 'settle', featureId: STREAM, capsuleVersion, batchId: 'batch-1-again', claims: [failed] };
-    const again = await call('remit_orchestrate', stillFailed);
+    const again = await call('remit', stillFailed);
     expect(again.success, JSON.stringify(again)).toBe(true);
     expect(again.data).toMatchObject({
       outcome: 'corrective-capsule',
@@ -1241,7 +1241,7 @@ describe('prepare then settle, through the dispatcher', () => {
       batchId: 'batch-1-correction',
       claims: await completedClaims(['task-b']),
     };
-    const corrected = await call('remit_orchestrate', correction);
+    const corrected = await call('remit', correction);
     expect(corrected.success, JSON.stringify(corrected)).toBe(true);
     expect(corrected.data).toMatchObject({ outcome: 'settled', acceptedTasks: ['task-b'], findings: [] });
     expect((await settlementRecords()).map((record) => [record.batchId, record.outcome, record.unresolvedTasks])).toEqual([
@@ -1291,7 +1291,7 @@ describe('prepare then settle, through the dispatcher', () => {
       batchId: 'batch-1',
       claims: [{ ...first, rationale: [approach] }, { ...second, rationale: [order, approach] }, third],
     };
-    const accepted = await call('remit_orchestrate', batch);
+    const accepted = await call('remit', batch);
     expect(accepted.success, JSON.stringify(accepted)).toBe(true);
     expect(accepted.data).toMatchObject({
       outcome: 'accepted-with-rationale',
@@ -1349,7 +1349,7 @@ describe('prepare then settle, through the dispatcher', () => {
       batchId: 'batch-outside',
       claims: [{ ...third, rationale: [{ delegatedDecision: 'published-contract-change', statement: 'the event gained a field' }] }],
     };
-    const refused = await call('remit_orchestrate', outside);
+    const refused = await call('remit', outside);
     expect(refused.success, JSON.stringify(refused)).toBe(true);
     expect(refused.data).toMatchObject({
       outcome: 'rejected',
@@ -1416,7 +1416,7 @@ describe('prepare then settle, through the dispatcher', () => {
       .toThrow('Unsupported prepared capsule compiler');
     const tail = await eventStore.query(archivedStream);
     const blobs = await blobCount();
-    const settled = await call('remit_orchestrate', {
+    const settled = await call('settle', {
       action: 'settle',
       featureId: archivedStream,
       capsuleVersion: earlierVersion,
@@ -1456,7 +1456,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(compiled.capsule.graph.tasks.map((t) => t.taskId)).toEqual([first.id, second.id, third.id]);
 
     const batch = { action: 'settle', featureId: STREAM, capsuleVersion: compiled.capsuleVersion, batchId: 'batch-1' };
-    const held = await call('remit_orchestrate', {
+    const held = await call('remit', {
       ...batch,
       claims: await completedClaims([first.id, second.id]),
       deviations: [
@@ -1477,7 +1477,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(heldReceipt.pendingDeviations?.map((pending) => pending.affectedTasks)).toEqual([[third.id]]);
     expect(await rowsOf('design.revised')).toEqual([]);
 
-    const decided = await call('remit_orchestrate', {
+    const decided = await call('remit', {
       ...batch,
       decisions: (heldReceipt.pendingDeviations ?? []).map(({ deviationId }) => ({
         deviationId,
@@ -1574,7 +1574,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(compiled.capsule.graph.tasks.map((t) => t.taskId)).toEqual([first.id, named.id]);
 
     const firstBatch = { action: 'settle', featureId: STREAM, capsuleVersion: compiled.capsuleVersion, batchId: 'batch-1' };
-    const held = await call('remit_orchestrate', {
+    const held = await call('remit', {
       ...firstBatch,
       claims: await completedClaims([first.id]),
       deviations: [
@@ -1610,7 +1610,7 @@ describe('prepare then settle, through the dispatcher', () => {
         rationale: 'the design did not name the cache',
       })),
     };
-    const refused = await call('remit_orchestrate', decision);
+    const refused = await call('remit', decision);
     expect(refused).toMatchObject({
       success: false,
       error: { code: 'SEGMENT_INPUT_REFUSED', message: expect.stringContaining('Prepared authority changed') },
@@ -1653,7 +1653,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(compiled.capsule.graph.tasks.map((t) => t.taskId)).toEqual([first.id, second.id, third.id]);
 
     const firstBatch = { action: 'settle', featureId: STREAM, capsuleVersion: compiled.capsuleVersion, batchId: 'batch-1' };
-    const held = await call('remit_orchestrate', {
+    const held = await call('remit', {
       ...firstBatch,
       claims: await completedClaims([first.id, second.id]),
       deviations: [
@@ -1665,7 +1665,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(heldReceipt.outcome).toBe('deviation-pending');
     expect(heldReceipt.pendingDeviations).toHaveLength(1);
 
-    const decided = await call('remit_orchestrate', {
+    const decided = await call('remit', {
       ...firstBatch,
       decisions: (heldReceipt.pendingDeviations ?? []).map(({ deviationId }) => ({
         deviationId,
@@ -1692,7 +1692,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(await rowsOf('workflow.transition')).toEqual([]);
 
     const fork = (await git(await repository.worktreeFor(third.id), ['rev-parse', 'HEAD'])).trim();
-    const settled = await call('remit_orchestrate', {
+    const settled = await call('settle', {
       action: 'settle',
       featureId: STREAM,
       capsuleVersion: next.capsuleVersion,
@@ -1801,7 +1801,7 @@ describe('prepare then settle, through the dispatcher', () => {
         },
       ],
     };
-    const held = await call('remit_orchestrate', heldBatch);
+    const held = await call('remit', heldBatch);
     expect(held.success, JSON.stringify(held)).toBe(true);
     const heldReceipt = held.data as {
       outcome: string;
@@ -1833,7 +1833,7 @@ describe('prepare then settle, through the dispatcher', () => {
         rationale: 'the design did not name the cache, and the change is sound',
       })),
     };
-    const decided = await call('remit_orchestrate', decision);
+    const decided = await call('remit', decision);
     expect(decided.success, JSON.stringify(decided)).toBe(true);
     expect(decided.data).toMatchObject({
       outcome: 'corrective-capsule',
@@ -1880,7 +1880,7 @@ describe('prepare then settle, through the dispatcher', () => {
       batchId: 'batch-2',
       claims: await completedClaims([named.id]),
     };
-    const stale = await call('remit_orchestrate', staleBatch);
+    const stale = await call('remit', staleBatch);
     expect(stale.success, JSON.stringify(stale)).toBe(true);
     const staleReceipt = stale.data as {
       outcome: string;
@@ -1922,7 +1922,7 @@ describe('prepare then settle, through the dispatcher', () => {
       batchId: 'batch-3',
       claims: await completedClaims([named.id]),
     };
-    const settled = await call('remit_orchestrate', lastBatch);
+    const settled = await call('remit', lastBatch);
     expect(settled.success, JSON.stringify(settled)).toBe(true);
     expect(settled.data).toMatchObject({
       outcome: 'settled',
@@ -1990,16 +1990,16 @@ describe('prepare then settle, through the dispatcher', () => {
     const tail = (await eventStore.query(STREAM)).map((event) => [event.sequence, event.type]);
     const blobs = await blobCount();
 
-    const refused = await call('remit_orchestrate', withIdOf(MAX_DELEGATED_DECISION_ID_LENGTH + 1));
+    const refused = await call('remit', withIdOf(MAX_DELEGATED_DECISION_ID_LENGTH + 1));
     expect(refused.success, JSON.stringify(refused)).toBe(false);
     expect(refused.error?.code).toBe('INVALID_INPUT');
-    expect(refused.error?.message).toMatch(/^remit_orchestrate\/settle: /);
+    expect(refused.error?.message).toMatch(/^remit\/settle: /);
     expect(refused.error?.message).toContain('delegatedDecision');
     expect(refused.error?.message).not.toContain('holds 257 characters');
     expect((await eventStore.query(STREAM)).map((event) => [event.sequence, event.type])).toEqual(tail);
     expect(await blobCount()).toBe(blobs);
 
-    const atBound = await call('remit_orchestrate', withIdOf(MAX_DELEGATED_DECISION_ID_LENGTH));
+    const atBound = await call('remit', withIdOf(MAX_DELEGATED_DECISION_ID_LENGTH));
     expect(atBound.success, JSON.stringify(atBound)).toBe(true);
     expect(atBound.data).toMatchObject({
       outcome: 'rejected',
@@ -2045,7 +2045,7 @@ describe('prepare then settle, through the dispatcher', () => {
       };
       const tail = (await eventStore.query(STREAM)).length;
       const blobs = await blobCount();
-      const result = await call('remit_orchestrate', request);
+      const result = await call('remit', request);
       if (!result.success) {
         const message = result.error?.message ?? '';
         const says = 'says' in expected && message.includes(expected.says) ? expected.says : message;
@@ -2075,7 +2075,7 @@ describe('prepare then settle, through the dispatcher', () => {
       contracts: { ...receipt.capsule.contracts, evidenceKinds: [...kinds, 'vibes'] },
     };
 
-    const result = await call('remit_orchestrate', {
+    const result = await call('settle', {
       action: 'settle',
       featureId: STREAM,
       capsule: edited,
@@ -2093,7 +2093,7 @@ describe('prepare then settle, through the dispatcher', () => {
    */
   it('PrepareSettle_APreparedRecord_CannotBeAppendedByAnyoneButPrepare', async () => {
     const result = await dispatch(
-      'remit_event',
+      'append',
       {
         action: 'append',
         stream: STREAM,
@@ -2128,7 +2128,7 @@ describe('prepare then settle, through the dispatcher', () => {
    */
   it('PrepareSettle_ADecision_CannotBeAppendedByAnyoneButSettle', async () => {
     const result = await dispatch(
-      'remit_event',
+      'append',
       {
         action: 'append',
         stream: STREAM,
@@ -2174,7 +2174,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(DesignRevisedData.safeParse(data).success).toBe(true);
 
     const result = await dispatch(
-      'remit_event',
+      'append',
       { action: 'append', stream: STREAM, event: { type: 'design.revised', data } },
       callerContext(),
     );
@@ -2206,7 +2206,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(CapsuleRecompiledData.safeParse(data).success).toBe(true);
 
     const result = await dispatch(
-      'remit_event',
+      'append',
       { action: 'append', stream: STREAM, event: { type: 'capsule.recompiled', data } },
       callerContext(),
     );
@@ -2225,17 +2225,17 @@ describe('prepare then settle, through the dispatcher', () => {
     const worktree = await repository.worktreeFor('task-a');
     const row = { type: 'task.completed', data: { taskId: 'task-a', worktreePath: worktree } };
 
-    const appended = await call('remit_event', { action: 'append', stream: STREAM, event: row });
+    const appended = await call('append', { action: 'append', stream: STREAM, event: row });
     expectRetiredGenericWrite(appended);
 
-    const batched = await call('remit_event', {
+    const batched = await call('batch_append', {
       action: 'batch_append',
       stream: STREAM,
       events: [{ type: 'task.progressed', data: { taskId: 'task-a', tddPhase: 'green' } }, row],
     });
     expectRetiredGenericWrite(batched);
 
-    const patched = await call('remit_workflow', {
+    const patched = await call('update', {
       action: 'update',
       featureId: STREAM,
       updates: { _events: [row] },
@@ -2244,14 +2244,14 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(await rowsOf('task.completed')).toEqual([]);
     expect(await rowsOf('task.progressed')).toEqual([]);
 
-    const gate = await call('remit_orchestrate', {
+    const gate = await call('check_static_analysis', {
       action: 'check_static_analysis',
       featureId: STREAM,
       taskId: 'task-a',
       repoRoot: worktree,
     });
     expect(gate.success, JSON.stringify(gate)).toBe(true);
-    const completed = await call('remit_orchestrate', {
+    const completed = await call('task_complete', {
       action: 'task_complete',
       featureId: STREAM,
       taskId: 'task-a',
@@ -2270,7 +2270,7 @@ describe('prepare then settle, through the dispatcher', () => {
    */
   it('PrepareSettle_AGateRow_CannotBeAppendedToCompleteATask', async () => {
     await seedDelegatingFeature();
-    const forged = await call('remit_event', {
+    const forged = await call('append', {
       action: 'append',
       stream: STREAM,
       event: {
@@ -2286,7 +2286,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expectRetiredGenericWrite(forged);
     expect(await rowsOf('gate.executed')).toEqual([]);
 
-    const completed = await call('remit_orchestrate', {
+    const completed = await call('task_complete', {
       action: 'task_complete',
       featureId: STREAM,
       taskId: 'task-a',

@@ -274,12 +274,12 @@ describe('a disabled gate through dispatch', () => {
     );
 
     const producer = await dispatch(
-      'remit_orchestrate',
+      'check_static_analysis',
       { action: 'check_static_analysis', featureId, taskId: 'task-disabled', repoRoot },
       ctx,
     );
     const signalPhase = await dispatch(
-      'remit_orchestrate',
+      'check_security_scan',
       { action: 'check_security_scan', featureId, diffContent: FLAGGED_DIFF },
       ctx,
     );
@@ -308,7 +308,7 @@ describe('a disabled gate through dispatch', () => {
   it('WarningGate_AFailingPhaseGate_PassesTheLeafAndKeepsTheRecord', async () => {
     const blocking = await startedWorkflow('warning-control');
     const control = await dispatch(
-      'remit_orchestrate',
+      'check_security_scan',
       { action: 'check_security_scan', featureId: 'warning-control', diffContent: FLAGGED_DIFF },
       blocking,
     );
@@ -317,7 +317,7 @@ describe('a disabled gate through dispatch', () => {
     const featureId = 'warning-gate';
     const ctx = await startedWorkflow(featureId, configWithGates({ check_security_scan: WARNING_ONLY }));
     const result = await dispatch(
-      'remit_orchestrate',
+      'check_security_scan',
       { action: 'check_security_scan', featureId, diffContent: FLAGGED_DIFF },
       ctx,
     );
@@ -347,11 +347,11 @@ describe('a disabled gate through dispatch', () => {
     };
 
     const plain = await startedWorkflow('policy-control');
-    const control = await dispatch('remit_orchestrate', { ...args, featureId: 'policy-control' }, plain);
+    const control = await dispatch('remit', { ...args, featureId: 'policy-control' }, plain);
     expect(dataOf(control).discriminant).toBe(SKIPPED_BY_POLICY);
 
     const ctx = await startedWorkflow('policy-disabled', configWithGates({ check_integration_suite: DISABLED }));
-    const result = await dispatch('remit_orchestrate', { ...args, featureId: 'policy-disabled' }, ctx);
+    const result = await dispatch('remit', { ...args, featureId: 'policy-disabled' }, ctx);
 
     expect(result.success).toBe(true);
     expect(dataOf(result)).toMatchObject({ passed: true, skipped: true, discriminant: DISABLED_BY_CONFIG });
@@ -364,10 +364,10 @@ describe('a disabled gate through dispatch', () => {
     const repoRoot = await scratchDir('disabled-gate-static-');
     const ctx = await startedWorkflow(featureId, configWithGates({ check_static_analysis: DISABLED }));
 
-    const gate = await dispatch('remit_orchestrate', { action: 'check_static_analysis', featureId, taskId, repoRoot }, ctx);
+    const gate = await dispatch('check_static_analysis', { action: 'check_static_analysis', featureId, taskId, repoRoot }, ctx);
     expect(dataOf(gate).discriminant).toBe(DISABLED_BY_CONFIG);
 
-    const complete = await dispatch('remit_orchestrate', { action: 'task_complete', taskId, streamId: featureId }, ctx);
+    const complete = await dispatch('task_complete', { action: 'task_complete', taskId, streamId: featureId }, ctx);
 
     expect(complete.success).toBe(false);
     expect(complete.error?.code).toBe('GATE_NOT_PASSED');

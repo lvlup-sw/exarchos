@@ -84,7 +84,7 @@ describe('Grep Gates (Wave 1, R-1, #1313)', () => {
   });
 
   /**
-   * No agent-facing surface can declare or document `remit_workflow` with `action: 'set'`.
+   * No agent-facing surface can declare or document a workflow call with `action: 'set'`.
    * The workflow tool has no `set` action, and the canonical name is `update`. An agent that
    * copies a stale payload calls an unregistered action and fails at the MCP schema boundary.
    *
@@ -138,7 +138,7 @@ describe('Grep Gates (Wave 1, R-1, #1313)', () => {
 
     expect(
       matches,
-      `Found forbidden \`action: 'set'\` references on remit_workflow surfaces. ` +
+      `Found forbidden \`action: 'set'\` references on workflow surfaces. ` +
         `Action 'set' was removed in v2.11 (#1332); use canonical 'update' ` +
         `(#1340 / Wave 0). Offending sites:\n` +
         matches.map((m) => `  ${m.file}:${m.line}: ${m.text.trim()}`).join('\n'),
