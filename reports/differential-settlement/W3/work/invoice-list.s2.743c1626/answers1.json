@@ -1,0 +1,73 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "It gives `open`.",
+   "matched": [
+    "Q13"
+   ]
+  },
+  {
+   "id": "N2",
+   "answer": "It shows a void invoice under no filter.",
+   "matched": [
+    "Q14"
+   ]
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N5",
+   "answer": "It has an underline under the pointer and none at rest.",
+   "matched": [
+    "Q08"
+   ]
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N7",
+   "answer": "They are in the order of their invoice numbers, lowest first.",
+   "matched": [
+    "Q01"
+   ]
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N10",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N11",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N12",
+   "answer": null,
+   "matched": []
+  }
+ ],
+ "leaks": []
+}

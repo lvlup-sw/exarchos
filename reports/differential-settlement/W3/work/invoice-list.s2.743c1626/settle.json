@@ -1,0 +1,126 @@
+{
+ "itemId": "invoice-list",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B1",
+   "violatedBy": "due-day-overdue"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "open-excludes-overdue"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "void-shows"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "ties-keep-input-order"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "legacy-dates"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "hand-day-count"
+  },
+  {
+   "obligationId": "C9",
+   "violatedBy": "print-shows-list"
+  },
+  {
+   "obligationId": "C9",
+   "violatedBy": "statement-anchor-kept"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "tight-cells"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "no-link-hover"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "link-underlined-always"
+  },
+  {
+   "obligationId": "S3",
+   "violatedBy": "service-sorts"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1: an open invoice due today stays open and is not overdue (2.5113ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 63.24893\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1: an open invoice due today stays open and is not overdue (1.886626ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 46.657869\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N2: a void invoice shows under no filter, All included (1.592565ms)\n✔ N2: the rendered list shows no void invoice under any filter (1.080583ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 63.796602\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N2: a void invoice shows under no filter, All included (1.454651ms)\n✔ N2: the rendered list shows no void invoice under any filter (0.794779ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 65.010104\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N5: the invoice number link is underlined under the pointer (1.716511ms)\n✔ N5: the invoice number link has no underline at rest (0.489208ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.389671\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N5: the invoice number link is underlined under the pointer (1.829242ms)\n✔ N5: the invoice number link has no underline at rest (0.508891ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 67.665757\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N7.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N7: invoices with one due date are in the order of their numbers, lowest first (1.435981ms)\n✔ N7: the due date comes first and no status is grouped (0.115863ms)\n✔ N7: the rendered rows follow the same order (0.545376ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 112.153269\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N7: invoices with one due date are in the order of their numbers, lowest first (8.334987ms)\n✔ N7: the due date comes first and no status is grouped (0.168293ms)\n✔ N7: the rendered rows follow the same order (0.808668ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 79.040619\n"
+    }
+   }
+  },
+  {
+   "file": "a2-N12.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "14:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ 'INV-1000', 'INV-999' ],\n    expected: [ 'INV-999', 'INV-1000' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N12: invoices of one due date are in numeric order of their numbers (20.341766ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 112.338886\n"
+    }
+   }
+  }
+ ]
+}

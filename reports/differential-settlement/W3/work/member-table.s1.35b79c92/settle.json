@@ -1,0 +1,196 @@
+{
+ "itemId": "member-table",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "V6",
+   "violatedBy": "viewer-label"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "raw-role-ids"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "breakpoint-600"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "breakpoint-below-640"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "joined-always-hidden"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "head-only-hidden"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "two-columns-hidden"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "status-ignored"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "status-texts-reworded"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "live-region-always"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "banner-above-table"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "error-no-retry"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "empty-table"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "empty-heading-above-table"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "search-text-always"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "generic-empty"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "empty-at-one"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "legacy-table"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "hand-table"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "kit-wrapper"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "legacy-cell-text"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "plural-always"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "counts-each-id"
+  },
+  {
+   "obligationId": "B5",
+   "violatedBy": "hour-inclusive"
+  },
+  {
+   "obligationId": "B5",
+   "violatedBy": "hours-rounded"
+  },
+  {
+   "obligationId": "B5",
+   "violatedBy": "day-inclusive"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1: status \"loading\" with a selection shows the banner only, no bar and no table (0.534123ms)\n✔ N1: status \"error\" with a selection shows the banner only, no bar and no table (0.139154ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.346626\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1: status \"loading\" with a selection shows the banner only, no bar and no table (0.519376ms)\n✔ N1: status \"error\" with a selection shows the banner only, no bar and no table (0.141783ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.969923\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N11.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N11: exactly 60 minutes ago is \"1 h ago\" (0.388876ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.305598\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N11: exactly 60 minutes ago is \"1 h ago\" (0.410482ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.475474\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N2: an id that names no member does not count in bulkSummary (0.455172ms)\n✔ N2: the bar label counts 2 for two members and one unknown id (0.526546ms)\n✔ N2: a selected member that the search hides still counts (0.128156ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.654792\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N2: an id that names no member does not count in bulkSummary (0.452522ms)\n✔ N2: the bar label counts 2 for two members and one unknown id (0.521072ms)\n✔ N2: a selected member that the search hides still counts (0.127257ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.999105\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N4: the Role column shows \"Read-only\" for the viewer role (0.787841ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.273367\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N4: the Role column shows \"Read-only\" for the viewer role (0.86288ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.316141\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N5: the narrow layout is one media query that applies at 640px and narrower (0.849792ms)\n✔ N5: the media query hides the Joined column with display none (0.300154ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 46.020769\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N5: the narrow layout is one media query that applies at 640px and narrower (0.913288ms)\n✔ N5: the media query hides the Joined column with display none (0.286498ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.722761\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N8.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N8: an empty member list with the query \"\" shows the heading \"No members yet\" (0.715957ms)\n✔ N8: an empty member list with the query \"   \" shows the heading \"No members yet\" (0.128413ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.764086\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N8: an empty member list with the query \"\" shows the heading \"No members yet\" (0.588384ms)\n✔ N8: an empty member list with the query \"   \" shows the heading \"No members yet\" (0.111419ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.383956\n"
+    }
+   }
+  }
+ ]
+}

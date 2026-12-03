@@ -1,0 +1,126 @@
+{
+ "itemId": "invite-dialog",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "V3",
+   "violatedBy": "dialog-kit-default"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "dialog-size-redeclared"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "dialog-one-step-down"
+  },
+  {
+   "obligationId": "V7",
+   "violatedBy": "no-focus-style"
+  },
+  {
+   "obligationId": "V7",
+   "violatedBy": "focus-border-always"
+  },
+  {
+   "obligationId": "V7",
+   "violatedBy": "focus-on-address-only"
+  },
+  {
+   "obligationId": "C5",
+   "violatedBy": "legacy-pending-table"
+  },
+  {
+   "obligationId": "C5",
+   "violatedBy": "hand-pending-table"
+  },
+  {
+   "obligationId": "C5",
+   "violatedBy": "legacy-cell-text"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "expired-hold-seats"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "expiry-exclusive"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "seats-below-zero"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "limit-before-format"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "seats-before-known"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "last-invalid-named"
+  },
+  {
+   "obligationId": "B7",
+   "violatedBy": "day-plural-always"
+  },
+  {
+   "obligationId": "B7",
+   "violatedBy": "today-inclusive"
+  },
+  {
+   "obligationId": "B7",
+   "violatedBy": "days-rounded-up"
+  },
+  {
+   "obligationId": "S4",
+   "violatedBy": "members-page-wired"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1: a form with a known address and too many addresses for the seats shows the known-address error (0.557973ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.570602\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1: a form with a known address and too many addresses for the seats shows the known-address error (0.570658ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.861488\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N2: an expired invitation takes no seat (0.411018ms)\n✔ N2: a form fills the seats that an expired invitation leaves free (0.312502ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.342969\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N2: an expired invitation takes no seat (0.730139ms)\n✔ N2: a form fills the seats that an expired invitation leaves free (0.550112ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.034865\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N3: an invitation with 47 hours left reads \"Expires in 2 days\" (0.38421ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.118636\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N3: an invitation with 47 hours left reads \"Expires in 2 days\" (0.425322ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.102894\n"
+    }
+   }
+  }
+ ]
+}

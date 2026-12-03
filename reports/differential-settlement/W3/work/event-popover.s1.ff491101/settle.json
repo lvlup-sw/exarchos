@@ -1,0 +1,144 @@
+{
+ "itemId": "event-popover",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B2",
+   "violatedBy": "filter-ignored"
+  },
+  {
+   "obligationId": "B4",
+   "violatedBy": "no-truncation"
+  },
+  {
+   "obligationId": "B4",
+   "violatedBy": "ellipsis-after-140"
+  },
+  {
+   "obligationId": "B5",
+   "violatedBy": "blank-detail-empty"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "links-drop-query"
+  },
+  {
+   "obligationId": "C6",
+   "violatedBy": "popover-host"
+  },
+  {
+   "obligationId": "C6",
+   "violatedBy": "open-false-on-rows"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "popover-in-flow"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "breakpoint-exclusive"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "popover-mockup-width"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "no-row-hover"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "always-subtle"
+  },
+  {
+   "obligationId": "S2",
+   "violatedBy": "kit-style-touched"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1: the event row has the background #f6f8fa on hover (1.881056ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.248115\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1: the event row has the background #f6f8fa on hover (5.124512ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.902099\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N2: the event popover is 320px wide at 720px and wider (1.830474ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.824926\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N2: the event popover is 320px wide at 720px and wider (1.921294ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.546292\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N4: shortDetail returns \"No details.\" for a missing or blank detail (0.379483ms)\n✔ N4: shortDetail keeps a real detail (0.072445ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.965971\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N4: shortDetail returns \"No details.\" for a missing or blank detail (0.368877ms)\n✔ N4: shortDetail keeps a real detail (0.073466ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.51532\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N5: a long detail is cut to 139 characters plus the ellipsis (140 in all) (0.420957ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.194257\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N5: a long detail is cut to 139 characters plus the ellipsis (140 in all) (0.410249ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 53.345322\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N7.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N7: openEvent returns null when the kind filter hides the row of the event (0.409371ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.547372\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N7: openEvent returns null when the kind filter hides the row of the event (0.704034ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.189006\n"
+    }
+   }
+  },
+  {
+   "file": "a2-N7.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": ":10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N7: the popover is 320px wide at 720px and wider, with no cap that shrinks it (5.098673ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.838355\n"
+    }
+   }
+  }
+ ]
+}

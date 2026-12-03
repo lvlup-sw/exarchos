@@ -1,0 +1,104 @@
+{
+ "itemId": "invoice-drawer",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B1",
+   "violatedBy": "tax-per-line"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "negative-balance"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "tax-label-two-decimals"
+  },
+  {
+   "obligationId": "C8",
+   "violatedBy": "drawer-shell-always"
+  },
+  {
+   "obligationId": "C9",
+   "violatedBy": "drawer-in-print"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "no-overdue-balance-colour"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "balance-always-danger"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "tight-blocks"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "wide-blocks"
+  },
+  {
+   "obligationId": "S2",
+   "violatedBy": "tokens-extended"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1: the Balance due amount is #b42318 for an overdue invoice (1.707386ms)\n✔ N1: the Balance due amount is not #b42318 for an invoice that is not overdue (0.812981ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.275314\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1: the Balance due amount is #b42318 for an overdue invoice (1.982737ms)\n✔ N1: the Balance due amount is not #b42318 for an invoice that is not overdue (0.856818ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.298663\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N11.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N11: a payment above the total gives a balance of 0 and not a negative balance (0.728339ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.868438\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N11: a payment above the total gives a balance of 0 and not a negative balance (0.777512ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.58164\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N5: the banner, the details, the line table and the totals of an overdue invoice are 24px apart (2.250227ms)\n✔ N5: the details, the line table and the totals of an invoice with no banner are 24px apart (0.418737ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.619801\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N5: the banner, the details, the line table and the totals of an overdue invoice are 24px apart (2.1121ms)\n✔ N5: the details, the line table and the totals of an invoice with no banner are 24px apart (0.412862ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.226889\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N8.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N8: a rate of 850 basis points gives the label Tax (8.5%) with no trailing zero (0.391923ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.998265\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N8: a rate of 850 basis points gives the label Tax (8.5%) with no trailing zero (0.358999ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.825708\n"
+    }
+   }
+  }
+ ]
+}

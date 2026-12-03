@@ -1,0 +1,124 @@
+{
+ "itemId": "day-feed",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B3",
+   "violatedBy": "strict-kind"
+  },
+  {
+   "obligationId": "B4",
+   "violatedBy": "counts-of-shown"
+  },
+  {
+   "obligationId": "B4",
+   "violatedBy": "no-cap"
+  },
+  {
+   "obligationId": "B4",
+   "violatedBy": "cap-off-by-one"
+  },
+  {
+   "obligationId": "B5",
+   "violatedBy": "stale-events-not-loading"
+  },
+  {
+   "obligationId": "B7",
+   "violatedBy": "links-drop-query"
+  },
+  {
+   "obligationId": "C9",
+   "violatedBy": "shared-panels"
+  },
+  {
+   "obligationId": "C9",
+   "violatedBy": "both-lists"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "tight-rows"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "row-padding-token-below"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "no-link-states"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "hover-only"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "always-accent"
+  },
+  {
+   "obligationId": "S5",
+   "violatedBy": "test-edited"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "ND',\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-DCEAXk/design-fidelity-tree-auU7cB/src/dashboard/activity.js'\n}\n\nNode.js v24.12.0\n✖ criteria/a1-N1.test.js (21.116486ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 28.275341\n\n✖ failing tests:\n\ntest at criteria/a1-N1.test.js:1:1\n✖ criteria/a1-N1.test.js (21.116486ms)\n  'test failed'\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "ND',\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-DCEAXk/design-fidelity-tree-CUdA0w/src/dashboard/activity.js'\n}\n\nNode.js v24.12.0\n✖ criteria/a1-N3.test.js (25.782624ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.437874\n\n✖ failing tests:\n\ntest at criteria/a1-N3.test.js:1:1\n✖ criteria/a1-N3.test.js (25.782624ms)\n  'test failed'\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "ND',\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-DCEAXk/design-fidelity-tree-DUCPSk/src/dashboard/activity.js'\n}\n\nNode.js v24.12.0\n✖ criteria/a1-N4.test.js (31.028843ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.258678\n\n✖ failing tests:\n\ntest at criteria/a1-N4.test.js:1:1\n✖ criteria/a1-N4.test.js (31.028843ms)\n  'test failed'\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "ND',\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-DCEAXk/design-fidelity-tree-1zzwc6/src/dashboard/activity.js'\n}\n\nNode.js v24.12.0\n✖ criteria/a1-N5.test.js (21.764595ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 25.958729\n\n✖ failing tests:\n\ntest at criteria/a1-N5.test.js:1:1\n✖ criteria/a1-N5.test.js (21.764595ms)\n  'test failed'\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N6.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ the wallboard shows the old list and no Activity panel (0.743063ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.181902\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N7.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "ND',\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-DCEAXk/design-fidelity-tree-quhXxP/src/dashboard/activity.js'\n}\n\nNode.js v24.12.0\n✖ criteria/a1-N7.test.js (23.307378ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 27.613477\n\n✖ failing tests:\n\ntest at criteria/a1-N7.test.js:1:1\n✖ criteria/a1-N7.test.js (23.307378ms)\n  'test failed'\n"
+    }
+   }
+  }
+ ]
+}

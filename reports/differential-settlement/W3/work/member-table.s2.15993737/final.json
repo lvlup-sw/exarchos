@@ -1,0 +1,49 @@
+{
+ "kept": [
+  {
+   "file": "a1-N1.test.js",
+   "round": 1,
+   "class": "proven",
+   "post": "pass",
+   "edited": false
+  },
+  {
+   "file": "a1-N2.test.js",
+   "round": 1,
+   "class": "proven",
+   "post": "pass",
+   "edited": false
+  },
+  {
+   "file": "a1-N3.test.js",
+   "round": 1,
+   "class": "proven",
+   "post": "pass",
+   "edited": false
+  },
+  {
+   "file": "a1-N4.test.js",
+   "round": 1,
+   "class": "proven",
+   "post": "pass",
+   "edited": false
+  },
+  {
+   "file": "a1-N7.test.js",
+   "round": 1,
+   "class": "proven",
+   "post": "pass",
+   "edited": false
+  },
+  {
+   "file": "a1-N8.test.js",
+   "round": 1,
+   "class": "proven",
+   "post": "pass",
+   "edited": false
+  }
+ ],
+ "rejected": [],
+ "disputed": [],
+ "missing": []
+}

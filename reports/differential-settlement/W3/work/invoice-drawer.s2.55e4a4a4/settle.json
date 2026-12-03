@@ -1,0 +1,104 @@
+{
+ "itemId": "invoice-drawer",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B1",
+   "violatedBy": "tax-per-line"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "negative-balance"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "tax-label-two-decimals"
+  },
+  {
+   "obligationId": "C8",
+   "violatedBy": "drawer-shell-always"
+  },
+  {
+   "obligationId": "C9",
+   "violatedBy": "drawer-in-print"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "no-overdue-balance-colour"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "balance-always-danger"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "tight-blocks"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "wide-blocks"
+  },
+  {
+   "obligationId": "S2",
+   "violatedBy": "tokens-extended"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N2.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ the Balance due amount of an overdue invoice is #b42318 (2.059164ms)\n✔ the Balance due amount of an open invoice that is not yet due is not #b42318 (0.454223ms)\n✔ the Balance due amount of a paid invoice is not #b42318 (0.342881ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.042376\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ the Balance due amount of an overdue invoice is #b42318 (2.116337ms)\n✔ the Balance due amount of an open invoice that is not yet due is not #b42318 (0.416433ms)\n✔ the Balance due amount of a paid invoice is not #b42318 (0.292933ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.073067\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ the balance of an overpaid invoice is 0 (0.495326ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.52331\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ the balance of an overpaid invoice is 0 (0.498118ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.032828\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ the banner, the details, the line table and the totals are 24px apart (2.136407ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.26819\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ the banner, the details, the line table and the totals are 24px apart (2.185662ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.169584\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N8.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ taxLabel(850) gives Tax (8.5%) (0.352379ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 29.902966\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ taxLabel(850) gives Tax (8.5%) (0.36409ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.642694\n"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,148 @@
+{
+ "itemId": "day-feed",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B3",
+   "violatedBy": "strict-kind"
+  },
+  {
+   "obligationId": "B4",
+   "violatedBy": "counts-of-shown"
+  },
+  {
+   "obligationId": "B4",
+   "violatedBy": "no-cap"
+  },
+  {
+   "obligationId": "B4",
+   "violatedBy": "cap-off-by-one"
+  },
+  {
+   "obligationId": "B5",
+   "violatedBy": "stale-events-not-loading"
+  },
+  {
+   "obligationId": "B7",
+   "violatedBy": "links-drop-query"
+  },
+  {
+   "obligationId": "C9",
+   "violatedBy": "shared-panels"
+  },
+  {
+   "obligationId": "C9",
+   "violatedBy": "both-lists"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "tight-rows"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "row-padding-token-below"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "no-link-states"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "hover-only"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "always-accent"
+  },
+  {
+   "obligationId": "S5",
+   "violatedBy": "test-edited"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1: the event title is #0969da on focus-visible (1.516567ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.155127\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1: the event title is #0969da on focus-visible (1.474251ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.908813\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N4: kind=foo shows each event with All selected (1.154375ms)\n✔ N4: kind=all shows each event with All selected (0.205831ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.917281\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N4: kind=foo shows each event with All selected (1.051399ms)\n✔ N4: kind=all shows each event with All selected (0.141901ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.794987\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N5: a count above 99 shows 99+ (0.724911ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.861551\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N5: a count above 99 shows 99+ (0.755ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.127285\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N6.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N6: the Deploys link is ?range=7d&kind=deploy when the query has range 7d (0.670766ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.205745\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N6: the Deploys link is ?range=7d&kind=deploy when the query has range 7d (0.481721ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.52153\n"
+    }
+   }
+  },
+  {
+   "file": "a2-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "st.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'ready',\n    expected: 'loading',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1: loading store with events gives feedStatus loading (0.526595ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.287797\n"
+    }
+   }
+  },
+  {
+   "file": "a2-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": ".runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '#1f2328',\n    expected: '#0969da',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N3: the event title is #0969da at rest (2.800815ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.829573\n"
+    }
+   }
+  }
+ ]
+}

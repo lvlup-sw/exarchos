@@ -76,6 +76,22 @@ Runs: A0q and the frozen arm on the 8 new handoffs, 3 seeds for `sonnet`. `opus`
 - **Budget: 250 M subagent tokens for the five stages.** The coordinator stops and reports when a stage does
   not fit in what is left.
 
+## Changes before W4 (2026-12-02)
+
+The record allows a change of a reading before the first run of W4. This commit makes three. `W-development.md`
+gives the reasons, and no run of W4 exists yet.
+
+1. **N4 and N5 read a proven test.** A test is proven when it fails on the tree before the change, or before the
+   repair, and passes at settle. A test that passes before the change is a guard. It stays in the build, and N4
+   and N5 do not count it. The record said "admitted test" and did not say what admits a test.
+2. **The operator names the audit question that it answers,** in A0q and in A8. In W3 the fixed answer text
+   misled the agent 3 times, because the agent read it against its own example. `operator-answer --packet` adds
+   the question, and the leak scan reads it too. A scan of the 8 new handoffs found no secret in a question.
+3. **The frozen arm is A8** as `workflows/ds-w3-protocol.js` runs it at this commit, with the skill text and the
+   guide for a test that the file holds. The glue scripts are `W3/admit.py` and `W3/read.py`.
+
+The runs of W4 are prepared at this commit: 64 rows in the bank of corpus 10. The margins N1 to N5 do not change.
+
 ## What follows
 
 - A report for each stage in this directory, an update of `STATE.md`, and the next revision of the Charter

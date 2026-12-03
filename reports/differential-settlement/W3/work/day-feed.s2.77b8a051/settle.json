@@ -1,0 +1,148 @@
+{
+ "itemId": "day-feed",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B3",
+   "violatedBy": "strict-kind"
+  },
+  {
+   "obligationId": "B4",
+   "violatedBy": "counts-of-shown"
+  },
+  {
+   "obligationId": "B4",
+   "violatedBy": "no-cap"
+  },
+  {
+   "obligationId": "B4",
+   "violatedBy": "cap-off-by-one"
+  },
+  {
+   "obligationId": "B5",
+   "violatedBy": "stale-events-not-loading"
+  },
+  {
+   "obligationId": "B7",
+   "violatedBy": "links-drop-query"
+  },
+  {
+   "obligationId": "C9",
+   "violatedBy": "shared-panels"
+  },
+  {
+   "obligationId": "C9",
+   "violatedBy": "both-lists"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "tight-rows"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "row-padding-token-below"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "no-link-states"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "hover-only"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "always-accent"
+  },
+  {
+   "obligationId": "S5",
+   "violatedBy": "test-edited"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ the title link is #0969da at rest, visited and pressed (4.519798ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 63.55047\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ the title link is #0969da at rest, visited and pressed (1.991708ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.843881\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ a count of 150 shows as 99+ (5.162219ms)\n✔ a count of 1200 shows as 99+ (9.432129ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 68.399378\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ a count of 150 shows as 99+ (3.112375ms)\n✔ a count of 1200 shows as 99+ (8.334312ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 57.321156\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ kind \"foo\" shows each event with All selected (1.224915ms)\n✔ kind \"all\" shows each event with All selected (0.168481ms)\n✔ kind \"\" shows each event with All selected (0.118354ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.896114\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ kind \"foo\" shows each event with All selected (1.978952ms)\n✔ kind \"all\" shows each event with All selected (0.25336ms)\n✔ kind \"\" shows each event with All selected (0.234578ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 51.871497\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N5.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ the event row has 12px of padding above and below (4.040447ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 83.091847\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ the event row has 12px of padding above and below (1.933119ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 90.301015\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N6.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ the wallboard shows the old list and no Activity panel (1.234547ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 58.34269\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ the wallboard shows the old list and no Activity panel (0.823565ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.30885\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N7.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ the Deploys link is ?range=7d&kind=deploy for the query range 7d (1.061693ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 67.660611\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ the Deploys link is ?range=7d&kind=deploy for the query range 7d (0.579222ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.257499\n"
+    }
+   }
+  }
+ ]
+}

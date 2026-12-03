@@ -1,0 +1,73 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "Only an overdue invoice has the Balance due amount in #b42318.",
+   "matched": [
+    "Q15"
+   ]
+  },
+  {
+   "id": "N2",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N5",
+   "answer": "They are 24px apart.",
+   "matched": [
+    "Q10"
+   ]
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N8",
+   "answer": "It gives `Tax (8.5%)`.",
+   "matched": [
+    "Q04"
+   ]
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N10",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N11",
+   "answer": "The balance is 0.",
+   "matched": [
+    "Q09"
+   ]
+  },
+  {
+   "id": "N12",
+   "answer": null,
+   "matched": []
+  }
+ ],
+ "leaks": []
+}

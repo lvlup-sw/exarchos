@@ -116,12 +116,27 @@ export function privateSecrets(secrets: readonly string[], publicTexts: readonly
   return secrets.filter((secret) => publicTexts.every((text) => !holdsWord(text, secret)));
 }
 
-/** Writes the answers for a subject as text: one block for each question, with no id of the audit. */
-export function answersText(questions: readonly { readonly id: string; readonly text: string }[], answers: readonly OperatorAnswer[]): string {
+/** Returns the text of the audit question that gives the answer: the first shared latent question. A skipped question gets null. */
+export function answeredAbout(answer: OperatorAnswer, packetQuestions: ReadonlyMap<string, string>): string | null {
+  const first = answer.matched[0];
+  return answer.answer === null || first === undefined ? null : (packetQuestions.get(first) ?? null);
+}
+
+/**
+ * Writes the answers for a subject as text: one block for each question, with no id of the audit.
+ * An entry in `about` adds the text of the audit question that the answer is for.
+ */
+export function answersText(
+  questions: readonly { readonly id: string; readonly text: string }[],
+  answers: readonly OperatorAnswer[],
+  about?: ReadonlyMap<string, string>,
+): string {
   const byId = new Map(answers.map((answer) => [answer.id, answer]));
   const blocks = questions.map((question) => {
     const answer = byId.get(question.id)?.answer ?? null;
-    return `## ${question.id}\n\nQuestion: ${question.text}\n\nAnswer: ${answer ?? 'The operator skips this question. Decide it yourself.'}\n`;
+    const audit = answer === null ? undefined : about?.get(question.id);
+    const designer = audit === undefined ? '' : `The designer answers this question: ${audit}\n\n`;
+    return `## ${question.id}\n\nQuestion: ${question.text}\n\n${designer}Answer: ${answer ?? 'The operator skips this question. Decide it yourself.'}\n`;
   });
   return `# Answers of the operator\n\n${blocks.join('\n')}`;
 }

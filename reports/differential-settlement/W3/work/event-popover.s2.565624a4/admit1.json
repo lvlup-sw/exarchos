@@ -1,0 +1,110 @@
+{
+ "itemId": "event-popover",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B2",
+   "violatedBy": "filter-ignored"
+  },
+  {
+   "obligationId": "B4",
+   "violatedBy": "no-truncation"
+  },
+  {
+   "obligationId": "B4",
+   "violatedBy": "ellipsis-after-140"
+  },
+  {
+   "obligationId": "B5",
+   "violatedBy": "blank-detail-empty"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "links-drop-query"
+  },
+  {
+   "obligationId": "C6",
+   "violatedBy": "popover-host"
+  },
+  {
+   "obligationId": "C6",
+   "violatedBy": "open-false-on-rows"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "popover-in-flow"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "breakpoint-exclusive"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "popover-mockup-width"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "no-row-hover"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "always-subtle"
+  },
+  {
+   "obligationId": "S2",
+   "violatedBy": "kit-style-touched"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": ":10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": ":10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N6.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-SbZEh5/design-fidelity-tree-qVARTo/src/dashboard/event-detail.js'\n}\n\nNode.js v24.12.0\n✖ criteria/a1-N6.test.js (21.731185ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 25.780356\n\n✖ failing tests:\n\ntest at criteria/a1-N6.test.js:1:1\n✖ criteria/a1-N6.test.js (21.731185ms)\n  'test failed'\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N8.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-SbZEh5/design-fidelity-tree-IJJ7vK/src/dashboard/event-detail.js'\n}\n\nNode.js v24.12.0\n✖ criteria/a1-N8.test.js (21.514805ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 25.608776\n\n✖ failing tests:\n\ntest at criteria/a1-N8.test.js:1:1\n✖ criteria/a1-N8.test.js (21.514805ms)\n  'test failed'\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N9.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "fail",
+     "tail": "\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-SbZEh5/design-fidelity-tree-R0ZW1W/src/dashboard/event-detail.js'\n}\n\nNode.js v24.12.0\n✖ criteria/a1-N9.test.js (18.701058ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 22.793901\n\n✖ failing tests:\n\ntest at criteria/a1-N9.test.js:1:1\n✖ criteria/a1-N9.test.js (18.701058ms)\n  'test failed'\n"
+    }
+   }
+  }
+ ]
+}

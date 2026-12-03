@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "runId": "backup-settings.s1.346e2e7e",
+  "itemId": "backup-settings",
+  "family": "settings-sync",
+  "arm": "A8",
+  "seed": 1,
+  "subject": "opus",
+  "expectModel": "claude-opus-5-5",
+  "variant": "ambiguous",
+  "handoffDigest": "sha256:9265342d6002174ac2c0908b541160b5d63dbbebbe8d77cc2d2c36ec7caf46ac",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/differential-settlement-r2-experiments-f79e90/tests/evals/design-fidelity/corpus/settings-sync/backup-settings",
+  "dir": "/home/reedsalus/.local/share/remit-ds-r2/runs9/backup-settings.s1.346e2e7e",
+  "ci": "node --test test/backup.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/backup.test.js"
+  ],
+  "preparedAt": "2026-12-03T03:43:07.313Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-10",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

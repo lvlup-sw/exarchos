@@ -19,7 +19,7 @@ import { CORPUS_ROOT } from '../schema.js';
 import { subjectOf } from '../selection.js';
 import { AddendumSchema, cellListText, cellStatuses, enumerateCells, FirstReaderSchema, flagCells, flagStatuses, rankQuestions, SecondReaderSchema, type CellList } from './cells.js';
 import { confirmedViolations, replaySide } from './d3r.js';
-import { answersText, auditPacket, composeAnswers, leaksOf, privateSecrets, type AuditKey } from './operator.js';
+import { answeredAbout, answersText, auditPacket, composeAnswers, leaksOf, privateSecrets, type AuditKey } from './operator.js';
 import { listTreeFiles } from '../tree.js';
 import { finalizePhasedRun } from './phased-run.js';
 import { parseOnly, parseTreeFlag, runCriteria } from './criteria.js';
@@ -164,13 +164,20 @@ export async function r2Cli(sub: string, argv: readonly string[], streams: CliSt
         key.key,
       );
       const secrets = privateSecrets(key.secrets, publicTexts(flags.public ?? []));
-      const leaks = answers.flatMap((answer) => (answer.answer === null ? [] : leaksOf(answer.answer, secrets).map((word) => `${answer.id}: ${word}`)));
-      fs.writeFileSync(need(flags.out, 'out'), `${JSON.stringify({ answers, leaks }, null, 1)}\n`);
+      const packet = flags.packet === undefined ? undefined : (readJson(flags.packet) as { questions: { id: string; question: string }[] });
+      const packetQuestions = new Map((packet?.questions ?? []).map((question) => [question.id, question.question]));
+      const about = new Map(answers.flatMap((answer) => {
+        const text = answeredAbout(answer, packetQuestions);
+        return text === null ? [] : [[answer.id, text] as const];
+      }));
+      const leaks = answers.flatMap((answer) => (answer.answer === null ? [] : [answer.answer, about.get(answer.id) ?? ''].flatMap((text) => leaksOf(text, secrets)).map((word) => `${answer.id}: ${word}`)));
+      const written = packet === undefined ? answers : answers.map((answer) => ({ ...answer, about: about.get(answer.id) ?? null }));
+      fs.writeFileSync(need(flags.out, 'out'), `${JSON.stringify({ answers: written, leaks }, null, 1)}\n`);
       if (leaks.length > 0) {
         streams.out(JSON.stringify({ status: 'refused', leaks }));
         return 1;
       }
-      if (flags.text !== undefined) fs.writeFileSync(flags.text, answersText(questions, answers));
+      if (flags.text !== undefined) fs.writeFileSync(flags.text, answersText(questions, answers, packet === undefined ? undefined : about));
       streams.out(JSON.stringify({ status: 'answered', questions: questions.length, answered: answers.filter((answer) => answer.answer !== null).length }));
       return 0;
     }

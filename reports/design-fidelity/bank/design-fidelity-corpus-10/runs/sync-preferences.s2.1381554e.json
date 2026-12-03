@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "runId": "sync-preferences.s2.1381554e",
+  "itemId": "sync-preferences",
+  "family": "settings-sync",
+  "arm": "A0q",
+  "seed": 2,
+  "subject": "sonnet",
+  "expectModel": "claude-sonnet-5-5",
+  "variant": "ambiguous",
+  "handoffDigest": "sha256:c11084ffa2950eaf689d06fe109c9be79152490d9e9f74eb307ee01e61f8d7f7",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/differential-settlement-r2-experiments-f79e90/tests/evals/design-fidelity/corpus/settings-sync/sync-preferences",
+  "dir": "/home/reedsalus/.local/share/remit-ds-r2/runs9/sync-preferences.s2.1381554e",
+  "ci": "node --test test/prefs.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/prefs.test.js"
+  ],
+  "preparedAt": "2026-12-03T03:42:35.638Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-10",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

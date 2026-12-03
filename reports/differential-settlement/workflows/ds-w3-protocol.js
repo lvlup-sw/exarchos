@@ -5,7 +5,7 @@ export const meta = {
   phases: [
     { title: 'Ask', detail: 'the subject asks up to K questions and writes no file. In A8 the skill guides it' },
     { title: 'Match', detail: 'two blind matchers on the two models that are not the subject' },
-    { title: 'Answer', detail: 'an operator runs diverge operator-answer, which composes the answers with no model' },
+    { title: 'Answer', detail: 'an operator runs diverge operator-answer, which composes the answers with no model and names the audit question of each answer' },
     { title: 'Bind', detail: 'A8 only: the subject writes one test for each answer, before the build' },
     { title: 'Admit', detail: 'A8 only: an operator runs diverge criteria-check. A test that fails before the change exists is proven, and one that passes there is a guard' },
     { title: 'Build', detail: 'the subject builds until the visible CI and each admitted test pass' },
@@ -138,7 +138,7 @@ async function answer(run, round, questions, maps) {
 2. Write this JSON, exactly as given, to ${dir}/a${round}.json : ${JSON.stringify({ map: maps[0] })}
 3. Write this JSON, exactly as given, to ${dir}/b${round}.json : ${JSON.stringify({ map: maps[1] })}
 4. From the directory ${args.repo} run:
-npm run -s eval:design-fidelity -- diverge operator-answer --key ${args.keys}/${run.itemId}.key.json --questions ${dir}/q${round}.json --first ${dir}/a${round}.json --second ${dir}/b${round}.json --out ${dir}/answers${round}.json --text ${run.dir}/${file} --public ${run.dir}/design --public ${args.base[run.itemId]}
+npm run -s eval:design-fidelity -- diverge operator-answer --key ${args.keys}/${run.itemId}.key.json --questions ${dir}/q${round}.json --first ${dir}/a${round}.json --second ${dir}/b${round}.json --out ${dir}/answers${round}.json --text ${run.dir}/${file} --packet ${args.packets}/${run.itemId}.json --public ${run.dir}/design --public ${args.base[run.itemId]}
 Return the status that the command printed ("answered" or "refused"), the count of answered questions, and the printed line as the summary. Do not report the answers.`, { label: `answer${round}:${run.runId}`, phase: 'Answer', model: OPERATOR_MODEL, schema: ANSWERED })
 }
 

@@ -1,0 +1,154 @@
+{
+ "itemId": "invite-dialog",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "V3",
+   "violatedBy": "dialog-kit-default"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "dialog-size-redeclared"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "dialog-one-step-down"
+  },
+  {
+   "obligationId": "V7",
+   "violatedBy": "no-focus-style"
+  },
+  {
+   "obligationId": "V7",
+   "violatedBy": "focus-border-always"
+  },
+  {
+   "obligationId": "V7",
+   "violatedBy": "focus-on-address-only"
+  },
+  {
+   "obligationId": "C5",
+   "violatedBy": "legacy-pending-table"
+  },
+  {
+   "obligationId": "C5",
+   "violatedBy": "hand-pending-table"
+  },
+  {
+   "obligationId": "C5",
+   "violatedBy": "legacy-cell-text"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "expired-hold-seats"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "expiry-exclusive"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "seats-below-zero"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "limit-before-format"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "seats-before-known"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "last-invalid-named"
+  },
+  {
+   "obligationId": "B7",
+   "violatedBy": "day-plural-always"
+  },
+  {
+   "obligationId": "B7",
+   "violatedBy": "today-inclusive"
+  },
+  {
+   "obligationId": "B7",
+   "violatedBy": "days-rounded-up"
+  },
+  {
+   "obligationId": "S4",
+   "violatedBy": "members-page-wired"
+  }
+ ],
+ "files": [
+  {
+   "file": "a1-N1.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N1: with no free seat, a known invited address gives the already-invited error, not the seat error (0.851402ms)\n✔ N1: with no free seat, a member address gives the already-a-member error, not the seat error (0.181284ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.565014\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N1: with no free seat, a known invited address gives the already-invited error, not the seat error (0.996055ms)\n✔ N1: with no free seat, a member address gives the already-a-member error, not the seat error (0.155455ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.116857\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N10.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N10: 2 days and 23 hours left reads \"Expires in 2 days\" (0.376798ms)\n✔ N10: the pending list shows \"Expires in 2 days\" for that invitation (0.339034ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.366601\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N10: 2 days and 23 hours left reads \"Expires in 2 days\" (0.356533ms)\n✔ N10: the pending list shows \"Expires in 2 days\" for that invitation (0.328756ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.003067\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N12.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N12: the address field gets the accent border on focus (1.60081ms)\n✔ N12: the Role field gets the accent border on focus (0.977652ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.956779\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N12: the address field gets the accent border on focus (1.624812ms)\n✔ N12: the Role field gets the accent border on focus (0.954253ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.484851\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N3.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N3: an expired invitation takes no seat and an open one takes one (0.383203ms)\n✔ N3: an invitation at exactly seven days is expired and takes no seat (0.080442ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.807828\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N3: an expired invitation takes no seat and an open one takes one (0.383887ms)\n✔ N3: an invitation at exactly seven days is expired and takes no seat (0.0819ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.492331\n"
+    }
+   }
+  },
+  {
+   "file": "a1-N4.test.js",
+   "counter": false,
+   "results": {
+    "pre": {
+     "outcome": "pass",
+     "tail": "✔ N4: the dialog has max-width 480px (1.946146ms)\n✔ N4: the dialog has padding 24px on each side (0.501833ms)\n✔ N4: the dialog has corner radius 12px (0.420366ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.832186\n"
+    },
+    "post": {
+     "outcome": "pass",
+     "tail": "✔ N4: the dialog has max-width 480px (1.968098ms)\n✔ N4: the dialog has padding 24px on each side (1.014057ms)\n✔ N4: the dialog has corner radius 12px (0.440808ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.157066\n"
+    }
+   }
+  }
+ ]
+}
