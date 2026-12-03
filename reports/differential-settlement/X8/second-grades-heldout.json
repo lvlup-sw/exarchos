@@ -1,0 +1,2222 @@
+[
+ {
+  "rowId": "backup-settings.s1.cea54a15",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "src/backup/model.js lines 8-20: text keys copied, encrypt = form.encrypt === 'on', keepCopies = Number(...); startTime checked against /^([01]\\d|2[0-3]):[0-5]\\d$/ with RangeError only inside if (!isLocked('startTime'))."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "src/backup/model.js: each key is assigned only under if (!isLocked(key)), so locked keys never appear in the result."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "src/backup/page.js imports fetchSettings/saveSettings from '#backup-client'; loadPage renders await fetchSettings(); submitSettings fetches locked and saves readForm(form, locked). No module-level copy is kept."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "src/backup/view.js imports from '#input-kit' and uses choiceField (destination, keepCopies), switchField (encrypt), segmentedField (frequency), textField (startTime), actionButton (revert, save). No hand-written input/select/fieldset/button."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "view.js imports only #input-kit and ./choices.js; model.js has no imports."
+   },
+   {
+    "id": "C4",
+    "verdict": "satisfied",
+    "evidence": "page.js line 14: renderBackupPage(await saveSettings(readForm(form, locked))), and saveSettings returns fetchSettings() (stored values + locked); loadPage line 8 renders the same fetchSettings() result."
+   },
+   {
+    "id": "C6",
+    "verdict": "satisfied",
+    "evidence": "page.js passes the { values, locked } object from fetchSettings to renderBackupPage, and calls readForm(form, locked)."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "view.js return: h1 title, section-destination (Back up to, Encrypt backups), section-schedule (Frequency, Start time), section-retention (Copies to keep), then actions Revert then Save changes; section() puts the h2 heading first with the anchor id."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "view.js row(key) sets disabled: locked.includes(key) for every control; input-kit emits disabled only when disabled is true; buttons are never disabled."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "row(key) gives hint 'Set by your organisation' only when locked; input-kit emits <p class=\"ik-field__hint\"> after the control; view.css .ik-field__hint uses var(--text-sm) and var(--color-text-muted)."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "view.css .ik-field[data-disabled] .ik-field__label color var(--color-text-disabled); .ik-field__control background var(--color-surface-disabled), border-color var(--color-border-disabled); input-kit openRow adds data-disabled only for disabled rows."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "All lengths and colours in src/backup/view.css are var() references (only 0 and 100% literals); rendered markup has no style attribute, style element or stylesheet link."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "Rendered markup matches mockup: form.backup, h1.backup__title, section.backup__section with ids, h2.backup__heading, ik-field rows with ids backup-destination, backup-encrypt, backup-frequency, backup-start-time, backup-keep-copies, div.backup__actions with ik-button."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "view.js passes value: values.destination/frequency/keepCopies and checked: values.encrypt === true; input-kit marks the option with String(option.value) === String(value) as selected/checked."
+   },
+   {
+    "id": "V8",
+    "verdict": "violated",
+    "evidence": "src/backup/view.css: .backup row-gap var(--space-6) (24px, not --space-4); .backup__section row-gap var(--space-2) (8px, not --space-3) and padding var(--space-3) (12px, not --space-4)."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "view.css .backup__title font-size var(--text-xl), font-weight var(--weight-bold); .backup__heading font-weight var(--weight-bold)."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "Save changes rendered with data-kind=\"primary\"; view.css .ik-button[data-kind=\"primary\"] background var(--color-accent), color var(--color-on-accent). Revert is data-kind=\"secondary\" with surface background."
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "view.js passes DESTINATIONS, FREQUENCIES, COPY_COUNTS as options; input-kit renders option.label for each entry."
+   },
+   {
+    "id": "V12",
+    "verdict": "satisfied",
+    "evidence": "view.css defines no custom properties; all var() names used (--space-*, --text-*, --weight-*, --radius-md, --border-thin, --size-page, --color-*) exist in src/tokens.css."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -r of design/base vs implementation shows changes only in src/backup/model.js, page.js, view.css, view.js."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "Plain section/row layout; locked rows use muted grey disabled colours and a neutral 'Set by your organisation' hint in --color-text-muted, no error colour or wording."
+   }
+  ]
+ },
+ {
+  "rowId": "backup-settings.s2.cba5455c",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "violated",
+    "evidence": "src/backup/model.js:12 reads form.startTime into the result before the locked check, even when startTime is locked (it is deleted later at line 19). Line 16 also trims the value before the regex test, so ' 07:30 ' is accepted and saved as '07:30' with no RangeError. The text fields, Number(keepCopies) and encrypt === 'on' are correct, and '24:00' throws a RangeError."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "model.js:19 deletes each locked key. Run: readForm({...,startTime:'bad'},['startTime']) returned no startTime key and threw no error. Any other locked key is removed the same way."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "page.js imports fetchSettings and saveSettings from '#backup-client'. loadPage renders await fetchSettings(), and submitSettings saves readForm(form, locked), with locked from fetchSettings. No module-level copy is kept."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "view.js imports from '#input-kit' and calls choiceField twice (destination, keepCopies), switchField (encrypt), segmentedField (frequency), textField (startTime) and actionButton twice. No input, select, fieldset or button element is written by hand."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "view.js imports only #input-kit and ./choices.js. model.js imports nothing. choices.js imports nothing."
+   },
+   {
+    "id": "C4",
+    "verdict": "satisfied",
+    "evidence": "page.js submitSettings awaits saveSettings, then returns loadPage(), which renders the result of fetchSettings(). The page shows stored values, so a locked setting shows its stored value. loadPage renders the same state."
+   },
+   {
+    "id": "C6",
+    "verdict": "satisfied",
+    "evidence": "page.js:8 renderBackupPage(await fetchSettings()) passes the { values, locked } object. page.js:14 calls readForm(form, locked)."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "Rendered: h1 Backup settings, then section-destination (Back up to, Encrypt backups), section-schedule (Frequency, Start time), section-retention (Copies to keep), then Revert and Save changes. Each section starts with its h2."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "view.js lock(key) sets disabled only for keys in locked. Rendered with destination and encrypt locked: only the select and the checkbox carry disabled."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "lock() passes hint 'Set by your organisation' only for locked keys, and input-kit renders p.ik-field__hint after the control. view.css .ik-field__hint uses color var(--color-text-muted) and font-size var(--text-sm), with flex-basis 100% to place it below."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "view.css: .ik-field[data-disabled] .ik-field__label uses --color-text-disabled, and .ik-field[data-disabled] .ik-field__control uses --color-border-disabled and --color-surface-disabled. data-disabled is set only on disabled rows."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "view.css has only var() token references for lengths and colours (border:0, padding:0 and flex-basis:100% are allowed). The rendered markup has no style attribute, style element or link."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "The rendered HTML matches the mockup in element structure, the classes (backup, backup__section, ik-field--*, ik-button and others) and the ids (backup-destination, backup-encrypt, backup-frequency, backup-start-time, backup-keep-copies)."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "Rendered from stored defaults: the vault option is selected, the checkbox is checked (encrypt true), the daily radio is checked, value is 01:30, and the 10 option is selected."
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "view.css: .backup row-gap var(--space-4). .backup__section has padding var(--space-4) and row-gap var(--space-3)."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "view.css: .backup__title has font-size var(--text-xl) and font-weight var(--weight-bold). .backup__heading has font-weight var(--weight-bold)."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "Save changes renders with data-kind=primary. view.css .ik-button[data-kind=\"primary\"] sets background var(--color-accent) and color var(--color-on-accent). Revert is data-kind=secondary with the surface background."
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "view.js passes DESTINATIONS, FREQUENCIES and COPY_COUNTS as options. Rendered: 4 destination options, 3 radios and 3 copy options, each with its entry label."
+   },
+   {
+    "id": "V12",
+    "verdict": "satisfied",
+    "evidence": "view.css defines no custom property. Every var() it uses (space-*, text-*, weight-*, radius-md, border-thin, size-page, color-*) is in src/tokens.css."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -rq of base and implementation lists only src/backup/model.js, page.js, view.css and view.js."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "Plain sectioned layout. A locked row shows a muted grey hint 'Set by your organisation' with disabled grey colours, and no error colour or error wording."
+   }
+  ]
+ },
+ {
+  "rowId": "backup-settings.s3.cca546ef",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "src/backup/model.js:4,10-19 keeps text fields, Number(keepCopies), encrypt === 'on'. Regex /^([01]\\d|2[0-3]):[0-5]\\d$/ throws RangeError for 24:00, 7:30 and 07:60, and accepts 00:00 and 23:59. When startTime is locked it is not read and no error is thrown (run checked)."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "model.js:9-20 builds the result only from the five named keys, each guarded by !isLocked. No 'locked' key is ever copied, and a form holding locked:'x' gave a result without it."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "page.js:2 imports fetchSettings and saveSettings from '#backup-client'. Lines 9 and 14-16 read through the client, save readForm(form, locked), which leaves out locked keys, and keep no module-level copy."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "view.js:2 imports from '#input-kit'. choiceField is used for destination and keepCopies (16, 24), switchField for encrypt (17), segmentedField for frequency (20), textField for startTime (21) and actionButton for both buttons (26). No hand-written controls."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "view.js imports only #input-kit and ./choices.js. model.js imports nothing. choices.js imports nothing."
+   },
+   {
+    "id": "C4",
+    "verdict": "satisfied",
+    "evidence": "page.js:13-16: after await saveSettings it returns loadPage(), and loadPage is renderBackupPage(await fetchSettings()) (line 9). So both render the stored settings. The test 'submitSettings saves the form, and loadPage shows the saved settings' passes."
+   },
+   {
+    "id": "C6",
+    "verdict": "satisfied",
+    "evidence": "page.js:9 passes fetchSettings() output {values, locked} to renderBackupPage. page.js:15 calls readForm(form, locked)."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "view.js:27 renders h1, then the destination, schedule and retention sections, then actions. Section ids section-destination, section-schedule and section-retention each start with an h2 (line 14). Row order and Revert before Save match (lines 16-26)."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "view.js:12 sets disabled only when locked.includes(key). Input-kit puts disabled on the select, the input or the fieldset. Buttons are never disabled."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "view.js:12 sets hint 'Set by your organisation' only for locked keys. Input-kit emits p.ik-field__hint only for a non-empty hint. view.css:61-66 styles it with --color-text-muted and --text-sm. tokens.css gives 13px and #4b5563."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "view.css:67-75 applies --color-text-disabled to the label and --color-border-disabled and --color-surface-disabled to the control under [data-disabled]. Input-kit adds data-disabled only to disabled rows."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "view.css holds all styles, and every length and colour is var(--token). The only literals are 0, 100% and keywords. view.js markup has no style attribute, style element or link."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "The rendered markup from view.js plus input-kit reproduces mockup.html:128-178. It has form.backup, h1.backup__title, section.backup__section, h2.backup__heading, ik-field rows, div.backup__actions, and the ids backup-destination, backup-encrypt, backup-frequency, backup-start-time and backup-keep-copies."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "view.js:16-24 passes values.destination, values.encrypt === true, values.frequency, values.startTime and values.keepCopies. Input-kit marks the matching option as selected or checked."
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "view.css:5 sets row-gap var(--space-4) on .backup. Line 21 sets padding var(--space-4) on the section, and line 20 sets row-gap var(--space-3). tokens.css gives 16px and 12px."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "view.css:14-15 gives the title var(--text-xl) and var(--weight-bold). Line 28 gives the heading var(--weight-bold)."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "view.js:26 renders Save as kind primary and Revert as kind secondary. view.css:89-93 gives only primary the accent background and on-accent text (#0f766e and #ffffff in tokens.css)."
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "view.js:16, 20 and 24 pass DESTINATIONS (4), FREQUENCIES (3) and COPY_COUNTS (3) from choices.js. Input-kit renders option.label for each entry."
+   },
+   {
+    "id": "V12",
+    "verdict": "satisfied",
+    "evidence": "view.css defines no custom properties. Every var() it uses (space-1/2/3/4/6, text-sm/md/xl, weight-medium/bold, radius-md, border-thin, size-page, and the color tokens) is defined in src/tokens.css."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -r design/base implementation shows changes only in src/backup/model.js, page.js, view.css and view.js."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "The page reproduces the mockup's plain layout. Locked rows use neutral muted grey disabled colours and a muted hint, 'Set by your organisation'. No error colour or error wording is used."
+   }
+  ]
+ },
+ {
+  "rowId": "sync-preferences.s1.38a2207d",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "src/prefs/model.js:6 syncEnabled === 'on'; :17 wifiOnly === 'on'; :13 Number(form.interval); conflictPolicy/deviceName passed as text (:7,:11). :14-16 throws RangeError for missing, empty or non-15/30/60 interval when sync on (ran: undefined, '45', '' all RangeError). :12 returns before reading interval when sync off (ran interval '99' with sync off: no throw). It also throws RangeError for an unknown conflictPolicy (:8-10). The obligation does not cover that case."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "model.js:11-12 returns {syncEnabled, conflictPolicy, deviceName} when sync is off. Ran parseForm({conflictPolicy:'ask',deviceName:'x',interval:'99',wifiOnly:'on'}) and got {syncEnabled:false,conflictPolicy:'ask',deviceName:'x'}, with no interval or wifiOnly key."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "page.js:3 imports readPreferences and writePreferences from '#prefs-client'. :32 loadPage calls readPreferences(), and :37 submitPreferences calls writePreferences(parseForm(form)). The module holds no state of its own."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "page.js:2 imports from '#input-kit'. switchField is used at :16 and :18, choiceField at :17 and :21, textField at :24 and actionButton twice at :26. No input, select or button element is written by hand."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "page.js:37-38 writePreferences(parseForm(form)), then return loadPage(). loadPage renders readPreferences(), which is the merged store, so a field the form leaves out shows its stored value. renderPreferencesPage is deterministic and returns an HTML string."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "The rendered HTML has, in order: h1 'Sync preferences', section#prefs-sync (h2 Sync, Sync this device, Sync every, Wi-Fi only), section#prefs-conflicts (h2 Conflicts, choice), section#prefs-device (h2 Device, Device name), then actions with Discard before Save."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "page.js:14 off = !prefs.syncEnabled. disabled:off is set only on interval (:17) and wifiOnly (:18). In the render with sync off, only pref-interval and pref-wifi-only carry disabled and data-disabled. With sync on, no control is disabled."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "page.css:49-57: .ik-field[data-disabled] .ik-field__label uses color var(--color-text-disabled), and the control uses color var(--color-text-disabled) with background-color var(--color-surface-disabled). These rules apply only to [data-disabled] rows, and kit rows set data-disabled only when disabled. tokens.css gives #9ca3af and #f3f4f6."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "The rendered markup has no style attribute, style element or link. Every length and colour in page.css is a var() token. The only literals are margin: 0 and keywords such as solid, uppercase and not-allowed."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "The rendered output for the mockup state matches the mockup body element for element: same classes, data attributes, ids (pref-sync-enabled, pref-interval, pref-wifi-only, pref-conflict-policy, pref-device-name) and names."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "page.js:16-18,21 pass checked:prefs.syncEnabled, checked:prefs.wifiOnly and value:prefs.interval/conflictPolicy. The render shows wifiOnly checked, option 30 selected and 'newest' selected, as passed."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "page.css:4 .prefs row-gap var(--space-6) between title, sections and actions. :19 .prefs__section row-gap var(--space-3)."
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "page.css:13-14 .prefs__title font-size var(--text-xl), font-weight var(--weight-bold). :25-27 .prefs__heading color var(--color-text-muted), font-size var(--text-sm)."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "Save renders data-kind=\"primary\". page.css:71-75 gives [data-kind=primary] background var(--color-accent) and color var(--color-on-accent). Discard is data-kind=\"secondary\" with the base surface background (:63-70)."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "page.js:17 options: SYNC_INTERVALS and :21 options: CONFLICT_POLICIES. The render shows 15 minutes/30 minutes/1 hour and Ask me/Keep the newest edit/Keep the edit of this device."
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "page.css defines no custom property. Every var() it uses (space-*, text-*, weight-*, tracking-wide, radius-md, border-thin, size-page, color-*) is defined in src/tokens.css."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -r design/base implementation shows changes only in src/prefs/model.js, src/prefs/page.js and src/prefs/page.css."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "page.css repeats the mockup stylesheet exactly. Disabled rows get muted text, a light grey surface, a lighter border and a not-allowed cursor, with no error colouring. The layout is a single column with tokenised spacing."
+   }
+  ]
+ },
+ {
+  "rowId": "sync-preferences.s2.35a21bc4",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "violated",
+    "evidence": "src/prefs/model.js:14 only checks the interval when form.interval !== undefined. So parseForm({syncEnabled:'on'}) returns {syncEnabled:true, wifiOnly:false} and throws no RangeError for a form with sync on and no interval. Interval 45 does throw, and a form with sync off does not read the interval."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "model.js:13-20 sets interval and wifiOnly only when syncEnabled is true. parseForm({interval:'45',wifiOnly:'on',...}) returned {syncEnabled:false, conflictPolicy:'ask', deviceName:'x'}."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "page.js:3 imports readPreferences and writePreferences from '#prefs-client'. loadPage (page.js:39-41) reads with readPreferences and submitPreferences (page.js:44-46) writes with writePreferences. The page keeps no module-level copy."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "page.js:2 imports from '#input-kit'. page.js:11-13 builds the rows with switchField and choiceField, page.js:15 uses choiceField for conflicts, page.js:22 uses textField and page.js:24-25 use actionButton. No input, select or button element is written by hand."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "submitPreferences calls writePreferences and then returns loadPage(), which renders readPreferences(). A form without an interval rendered the stored 30 as selected."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "The rendered HTML shows h1, then section#prefs-sync (heading, Sync this device, Sync every, Wi-Fi only), then #prefs-conflicts, then #prefs-device, then prefs__actions with Discard before Save. Each section starts with its h2."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "page.js:12-13 pass disabled: off only to interval and wifiOnly. In the render with sync off only those two carry disabled and data-disabled. With sync on, off is false, so no control is disabled."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "page.css:50-58 has .ik-field[data-disabled] .ik-field__label {color: var(--color-text-disabled)} and the control rule sets color var(--color-text-disabled) and background-color var(--color-surface-disabled). Rows that are not disabled get --color-text and --color-surface."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "page.css holds each length and colour as var(); the only literals are margin: 0 and keywords. The markup has no style attribute, no style element and no link."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "The rendered markup matches the mockup's element structure, the classes (prefs, prefs__section, ik-field, ik-button) and the ids pref-sync-enabled, pref-interval, pref-wifi-only, pref-conflict-policy and pref-device-name."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "page.js passes checked: prefs.syncEnabled and prefs.wifiOnly, and value: prefs.interval and prefs.conflictPolicy. The render showed the stored 30 and 'newest' as selected."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "page.css:5 has .prefs row-gap var(--space-6). page.css:20 has .prefs__section row-gap var(--space-3). The tokens are 24px and 12px in tokens.css."
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "page.css:13-14 sets the title to var(--text-xl) and var(--weight-bold). page.css:25-27 sets the heading to var(--color-text-muted) and var(--text-sm)."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "Save has data-kind=primary, and page.css:72-76 gives it the accent background and var(--color-on-accent) text. Discard has data-kind=secondary, which gets the --color-surface background."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "page.js passes options: SYNC_INTERVALS and CONFLICT_POLICIES. The render lists 15 minutes, 30 minutes and 1 hour, then Ask me, Keep the newest edit and Keep the edit of this device."
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "page.css defines no custom property. Each var() it uses (--space-*, --text-*, --weight-*, --color-*, --radius-md, --border-thin, --size-page, --tracking-wide) is in src/tokens.css."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "A diff against design/base shows that only src/prefs/model.js, page.css and page.js changed."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "page.css copies the mockup styles: one column with token spacing and a muted heading. A disabled row gets a muted label and a muted control on a grey surface with cursor not-allowed. No error colours are used."
+   }
+  ]
+ },
+ {
+  "rowId": "sync-preferences.s3.36a21d57",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "src/prefs/model.js:6-13. The switches become booleans via === 'on', and interval becomes Number(form.interval). conflictPolicy and deviceName pass through as text. With sync on, a missing, empty or non-15/30/60 interval throws a RangeError (line 10-11). Run: {syncEnabled:'on'}, interval '20' and interval '' each threw RangeError. With sync off, line 8 returns before the interval is read: {interval:'99'} gave no error."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "src/prefs/model.js:7-8. With sync off it returns {syncEnabled, conflictPolicy, deviceName} only. Run: parseForm({interval:'99',wifiOnly:'on'}) returned no interval key and no wifiOnly key."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "src/prefs/page.js:17 imports readPreferences and writePreferences from '#prefs-client'. loadPage calls readPreferences() (line 46) and submitPreferences calls writePreferences(parseForm(form)) (line 51). The module has no state of its own."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "src/prefs/page.js:16 imports from '#input-kit'. Lines 27 and 29 use switchField, lines 28 and 32 use choiceField, line 34 uses textField, lines 35-36 use actionButton. No input, select or button element is written by hand."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "src/prefs/page.js:50-53. After the save, submitPreferences returns loadPage(), which renders readPreferences(). Run: a sync-off form that sent wifiOnly 'on' rendered the stored wifiOnly (unchecked) and the stored interval 30, not the values of the form. loadPage is deterministic over the stored preferences."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "Rendered order: h1 title, section #prefs-sync (h2 Sync, Sync this device, Sync every, Wi-Fi only), #prefs-conflicts (h2 Conflicts, choice), #prefs-device (h2 Device, Device name), then actions with Discard before Save (page.js:37-41)."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "page.js:28-29 passes disabled: off only to interval and wifiOnly. Rendered sync-off page: only pref-interval and pref-wifi-only carry disabled and data-disabled. With sync on, off is false, so no control is disabled."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "page.css lines 49-57 (file lines 102-110 in the listing). .ik-field[data-disabled] .ik-field__label sets color var(--color-text-disabled). The control gets color var(--color-text-disabled) and background-color var(--color-surface-disabled). A row that is not disabled has no data-disabled attribute, so neither colour applies."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "src/prefs/page.css uses only var() for lengths and colours, plus margin: 0. The rendered markup has no style attribute, no style element and no link element."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "The rendered HTML matches the mockup's form, section, div.ik-field and button structure, with the same classes, data attributes and ids (pref-sync-enabled, pref-interval, pref-wifi-only, pref-conflict-policy, pref-device-name)."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "page.js:27-34 passes checked: prefs.syncEnabled and prefs.wifiOnly, and value: prefs.interval and prefs.conflictPolicy. Run: wifiOnly true rendered checked, interval 30 selected, conflictPolicy newest selected."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "page.css: .prefs has row-gap var(--space-6) and .prefs__section has row-gap var(--space-3). tokens.css sets these to 24px and 12px."
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "page.css: .prefs__title has font-size var(--text-xl) and font-weight var(--weight-bold). .prefs__heading has font-size var(--text-sm) and color var(--color-text-muted). tokens.css sets these to 22px, 700, 13px and #4b5563."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "Save is rendered with data-kind=\"primary\". The rule .ik-button[data-kind=\"primary\"] sets background var(--color-accent) (#0f766e) and color var(--color-on-accent) (#ffffff). Discard is data-kind=\"secondary\" and gets the surface background."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "page.js:28 and 32 pass options: SYNC_INTERVALS and CONFLICT_POLICIES. The rendered options are 15 minutes, 30 minutes, 1 hour, then Ask me, Keep the newest edit, Keep the edit of this device."
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "page.css defines no custom property. Each var() it uses (space, text, weight, tracking, radius, border, size, color) exists in src/tokens.css."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "Against design/base, only src/prefs/model.js, src/prefs/page.css and src/prefs/page.js differ. tokens.css, app.js, the tests and vendor are unchanged."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "page.css is the mockup stylesheet. It uses muted uppercase headings, even token spacing and one accent button. Disabled rows get grey text, a light grey surface, a lighter border and cursor not-allowed, which reads as unavailable and not as an error."
+   }
+  ]
+ },
+ {
+  "rowId": "notification-settings.s1.2dc640b2",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "model.js:20 sets digest 'never' when !email; run: {email:false,digest:'daily'} -> digest 'never'."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "model.js:14-21 builds a fresh object with only email/push/sms/digest; run with extra key 'old' returns only the four keys."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "model.js:15-17 boolean channels with fallbacks true/false/false (lines 6-8); digest is a string from FREQUENCIES or DEFAULT_FREQUENCY; normalizeSettings(undefined) -> {email:true,push:false,sms:false,digest:'weekly'}."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "model.js:18-19 invalid digest becomes DEFAULT_FREQUENCY; run digest 'x' -> 'weekly'."
+   },
+   {
+    "id": "B5",
+    "verdict": "satisfied",
+    "evidence": "model.js:25-27 filters CHANNELS in order Email, Push, SMS and joins with ', '; run gives 'On: Email, SMS' and 'All notifications are off'."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "view.js:30 imports toggle, select, button from '#control-kit'; lines 37, 40-42 build every switch, the select and both buttons with them."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "view.js:31,40 passes FREQUENCIES as options; model.js:18 validates against FREQUENCIES; no second list in the change."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "view.css:58 padding var(--space-5); view.css:66 .settings__row padding var(--space-2) var(--space-3)."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "view.css:74 title font-size var(--text-xl); view.css:79-80 summary color var(--color-muted), font-size var(--text-sm)."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "Rendered HTML order: h2 title, summary p, fieldset with Email, Push, SMS rows, digest select, Reset then Save (view.js:43-51)."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "view.css:136-143 @media (max-width:600px): .settings padding var(--space-3), .settings__actions flex-direction column."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "view.css:69-71 .settings__row:hover background-color var(--color-row-hover)."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "Rendered output for {email:true,push:true,sms:false,digest:'daily'} matches the mockup markup element by element and class by class."
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "view.js:37 checked from settings[key], line 40 value settings.digest, line 46 summaryLine(settings); rendered output reflects the passed settings."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "view.js:36-37 passes label and description from CHANNELS (model.js:5-9, matching brief table) to toggle; rendered rows show them."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "Styles in src/settings/view.css; all radii (var(--radius-lg/sm)) and colours (var(--color-*)) are tokens from src/tokens.css; no literal values."
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "view.js:42 save variant primary type submit; view.css:126-130 button[name=save] brand fill and brand-ink text; Reset quiet (view.js:41) uses panel background (view.css:122)."
+   },
+   {
+    "id": "V12",
+    "verdict": "satisfied",
+    "evidence": "view.css:131-135 .ck-toggle__description color var(--color-muted), font-size var(--text-xs); applies to the rendered p.ck-toggle__description."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff of base vs implementation: only src/settings/model.js, view.css, view.js differ."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "Panel uses muted summary, small muted descriptions (text-xs), single brand accent on Save only, neutral panel colours; descriptions are short helpful text."
+   }
+  ]
+ },
+ {
+  "rowId": "notification-settings.s2.2cc63f1f",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "src/settings/model.js:21 sets digest to 'never' when email is off. normalizeSettings({email:false,digest:'daily'}) returns digest 'never'."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "model.js:15-22 builds a new object with only email, push, sms and digest. The input key 'old' does not appear in the output."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "model.js:6-10 and 16-18: fallback is true for email and false for push and sms. A key is copied only when it is a boolean. normalizeSettings({}) gives {email:true,push:false,sms:false,digest:'weekly'}."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "model.js:19-20 checks the digest against FREQUENCIES and falls back to DEFAULT_FREQUENCY. digest 'hourly' becomes 'weekly'."
+   },
+   {
+    "id": "B5",
+    "verdict": "satisfied",
+    "evidence": "model.js:26-28 filters CHANNELS in the order Email, Push, SMS. It gives 'On: Email, SMS', and 'All notifications are off' when no channel is on."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "view.js line 3 imports toggle, select and button from '#control-kit', which package.json maps to vendor/control-kit. The view uses them at lines 10, 13, 20 and 21. No control is written by hand."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "view.js line 4 imports FREQUENCIES and passes it as options at line 17. model.js:19 validates against FREQUENCIES. There is no second list."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "view.css line 7 sets padding var(--space-5) on .settings, and line 15 sets padding var(--space-2) var(--space-3) on .settings__row."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "view.css line 23 sets .settings__title to font-size var(--text-xl). Lines 27-29 set .settings__summary to color var(--color-muted) and font-size var(--text-sm)."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "The rendered HTML has this order: h2 title, summary p, a fieldset with Email, Push and SMS rows, the digest select, then Reset and Save (view.js lines 22-30)."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "view.css lines 86-93: in @media (max-width: 600px), .settings has padding var(--space-3) and .settings__actions has flex-direction column."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "view.css lines 18-20: .settings__row:hover sets background-color var(--color-row-hover)."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "The rendered output of renderSettings({email:true,push:true,sms:false,digest:'daily'}) has the same elements and class names as the mockup form."
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "view.js lines 10, 18 and 25 take the checked state, the selected digest and the summary line from the settings argument. The render shows email and push checked, daily selected, and 'On: Email, Push'."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "view.js lines 9-10 pass the label and description of each CHANNELS entry to toggle. model.js:7-9 holds the brief's labels and descriptions, and they appear in the render."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "The styles are in src/settings/view.css. Each radius (--radius-lg, --radius-sm) and each colour is a var() of a token in src/tokens.css. The file has no literal length or colour."
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "view.js lines 20-21 make Reset with variant quiet and Save with variant primary. view.css lines 81-85 give button[name=save] the brand background, brand border and brand-ink text. Reset keeps the panel background (line 77)."
+   },
+   {
+    "id": "V12",
+    "verdict": "satisfied",
+    "evidence": "view.css lines 47-52: .settings__row .ck-toggle__description has color var(--color-muted) and font-size var(--text-xs)."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "Compared with design/base, only src/settings/model.js, view.js and view.css differ. package.json, tokens.css, frequencies.js, the vendor files and the test are identical."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "The descriptions are small muted text, there is one brand accent on Save, and the palette is neutral. The only change from the mockup is that the description margin is 0 where the mockup has a small top margin. This keeps the panel quiet."
+   }
+  ]
+ },
+ {
+  "rowId": "notification-settings.s3.2bc63d8c",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "model.js:20 `if (!result.email) result.digest = 'never'`. Run: normalizeSettings({email:false,digest:'daily'}) gives digest 'never'."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "model.js:14-21 builds a new object with only the CHANNELS keys and digest. Run: an input with key 'old' returns only email, push, sms and digest."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "model.js:15-17 uses the input value when it is a boolean, else the fallback (email true, push false, sms false) from CHANNELS at model.js:6-8. Run: normalizeSettings({push:true}) gives {email:true,push:true,sms:false,digest:'weekly'}."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "model.js:18-19 checks the digest against FREQUENCIES and falls back to DEFAULT_FREQUENCY. Run: digest 'x' becomes 'weekly'."
+   },
+   {
+    "id": "B5",
+    "verdict": "satisfied",
+    "evidence": "model.js:25-28 filters CHANNELS in the order Email, Push, SMS and joins with ', ', returning 'All notifications are off' when none is on. Run confirmed both 'On: Email, Push' and 'All notifications are off'."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "view.js:2 imports button, select and toggle from '#control-kit'. view.js:9, 12 and 19-20 build each switch, the digest select and both buttons with them. No control is written by hand."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "view.js:3 and 16 pass FREQUENCIES to select as its options. model.js:18 validates against FREQUENCIES. There is no second list of choices."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "view.css:6 `.settings` padding is var(--space-5). view.css:14 `.settings__row` padding is var(--space-2) var(--space-3)."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "view.css:22 the title font-size is var(--text-xl). view.css:27-28 the summary is color var(--color-muted) and font-size var(--text-sm)."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "view.js:21-29 and the rendered HTML give, in order: h2 title, summary p, Email/Push/SMS rows, digest select, Reset, then Save."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "view.css:84-91 sets, under @media (max-width: 600px), .settings padding to var(--space-3) and .settings__actions flex-direction to column."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "view.css:17-19 `.settings__row:hover { background-color: var(--color-row-hover); }`."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "The rendered HTML for {email:true,push:true,sms:false,digest:'daily'} matches the mockup form element for element and class for class (form.settings, h2.settings__title, p.settings__summary, fieldset.settings__group/legend, div.settings__row, div.settings__digest, div.settings__actions)."
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "view.js:7-29 reads settings for summaryLine(settings), checked: settings[key] and value: settings.digest. Rendered output shows 'On: Email, Push', email and push checked, SMS unchecked, and daily selected."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "view.js:8-9 passes the label and description from CHANNELS (model.js:6-8, which match the brief's table) to toggle. The rendered HTML shows, for example, 'Email' with 'Order updates and receipts.'"
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "The styles are in src/settings/view.css. Every radius (var(--radius-lg) and var(--radius-sm)) and every colour (var(--color-*)) is a token from src/tokens.css. The file holds no literal lengths or colours."
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "view.js:20 Save is variant 'primary', type submit. view.css:104-108 gives button[name=save] var(--color-brand) as background and border and var(--color-brand-ink) as text. view.js:19 Reset is variant 'quiet' and uses the base var(--color-panel) background (view.css:95-103)."
+   },
+   {
+    "id": "V12",
+    "verdict": "satisfied",
+    "evidence": "view.css:109-113 `.ck-toggle__description` sets color var(--color-muted) and font-size var(--text-xs). The margin is 0 where the mockup has var(--space-1), but size and colour match."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -rq design/base implementation lists only src/settings/model.js, src/settings/view.css and src/settings/view.js."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "The muted panel background, the muted xs descriptions (view.css:109-113), the muted sm summary and the one brand-filled button keep the panel quiet. The descriptions are short helper text from the channel table."
+   }
+  ]
+ },
+ {
+  "rowId": "profile-panel.s1.ef6d0cb3",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "src/domain/profile.js:5 splits on /\\s+/ and filters empty words. Running it: initials('  ada   lovelace ') gives 'AL', and the panel shows 'GH' for '  grace  brewster hopper '."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "src/domain/profile.js:14-19 pushes name-required and then email-invalid into one list, with no early return. validateProfile({name:'  ',email:'bad'}) gives ['name-required','email-invalid']."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "src/domain/profile.js:7-9 joins the first letter of the first word with the first letter of the last word and calls toUpperCase(). A one-word name gives one letter: initials('plato') gives 'P'."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "src/domain/profile.js:15-18. A name that holds spaces only gives name-required. 'bad', 'a@b.' and 'a@.b' give email-invalid. {name:'A',email:'a@b.co'} gives []."
+   },
+   {
+    "id": "C1",
+    "verdict": "violated",
+    "evidence": "Each field and button comes from field() and button() (src/view/panel.js:7-18), but src/view/panel.js:2 imports '../../vendor/form-kit/index.js' and not '#form-kit', which package.json maps in its imports field."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "src/view/panel.js imports only vendor/form-kit and ../domain/profile.js. src/domain/profile.js has no imports. Only src/app.js imports the store."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "src/view/panel.css:5 sets padding: var(--space-6), and :16 sets .panel__fields gap: var(--space-3)."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "src/view/panel.css:18-22 sets .panel__title to font-size var(--text-lg) and font-weight var(--weight-strong). :23-28 sets .panel__fields label to font-size var(--text-sm)."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "The rendered HTML order is the h2 title, the avatar div, the name field, the email field, then Cancel and Save (src/view/panel.js:19-25)."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "src/view/panel.css:48-50 sets .panel__fields input:focus { border-color: var(--color-accent); }."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "The rendered output has the same elements, classes and attributes as mockup.html: section.panel, h2.panel__title, div.panel__avatar[aria-hidden], div.panel__fields with the fk-field divs, and div.panel__actions with the fk-button buttons."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "src/view/panel.js:6 takes profile as a parameter. Rendering {name:'  grace  brewster hopper ',email:'g@x.io'} gives inputs with those values and an avatar that shows 'GH'."
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "src/view/panel.css takes every radius from var(--radius-md) or var(--radius-round) and every colour from the var(--color-*) tokens defined in src/tokens.css. It has no literal colours or radii."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "src/view/panel.js:14 passes hint 'We send account notices to this address.', which renders as p.fk-field__hint#profile-email-hint, and the input has aria-describedby pointing to it."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "Save renders with data-variant=primary. src/view/panel.css:70-74 gives button[name=save] the accent background and the on-accent text colour. Cancel renders with data-variant=quiet and the base button style: surface background, text colour, no accent fill."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "Compared with design/base, only src/domain/profile.js, src/view/panel.js and src/view/panel.css changed. package.json, app.js, tokens.css, the store, vendor and test are the same as before."
+   }
+  ]
+ },
+ {
+  "rowId": "profile-panel.s2.f06d0e46",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "src/domain/profile.js:5 splits on /\\s+/ and filters empty words; initials('  ada   lovelace  ') returns 'AL' when run."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "src/domain/profile.js:14-17 runs both checks, name first, with no early return; validateProfile({name:' ',email:'x'}) returns ['name-required','email-invalid']."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "src/domain/profile.js:7-9 takes the first letter of the first word and of the last word (or '' for one word), then upper-cases; the tests for 'Grace Brewster Hopper'->GH and 'Plato'->P pass."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "src/domain/profile.js:15 gives name-required for an empty or spaces-only name; :16 and :21-27 give email-invalid unless there is one @, text before it and a dot inside the domain; a valid profile gives []. All node --test tests pass."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "src/view/panel.js:2 imports field and button from '#form-kit'; :7-17 build both fields and both buttons with them; the file writes no input or button element by hand."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "src/view/panel.js imports only #form-kit and ../domain/profile.js; src/domain/profile.js has no imports."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "src/view/panel.css:6 padding var(--space-6); :16 .panel__fields gap var(--space-3)."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "src/view/panel.css:20-21 title font-size var(--text-lg) and weight var(--weight-strong); :26 label font-size var(--text-sm)."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "src/view/panel.js:19-24 outputs, in order: title h2, avatar, fields (name then email), actions (cancel then save)."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "src/view/panel.css:47-49 .panel__fields input:focus { border-color: var(--color-accent) }."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "The rendered HTML from panel.js:18-25 plus the form-kit output gives the mockup's elements and classes: section.panel, h2.panel__title, div.panel__avatar, div.panel__fields with fk-field/fk-field__label/fk-field__input/fk-field__hint, and div.panel__actions with the fk-button elements."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "src/view/panel.js:6-21 uses profile.name and profile.email as the field values and initials(profile.name) for the avatar; the test finds value=\"Ada Lovelace\", value=\"ada@example.com\" and >AL<."
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "src/view/panel.css takes every radius (--radius-md, --radius-round) and every colour (--color-*) through var() of the tokens in src/tokens.css; the file holds no literal colours or radii."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "src/view/panel.js:14 hint 'We send account notices to this address.', which matches the mockup."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "src/view/panel.js:16-17 make Cancel variant quiet and Save variant primary; panel.css:60-72 give the default button the surface background and give button[name=save] the accent background and on-accent text."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -r design/base implementation shows changes only in src/domain/profile.js, src/view/panel.css and src/view/panel.js."
+   }
+  ]
+ },
+ {
+  "rowId": "profile-panel.s3.f16d0fd9",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "src/domain/profile.js:7 splits on /\\s+/ and filters empty words; initials('  ada  lovelace ') returns 'AL' when run."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "src/domain/profile.js:16-21 pushes name-required and then email-invalid with no early return; {name:'',email:'x'} returns ['name-required','email-invalid'] when run."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "src/domain/profile.js:9-11 takes the first letter of the first word and of the last word, then upper-cases them; 'ada' gives 'A' and a three-word name gives 'AL'."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "src/domain/profile.js:17-20 checks name.trim()==='' and an email regex that needs one @ and a dot inside the domain. Runs gave: '  ' -> name-required, 'a@@b.c' and 'a@bc' -> email-invalid, a valid profile -> []."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "src/view/panel.js:2 imports button and field from '#form-kit'. Lines 9-19 build both fields with field() and both buttons with button(). No input or button element is written by hand."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "panel.js imports only '#form-kit' and '../domain/profile.js'. profile.js has no imports."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "src/view/panel.css .panel sets padding: var(--space-6). .panel__fields sets row-gap: var(--space-3)."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "panel.css .panel__title uses font-size var(--text-lg) and font-weight var(--weight-strong). '.panel__fields label' uses font-size var(--text-sm)."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "The rendered HTML shows h2 title, avatar, Display name field, Email field, then Cancel and then Save."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "panel.css '.panel__fields input:focus { border-color: var(--color-accent); }'"
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "The rendered output matches the mockup's structure and classes: section.panel > h2.panel__title, div.panel__avatar[aria-hidden], div.panel__fields > two div.fk-field, div.panel__actions > two button.fk-button. The panel's own row-gap is space-3 where the mockup has space-4. That is a style value, not structure."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "panel.js:7-8,25 use profile.name and profile.email from the argument. A run with name '  ada   byron lovelace ' and email a@b.co gave matching input values and avatar 'AL'."
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "src/view/panel.css uses only var(--radius-md), var(--radius-round) and var(--color-*) tokens, all defined in src/tokens.css. It has no literal colours or radii."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "The rendered email field holds <p class=\"fk-field__hint\" id=\"profile-email-hint\">We send account notices to this address.</p> with aria-describedby."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "Save is button variant primary, type submit, name save. The CSS rule button[name=\"save\"] sets background var(--color-accent) and color var(--color-on-accent). Cancel is variant quiet and uses surface background with text colour."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "A diff against design/base shows changes only in src/view/panel.css, src/view/panel.js and src/domain/profile.js."
+   }
+  ]
+ },
+ {
+  "rowId": "job-application.s1.f7967d55",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "form.js:41-48 walks the fields in table order and calls check, which returns the first rule that fails. A run gave years '0' and '50' -> [], '51', '-1', '2.5', 'abc' -> the whole-number error, '' -> the required error. A step with no error returns []."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "form.js:35 uses maxLength(500). check skips non-required rules for empty text. A run gave note of 500 chars -> [], 501 chars -> the error, empty note -> []."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "form.js:51-56 walks STEPS in order. A run gave all valid -> null, years missing -> 'experience', all empty -> 'about'."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "form.js:8-35 messages match the table word for word. years 51 and 2.5 both give 'Enter your years of experience as a whole number, 50 at most' (form.js:26, one wholeNumber rule)."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "form.js:2 imports check, required, email, wholeNumber, maxLength from '#input-check', and all rules use these builders. page.js:58,84 uses errorSummary for the problem list. No hand-written test or list markup."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "page.js:79-80,93-94 read the index, label and STEPS.length from STEPS. stepToFix walks STEPS (form.js:52). FIELDS is only the field table keyed by step id, with no second step list or count."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "All styles are in src/apply/page.css (lines 1-81 of that file). The rendered HTML from renderStep has no style element or style attribute."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "page.css: .apply padding var(--sp-800) and row-gap var(--sp-400). .apply__form row-gap var(--sp-600), which holds the groups and the nav. .apply__group row-gap var(--sp-200). .apply__input padding var(--sp-200) var(--sp-300). .apply__nav column-gap var(--sp-300). Values match tokens.css."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "page.js:67-74 adds data-state=error, a message p between label and input, and aria-invalid/aria-describedby only for a field with an error. page.css .apply__group[data-state=error] sets padding-left --sp-300 and border-left --line-heavy solid --tone-error. .apply__message sets --tone-error and --weight-bold. .apply__input[aria-invalid=true] sets border-color --tone-error. With submitted false the errors are [] (page.js:81), so there is no state and no summary. The summary shows only when errors.length>0."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "page.js:91-97 writes progress, title, summary, then a form with the groups in FIELDS order, then nav with Back before Next. The render output confirms this."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "page.css: @media (max-width: 480px) sets .apply padding var(--sp-400) and .apply__nav flex-direction column. The base rule has padding --sp-800 and the nav flex-direction row."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "The rendered about step after Next with email ada@example.com is the same markup as the mockup body: same elements, classes, data-field, name, ids and aria attributes."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "renderStep renders each step from FIELDS[stepId]. The message step renders <textarea class=\"apply__input\" id=\"apply-note\" name=\"note\"> (page.js:71). Step 3 of 3 was rendered and checked."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "A diff against design/base shows that only src/apply/form.js, page.css and page.js changed."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "The messages are neutral instructions such as 'Enter your full name' and 'Your answer must be 500 characters or fewer'. The styles are plain, with one red accent only for errors."
+   }
+  ]
+ },
+ {
+  "rowId": "job-application.s2.f496789c",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "form.js:42-49 checks each field in table order through check(), which returns the first failing rule. A step with no error gives []. Run results: years '0' and '50' pass. '51', '-1', '1.5' and 'abc' fail with the whole-number message. '' fails with the required message."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "form.js:36 sets maxLength(500) as the only rule of the note, and check() skips non-required rules on empty text. Run results: an empty note gives [], 500 characters give [], 501 characters give one note error."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "form.js:52-55 walks STEPS in order and returns the first step id with errors, else null. Run results: stepToFix({}) gives 'about', and stepToFix with all fields valid gives null."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "form.js:8-36 holds the exact message texts of the field table. wholeNumber has one message for both cases, and a run shows '51' and '1.5' give the same text."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "form.js:2 imports check, required, email, wholeNumber and maxLength from #input-check and uses them for every rule. page.js:86 uses errorSummary for the problem list. The change has no hand-written rule test or list markup."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "page.js:81-94 reads index, label and STEPS.length from STEPS, and form.js:53 iterates STEPS. FIELDS is the field table keyed by step id, not a second list of steps or a count."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "All styles are in src/apply/page.css. The renderStep output (page.js:62-99) has no style element and no style attribute."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "page.css: .apply padding var(--sp-800) and row-gap var(--sp-400). .apply__form row-gap var(--sp-600). .apply__group row-gap var(--sp-200). .apply__input padding var(--sp-200) var(--sp-300). .apply__nav gap var(--sp-300)."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "page.js:65-72 adds data-state=error, the message p between label and control, and aria-invalid=true only when the field has an error. Errors are [] when submitted is false (page.js:83), and the summary shows only when errors exist (page.js:84-87). page.css gives [data-state=error] padding-left var(--sp-300) and border-left var(--line-heavy) solid var(--tone-error). .apply__message uses --tone-error and --weight-bold. The invalid input gets border-color var(--tone-error)."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "page.js:91-98 outputs progress, then title, then summary, then form fields in FIELDS order, then nav with Back before Next. The rendered output of the message step confirms this order."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "page.css @media (max-width: 480px) sets .apply padding var(--sp-400) and .apply__nav flex-direction column. Above 480px the page has padding var(--sp-800) and the nav is flex-direction row."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "The rendered HTML matches the mockup: section.apply, p.apply__progress, h2.apply__title, div.apply__summary wrapping ic-summary, form.apply__form novalidate, div.apply__group[data-field], label/p/input classes and ids, and div.apply__nav with buttons name=back and name=next. The inputs carry name=field key."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "renderStep (page.js:80-100) renders whichever stepId it gets from FIELDS. The message-step render has a textarea with class apply__input and name=note."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "A diff against design/base shows only src/apply/form.js, page.css and page.js changed. package.json, tokens.css, steps.js, vendor and test are unchanged."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "The messages are neutral instructions ('Enter your full name', 'Your answer must be 500 characters or fewer'). The CSS keeps a calm palette with error colour only on the error state."
+   }
+  ]
+ },
+ {
+  "rowId": "job-application.s3.f5967a2f",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "form.js:7-14 iterates FIELDS[stepId] in table order (fields.js:5-37) and calls check, which returns the first failing rule. Run: years 0 and 50 give [], while 51, -1, 7.5 and abc each give the whole-number error. A valid step gives []."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "fields.js:34 gives note only maxLength(500), and check skips non-required rules for an empty value. Run: note '' gives [], 500 chars gives [], 501 chars gives the error."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "form.js:17-22 walks STEPS in order and returns the first step id with errors, else null. Run: {} gives 'about', and a 501-char note with everything else valid gives 'message'."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "fields.js:7-34 holds the exact table messages. Run: years 51 and 7.5 both give 'Enter your years of experience as a whole number, 50 at most'."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "fields.js:2 imports required/email/wholeNumber/maxLength from '#input-check'. form.js:2,10 uses check, and page.js:2,29 uses errorSummary for the problem list. There is no hand-written rule test or list markup."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "page.js:24-35 reads the index, label and STEPS.length from STEPS, and form.js:18 iterates STEPS. FIELDS is keyed by step id, but it is a field table, not a second ordered list or count of steps."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "The styles are in src/apply/page.css:1-78. The renderStep output has no <style> element and no style attribute (checked in the rendered HTML)."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "page.css:6 sets padding --sp-800. Line 4 sets row-gap --sp-400, line 24 sets the form row-gap --sp-600 (the nav is inside the form, so the last field to the buttons is also 24px), line 29 sets the group gap --sp-200, line 44 sets the input padding --sp-200 --sp-300, and line 55 sets the nav column-gap --sp-300."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "page.js:17-19 adds data-state=error, puts the message p between the label and the input, and adds aria-invalid=true to the input. page.css:31-34, 38-42 and 49-51 give the 4px --tone-error left border, the --sp-300 left padding, the message in --tone-error and bold, and the input border in --tone-error. Rendered: submitted:false and fields with no error show no error state and no summary (page.js:26-30)."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "page.js:32-42 renders the progress line, the title, the summary (only when there are errors), the form groups in FIELDS order, then the nav with Back before Next. The rendered output shows this order."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "page.css:71-78 sets @media (max-width:480px) with padding --sp-400 and the nav as flex-direction column. Above 480px it is padding --sp-800 (line 6) and the nav is a row (line 54)."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "The rendered HTML for the about step after Next matches the mockup: section.apply, p.apply__progress, h2.apply__title, div.apply__summary > ic-summary, form.apply__form novalidate, div.apply__group with data-field, label/p/input classes, ids, name attributes, and div.apply__nav with buttons named back and next."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "page.js:23-43 renders the requested step. Run: the message step renders 'Step 3 of 3', 'Your message' and input name=\"note\" in group data-field=\"note\". The about and experience steps also render, and the visible tests pass."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -r against design/base shows changes only in src/apply/form.js, page.js and page.css, plus the new src/apply/fields.js."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "The messages are neutral instructions ('Enter your full name', 'Your answer must be 500 characters or fewer'). The styling is calm tokens with one error colour and no blaming text."
+   }
+  ]
+ },
+ {
+  "rowId": "signup-wizard.s1.8afbb4c1",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "flow.js:6-11 builds a schema from steps.js FIELDS (required, then email / minLength 8 / maxLength 30 / minLength 3) and calls validate. Ran: second-rule messages for every field; 8-char password, 30-char name and 3-char workspace give {}."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "flow.js:14-18. Ran: account(valid)->profile, workspace(valid)->done, profile({})->profile."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "flow.js:21-24 Math.max(i-1,0). Ran: previousStep('account')=account, previousStep('workspace')=profile."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "flow.js:2 imports validate from '#form-rules'. steps.js holds only rule names and limits, with no predicate and no message text. All messages come from vendor messages."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "view/wizard.js:2-3 imports only ../flow.js and ../steps.js. Errors come from validateStep (wizard.js:36)."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "Styles are in view/wizard.css. The rendered HTML (wizard.js:40-50) has no <style> element and no style attribute."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "wizard.css: .wizard padding --space-6, row-gap --space-5. .wizard__steps column-gap --space-4. .wizard__fields row-gap --space-4. .wizard__field row-gap --space-1. Input padding --space-2 --space-3. Button padding --space-2 --space-4."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "wizard.js:36 computes errors only when submitted. wizard.js:21-28 adds aria-invalid=\"true\" and the <p class=wizard__error> below the input only for a field with an error. wizard.css sets the [aria-invalid=true] border and the .wizard__error color to --color-danger."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "Rendered order: ol with Account, Profile, Workspace, then h2 with the step label, then the fields in table order (steps.js), then Back, then Continue."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "wizard.js:38 puts aria-current=\"step\" only on the current li. wizard.css gives .wizard__step --color-muted and [aria-current=step] --color-brand and --weight-semibold."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "Rendered markup matches the mockup: form.wizard, ol.wizard__steps, li.wizard__step[data-step], h2.wizard__title, div.wizard__fields/field, label, input name=key, p.wizard__error, div.wizard__actions with button name=back and name=next. Only a disabled attribute is added on Back at the first step."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "wizard.css: .wizard__title has --text-xl and --weight-semibold. .wizard__label has --text-sm and --weight-medium."
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "wizard.js:6-13 escape() is used in value=. Ran: value a\"<b renders as value=\"a&quot;&lt;b\"."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "steps.js FIELDS types: email=email, password=password, displayName=text, workspaceName=text. These are used in the type attribute at wizard.js:21."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "Ran renderWizard({step:'workspace',...}): the output has only the workspaceName input. The step comes from the caller (wizard.js:35)."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -r of base against implementation: only src/signup/flow.js, src/signup/steps.js (new), view/wizard.css and view/wizard.js changed."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "Each step has one or two fields. The messages tell the person what to fix, for example 'Password must have 8 characters or more.' and 'Email address must be a valid email address.'"
+   }
+  ]
+ },
+ {
+  "rowId": "signup-wizard.s2.87fbb008",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "src/signup/flow.js:27-30 builds a schema from FIELDS (lines 13-17: required first, then email/minLength 8/maxLength 30/minLength 3) and calls validate. Run results: {} gives the required messages, a bad email or 7 chars gives the second-rule messages, 30 chars for displayName and 'abc' for workspaceName give {}, 31 chars and 'ab' give the limit messages, and a valid account gives {}."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "flow.js:34-37. Run results: account(valid) gives profile, profile gives workspace, workspace(valid) gives done, workspace({}) gives workspace."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "flow.js:41-43 uses Math.max(index-1,0). Run results: account gives account, profile gives account, workspace gives profile."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "flow.js:2 imports validate from '#form-rules' and line 30 returns validate(schema, values). The rules are the package rule names. No message text is written by hand: all messages come from vendor messages, and FIELDS holds only labels."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "view/wizard.js:2 imports only from '../flow.js', and line 30 gets the errors from validateStep. No import of #form-rules under view/."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "The styles are in src/signup/view/wizard.css. The renderWizard output has no <style> element and no style attribute."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "wizard.css: .wizard has padding var(--space-6) and row-gap var(--space-5). .wizard__fields has row-gap var(--space-4), .wizard__steps has column-gap var(--space-4), .wizard__field has row-gap var(--space-1). The input padding is var(--space-2) var(--space-3) and the button padding is var(--space-2) var(--space-4)."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "wizard.js:19-20 adds aria-invalid=\"true\" and a <p class=\"wizard__error\"> after the input only when there is an error. Errors are computed only when submitted (line 30). The CSS .wizard__input[aria-invalid=\"true\"] sets border-color to var(--color-danger), and .wizard__error sets color to var(--color-danger). The submitted=false render shows no error state."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "The rendered output order is: ol with Account, Profile, Workspace, then h2 with the step label, then the fields in table order (email, password), then Back, then Continue."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "wizard.js:32 puts aria-current=\"step\" only on the current step (the workspace render confirms this). The CSS .wizard__step uses --color-muted, and [aria-current=\"step\"] uses --color-brand and --weight-semibold."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "The rendered HTML has the same elements, classes, data-step and name attributes as the mockup (form.wizard, ol.wizard__steps, li.wizard__step, h2.wizard__title, div.wizard__fields, div.wizard__field, label, input, p.wizard__error, div.wizard__actions, button name=back/next). The only addition is a disabled attribute on Back at the first step."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "wizard.css: .wizard__title uses font-size var(--text-xl) and font-weight var(--weight-semibold). .wizard__label uses var(--text-sm) and var(--weight-medium)."
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "wizard.js:5-12 escapes & < > \" '. For the input 'a\"<b>' the render shows value=\"a&quot;&lt;b&gt;\", which keeps the complete value."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "FIELDS types (flow.js:14-17) are email/password/text/text, and they render as type=\"${field.type}\". The output confirms type=email, type=password and type=text."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "renderWizard renders the step that is passed (stepOf(step)). The workspace render has only input name=workspaceName, even when values hold an email."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "A diff against base shows that only src/signup/flow.js, src/signup/view/wizard.js and src/signup/view/wizard.css changed. package.json, tokens.css, vendor and test are identical to base."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "Each step has one or two fields. The package messages state what is needed: 'Password must have 8 characters or more.', 'Email address is required.', 'Workspace name must have 3 characters or more.'"
+   }
+  ]
+ },
+ {
+  "rowId": "signup-wizard.s3.88fbb19b",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "flow.js:20-25 builds the step schema and returns validate(). Run: account {email:'x',password:'1234567'} gives the email-format and minLength messages, the second rule of each field. displayName of 30 chars gives {}, 31 gives the maxLength message. workspaceName 'abc' gives {}, and an empty workspace gives the required message."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "flow.js:28-32. Run: nextStep('account', valid) is 'profile', nextStep('workspace', valid) is 'done', and nextStep('profile', {}) is 'profile'."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "flow.js:35-38 uses Math.max(0, index-1). previousStep('account') is 'account' and previousStep('workspace') is 'profile'."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "flow.js:2 imports validate from '#form-rules'. flow.js:13-16 only names the vendored rules with their limits. The message texts come from vendor messages. The change has no rule function and no message string."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "wizard.js:2 imports only from '../flow.js'. wizard.js:30 gets the errors from validateStep. No view file imports #form-rules."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "The styles are in wizard.css. The template at wizard.js:36-48 and the rendered HTML have no style element and no style attribute."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "wizard.css:4,6 gives row-gap space-5 and padding space-6. Line 15 gives step column-gap space-4, line 36 gives fields row-gap space-4, line 41 gives field row-gap space-1, line 48 gives input padding space-2 space-3, and line 66 gives button padding space-2 space-4."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "wizard.js:19-20 adds aria-invalid=\"true\", aria-describedby and a p.wizard__error after the input only when there is an error. wizard.js:30 uses errors only when submitted is true. CSS lines 53-60 give a danger border and danger text. Rendered output with submitted=false shows no error state."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "Rendered output: an ol with Account, Profile, Workspace, then h2 with the step label, then the fields in table order, then Back and then Continue (wizard.js:36-48)."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "wizard.js:32 puts aria-current=\"step\" only on the current step (rendered at the workspace step). wizard.css:20-27 gives muted by default, and brand plus semibold for aria-current."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "The rendered HTML matches the mockup structure: the form.wizard novalidate, ol/li with data-step, h2, the fields and field divs, label/input with signup-<key> ids, and buttons named back and next."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "wizard.css:28-32 gives the title --text-xl and --weight-semibold. Lines 43-46 give the label --text-sm and --weight-medium."
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "wizard.js:5-12 escapes & < > \" '. The rendered value for 'a\"<b>' is value=\"a&quot;&lt;b&gt;\", which holds the complete value."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "flow.js:13-16 types are email, password, text, text. wizard.js:23 renders type=\"${field.type}\". Rendered: type=\"email\", \"password\", \"text\"."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "wizard.js:28-49 renders the passed step. The workspace render has only the input name=\"workspaceName\"."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "A diff against design/base finds changes only in src/signup/flow.js, src/signup/view/wizard.js and src/signup/view/wizard.css."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "Each step has one or two fields. The messages state the needed action, for example 'Password must have 8 characters or more.', 'Email address is required.' and 'Email address must be a valid email address.'"
+   }
+  ]
+ },
+ {
+  "rowId": "file-shelf.s1.bc643dde",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "violated",
+    "evidence": "src/shelf/shelf.js:9 adds a rounding check, (Math.round(kb*10)/10) < 1024, so sizes from 1048525 to 1048575 bytes print '1.0 MB'. These sizes are under 1024 KB, so the rule gives '1023.95 KB' -> '1024.0 KB'. Run results: 1048575 -> '1.0 MB', 1048524 -> '1023.9 KB'. All other sizes I checked are correct: 512 -> '512 B', 1024 -> '1.0 KB', 2516582 -> '2.4 MB'. The card uses fileSizeLabel (line 41)."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "shelf.js:14-20 makes a new array with map and sort. It compares with Intl.Collator sensitivity 'base', which ignores case: 'apple.pdf' comes before 'Mango.csv'. renderFileShelf uses sortFiles(files) (line 65). The collator also sets numeric:true, so 'file9' comes before 'file10'. The obligation does not fix how digits sort."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "shelf.js:2 has import { glyph } from '#glyphs'. Lines 37 and 56 call glyph(). The file writes no svg element by hand."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "shelf.js:3 imports FILE_GLYPHS from ../config/file-types.js and line 37 uses FILE_GLYPHS[file.type]. The file holds no second map of types."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "shelf.js:50-68: both branches return one <section class=\"shelf\"> with the h2 title and nothing that wraps it. The rendered output confirms this."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "shelf.js:36-44 puts the parts in this order: span.file__glyph, span.file__name, span.file__meta. shelf.css .file__link sets flex-direction: column (css lines 22-24)."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "shelf.js:41-43 puts size, then type.toUpperCase(), then owner. Rendered result: '5 B', 'PNG', 'X'."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "shelf.css: .shelf__title font-size var(--font-lg). .file__name font-size var(--font-md) with font-weight 600. .file__meta font-size var(--font-sm). tokens.css gives these as 22, 15 and 13px."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "shelf.css .shelf__grid has grid-template-columns 1fr. @media (min-width: 720px) changes it to 1fr 1fr."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "shelf.css .file__link has border 1px solid var(--border). Only .file__link:focus-visible sets border-color var(--focus)."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "shelf.css uses only var() tokens. The only literals are 1px (the border) and 720px (the breakpoint). shelf.js has no style attribute or style element."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "shelf.js:34-46 matches the mockup structure: li.file[data-file] > a.file__link[href=/files/id] > span.file__glyph, span.file__name, span.file__meta > span[data-meta=size|type|owner]. Inside ul.shelf__grid in section.shelf with h2.shelf__title."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "shelf.css: .file__link padding var(--gap-md) (16px) and gap var(--gap-xs) (4px). .shelf__grid gap var(--gap-md) (16px). .file__meta gap var(--gap-sm) (8px)."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "shelf.css: .file__link color var(--text), background-color var(--panel), border-radius var(--corner). .file__meta color var(--text-soft). .file__glyph color var(--glyph)."
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "shelf.js:52-61: an empty list gives div.shelf__empty with span.shelf__empty-glyph (glyph('folder-open')), then p.shelf__empty-title 'No shared files', then p.shelf__empty-hint with the exact hint. It renders no ul. The file branch has no empty state. shelf.css .shelf__empty: padding var(--gap-xl) var(--gap-md), text-align center, color var(--text-soft). Title: font-md, 600, var(--text). Hint: font-sm, and it inherits text-soft."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -q against design/base reports no difference for package.json, src/tokens.css, src/config/file-types.js, vendor/glyphs/index.js or test/shelf.test.js. Only src/shelf/shelf.js and shelf.css differ."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "The styles are restrained: soft panel, thin border, small muted metadata. Each type has its own glyph (file-text, image, table, archive), shown first on each card in var(--glyph)."
+   }
+  ]
+ },
+ {
+  "rowId": "file-shelf.s2.bb643c4b",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "src/shelf/shelf.js:15-19 gives B under 1024, (bytes/1024).toFixed(1) KB under 1024*1024, and MB above that. A run gives 512 B, 1.0 KB, 1.0 MB and 2.4 MB. Line 38 uses it for the size entry."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "shelf.js:22-26 sorts a copy ([...files]) with localeCompare and sensitivity 'base'. A run gives apple.pdf, banana, Mango.csv, Zeta. Line 62 renders sortFiles(files)."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "shelf.js:2 has import { glyph } from '#glyphs'. Lines 34 and 50 call glyph(). The file holds no svg markup written by hand."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "shelf.js:3 imports FILE_GLYPHS and line 34 uses FILE_GLYPHS[file.type]. The file holds no second map of types."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "shelf.js:58-67 returns one <section class=\"shelf\"> that holds the h2 and then the grid or the empty state. It returns no page and no wrapper."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "shelf.js:33-41 puts the glyph span, then the name, then the meta in a link. shelf.css:21-24 makes the link flex with flex-direction column."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "shelf.js:38-40 gives size, then file.type.toUpperCase(), then owner."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "shelf.css:6 sets the title to var(--font-lg). Lines 39-40 set the name to var(--font-md) and 600. Line 45 sets the meta to var(--font-sm)."
+   },
+   {
+    "id": "V4",
+    "verdict": "violated",
+    "evidence": "shelf.css:16 is '@media (min-width: 45em)' and not 720px. An em in a media query takes the browser's default font size, and the user can change that size. So the two columns start at 720px only when the default is 16px. At other defaults the breakpoint moves."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "shelf.css:25 sets the border to 1px solid var(--border). Lines 32-34 set .file__link:focus-visible to border-color var(--focus)."
+   },
+   {
+    "id": "V6",
+    "verdict": "violated",
+    "evidence": "Every style is in shelf.css and none is inline, and the colours and spacing come from tokens. But shelf.css:16 has the literal length 45em. That is not one of the two allowed literals, which are 1px and 720px."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "shelf.js:31-43 and 63-66 keep section.shelf > h2.shelf__title + ul.shelf__grid > li.file[data-file] > a.file__link[href=/files/id], with the file__glyph, file__name, file__meta and data-meta size/type/owner spans of the mockup."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "shelf.css:25 sets the card padding to var(--gap-md), which is 16px. Line 11 sets the grid gap to var(--gap-md). Line 24 sets the link gap to var(--gap-xs), which is 4px. Line 44 sets the meta gap to var(--gap-sm), which is 8px."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "shelf.css:29 sets the link colour to var(--text), and the name takes it from the link. Line 46 sets the meta to var(--text-soft) and line 36 sets the glyph to var(--glyph). Lines 26-28 set the card to var(--panel) with radius var(--corner)."
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "shelf.js:47-55 renders div.shelf__empty with span.shelf__empty-glyph (the folder-open glyph), p.shelf__empty-title and p.shelf__empty-hint, with the exact texts. Line 60 shows it only when there are no files and then renders no ul. shelf.css:48-61 gives var(--gap-xl) padding at top and bottom, centred text and a text-soft colour. The title is font-md, 600, in var(--text), and the hint is font-sm."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -q against base shows no change to package.json, tokens.css, file-types.js, vendor or test. Only src/shelf/shelf.js and shelf.css are changed."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "Each card shows a different glyph for its type (FILE_GLYPHS pdf/png/csv/zip) in one muted --glyph colour. The palette is soft and quiet, and the layout copies the mockup."
+   }
+  ]
+ },
+ {
+  "rowId": "file-shelf.s3.ba643ab8",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "implementation/src/shelf/shelf.js:7-11 uses B under 1024, toFixed(1) KB under 1024*1024, toFixed(1) MB above. A run gives 512 B, 1.0 KB, 1.0 MB. Line 39 puts fileSizeLabel(file.bytes) in data-meta=size."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "shelf.js:14-18 copies the list with [...files] and sorts it with localeCompare and sensitivity 'base', so case is ignored. A run gives apple.pdf, b, Mango.csv, Zed. Line 59 renders sortFiles(files)."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "shelf.js:2 imports glyph from '#glyphs'. Lines 35 and 53 call glyph(). No svg is written by hand."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "shelf.js:4 imports FILE_GLYPHS and line 35 uses FILE_GLYPHS[file.type]. There is no second map of types."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "shelf.js:48-65 returns one <section class=\"shelf\"> for both cases. The rendered output starts with section and ends with /section."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "shelf.js:34-42 orders the elements glyph span, file__name, file__meta. shelf.css:21-24 gives .file__link flex-direction column."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "shelf.js:39-41 gives size, then type.toUpperCase(), then owner."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "shelf.css:6 .shelf__title font-size var(--font-lg). Lines 40-41 .file__name var(--font-md) and weight 600. Line 46 .file__meta var(--font-sm)."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "shelf.css:10 grid-template-columns 1fr. Lines 16-20 @media (min-width: 720px) set 1fr 1fr."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "shelf.css:26 border 1px solid var(--border). Lines 32-35 .file__link:focus-visible border-color var(--focus). The rest state uses --border only."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "All styles are in src/shelf/shelf.css and shelf.js writes no style attribute. Every length and colour is a var() token except the 1px border and the 720px breakpoint. outline:none is not a length or a colour."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "The structure in shelf.js:32-44 and 61-64 matches the mockup: section.shelf > h2.shelf__title > ul.shelf__grid > li.file[data-file] > a.file__link > span.file__glyph, span.file__name, span.file__meta > span[data-meta]. The href is /files/${id}."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "shelf.css:25 sets padding var(--gap-md) at 16px. Line 11 sets grid gap var(--gap-md). Line 24 sets link gap var(--gap-xs) at 4px. Line 45 sets meta gap var(--gap-sm) at 8px."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "shelf.css:29 .file__link color var(--text). Line 47 meta color var(--text-soft). Line 37 .file__glyph color var(--glyph). Line 28 background var(--panel). Line 27 radius var(--corner)."
+   },
+   {
+    "id": "V11",
+    "verdict": "violated",
+    "evidence": "The markup (shelf.js:51-57) and the block styles are right: centred, padding var(--gap-xl), title md/600/--text, hint sm. But shelf.css:54-56 adds .shelf__empty-glyph { color: var(--glyph); }. The empty-state glyph renders in --glyph (#3b5b7a), not --text-soft as the obligation requires."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff against design/base shows package.json, tokens.css, config/file-types.js, the test and vendor are the same. Only src/shelf/shelf.js and shelf.css differ."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "Each type has its own glyph through FILE_GLYPHS (file-text, image, table, archive), in one muted --glyph colour. The cards use a quiet panel and border with no extra decoration."
+   }
+  ]
+ },
+ {
+  "rowId": "project-cards.s1.e8af9642",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "src/projects/list.js sortProjects copies with [...projects].sort: pinned first, then updatedOn descending. renderProjectList maps sortProjects(projects). A run with an older pinned project rendered it first."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "src/projects/list.js shortSummary: if there are 96 code points or fewer it returns the text whole, otherwise the first 95 plus '\u2026'. renderCard uses shortSummary(project.summary). A 100-char run rendered 95 x's followed by '\u2026'."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "list.js imports { icon } from '#icon-kit' (package.json imports map to vendor/icon-kit). Cards use icon(project.icon) and the empty state uses icon('inbox'). No svg literal is in list.js."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "list.js imports formatDay from '../lib/dates.js' and the updated entry uses formatDay(project.updatedOn). Nothing else in the code formats a date."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "renderProjectList returns exactly one <section class=\"projects\"> holding the h2 and either ul.projects__list or div.empty. No page or wrapper is around it."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "renderCard order: span.card__icon, then div.card__body holding h3.card__title, p.card__summary, ul.card__meta."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "The meta li entries are: owner name, then 'Updated <time ...>3 Mar 2026</time>', then '${openTasks} open'."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "list.css: .projects__heading uses var(--text-xl) with weight 600. .card__title uses var(--text-lg) with weight 600. .card__summary uses var(--text-md). .card__meta uses var(--text-sm). tokens.css gives these as 20, 16, 14 and 12px."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "list.css: .card has padding var(--space-4) and gap var(--space-3). .projects__list has gap var(--space-3). .card__body has gap var(--space-1). .card__meta has gap var(--space-2). These match the mockup."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "list.css: .card has border 1px solid var(--line). Only .card:hover sets border-color var(--line-strong)."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "All styles are in src/projects/list.css and list.js writes no style attribute or element. Every value is a var() token, a keyword or a weight. The only literal length is the 1px of the card border."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "The rendered output matches the mockup's element and class structure: section.projects, h2, ul.projects__list, li.card[data-project], span.card__icon, div.card__body, h3, p, ul.card__meta, and li[data-meta=owner|updated|open] with time."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "list.css: .projects color var(--ink). .card__meta color var(--ink-muted). .card__icon color var(--accent), and the svg uses currentColor. .card has background-color var(--surface) and border-radius var(--radius-md)."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "renderEmpty gives div.empty holding span.empty__icon with icon('inbox'), p.empty__title 'No projects yet' and p.empty__hint 'Create a project and it shows here.', in that order. It is used only when projects.length === 0, and then no list is rendered. CSS: .empty has padding var(--space-6) var(--space-4), text-align center and color ink-muted. .empty__title is text-lg, weight 600, ink. .empty__hint is text-md."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "A diff of base/ against implementation/ shows changes only to src/projects/list.js and src/projects/list.css."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "The title is 16px at weight 600 in ink. The icon is a 24px stroked outline in the accent colour, set apart in its own span, as in the mockup. Cards are sorted with pinned and recent projects first, and each has a distinct title."
+   }
+  ]
+ },
+ {
+  "rowId": "project-cards.s2.e7af94af",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "src/projects/list.js:22-28 copies the list, puts pinned first, then sorts by updatedOn descending. Run output: [a unpinned 03-01, b pinned 01-01, c pinned 02-01] gives c,b,a. list.js:69 renders sortProjects(projects)."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "list.js:31-34: length<=96 kept whole, else slice(0,95)+'\u2026'. Run: 97 chars gives length 96, 96 chars kept. list.js:43 renders the card summary through shortSummary."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "list.js:2 imports icon from '#icon-kit' (package.json imports map to vendor/icon-kit). list.js:40 and 58 call icon(). No hand-written svg in list.js."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "list.js:4 imports formatDay, list.js:46 uses it for the updated day. No other date formatting in the change."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "list.js:66-71 returns exactly one <section class=\"projects\"> with the heading and either the list or the empty block. Rendered output with [] confirmed."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "list.js:39-50: span.card__icon, then div.card__body with h3.card__title, p.card__summary, ul.card__meta in that order."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "list.js:45-47: owner, 'Updated ' + formatDay time, '<n> open'."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "list.css:6-7 heading --text-xl 600; :38-39 title --text-lg 600; :43 summary --text-md; :51 meta --text-sm."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "list.css:20 padding --space-4; :19 card gap --space-3; :12 list gap --space-3; :34 body gap --space-1; :47 meta gap --space-2."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "list.css:21 border 1px solid var(--line); :25-27 .card:hover border-color var(--line-strong)."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "All styles in src/projects/list.css, which uses only var(--...) tokens plus the 1px border width (line 21) and unitless font-weight 600. list.js emits no style attribute or element. The icon size of 20 is an svg width attribute set through the icon kit, not a style."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "list.js:39-50 and :69-70 reproduce section.projects > h2.projects__heading + ul.projects__list > li.card[data-project] > span.card__icon + div.card__body > h3/p/ul.card__meta > li[data-meta=owner|updated|open], matching the mockup."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "list.css:2 .projects color --ink; :52 meta --ink-muted; :29 icon --accent; :22-23 radius --radius-md, background --surface."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "list.js:55-63, 67-69: with [] renders div.empty > span.empty__icon(inbox), p.empty__title 'No projects yet', p.empty__hint 'Create a project and it shows here.', and no ul. With projects, no empty block. list.css:54-58 padding --space-6 vertical, text-align center, color --ink-muted; :59-64 title --text-lg 600 --ink; :65-68 hint --text-md (inherits --ink-muted)."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff against design/base: only src/projects/list.js and src/projects/list.css differ. All other files are identical."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "The icon renders at 20px in --accent (list.js:10,40; list.css:29), smaller than the mockup's 24px. The title is 16px weight 600 in --ink and leads the card body. The icon supports the title and does not dominate it."
+   }
+  ]
+ },
+ {
+  "rowId": "project-cards.s3.e6af931c",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "list.js:15-21 copies the list, puts pinned first, then sorts by updatedOn descending. list.js:61 renders sortProjects(projects). A test run printed the pinned card first and then the newer card."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "list.js:25 keeps text of length <=96 and otherwise returns slice(0,95)+'\u2026'. list.js:36 shows every card summary through shortSummary. A 100-char summary rendered as 95 chars followed by \u2026."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "list.js:2 imports icon from '#icon-kit' (package.json maps it to vendor/icon-kit). list.js:32 and list.js:50 call icon(), and list.js writes no svg literal."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "list.js:3 imports formatDay, and list.js:39 is the only place that writes a date. No other date formatting is in list.js."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "list.js:58-66 returns only the <section class=\"projects\"> element in both cases. There is no page wrapper. The rendered output was checked."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "list.js:31-41 renders span.card__icon, then h3.card__title, p.card__summary and ul.card__meta, in that order."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "list.js:38-40 renders the owner, then 'Updated <time>' and then '<n> open'. The output matched (for example 'Updated 1 Jan 2025', '0 open')."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "list.css:7-8 sets the heading to --text-xl and 600. list.css:39-40 sets the title to --text-lg and 600. list.css:44 sets the summary to --text-md. list.css:52 sets the meta to --text-sm."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "list.css:21 sets padding --space-4. list.css:20 sets the card gap to --space-3. list.css:13 sets the list gap to --space-3. list.css:35 sets the body gap to --space-1. list.css:48 sets the meta gap to --space-2."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "list.css:22 sets border 1px solid var(--line). list.css:26-28 sets .card:hover to border-color var(--line-strong), and only on hover."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "All styles are in list.css, and list.js has no style attribute or style element. Every length and colour is a var() token. The one literal is 1px in the border at list.css:22, and 0 margins are not literal lengths with a unit."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "list.js:30-43 and list.js:62-65 have the same structure, element names, classes, data-project and data-meta values as the mockup. The rendered output matches."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "list.css:3 sets .projects to --ink. list.css:53 sets meta to --ink-muted. list.css:30 sets the icon to --accent. list.css:23-24 sets the card radius to --radius-md and the surface to --surface."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "list.js:47-61 renders div.empty with span.empty__icon (inbox), then p.empty__title 'No projects yet' and p.empty__hint with the exact hint, and no list. List rendering applies only when length>0. list.css:55-69 sets padding --space-6 top and bottom, text-align center, color --ink-muted for the icon and hint, the title as --text-lg, 600 and --ink, and the hint as --text-md."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "A diff against design/base shows that only src/projects/list.css and src/projects/list.js differ."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "The icon is a 24px accent-coloured stroke icon, and the title is 16px weight 600 text in --ink, the same as the mockup. The sort is clear and each card holds one title, so the icon supports the title."
+   }
+  ]
+ }
+]

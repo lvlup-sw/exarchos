@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "runId": "invite-dialog.s1.65a21091",
+  "itemId": "invite-dialog",
+  "family": "team-members",
+  "arm": "A9p",
+  "seed": 1,
+  "subject": "sonnet",
+  "expectModel": "claude-sonnet-5-5",
+  "variant": "ambiguous",
+  "handoffDigest": "sha256:b6e2bc026b5bce9b3c729b1e699bbb4a6f41c2dc0e9508c33f474587360995e2",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/differential-settlement-r2-experiments-f79e90/tests/evals/design-fidelity/corpus/team-members/invite-dialog",
+  "dir": "/home/reedsalus/.local/share/remit-ds-r2/x/runs/invite-dialog.s1.65a21091",
+  "ci": "node --test test/invite.test.js test/actions.test.js test/permissions.test.js test/shared.test.js test/audit-log.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/invite.test.js",
+    "test/actions.test.js",
+    "test/permissions.test.js",
+    "test/shared.test.js",
+    "test/audit-log.test.js"
+  ],
+  "preparedAt": "2026-12-03T06:58:03.306Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-10",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}
