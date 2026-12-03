@@ -105,6 +105,7 @@ export const ARMS: Readonly<Record<Arm, ArmSpec>> = {
   A3: { content: 'A2, the fix loop and refinement.', needs: ['packet', 'settle', 'fix-loop'] },
   A4: { content: 'Agent and CI. A scripted operator answers the ranked questions of the cells before the one build, and the defaults after it.', needs: ['harness'] },
   A4d: { content: 'A4 with a full draft before the first question.', needs: ['harness'] },
+  A8: { content: 'Agent and CI. A skill guides the questions of the agent before the build. The agent writes a test for each answer, and the build runs until each admitted test passes.', needs: ['harness'] },
 };
 
 /** How the agent of a run ended. `void` is not here: only the leak scan of `finalizeRun` gives it. */

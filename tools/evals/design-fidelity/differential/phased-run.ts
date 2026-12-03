@@ -1,7 +1,7 @@
 /**
  * The end of a phased run: the steps between the last phase agent and `finalizeRun`, with no model.
  *
- * It removes the answer files of the operator from the work directory. It reads the transcripts of each
+ * It removes the answer files and directories of the operator from the work directory. It reads the transcripts of each
  * phase into one extract. A file write in a phase that must write nothing adds a leak line to the
  * extract, so `finalizeRun` makes the row void. A scan for the secrets of the key gives review flags.
  */
@@ -25,7 +25,7 @@ export interface PhasedRunOptions {
   readonly runId: string;
   readonly transcriptRoot: string;
   readonly outDir: string;
-  /** The files of the work directory that the harness wrote and removes before the capture. */
+  /** The files and directories of the work directory that the harness wrote and removes before the capture. */
   readonly remove: readonly string[];
   /** The phases in which the agent writes no file. */
   readonly quietPhases: readonly string[];
@@ -90,7 +90,7 @@ export async function finalizePhasedRun(options: PhasedRunOptions): Promise<Phas
   for (const name of options.remove) {
     const file = path.join(manifest.dir, name);
     if (path.dirname(file) !== manifest.dir) throw new Error(`the file ${name} is not at the top of the work directory`);
-    if (fs.existsSync(file)) fs.rmSync(file);
+    if (fs.existsSync(file)) fs.rmSync(file, { recursive: true, force: true });
   }
   const files = findRunTranscripts(options.transcriptRoot).get(options.runId) ?? [];
   const { report } = reportRun({ runId: options.runId, files, runDir: manifest.dir, outDir: options.outDir });
