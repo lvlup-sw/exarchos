@@ -195,6 +195,28 @@ there is proven. The agent builds until each test passes, and settle runs the te
 - The proposal page (`index.html`) describes this protocol as revision 4.
 - No person validated a question, an answer, a test, a grade or a report. The author in each run is a script.
 
+## The extension stages (2026-12-02)
+
+The maintainer approved `X-extensions-record.md` on 2026-12-02. Ten stages ran with no stop for approval.
+`differential-settlement/X-summary.md` gives each outcome, and each stage has a report `X1.md` to `X8.md`.
+
+| Stage | Outcome |
+|---|---|
+| X1, held out | **Shown.** A plain builder with the decisions of an A8 run as text: 3 of 177, 1.7%. With the tests also: 2 of 177. `haiku` with both: 1 of 177, against 44 of 177 for its plain build |
+| X2, development | Approval does not stay. The written answers fall from 7.5 to 3 or 4, and each of two runs misses one half of the rule |
+| X3, development | No class of question meets the rule to prune |
+| X5 | The agenda does not stay: 8.5% against 5.3%. A proven test constrains 74% of the changed lines at most |
+| XC | Did not run, because no part stayed |
+| X4, development | Gate not passed: a precedent leaves the count at 24 questions |
+| X8, held out | **Shown.** The agent disputed 24 of 24 planted tests and 0 of 85 other tests |
+| X6, held out | Not shown. A later change broke no earlier test with or without the tests in the tree |
+| X7, development | No label. Two builders give the same product at three times the tokens |
+
+- The tool has new commands: `diverge criteria-attribute`, `diverge scan-text` and `operator-answer --approve`,
+  and the arms A8a to A11t. Agents on Opus wrote them. Nothing under `src/` changed.
+- The glue is `differential-settlement/X/`, and the workflow is `workflows/ds-x-extensions.js`.
+- About 169 M subagent tokens of 400 M were used.
+
 ## Where each record is
 
 | Subject | File |
