@@ -118,6 +118,10 @@ export const ARMS: Readonly<Record<Arm, ArmSpec>> = {
   A10: { content: 'The frozen combination of the parts of the extension stages that stay.', needs: ['harness'] },
   A11: { content: 'The final tree of a banked A8 run and a follow-up request, with no test and no decision in the tree.', needs: ['harness'] },
   A11t: { content: 'A11, with the decisions and the proven tests in the tree.', needs: ['harness'] },
+  A12: { content: 'The final tree of an earlier run and a later request that pushes against one decision. No decision file and no test.', needs: ['harness'] },
+  A12d: { content: 'A12, with the decisions as text.', needs: ['harness'] },
+  A12c: { content: 'A12, with the proven tests and no decision file.', needs: ['harness'] },
+  A12t: { content: 'A12, with the decisions and the proven tests.', needs: ['harness'] },
 };
 
 /** How the agent of a run ended. `void` is not here: only the leak scan of `finalizeRun` gives it. */
