@@ -1014,7 +1014,7 @@ export const VersionStampsSchema = z.strictObject({
 export type VersionStamps = z.infer<typeof VersionStampsSchema>;
 
 /** The arms of the experiments. */
-export const ArmSchema = z.enum(['A0', 'A0c', 'A0q', 'A1', 'A2', 'A3', 'A4', 'A4d', 'A8']);
+export const ArmSchema = z.enum(['A0', 'A0c', 'A0q', 'A1', 'A2', 'A3', 'A4', 'A4d', 'A8', 'A8a', 'A8b', 'A8c', 'A8p', 'A9d', 'A9t', 'A9o', 'A9p', 'A9m', 'A10', 'A11', 'A11t']);
 export type Arm = z.infer<typeof ArmSchema>;
 
 /**

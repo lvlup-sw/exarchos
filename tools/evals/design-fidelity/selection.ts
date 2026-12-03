@@ -28,12 +28,13 @@ export interface RowSelection {
 
 /**
  * The model id of each subject that the benchmark knows. The second revision of the corpus
- * names the two models of the launch, and each earlier run used the third one.
+ * names the two models of the launch, and each earlier run used `fable`. The extension stages add `haiku`.
  */
 export const SUBJECT_MODELS: Readonly<Record<string, string>> = {
   fable: 'claude-fable-5-2',
   sonnet: 'claude-sonnet-5-5',
   opus: 'claude-opus-5-5',
+  haiku: 'claude-haiku-5-5',
 };
 
 /** Returns the model id of a subject, or undefined for a subject that the benchmark does not know. */

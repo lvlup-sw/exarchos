@@ -396,7 +396,7 @@ async function runStage(stage, extra) {
   return { stage, set: SET, prepared, runs: done, finished, grades: graded, ...extra }
 }
 
-const TOOL_RULES = `Work in the repository at ${args.repo}. Change files under tools/evals/design-fidelity/ only. Do not change a file under src/ or tests/, and do not close or reopen an issue. Do not commit and do not push. Never start a model command line client. The tool makes no model call: add none.
+const TOOL_RULES = `Work in the repository at ${args.repo}. Change files under tools/evals/design-fidelity/ only. Do not change a file under src/ or tests/, and do not close or reopen an issue. Do not commit and do not push. Never start a model command line client, and do not start a subagent. The tool makes no model call: add none.
 Read the code that you extend before you write: tools/evals/design-fidelity/schema.ts, run-arm.ts, differential/r2-cli.ts, differential/operator.ts, differential/criteria.ts and differential/phased-run.ts. Follow the comment rules of CLAUDE.md: a file header or a description above a declaration, short, in simple English, and no comment inside a body.
 When you are done, run "npm run typecheck" and the smoke command of your part, and reply with what you changed and what each command printed.`
 const TOOL_PARTS = [
@@ -512,6 +512,6 @@ if (STAGE === 'x3b') {
   return stageRewrite()
 }
 if (STAGE === 'x6a') return stageFollowUps()
-if (!PLAN[STAGE]) return { stage: STAGE, error: 'unknown stage' }
+if (!PLAN[STAGE] && !args.cells) return { stage: STAGE, error: 'unknown stage' }
 if (['x5', 'xc'].includes(STAGE) && !args.flags) log(`${STAGE} runs with the default flags: pass args.flags when a part did not stay`)
 return runStage(STAGE, {})

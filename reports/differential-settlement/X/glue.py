@@ -126,8 +126,11 @@ def put_tests(src, target, only=None):
     return names
 
 
-def scan(item, path):
-    out = last_json(cli(['diverge', 'scan-text', '--key', f"{ARGS['keys']}/{item}.key.json", '--file', path], check=False))
+def scan(item, path, public):
+    words = ['diverge', 'scan-text', '--key', f"{ARGS['keys']}/{item}.key.json", '--file', path]
+    for folder in public:
+        words += ['--public', folder]
+    out = last_json(cli(words, check=False))
     return bool(out) and not out.get('hits')
 
 
@@ -176,7 +179,7 @@ def compose(run):
             raise RuntimeError('no banked run of the other handoff')
         text, count = decisions(src, 'Decisions of the designer for another change of this project')
         open(f'{d}/PRECEDENT.md', 'w').write(text)
-        if not scan(item, f'{d}/PRECEDENT.md'):
+        if not scan(item, f'{d}/PRECEDENT.md', [f'{d}/design', f"{REPO}/tests/evals/design-fidelity/corpus/{run['family']}/{item}/base"]):
             os.remove(f'{d}/PRECEDENT.md')
             raise RuntimeError('the scan refused PRECEDENT.md')
         note.update(source=src['runId'], decisions=count)

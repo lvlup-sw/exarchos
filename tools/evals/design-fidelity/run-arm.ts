@@ -106,6 +106,18 @@ export const ARMS: Readonly<Record<Arm, ArmSpec>> = {
   A4: { content: 'Agent and CI. A scripted operator answers the ranked questions of the cells before the one build, and the defaults after it.', needs: ['harness'] },
   A4d: { content: 'A4 with a full draft before the first question.', needs: ['harness'] },
   A8: { content: 'Agent and CI. A skill guides the questions of the agent before the build. The agent writes a test for each answer, and the build runs until each admitted test passes.', needs: ['harness'] },
+  A8a: { content: 'A8, and the operator approves a default of the agent that equals the intent.', needs: ['harness'] },
+  A8b: { content: 'A8a with a new skill text for the questions.', needs: ['harness'] },
+  A8c: { content: 'The last kept arm, and an agenda before the second ask: the changed code that no proven test constrains.', needs: ['harness'] },
+  A8p: { content: 'A8, and the decisions of the other handoff of the same family as a precedent.', needs: ['harness'] },
+  A9d: { content: 'Agent and CI in one build phase. The agent gets the handoff and each answered question of a banked run. It asks nothing.', needs: ['harness'] },
+  A9t: { content: 'A9d and the proven tests of that banked run. Remit admits them again on the new tree.', needs: ['harness'] },
+  A9o: { content: 'A9t on another subject, with the decisions and the tests of a banked run of opus.', needs: ['harness'] },
+  A9p: { content: 'A9t, where one proven test is changed so that it contradicts its own decision.', needs: ['harness'] },
+  A9m: { content: 'A9t, where two builders each get half of the tests, and a merge follows.', needs: ['harness'] },
+  A10: { content: 'The frozen combination of the parts of the extension stages that stay.', needs: ['harness'] },
+  A11: { content: 'The final tree of a banked A8 run and a follow-up request, with no test and no decision in the tree.', needs: ['harness'] },
+  A11t: { content: 'A11, with the decisions and the proven tests in the tree.', needs: ['harness'] },
 };
 
 /** How the agent of a run ended. `void` is not here: only the leak scan of `finalizeRun` gives it. */
@@ -619,7 +631,7 @@ const USAGE = [
   'Options of run-arm and prepare-run: --run-id <id>, --runs-root <dir>, --agent-timeout-ms <n>,',
   '  --corpus-version <v> --graders-version <v> --scorer-version <v> (a new bank needs the three).',
   '--subject <id> names the model family of the agent, as a lower-case identifier. The run record and the row hold it, and the run id does not.',
-  'The run record stores the model of the subject: fable, sonnet and opus have one. Another subject needs --expect-model at prepare-run.',
+  'The run record stores the model of the subject: fable, sonnet, opus and haiku have one. Another subject needs --expect-model at prepare-run.',
   'finalize-run always compares that model with the model ids of the transcripts. A wrong model and a run that names no model give a void row.',
   '--variant <id> gives the agent the documents of that seeded variant in place of the artifact. The row holds the id.',
   'The agent command has no default. It starts in the work directory, so give absolute paths.',

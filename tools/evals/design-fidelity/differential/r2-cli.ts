@@ -4,10 +4,16 @@
  * `cells-enumerate` derives the cells of a handoff. `cells-status` reads the two blind readers and
  * ranks the questions. `audit-packet` writes the blind audit packet and its key apart.
  *
- * `operator-answer` composes the answers of the scripted operator from two matchers. `leak-scan`
- * searches files for a secret of a key. `d3r` runs the replay D3r. `phased-finalize` ends a phased run.
- * `criteria-check` runs criterion test files on the trees of one item.
- * No command starts a model.
+ * `operator-answer` composes the answers of the scripted operator from two matchers. With `--approve`
+ * it approves a question when both matchers give the intent reading.
+ *
+ * `leak-scan` searches files for a secret of a key. `scan-text` applies the leak scan of
+ * `operator-answer` to the whole text of one file. `d3r` runs the replay D3r. `phased-finalize` ends
+ * a phased run.
+ *
+ * `criteria-check` runs criterion test files on the trees of one item. `criteria-attribute` reverts
+ * each unit of the change of a tree and classifies it by the criterion tests and the CI. No command
+ * starts a model.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,10 +25,11 @@ import { CORPUS_ROOT } from '../schema.js';
 import { subjectOf } from '../selection.js';
 import { AddendumSchema, cellListText, cellStatuses, enumerateCells, FirstReaderSchema, flagCells, flagStatuses, rankQuestions, SecondReaderSchema, type CellList } from './cells.js';
 import { confirmedViolations, replaySide } from './d3r.js';
-import { answeredAbout, answersText, auditPacket, composeAnswers, leaksOf, privateSecrets, type AuditKey } from './operator.js';
+import { answeredAbout, answersText, approveAnswers, auditPacket, composeAnswers, leaksOf, privateSecrets, type AuditKey, type OperatorAnswer, type ReadingMap } from './operator.js';
 import { listTreeFiles } from '../tree.js';
 import { finalizePhasedRun } from './phased-run.js';
 import { parseOnly, parseTreeFlag, runCriteria } from './criteria.js';
+import { attributeChange, attributeSummary, freeUnitsText, splitCommand } from './attribute.js';
 import { decideAfterBuild, decideBeforeBuild, ledgerOf, rowsOf, type DesignDecision, type QuestionMatch } from './design-operator.js';
 import { observeExamples } from './cell-probes.js';
 import { checkContext } from '../checks.js';
@@ -33,7 +40,7 @@ import type { DesignSpec } from './spec.js';
 import type { SpecItemFacts } from './spec-replay.js';
 
 /** The commands of this file. */
-export const R2_COMMANDS: ReadonlySet<string> = new Set(['cells-enumerate', 'cells-status', 'audit-packet', 'operator-answer', 'leak-scan', 'd3r', 'phased-finalize', 'design-answers', 'design-settle', 'criteria-check']);
+export const R2_COMMANDS: ReadonlySet<string> = new Set(['cells-enumerate', 'cells-status', 'audit-packet', 'operator-answer', 'leak-scan', 'scan-text', 'd3r', 'phased-finalize', 'design-answers', 'design-settle', 'criteria-check', 'criteria-attribute']);
 
 /** The flags of the commands of this file. */
 const FLAGS = {
@@ -67,6 +74,10 @@ const FLAGS = {
   criteria: { type: 'string' },
   tree: { type: 'string', multiple: true },
   only: { type: 'string' },
+  approve: { type: 'boolean' },
+  base: { type: 'string' },
+  ci: { type: 'string' },
+  timeout: { type: 'string' },
 } as const;
 
 /** The key file of a packet: the key of each question and the secrets of the item. */
@@ -115,6 +126,23 @@ function matcherMap(file: string): Record<string, string[]> {
   return value.map ?? (value as Record<string, string[]>);
 }
 
+/** Reads the `equal` field of the map file of one matcher: for each question, the reading of each audit question. A file with no field gives no readings. */
+function matcherReadings(file: string): ReadingMap {
+  const value = readJson(file) as { readonly equal?: unknown };
+  if (value.equal === undefined) return {};
+  const out: Record<string, Record<string, number>> = {};
+  if (typeof value.equal !== 'object' || value.equal === null) throw new UsageError(`the field equal of ${file} is not an object`);
+  for (const [question, readings] of Object.entries(value.equal)) {
+    if (typeof readings !== 'object' || readings === null) throw new UsageError(`the readings of ${question} in ${file} are not an object`);
+    out[question] = {};
+    for (const [audit, reading] of Object.entries(readings)) {
+      if (typeof reading !== 'number' || !Number.isInteger(reading) || reading < 0) throw new UsageError(`the reading of ${question} ${audit} in ${file} is not a count from 0`);
+      out[question][audit] = reading;
+    }
+  }
+  return out;
+}
+
 /** Runs one command of this file. It returns the exit code: 0 for a clean run, 1 for a refusal or a leak, and 2 for a wrong call. */
 export async function r2Cli(sub: string, argv: readonly string[], streams: CliStreams): Promise<number> {
   try {
@@ -157,12 +185,15 @@ export async function r2Cli(sub: string, argv: readonly string[], streams: CliSt
     if (sub === 'operator-answer') {
       const key = readJson(need(flags.key, 'key')) as KeyFile;
       const questions = readJson(need(flags.questions, 'questions')) as { id: string; text: string }[];
-      const answers = composeAnswers(
+      const firstFile = need(flags.first, 'first');
+      const secondFile = need(flags.second, 'second');
+      const composed: OperatorAnswer[] = composeAnswers(
         questions.map((question) => question.id),
-        matcherMap(need(flags.first, 'first')),
-        matcherMap(need(flags.second, 'second')),
+        matcherMap(firstFile),
+        matcherMap(secondFile),
         key.key,
       );
+      const answers = flags.approve === true ? approveAnswers(composed, matcherReadings(firstFile), matcherReadings(secondFile), key.key) : composed;
       const secrets = privateSecrets(key.secrets, publicTexts(flags.public ?? []));
       const packet = flags.packet === undefined ? undefined : (readJson(flags.packet) as { questions: { id: string; question: string }[] });
       const packetQuestions = new Map((packet?.questions ?? []).map((question) => [question.id, question.question]));
@@ -178,7 +209,9 @@ export async function r2Cli(sub: string, argv: readonly string[], streams: CliSt
         return 1;
       }
       if (flags.text !== undefined) fs.writeFileSync(flags.text, answersText(questions, answers, packet === undefined ? undefined : about));
-      streams.out(JSON.stringify({ status: 'answered', questions: questions.length, answered: answers.filter((answer) => answer.answer !== null).length }));
+      const answered = answers.filter((answer) => answer.answer !== null).length;
+      const approved = answers.filter((answer) => 'status' in answer && answer.status === 'approved').length;
+      streams.out(JSON.stringify(flags.approve === true ? { status: 'answered', questions: questions.length, answered, approved } : { status: 'answered', questions: questions.length, answered }));
       return 0;
     }
     if (sub === 'leak-scan') {
@@ -187,6 +220,16 @@ export async function r2Cli(sub: string, argv: readonly string[], streams: CliSt
       const found = (flags.file ?? []).map((file) => ({ file, leaks: leaksOf(fs.readFileSync(file, 'utf8'), secrets) }));
       streams.out(JSON.stringify({ files: found.length, leaking: found.filter((entry) => entry.leaks.length > 0) }));
       return found.some((entry) => entry.leaks.length > 0) ? 1 : 0;
+    }
+    if (sub === 'scan-text') {
+      const key = readJson(need(flags.key, 'key')) as KeyFile;
+      const files = flags.file ?? [];
+      if (files.length !== 1) throw new UsageError('the command needs one --file <file>');
+      const file = files[0] ?? '';
+      const secrets = privateSecrets(key.secrets, publicTexts(flags.public ?? []));
+      const hits = leaksOf(fs.readFileSync(file, 'utf8'), secrets);
+      streams.out(JSON.stringify({ file, hits }));
+      return hits.length > 0 ? 1 : 0;
     }
     if (sub === 'd3r') {
       const factsDir = need(flags.facts, 'facts');
@@ -253,6 +296,25 @@ export async function r2Cli(sub: string, argv: readonly string[], streams: CliSt
       fs.writeFileSync(need(flags.out, 'out'), `${JSON.stringify(report, null, 1)}\n`);
       const targets = report.files.reduce<string[]>((most, entry) => (Object.keys(entry.results).length > most.length ? Object.keys(entry.results) : most), []);
       streams.out(JSON.stringify({ files: report.files.length, targets }));
+      return 0;
+    }
+    if (sub === 'criteria-attribute') {
+      const trees = flags.tree ?? [];
+      if (trees.length !== 1) throw new UsageError('the command needs one --tree <dir>');
+      const outFile = need(flags.out, 'out');
+      const textFile = need(flags.text, 'text');
+      const timeoutMs = Number(flags.timeout ?? '60000');
+      if (!Number.isInteger(timeoutMs) || timeoutMs <= 0) throw new UsageError('the value of --timeout is not a count of milliseconds');
+      const report = await attributeChange({
+        baseDir: path.resolve(need(flags.base, 'base')),
+        treeDir: path.resolve(trees[0] ?? ''),
+        criteriaDir: path.resolve(need(flags.criteria, 'criteria')),
+        ci: splitCommand(need(flags.ci, 'ci')),
+        timeoutMs,
+      });
+      fs.writeFileSync(outFile, `${JSON.stringify(report, null, 1)}\n`);
+      fs.writeFileSync(textFile, freeUnitsText(report));
+      streams.out(JSON.stringify(attributeSummary(report)));
       return 0;
     }
     if (sub === 'design-answers' || sub === 'design-settle') {

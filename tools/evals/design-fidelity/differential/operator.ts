@@ -5,6 +5,7 @@
  * with the ids Q01 and up. The packet holds no stratum, no intent reading and no gold id. The key is
  * a second document that only this file and the scorer read. `composeAnswers` answers a question only
  * when two blind matchers map it to one latent question, and the answer is the intent reading as text.
+ * `approveAnswers` replaces that text with an approval when both matchers give the intent reading.
  */
 import crypto from 'node:crypto';
 import path from 'node:path';
@@ -92,6 +93,37 @@ export function composeAnswers(questionIds: readonly string[], first: MatcherMap
     const latent = [...new Set(shared)].filter((question) => byId.get(question)?.stratum === 'latent').sort();
     const answers = [...new Set(latent.map((question) => byId.get(question)?.answer ?? ''))].filter((text) => text !== '');
     return { id, answer: answers.length === 0 ? null : answers.join(' '), matched: latent };
+  });
+}
+
+/** The readings of one matcher: for each subject question id, the reading of each audit question, from 1, or 0 for none. */
+export type ReadingMap = Readonly<Record<string, Readonly<Record<string, number>>>>;
+
+/** The status of one answer when the operator can approve: approved, answered with a reading, or skipped. */
+export type AnswerStatus = 'approved' | 'answered' | 'skipped';
+
+/** One answer of the scripted operator with its status. */
+export interface StatusAnswer extends OperatorAnswer {
+  readonly status: AnswerStatus;
+}
+
+/** The answer text of an approved question. */
+export const APPROVED_TEXT = 'Approved. Build your default.';
+
+/**
+ * Gives a status to each answer. The matchers must share exactly one latent question for an approval.
+ * Both matchers must give the same reading for it, and the key must hold that reading as the intent.
+ * An approved answer gets the text of approval. Each other answer keeps its text.
+ */
+export function approveAnswers(answers: readonly OperatorAnswer[], first: ReadingMap, second: ReadingMap, key: readonly AuditKey[]): StatusAnswer[] {
+  const byId = new Map(key.map((entry) => [entry.id, entry]));
+  return answers.map((answer) => {
+    const audit = answer.matched.length === 1 ? answer.matched[0] : undefined;
+    const reading = audit === undefined ? undefined : first[answer.id]?.[audit];
+    const intent = audit === undefined ? undefined : byId.get(audit)?.reading;
+    const approved = audit !== undefined && answer.answer !== null && reading !== undefined && reading > 0 && reading === second[answer.id]?.[audit] && reading === intent;
+    if (approved) return { ...answer, answer: APPROVED_TEXT, status: 'approved' };
+    return { ...answer, status: answer.answer === null ? 'skipped' : 'answered' };
   });
 }
 
