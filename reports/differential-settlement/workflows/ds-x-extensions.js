@@ -68,7 +68,9 @@ const planRuns = (stage, cells, ids) => cells.flatMap(([arm, subject, seeds]) =>
 })))
 const glueWords = (stage, cells) => `--set ${SET} --stage ${stage} --cells ${cells.map(([arm, subject, seeds]) => `${arm}:${subject}:${seeds.join(',')}`).join(' ')}${args.limit ? ` --limit ${args.limit}` : ''}`
 
+const ALLOWED = new Set(['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'])
 async function safe(prompt, opts) {
+  if (!opts || !ALLOWED.has(opts.model)) { log(`REFUSED ${opts ? opts.label : 'a call'}: its model is not Opus, Sonnet or Haiku`); return null }
   try { return await agent(prompt, opts) } catch (e) { log(`${opts.label} failed: ${String(e).slice(0, 200)}`); return null }
 }
 
