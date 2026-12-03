@@ -4,8 +4,8 @@ import { Command, Option } from 'commander';
 
 /**
  * Canonical error code for an argument failure at the adapter boundary. The CLI
- * and MCP paths share the helpers below, so they emit the same `error.code`.
- * `schema-to-flags.parity.test.ts` holds the parity contract.
+ * and `dispatch()` paths share the helpers below, so they emit the same `error.code`.
+ * `envelope.parity.test.ts` holds the parity contract.
  */
 export const VALIDATION_ERROR_CODE = 'INVALID_INPUT' as const;
 

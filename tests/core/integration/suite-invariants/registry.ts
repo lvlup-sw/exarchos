@@ -40,7 +40,7 @@ export const SHAPE_RATCHET: readonly ShapeRatchetEntry[] = Object.freeze([
   { id: 'pinned-cardinality', observed: 20, corpusFloor: 20 },
   { id: 'fs-corpus-sweep', observed: 69, corpusFloor: 55 },
   { id: 'golden-artifact-compare', observed: 13, corpusFloor: 11 },
-  { id: 'derived-pair-parity', observed: 115, corpusFloor: 115 },
+  { id: 'derived-pair-parity', observed: 111, corpusFloor: 111 },
 ]);
 
 /**
@@ -67,8 +67,8 @@ export const CORPUS_FLOORS: readonly { readonly root: string; readonly floor: nu
     { root: 'tests', floor: 9 },
   ]);
 
-/** Measured 2026-12-02: 245 of 589 files match ≥1 covered shape. */
-export const IN_SCOPE_FLOOR = 245;
+/** Measured 2026-12-02: 241 of 584 files match ≥1 covered shape. */
+export const IN_SCOPE_FLOOR = 241;
 
 /**
  * The minimum number of test blocks with a blocking claim in the corpus. The

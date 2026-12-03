@@ -1,7 +1,7 @@
 /**
  * Tests the `feedback` handler: the local write, the absence of any network call, the idempotency window
  * and input validation. One test sends `feedback` through `handleOrchestrate` and checks the envelope.
- * `feedback.parity.test.ts` pins CLI and MCP parity.
+ * `envelope.parity.test.ts` checks that the CLI and `dispatch()` give the same envelope.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as fs from 'node:fs/promises';
