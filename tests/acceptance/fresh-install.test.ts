@@ -94,26 +94,6 @@ describe('FreshInstall', () => {
         );
       }
     }
-
-    const manifest = readJson(clone, 'manifest.json') as {
-      components: Record<string, Array<{ id?: string; source?: string }>>;
-    };
-    const sources = Object.values(manifest.components)
-      .flat()
-      .filter((c): c is { id?: string; source: string } => typeof c.source === 'string');
-    expect(sources.length, 'no manifest component declares a source').toBeGreaterThan(0);
-
-    for (const c of sources) {
-      const abs = join(clone, c.source);
-      expect(
-        existsSync(abs),
-        `manifest component '${c.id ?? '?'}' source '${c.source}' is absent from a clean clone`,
-      ).toBe(true);
-      expect(
-        fileCount(abs),
-        `manifest component '${c.id ?? '?'}' source '${c.source}' ships no files`,
-      ).toBeGreaterThan(0);
-    }
   });
 
   /**

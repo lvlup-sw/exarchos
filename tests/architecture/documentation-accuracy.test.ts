@@ -24,7 +24,6 @@ const DOC_FILES = [
   'CLAUDE.md',
   'AGENTS.md',
   'CONTRIBUTING.md',
-  'ONBOARDING.md',
   'src/README.md',
   'content/README.md',
   'rendered/README.md',

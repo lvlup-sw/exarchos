@@ -29,7 +29,7 @@ stating what belongs in it and — more usefully — what does not.
 | `tools/` | Repo automation that never ships: `audit/` (gates and censuses), `release/` (build and publish), `conformance/` (contract censuses), plus lint rules and migrations. |
 | `docs/` | `system-design.html` and a README. The planning history — designs, plans, specs, guides, ADRs, RCAs — lives in the `lvlup-sw/docs` repository; `npm run docs:mount` brings it back locally. |
 
-The top-level `binding/` directory contains the generated CLI orientation block. `manifest.json` is the package manifest the installer reads.
+The top-level `binding/` directory contains the generated CLI orientation block.
 
 ## CLI Architecture
 

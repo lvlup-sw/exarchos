@@ -50,9 +50,7 @@ interface Declared {
 
 /**
  * Each declared path, with the config key that declares it. Only literal paths
- * count, because a glob or a negation has no single spelling. The list omits
- * the manifest `bundlePath`, because no build step emits it and no production
- * code reads it.
+ * count, because a glob or a negation has no single spelling.
  */
 function declaredPaths(): Declared[] {
   const out: Declared[] = [];
@@ -68,17 +66,6 @@ function declaredPaths(): Declared[] {
   for (const entry of (pkg.files ?? []) as unknown[]) {
     if (typeof entry === 'string' && !entry.startsWith('!') && !entry.includes('*')) {
       add('package.json#files', entry);
-    }
-  }
-
-  const manifest = readJson('manifest.json');
-  const components = (manifest.components ?? {}) as Record<string, unknown>;
-  for (const [group, list] of Object.entries(components)) {
-    if (!Array.isArray(list)) continue;
-    for (const raw of list) {
-      const item = raw as Record<string, unknown>;
-      add(`manifest.json#${group}.source`, item.source);
-      add(`manifest.json#${group}.devEntryPoint`, item.devEntryPoint);
     }
   }
 

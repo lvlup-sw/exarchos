@@ -603,8 +603,8 @@ jobs:
       - name: CI-topology conformance test (DR-2)
         run: npx --no-install vitest run tests/scripts/ci-topology.test.ts
 
-      # The Bun pin guard on the unfiltered host. A pull request that edits only a workflow,
-      # `.cursor/install.sh` or `renovate.json` sets no lane, so a lane-filtered host skips it.
+      # The Bun pin guard on the unfiltered host. A pull request that edits only a workflow
+      # or `.cursor/install.sh` sets no lane, so a lane-filtered host skips it.
       - name: Bun version pin
         run: npx --no-install vitest run tests/scripts/bun-version-pin.test.ts
 

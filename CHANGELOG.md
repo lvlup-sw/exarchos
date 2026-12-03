@@ -14,6 +14,8 @@ All notable changes to Remit are documented in this file. Organized by semver re
 - The `artifacts.legacy-design-dir` key of `.remit.yml`. Remove it from the file.
 - The startup finding `executable-configuration-retired` is now `executable-configuration-ignored`. It names only executable configuration files.
 - 16 `.remit.yml` keys that nothing read: `agents.default-model`, `agents.models`, `tools.default-branch`, `tools.commit-style`, `tools.pr-template`, `tools.auto-merge`, `tools.pr-strategy`, `plugins.impeccable`, `workflow.max-fix-cycles`, `workflow.phases`, `review.routing`, `prune`, `checkpoint`, `handoffLint`, `cli.followPollIntervalMs` and `hooks.on`. A config that sets one is refused with "`<key>` is not a recognised key, so remove it". Remove them from your `.remit.yml`. Use `agents.tier-models` to select models by task tier.
+- The plugin package no longer ships `settings.json`. The file had no effect.
+- The repository drops its unused Renovate, Impeccable (`.impeccable.md`) and installer wizard (`manifest.json`) configuration.
 
 ### Capsule revision diff
 

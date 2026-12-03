@@ -102,15 +102,6 @@ describe('Bun version pin', () => {
     expect(match?.[1], '.cursor/install.sh has no BUN_VERSION line').toBe(pinnedVersion());
   });
 
-  /** Renovate does not bump the pin file, so the version moves only by hand. */
-  it('BunVersionPin_RenovateRule_DisablesBunUpdates', () => {
-    const config = JSON.parse(readFileSync(join(REPO_ROOT, 'renovate.json'), 'utf8')) as {
-      packageRules?: { matchManagers?: string[]; enabled?: boolean }[];
-    };
-    const rule = (config.packageRules ?? []).find((r) => r.matchManagers?.includes('bun-version'));
-    expect(rule?.enabled).toBe(false);
-  });
-
   /** A literal version in a step is reported, so the live check can fail. */
   it('BunVersionPin_LiteralVersionInStep_Fails', () => {
     const scan = scanPins({
