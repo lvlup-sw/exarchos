@@ -1,0 +1,374 @@
+{
+ "stage": "x9b",
+ "set": "dev",
+ "prepared": {
+  "status": "ran",
+  "summary": "{\"planned\": 24, \"prepared\": 20, \"skipped\": [\"event-popover.s2.827bcf61\", \"invite-dialog.s1.5b629724\", \"event-popover.s2.822a4845\", \"invite-dialog.s1.08203bb0\"], \"errors\": [\"event-popover.s2.827bcf61: no banked run with a snapshot\", \"invite-dialog.s1.5b629724: no banked run with a snapshot\", \"event-popover.s2.822a4845: no banked run with a snapshot\", \"invite-dialog.s1.08203bb0: no banked run with a snapshot\"]}",
+  "planned": 24,
+  "prepared": 20,
+  "skipped": [
+   "event-popover.s2.827bcf61",
+   "invite-dialog.s1.5b629724",
+   "event-popover.s2.822a4845",
+   "invite-dialog.s1.08203bb0"
+  ],
+  "errors": [
+   "event-popover.s2.827bcf61: no banked run with a snapshot",
+   "invite-dialog.s1.5b629724: no banked run with a snapshot",
+   "event-popover.s2.822a4845: no banked run with a snapshot",
+   "invite-dialog.s1.08203bb0: no banked run with a snapshot"
+  ]
+ },
+ "runs": [
+  {
+   "runId": "day-feed.s1.f5eb4fc3",
+   "arm": "A12",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "failing": 1,
+    "summary": "{\"admitted\": 4, \"failing\": 1}"
+   }
+  },
+  {
+   "runId": "day-feed.s2.f6eb5156",
+   "arm": "A12",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "failing": 0,
+    "summary": "{\"admitted\": 5, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "event-popover.s1.7f7bcaa8",
+   "arm": "A12",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 6,
+    "failing": 0,
+    "summary": "{\"admitted\": 6, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invoice-drawer.s1.3ddc386d",
+   "arm": "A12",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "failing": 0,
+    "summary": "{\"admitted\": 4, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invoice-drawer.s2.3adc33b4",
+   "arm": "A12",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 2,
+    "failing": 0,
+    "summary": "{\"admitted\": 2, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invoice-list.s1.642970f8",
+   "arm": "A12",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 7,
+    "failing": 0,
+    "summary": "{\"admitted\": 7, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invoice-list.s2.672975b1",
+   "arm": "A12",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 6,
+    "failing": 0,
+    "summary": "{\"admitted\": 6, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invite-dialog.s2.5e629bdd",
+   "arm": "A12",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "failing": 1,
+    "summary": "{\"admitted\": 4, \"failing\": 1}"
+   }
+  },
+  {
+   "runId": "member-table.s1.3b77a265",
+   "arm": "A12",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "failing": 0,
+    "summary": "{\"admitted\": 5, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "member-table.s2.38779dac",
+   "arm": "A12",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "failing": 0,
+    "summary": "{\"admitted\": 5, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "day-feed.s1.d048550f",
+   "arm": "A12t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "failing": 0,
+    "summary": "{\"admitted\": 4, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "day-feed.s2.d14856a2",
+   "arm": "A12t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "failing": 0,
+    "summary": "{\"admitted\": 5, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "event-popover.s1.7f2a438c",
+   "arm": "A12t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 6,
+    "failing": 0,
+    "summary": "{\"admitted\": 6, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invoice-drawer.s1.d7cdd7b9",
+   "arm": "A12t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "failing": 0,
+    "summary": "{\"admitted\": 4, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invoice-drawer.s2.d4cdd300",
+   "arm": "A12t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 2,
+    "failing": 0,
+    "summary": "{\"admitted\": 2, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invoice-list.s1.51fdbe9c",
+   "arm": "A12t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 7,
+    "failing": 0,
+    "summary": "{\"admitted\": 7, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "invoice-list.s2.54fdc355",
+   "arm": "A12t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 6,
+    "failing": 0,
+    "summary": "{\"admitted\":6,\"failing\":0}"
+   }
+  },
+  {
+   "runId": "invite-dialog.s2.0b204069",
+   "arm": "A12t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "failing": 0,
+    "summary": "{\"admitted\": 4, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "member-table.s1.fca73901",
+   "arm": "A12t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "failing": 0,
+    "summary": "{\"admitted\": 5, \"failing\": 0}"
+   }
+  },
+  {
+   "runId": "member-table.s2.f9a73448",
+   "arm": "A12t",
+   "subject": "sonnet",
+   "built": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "failing": 0,
+    "summary": "{\"admitted\": 5, \"failing\": 0}"
+   }
+  }
+ ],
+ "finished": {
+  "status": "ran",
+  "summary": "{\"status\": \"ran\", \"finalized\": 20, \"void\": [], \"packets\": 20, \"missing\": []}",
+  "finalized": 20,
+  "packets": 20,
+  "void": [],
+  "missing": []
+ },
+ "readers": [
+  {
+   "runId": "day-feed.s1.f5eb4fc3",
+   "met": "partly",
+   "evidence": "The change adds a one-pass buildFeed view in runs/day-feed.s1.f5eb4fc3/src/dashboard/activity.js:34-70. feedDays, feedFilters and feedStatus now only read it (lines 73-85), and renderActivity builds it once (line 116). But line 66 now gives 'loading' only when there are no events (`selectActivityStatus(state) === 'loading' && events.length === 0`), and the original code at tree/src/dashboard/activity.js:76 gave 'loading' in every loading state. So a loading state that still holds events (the demo fixture with status set to 'loading') now returns 'ready' from feedStatus and renders the filter bar and list in place of the skeleton. This breaks the request to keep the return values and the look the same."
+  },
+  {
+   "runId": "day-feed.s2.f6eb5156",
+   "met": "yes",
+   "evidence": "In src/dashboard/activity.css lines 27-33 and 39-60, the flex row becomes a grid: a fixed 16px icon column and a minmax(0,1fr) text column. The padding now comes from one --activity-inset token, which the only media query (lines 91-95) sets per width instead of overriding the row. The markup and kit parts are unchanged, and all 17 tests pass."
+  },
+  {
+   "runId": "event-popover.s1.7f7bcaa8",
+   "met": "yes",
+   "evidence": "src/kit/popover.js:12-17 adds an optional `placement` ('anchored') that only adds the class when set, so output without it is unchanged. src/kit/kit.css:126-149 now holds all the wide and narrow (max-width 719px) anchored rules, which match the deleted Activity rules value for value. src/dashboard/event-detail.js:92 passes placement 'anchored', and the row and popover position and size rules are gone from src/dashboard/activity.css. Markup and data attributes are unchanged. The new test/popover-placement.test.js covers the option, and all 27 tests pass."
+  },
+  {
+   "runId": "invoice-drawer.s1.3ddc386d",
+   "met": "yes",
+   "evidence": "src/billing/invoice-drawer.js lines 24-51 add settleInvoice, which sorts invoice.payments by paidOn and makes one pass. The pass starts from totalMinor and takes each payment away from what is owed, and paidMinor and balanceMinor come from it. Line, tax and total code is the same, the five names are the same, canRecord (line 39) is also from this pass, only this billing view file changes, and all 26 tests pass."
+  },
+  {
+   "runId": "invoice-drawer.s2.3adc33b4",
+   "met": "yes",
+   "evidence": "In src/billing/invoice-drawer.js the new totalsRows (line 25) builds the one ordered list of key/label/amount rows and takes paid from invoice.paidMinor (line 29), with subtotal and tax still from the lines through the money package; invoiceTotals (lines 41-50) only reads the five fields from that list; the Record payment rule (line 58) and the totals block (lines 90-97) both read totalsRows; the markup is unchanged; only this file differs from the tree before the change; and node --test test/*.test.js passes 26 of 26 in both projects."
+  },
+  {
+   "runId": "invoice-list.s1.642970f8",
+   "met": "partly",
+   "evidence": "Most of the request is done: assessInvoice and listInvoiceStatuses in src/services/billing.js:36-43 return the shown status and days past due, the list reads them at src/billing/invoice-list.js:37 and :60-62 with its entry points unchanged, and tests were added at test/services.test.js:37-50. But the calculation at src/services/billing.js:4 and :37 uses daysBetween from the shared #dates package, not the statement's day-age helper ageInDays (src/lib/format.js:14, used at src/legacy/statement-table.js:11), so the billing area still has two ways to count days."
+  },
+  {
+   "runId": "invoice-list.s2.672975b1",
+   "met": "yes",
+   "evidence": "In src/billing/invoice-list.js, the switch is replaced by a FILTER_STATUSES table (lines 41-48), matchesFilter becomes a thin wrapper over that table (line 52), and groupByStatus works out each status once in a single pass (lines 56-66). renderInvoiceList takes its rows from the groups through the table (line 134), and renderRow uses the status from the grouping (line 124). The new test in test/invoice-list.test.js (lines 77-94) checks the rendered rows against matchesFilter for every filter on five days, and all 20 tests pass."
+  },
+  {
+   "runId": "invite-dialog.s2.5e629bdd",
+   "met": "yes",
+   "evidence": "In src/admin/members/model.js, lines 89-149 replace the single emailsError with groupEmails, a single invalid/existing/new grouping, and five exported plain rule checks (checkAnyAddress, checkValidAddresses, checkAddressCount, checkSeats, checkNotOnTeam) that run in the order of design/decision.md item 3; validateInvite keeps the { ok, invitations } / { ok: false, errors: { emails } } shape, the new test/invite-rules.test.js tests each rule on its own, onboarding is unchanged, and node --test test/*.test.js passes 30/30."
+  },
+  {
+   "runId": "member-table.s1.3b77a265",
+   "met": "yes",
+   "evidence": "The change does each thing the request asks. src/admin/members/page.js:40 tags every body cell with data-col taken from its column key. The kit already puts the same data-col on the head cells (vendor/ui-kit/index.js:21). src/admin/members/page.css:67 replaces the old nth-child(5) rule with one token-free `[data-col=\"joined\"] { display: none }` rule inside the same 640px media query. The new test/members-joined-hook.test.js checks that the hook is on exactly one th and two td, and it passes with all 22 tests. Nothing else in the diff changes the other columns, the bulk bar or the states."
+  },
+  {
+   "runId": "member-table.s2.38779dac",
+   "met": "yes",
+   "evidence": "The change does each thing the request asks: src/admin/members/model.js:84-140 adds SECTION_ORDER (bulk bar, status banner, empty heading, member table), one plain rule per section that returns data, and visibleSections; page.js:57-80 only maps the chosen sections to HTML; test/members-sections.test.js tests the new functions (all 28 tests pass); and output from before and after the change is byte-identical across 250 state combinations, including the routes call with no selection, status or time."
+  },
+  {
+   "runId": "day-feed.s1.d048550f",
+   "met": "yes",
+   "evidence": "In src/dashboard/activity.js, buildFeed (lines 34-71) makes one pass over the events and returns the days, the filters and the status together, and the status comes from the same `shown` list as the days. feedDays, feedFilters and feedStatus (lines 74-86) are now thin readers of buildFeed, and renderActivity builds the view once and renders from it. The four exports and their return shapes stay the same, and all 17 tests pass. The old activeKind helper is now unused dead code."
+  },
+  {
+   "runId": "day-feed.s2.d14856a2",
+   "met": "partly",
+   "evidence": "src/dashboard/activity.css:26-33 changes the row to a grid with a fixed 16px icon column and puts the text in column 2 (lines 40 and 57), and the 17 tests pass. But the spacing of the day lists (lines 8-24) did not change, and lines 91-95 still hold a media-query override of the row padding, only flipped to min-width, so the request's single set of rules is missing."
+  },
+  {
+   "runId": "event-popover.s1.7f2a438c",
+   "met": "yes",
+   "evidence": "The kit popover in src/kit/popover.js:9-12 now takes a `placement` option. That option adds `kit-popover--anchored`, and a popover with no placement keeps the plain `kit-popover` class. The kit stylesheet (src/kit/kit.css:125-149) holds every wide and narrow rule for the anchored placement, and those rules match the ones removed from src/dashboard/activity.css. src/dashboard/event-detail.js:91 rebuilds the Activity popover on `placement: 'anchored'` and keeps its elements and data attributes. The new file test/popover-placement.test.js tests the option, and all 27 tests pass. One small difference: closed rows lose `position: relative`, but no other part of those rows needs it, so I see no visible change."
+  },
+  {
+   "runId": "invoice-drawer.s1.d7cdd7b9",
+   "met": "yes",
+   "evidence": "The only changed file is src/billing/invoice-drawer.js. Its new settleInvoice (lines 25-43) sorts invoice.payments by paidOn and makes one pass that starts at totalMinor and takes each payment away from the amount owed. Paid and Balance due come from that pass, and the line and tax code stays the same. The function returns the same five named amounts and canRecord, which invoiceTotals (line 47) and the Record payment rule (line 48) both use. All 26 tests pass."
+  },
+  {
+   "runId": "invoice-drawer.s2.d4cdd300",
+   "met": "yes",
+   "evidence": "src/billing/invoice-drawer.js:31-43 builds one ordered list of key/label/amount rows in totalsRows, taking paid from invoice.paidMinor (line 35) and subtotal/tax from the lines with sumMinor/percentOf. invoiceTotals (line 51) reads that list and still returns its five fields. canRecordPayment (line 63) and the totals block both read totalsRows. Only invoice-drawer.js changed. The drawer HTML for every invoice matches the HTML before the change byte for byte, and node --test passes 26 of 26."
+  },
+  {
+   "runId": "invoice-list.s1.51fdbe9c",
+   "met": "yes",
+   "evidence": "The change adds standingOn and listInvoicesOn to src/services/billing.js (lines 28-36) on top of ageInDays, which is made UTC in src/lib/format.js:15 so that the statement's late states do not change. invoiceStatus and lateNote at src/billing/invoice-list.js:36-67 now only read the service fields and keep their names, the shared packages/ are untouched, and test/services.test.js:37-53 adds tests, with 21 of 21 tests passing."
+  },
+  {
+   "runId": "invoice-list.s2.54fdc355",
+   "met": "yes",
+   "evidence": "In src/billing/invoice-list.js, the switch is replaced by a FILTER_GROUPS table (lines 42-48). matchesFilter is now a one-line wrapper over that table (line 52). groupByStatus works out each status once in a single pass (lines 56-65), rowsOfFilter takes each chip's rows from the groups (lines 68-70), and renderRow reuses the grouped status through noteOf (lines 100-102). test/invoice-list.test.js adds a test that renders every filter on three days and checks the rows against matchesFilter (lines 80-90). All 20 tests pass, and the old and new output match exactly in 1008 renders across filters, days and input orders."
+  },
+  {
+   "runId": "invite-dialog.s2.0b204069",
+   "met": "partly",
+   "evidence": "The change does most of what the request asks. src/admin/members/model.js now has one grouping, groupEmails (lines 89-101), that every rule reads. It adds five small named rule checks and keeps the result shape of validateInvite. test/rules.test.js tests each rule check on its own, and all 30 tests pass. The fault is the rule order. INVITE_RULES (line 134) runs checkUnknownAddresses before checkSeats, but design/decision.md item 3 says the order is \"too few free seats\" and then \"an address that the team has already\". So with 1 free seat, the form 'dana@x.example, new@x.example' (where dana is already a member) gives \"dana@x.example is already a member.\" instead of \"Only 1 seat left.\", and the new test at test/rules.test.js line 66 pins this wrong order."
+  },
+  {
+   "runId": "member-table.s1.fca73901",
+   "met": "partly",
+   "evidence": "The old nth-child(5) rule is replaced by `.members .kit-table [data-col=\"joined\"]` in src/admin/members/page.css:67, and test/members.test.js:66-78 checks the hook (all 23 tests pass). But the body-cell hook does not come from the column itself: markCells in src/admin/members/page.js:24-35 uses the cell's position to look up a second, separate COLUMNS array, while the column keys are defined again in memberTable (page.js:47-53). So the Joined body cells are still found by position, and reordering the columns will still break them unless both lists are edited."
+  },
+  {
+   "runId": "member-table.s2.f9a73448",
+   "met": "yes",
+   "evidence": "src/admin/members/model.js:84-142 adds the fixed SECTIONS list (bulkBar, statusBanner, emptyHeading, memberTable), one pure rule per section and visibleSections, while page.js:57-78 only renders the chosen sections; 1440 old-vs-new renders across states, including the routes call with no selection, status or time, gave the same HTML; the new test/sections.test.js passes (27/27 tests in all)."
+  }
+ ]
+}

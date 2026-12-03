@@ -6,7 +6,7 @@ usage:
   domain.py x10-prepare        lists the cases of X10 and makes one directory for each writer
   domain.py x10-read           runs each test of X10 on its faulty tree and on its controls
   domain.py x9-prepare <set>   makes one directory for each target of X9, with the banked tree as built/
-  domain.py x9-read <set>      runs each test on each final tree of X9, alone and against the banked tree
+  domain.py x9-read <set> [<stage of the runs>]   runs each test on each final tree of X9, alone and against the banked tree
 
 A test over a domain is a directory domain/ with binding.mjs and cases.json. NOTE.md holds one line about the domain.
 """
@@ -242,10 +242,10 @@ def x9_prepare(which):
     print(json.dumps({'status': 'ran', 'targets': len(out), 'cases': out}))
 
 
-def x9_read(which):
+def x9_read(which, runs_stage='x9'):
     """Runs the test of each target on each final tree: with its predicate, and against the banked tree."""
     stage_dir = f'{ROOT}/work/x9'
-    runs = [json.loads(l) for l in open(f'{stage_dir}/runs-{which}.jsonl') if l.strip()]
+    runs = [json.loads(l) for l in open(f'{ROOT}/work/{runs_stage}/runs-{which}.jsonl') if l.strip()]
     out, admitted = [], {}
     for one in json.load(open(f'{stage_dir}/domain-{which}.json')):
         verdict = check(one['dir'])
@@ -286,7 +286,7 @@ def main():
     elif command == 'x9-prepare':
         x9_prepare(sys.argv[2])
     elif command == 'x9-read':
-        x9_read(sys.argv[2])
+        x9_read(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'x9')
     else:
         raise SystemExit(f'unknown command {command}')
 

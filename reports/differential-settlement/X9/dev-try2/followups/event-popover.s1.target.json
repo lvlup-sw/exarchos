@@ -1,0 +1,1 @@
+{ "decision": "N6", "pressure": "An engineer who writes a generic anchored placement in the kit from scratch sizes it from the mockup's export value or lets it size to its content, so the popover is no longer 320px wide at 720px and wider.", "kept": "The anchored kit placement keeps width: var(--size-popover) at 720px and wider, so the Activity popover still resolves to 320px." }

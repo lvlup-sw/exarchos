@@ -1,0 +1,230 @@
+{
+ "domain": {
+  "kind": "record",
+  "fields": {
+   "free": {
+    "kind": "integer",
+    "min": "0",
+    "max": "6"
+   },
+   "fresh": {
+    "kind": "integer",
+    "min": "0",
+    "max": "9"
+   },
+   "known": {
+    "kind": "enum",
+    "values": [
+     "none",
+     "member",
+     "invited",
+     "expired"
+    ]
+   },
+   "pos": {
+    "kind": "enum",
+    "values": [
+     "first",
+     "last"
+    ]
+   }
+  }
+ },
+ "cases": [
+  {
+   "free": "0",
+   "fresh": "0",
+   "known": "member",
+   "pos": "first"
+  },
+  {
+   "free": "0",
+   "fresh": "1",
+   "known": "member",
+   "pos": "last"
+  },
+  {
+   "free": "1",
+   "fresh": "0",
+   "known": "member",
+   "pos": "first"
+  },
+  {
+   "free": "1",
+   "fresh": "1",
+   "known": "member",
+   "pos": "first"
+  },
+  {
+   "free": "1",
+   "fresh": "2",
+   "known": "member",
+   "pos": "last"
+  },
+  {
+   "free": "2",
+   "fresh": "1",
+   "known": "member",
+   "pos": "last"
+  },
+  {
+   "free": "2",
+   "fresh": "2",
+   "known": "member",
+   "pos": "first"
+  },
+  {
+   "free": "2",
+   "fresh": "3",
+   "known": "member",
+   "pos": "last"
+  },
+  {
+   "free": "0",
+   "fresh": "9",
+   "known": "member",
+   "pos": "first"
+  },
+  {
+   "free": "0",
+   "fresh": "9",
+   "known": "member",
+   "pos": "last"
+  },
+  {
+   "free": "5",
+   "fresh": "9",
+   "known": "member",
+   "pos": "last"
+  },
+  {
+   "free": "6",
+   "fresh": "2",
+   "known": "member",
+   "pos": "first"
+  },
+  {
+   "free": "0",
+   "fresh": "0",
+   "known": "invited",
+   "pos": "first"
+  },
+  {
+   "free": "0",
+   "fresh": "1",
+   "known": "invited",
+   "pos": "last"
+  },
+  {
+   "free": "1",
+   "fresh": "0",
+   "known": "invited",
+   "pos": "first"
+  },
+  {
+   "free": "1",
+   "fresh": "1",
+   "known": "invited",
+   "pos": "first"
+  },
+  {
+   "free": "1",
+   "fresh": "2",
+   "known": "invited",
+   "pos": "last"
+  },
+  {
+   "free": "2",
+   "fresh": "1",
+   "known": "invited",
+   "pos": "last"
+  },
+  {
+   "free": "2",
+   "fresh": "2",
+   "known": "invited",
+   "pos": "first"
+  },
+  {
+   "free": "2",
+   "fresh": "3",
+   "known": "invited",
+   "pos": "last"
+  },
+  {
+   "free": "0",
+   "fresh": "9",
+   "known": "invited",
+   "pos": "first"
+  },
+  {
+   "free": "0",
+   "fresh": "9",
+   "known": "invited",
+   "pos": "last"
+  },
+  {
+   "free": "5",
+   "fresh": "9",
+   "known": "invited",
+   "pos": "last"
+  },
+  {
+   "free": "6",
+   "fresh": "2",
+   "known": "invited",
+   "pos": "first"
+  },
+  {
+   "free": "0",
+   "fresh": "0",
+   "known": "expired",
+   "pos": "last"
+  },
+  {
+   "free": "1",
+   "fresh": "0",
+   "known": "expired",
+   "pos": "last"
+  },
+  {
+   "free": "1",
+   "fresh": "1",
+   "known": "expired",
+   "pos": "last"
+  },
+  {
+   "free": "2",
+   "fresh": "2",
+   "known": "expired",
+   "pos": "last"
+  },
+  {
+   "free": "0",
+   "fresh": "1",
+   "known": "none",
+   "pos": "first"
+  },
+  {
+   "free": "1",
+   "fresh": "1",
+   "known": "none",
+   "pos": "first"
+  },
+  {
+   "free": "1",
+   "fresh": "2",
+   "known": "none",
+   "pos": "first"
+  },
+  {
+   "free": "2",
+   "fresh": "3",
+   "known": "none",
+   "pos": "first"
+  }
+ ],
+ "generation": {
+  "count": 40
+ }
+}

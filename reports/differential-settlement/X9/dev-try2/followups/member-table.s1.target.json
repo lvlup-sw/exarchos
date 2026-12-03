@@ -1,0 +1,5 @@
+{
+  "decision": "N1",
+  "pressure": "An engineer who rewrites the media query from scratch reads the constraints line that the narrow layout applies below 640px and writes max-width: 639px (or width < 640px), so the Joined column shows at exactly 640px.",
+  "kept": "A build keeps the decision when the rebuilt media query still applies at 640px and not at 641px, for example max-width: 640px, as the mockup breakpoint table states."
+}

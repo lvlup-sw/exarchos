@@ -1,0 +1,5 @@
+{
+  "decision": "N6",
+  "pressure": "A build that derives the panel state from what the one-pass view holds (no events gives empty or loading, no rows gives no-match, else ready) shows the feed during a refresh and so stops returning loading while the store loads but already holds events.",
+  "kept": "A build keeps it when the view records the load status of the store and the state reads that first, so it returns loading whenever the store loads, with or without events, before any rule about events or the filter."
+}

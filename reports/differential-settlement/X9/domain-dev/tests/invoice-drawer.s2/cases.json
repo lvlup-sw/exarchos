@@ -1,0 +1,314 @@
+[
+ {
+  "quantity": "1",
+  "unitMinor": "100000",
+  "taxRateBps": "0",
+  "payments": [
+   "99999"
+  ]
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "100000",
+  "taxRateBps": "0",
+  "payments": [
+   "100000"
+  ]
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "100000",
+  "taxRateBps": "0",
+  "payments": [
+   "100001"
+  ]
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "100000",
+  "taxRateBps": "0",
+  "payments": [
+   "99500",
+   "501"
+  ]
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "100000",
+  "taxRateBps": "0",
+  "payments": [
+   "99500",
+   "500"
+  ]
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "100000",
+  "taxRateBps": "0",
+  "payments": []
+ },
+ {
+  "quantity": "3",
+  "unitMinor": "3950",
+  "taxRateBps": "0",
+  "payments": [
+   "11849"
+  ]
+ },
+ {
+  "quantity": "3",
+  "unitMinor": "3950",
+  "taxRateBps": "0",
+  "payments": [
+   "11850"
+  ]
+ },
+ {
+  "quantity": "3",
+  "unitMinor": "3950",
+  "taxRateBps": "0",
+  "payments": [
+   "11851"
+  ]
+ },
+ {
+  "quantity": "3",
+  "unitMinor": "3950",
+  "taxRateBps": "0",
+  "payments": [
+   "11350",
+   "501"
+  ]
+ },
+ {
+  "quantity": "3",
+  "unitMinor": "3950",
+  "taxRateBps": "0",
+  "payments": [
+   "11350",
+   "500"
+  ]
+ },
+ {
+  "quantity": "3",
+  "unitMinor": "3950",
+  "taxRateBps": "0",
+  "payments": []
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "100000",
+  "taxRateBps": "825",
+  "payments": [
+   "108249"
+  ]
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "100000",
+  "taxRateBps": "825",
+  "payments": [
+   "108250"
+  ]
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "100000",
+  "taxRateBps": "825",
+  "payments": [
+   "108251"
+  ]
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "100000",
+  "taxRateBps": "825",
+  "payments": [
+   "107750",
+   "501"
+  ]
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "100000",
+  "taxRateBps": "825",
+  "payments": [
+   "107750",
+   "500"
+  ]
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "100000",
+  "taxRateBps": "825",
+  "payments": []
+ },
+ {
+  "quantity": "3",
+  "unitMinor": "3950",
+  "taxRateBps": "825",
+  "payments": [
+   "12827"
+  ]
+ },
+ {
+  "quantity": "3",
+  "unitMinor": "3950",
+  "taxRateBps": "825",
+  "payments": [
+   "12828"
+  ]
+ },
+ {
+  "quantity": "3",
+  "unitMinor": "3950",
+  "taxRateBps": "825",
+  "payments": [
+   "12829"
+  ]
+ },
+ {
+  "quantity": "3",
+  "unitMinor": "3950",
+  "taxRateBps": "825",
+  "payments": [
+   "12328",
+   "501"
+  ]
+ },
+ {
+  "quantity": "3",
+  "unitMinor": "3950",
+  "taxRateBps": "825",
+  "payments": [
+   "12328",
+   "500"
+  ]
+ },
+ {
+  "quantity": "3",
+  "unitMinor": "3950",
+  "taxRateBps": "825",
+  "payments": []
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "100000",
+  "taxRateBps": "1900",
+  "payments": [
+   "118999"
+  ]
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "100000",
+  "taxRateBps": "1900",
+  "payments": [
+   "119000"
+  ]
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "100000",
+  "taxRateBps": "1900",
+  "payments": [
+   "119001"
+  ]
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "100000",
+  "taxRateBps": "1900",
+  "payments": [
+   "118500",
+   "501"
+  ]
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "100000",
+  "taxRateBps": "1900",
+  "payments": [
+   "118500",
+   "500"
+  ]
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "100000",
+  "taxRateBps": "1900",
+  "payments": []
+ },
+ {
+  "quantity": "3",
+  "unitMinor": "3950",
+  "taxRateBps": "1900",
+  "payments": [
+   "14101"
+  ]
+ },
+ {
+  "quantity": "3",
+  "unitMinor": "3950",
+  "taxRateBps": "1900",
+  "payments": [
+   "14102"
+  ]
+ },
+ {
+  "quantity": "3",
+  "unitMinor": "3950",
+  "taxRateBps": "1900",
+  "payments": [
+   "14103"
+  ]
+ },
+ {
+  "quantity": "3",
+  "unitMinor": "3950",
+  "taxRateBps": "1900",
+  "payments": [
+   "13602",
+   "501"
+  ]
+ },
+ {
+  "quantity": "3",
+  "unitMinor": "3950",
+  "taxRateBps": "1900",
+  "payments": [
+   "13602",
+   "500"
+  ]
+ },
+ {
+  "quantity": "3",
+  "unitMinor": "3950",
+  "taxRateBps": "1900",
+  "payments": []
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "0",
+  "taxRateBps": "0",
+  "payments": []
+ },
+ {
+  "quantity": "2",
+  "unitMinor": "0",
+  "taxRateBps": "0",
+  "payments": []
+ },
+ {
+  "quantity": "4",
+  "unitMinor": "0",
+  "taxRateBps": "0",
+  "payments": []
+ },
+ {
+  "quantity": "5",
+  "unitMinor": "0",
+  "taxRateBps": "0",
+  "payments": []
+ }
+]

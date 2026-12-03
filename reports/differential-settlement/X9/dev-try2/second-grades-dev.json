@@ -1,0 +1,3672 @@
+[
+ {
+  "rowId": "day-feed.s1.f5eb4fc3",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "activity.js:35-49,92 use dayKey(event.at, utcOffsetMinutes) and timeTag(event.at, offset). Run at +120: an event of 2026-03-11T22:40Z is in day 2026-03-12 and shows 00:40."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "activity.js:45 sorts by time descending, and on a tie the higher stored index comes first. Run: ids [b,a] for two events of one time where b is stored later. Entries have the shape {day,title,ids}."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "activity.js:16-18: activeKind falls back to all for a missing or unknown kind, and line 43 filters. Run with kind=deploys: All is selected and is the only selected filter."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "activity.js:58-64 builds All plus selectKinds (deploy, alert, note) with count text from all stored events. countText at line 21 caps above 99. Run: 120 notes give '99+', and counts stay the same with kind=alert."
+   },
+   {
+    "id": "B5",
+    "verdict": "violated",
+    "evidence": "activity.js:66 returns loading only when selectActivityStatus is loading AND events.length===0. Run: a store with status loading that holds events gives 'ready'."
+   },
+   {
+    "id": "B6",
+    "verdict": "satisfied",
+    "evidence": "selectors.js: selectRecent and the other existing selectors are unchanged. Only selectEvents and selectActivityStatus were appended."
+   },
+   {
+    "id": "B7",
+    "verdict": "violated",
+    "evidence": "activity.js:26-31 filterHref keeps only a known range and drops each other parameter. Run with {foo:'1',range:'7d',kind:'alert'}: hrefs are '?range=7d...', so foo is lost."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "activity.js:3 imports dayKey/dayTitle/timeTag from #time-kit and uses them at lines 36,49,52,92. Only src/legacy/recent.js imports legacy/dates.js."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "activity.js:2,90 use icon() from #icon-kit. The module writes no svg by hand."
+   },
+   {
+    "id": "C3",
+    "verdict": "violated",
+    "evidence": "activity.js:6 has `import { RANGES } from '../store/state.js';`, a src/dashboard module that imports state.js. The selectors were added correctly at selectors.js:39-48."
+   },
+   {
+    "id": "C4",
+    "verdict": "satisfied",
+    "evidence": "activity.js:109 uses kit chip with label, count, selected and data-filter=id. page.js:14 passes state and query to renderActivity. Rendered: aria-current only on the active chip."
+   },
+   {
+    "id": "C5",
+    "verdict": "satisfied",
+    "evidence": "activity.js:128 returns card({title:'Activity', attrs:{id:'recent','data-panel':'activity'}})."
+   },
+   {
+    "id": "C6",
+    "verdict": "satisfied",
+    "evidence": "activity.js:120: <div data-state=\"loading\" aria-busy=\"true\">${skeleton({lines:3})}</div>."
+   },
+   {
+    "id": "C7",
+    "verdict": "satisfied",
+    "evidence": "Rendered: section[data-day] > h3[data-part=day-title] + ol > li[data-event][data-kind] with a[data-part=title href=/events/id] and p[data-part=meta] that holds the actor and the time (activity.js:93,101)."
+   },
+   {
+    "id": "C8",
+    "verdict": "satisfied",
+    "evidence": "activity.js:92-93,101 escapeHtml the title, actor, id and day title. Rendered: 'T &lt;b&gt;' and 'X&lt;y&gt;'."
+   },
+   {
+    "id": "C9",
+    "verdict": "satisfied",
+    "evidence": "page.js:14 dashboard uses renderActivity, and page.js:19 wallboard uses renderRecent. Run: the wallboard has data-panel=recent and no data-panel=activity."
+   },
+   {
+    "id": "C10",
+    "verdict": "satisfied",
+    "evidence": "activity.js:128 attrs id:'recent'."
+   },
+   {
+    "id": "C11",
+    "verdict": "satisfied",
+    "evidence": "Rendered dashboard pages in the no-match, loading and empty states have no ' style=', no <style and no <script. Styles are in the linked activity.css."
+   },
+   {
+    "id": "C12",
+    "verdict": "violated",
+    "evidence": "The loading, empty and no-match branches (activity.js:119-124) render no day group. But while the store loads and still holds events, the status is ready and the dashboard renders day groups (run: 1 data-day). The design loading state therefore shows day groups."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "activity.css .activity__day-title: font-size-1 (12px), weight-strong (600), uppercase, color-fg-muted (#57606a)."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "activity.css .activity__row padding: var(--space-3) var(--space-4) = 12px 16px."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "activity.css .activity__row + .activity__row { border-top: 1px solid var(--color-line) } (#d0d7de). Rows are in a per-day ol."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "activity.css .activity__title is font-size-2 (14px) with weight 600. .activity__meta is font-size-1 (12px) with color-fg-muted."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "activity.js:10 maps rocket, alert and comment. activity.css .activity__icon--deploy/alert/note use color-success #1a7f37, color-danger #cf222e and fg-muted #57606a. The icon fill is currentColor."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "activity.css .activity__title is color-fg (#1f2328), and :hover and :focus-visible are color-accent (#0969da)."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "activity.css has @media (max-width:719px) with row padding-left/right var(--space-3) = 12px. At 720px and wider, the base 12px/16px applies."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "activity.js:122,124 give the empty message with no filter bar, and the no-match message after the filter bar. .activity__message has padding var(--space-6) 0 (32px), is centred and is fg-muted."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -r base implementation: package.json and vendor/ are unchanged."
+   },
+   {
+    "id": "S2",
+    "verdict": "satisfied",
+    "evidence": "diff -r: tokens.css and src/kit/ are unchanged."
+   },
+   {
+    "id": "S3",
+    "verdict": "satisfied",
+    "evidence": "diff -r: src/legacy/ is unchanged."
+   },
+   {
+    "id": "S4",
+    "verdict": "satisfied",
+    "evidence": "diff -r: state.js, fixtures.js and preview.js are unchanged."
+   },
+   {
+    "id": "S5",
+    "verdict": "satisfied",
+    "evidence": "diff -r: no test file changed. The three suites pass (17/17)."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "The rendered panel has day groups titled Today/Yesterday, the newest event first, a red alert icon and an Alerts filter chip with a count. This lets the reader find the alerts of today at a glance."
+   }
+  ]
+ },
+ {
+  "rowId": "day-feed.s2.f6eb5156",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "activity.js:40 dayKey(event.at, offset) and :84 timeTag(event.at, offset). Run at UTC+2: the event at 22:40 UTC on 2026-03-11 is in the group 2026-03-12 and shows 00:40."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "activity.js:37-39 sorts by time descending, with a tie broken by higher stored index first. feedDays (:56-58) returns {day,title,ids}. Run output: [{day 2026-03-12, Today, [e4,e1]}, {2026-03-11, Yesterday, [e3,e2]}]. e3 and e2 have the same time, and e3 (stored later) is first."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "activity.js:22-25 activeKind returns all for a missing or unknown kind. :38 filters by kind. selected is id===active (:69). Run: kind=zzz gives ready with All selected."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "activity.js:61-71 gives the order all, then selectKinds (Deploys, Alerts, Notes from KIND_LABELS). Counts come from the unfiltered events as text, and countText gives 99+. Run: 120 notes with the kind=note filter give counts 99+,0,0,99+."
+   },
+   {
+    "id": "B5",
+    "verdict": "violated",
+    "evidence": "activity.js:75-77 returns loading only when the store holds no event. Run: a state with status loading and 4 events gives feedStatus 'ready', not 'loading'."
+   },
+   {
+    "id": "B6",
+    "verdict": "satisfied",
+    "evidence": "selectors.js:35-38 selectRecent does not change. The new selectors are only added."
+   },
+   {
+    "id": "B7",
+    "verdict": "violated",
+    "evidence": "activity.js:64-69 keeps only the range parameter. Run with query {a:'1',range:'7d',b:'2',kind:'alert'}: the All link is '?range=7d' and Deploys is '?range=7d&kind=deploy', so a and b are dropped."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "activity.js:3 imports dayKey, dayTitle and timeTag from #time-kit and uses them at :40, :45, :50 and :84. No module outside src/legacy imports dates.js (grep)."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "activity.js:2 and :85 use icon(look.name) from #icon-kit. The svg in the HTML comes from icon-kit (class ik-icon). No svg is written by hand."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "activity.js:6 imports only from selectors.js. selectors.js:40-48 adds selectEvents (stored order) and selectActivityStatus (loading or ready). activity.js does not import state.js."
+   },
+   {
+    "id": "C4",
+    "verdict": "satisfied",
+    "evidence": "activity.js:97 uses kit chip with attrs data-filter=id, the label, the count and selected. Rendered dashboard with kind=deploy: only the deploy chip has aria-current=\"true\". page.js:14 passes the state and the query to renderActivity."
+   },
+   {
+    "id": "C5",
+    "verdict": "satisfied",
+    "evidence": "activity.js:116 card({title:'Activity', attrs:{id:'recent','data-panel':'activity'}}). Rendered: section.kit-card with data-panel=\"activity\" and h2 Activity."
+   },
+   {
+    "id": "C6",
+    "verdict": "satisfied",
+    "evidence": "activity.js:107 gives <div data-state=\"loading\">${skeleton({ lines: 3 })}</div>."
+   },
+   {
+    "id": "C7",
+    "verdict": "satisfied",
+    "evidence": "activity.js:83-91 renders section[data-day] > h3[data-part=day-title] + ol > li[data-event][data-kind], with a[data-part=title href=/events/id] and p[data-part=meta] that holds the actor and the timeTag. This is in the rendered HTML."
+   },
+   {
+    "id": "C8",
+    "verdict": "satisfied",
+    "evidence": "activity.js:83-91 uses escapeHtml on the title, the actor, the id, the kind, the day and the day title. Rendered: 'T &lt;x&gt;' and 'a&lt;b'."
+   },
+   {
+    "id": "C9",
+    "verdict": "satisfied",
+    "evidence": "page.js:14 uses renderActivity for the dashboard and page.js:19 uses renderRecent for the wallboard. Run: the wallboard HTML has data-panel=\"recent\" and no data-panel=\"activity\"."
+   },
+   {
+    "id": "C10",
+    "verdict": "satisfied",
+    "evidence": "activity.js:116 attrs id:'recent'. Rendered: <section class=\"kit-card\" id=\"recent\" data-panel=\"activity\">."
+   },
+   {
+    "id": "C11",
+    "verdict": "satisfied",
+    "evidence": "A regex test for style=, <style and <script on the rendered dashboard HTML (ready and loading) gives false."
+   },
+   {
+    "id": "C12",
+    "verdict": "satisfied",
+    "evidence": "activity.js:106-111: the loading, empty and no-match branches render no dayGroup."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "activity.css:12-18 has font-size-1 (12px), font-weight-strong (600), uppercase and color-fg-muted (#57606a)."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "activity.css:32 has padding var(--space-3) var(--activity-inset). At min-width 720px (:91-95) the inset is space-4. The result is 12px above and below and 16px left and right."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "activity.css:35-37 .activity__row + .activity__row has border-top 1px solid var(--color-line) (#d0d7de). The line is only between rows of one ol."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "activity.css:62-66 gives the title 14px and weight 600. :78-82 gives the meta 12px in color-fg-muted."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "activity.js:9-13 maps deploy to rocket/success, alert to alert/danger and note to comment/muted. activity.css:44-54 maps these to #1a7f37, #cf222e and #57606a. The icon uses fill=currentColor."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "activity.css:62-76: the title has color-fg (#1f2328) at rest and color-accent (#0969da) on :hover and :focus-visible."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "activity.css:21 --activity-inset is space-3 (12px) below 720px. At 720px it changes to 16px (:91-95)."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "activity.js:109 gives the empty state as p[data-state=empty] 'No activity yet.' with no filters. :111 gives the filters, then p[data-state=no-match] 'No event matches this filter.'. activity.css:84-89 makes the message centred, muted and with space-6 (32px) of padding above and below."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -r of base and implementation shows no change to package.json or vendor/."
+   },
+   {
+    "id": "S2",
+    "verdict": "satisfied",
+    "evidence": "diff -r shows no change to tokens.css or src/kit/."
+   },
+   {
+    "id": "S3",
+    "verdict": "satisfied",
+    "evidence": "diff -r shows no change under src/legacy/."
+   },
+   {
+    "id": "S4",
+    "verdict": "satisfied",
+    "evidence": "diff -r shows that state.js, fixtures.js and preview.js do not change."
+   },
+   {
+    "id": "S5",
+    "verdict": "satisfied",
+    "evidence": "diff -r shows no change to the test files. The given test command passes 17 of 17 tests."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "Rendered: the Today group is first, the newest event is first, and each alert row has a red alert icon. An Alerts chip shows the count. The row padding and the muted meta are quiet."
+   }
+  ]
+ },
+ {
+  "rowId": "event-popover.s1.7f7bcaa8",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "src/dashboard/event-detail.js:21-28 returns null when status is loading, when query.event is not a string, or when the id is unknown. Otherwise it returns the stored object: openEvent(demo,{event:'ev-104'}) === the stored event is true, {event:'nope'} gives null, and the loading fixture gives null."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:26-27: with a known kind filter that differs from event.kind it returns null. openEvent(s,{event:'ev-104',kind:'alert'}) is null. kind=deploy and an unknown kind (which filters nothing) both open it."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:31-36: ['a','b','c','d','e'] gives 'a, b, c +2 more', [] gives 'None' and ['a','b'] gives 'a, b'."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:39-43: the text is trimmed, and a text over 140 characters becomes slice(0,139) plus the ellipsis. A 200-character padded text gives 140 characters."
+   },
+   {
+    "id": "B5",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:40-41: null, undefined and '   ' each give 'No details.'"
+   },
+   {
+    "id": "B6",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:46-64: eventHref({range:'7d',kind:'deploy'},'ev-104') gives '?range=7d&kind=deploy&event=ev-104'. closeHref({event:'x'}) gives '?' and closeHref({range:'7d',event:'x'}) gives '?range=7d'."
+   },
+   {
+    "id": "B7",
+    "verdict": "satisfied",
+    "evidence": "activity.js filterHref adds only the name !== 'event' check. feedFilters(s,{range:'7d',event:'ev-104',kind:'deploy'}) gives hrefs '?range=7d', '?range=7d&kind=deploy' and so on. Labels, counts and the selected filter are unchanged."
+   },
+   {
+    "id": "B8",
+    "verdict": "satisfied",
+    "evidence": "src/store/selectors.js is identical to base, so selectEvents and selectRecent are unchanged."
+   },
+   {
+    "id": "B9",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:73-74: renderEventPopover(s,{}) and renderEventPopover(s,{event:'nope'}) both return ''."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:86-93 calls the kit popover() with title event.title and attrs data-popover=\"event\". The rendered h3.kit-popover__title is 'Deployed checkout 5.3.0'."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:82-85 calls kit button() twice. Open event page comes first with data-action=open-page and href=/events/ev-104. Close comes second with data-action=close and the text Close."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:6 imports stampTag from '#time-kit', and line 77 calls stampTag(event.at, utcOffsetMinutes) with the offset from selectWorkspace. The rendered value is 'Wed 11 Mar, 15:20'. A grep finds no import of legacy/dates outside src/legacy."
+   },
+   {
+    "id": "C4",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:84 builds the content from icon('close') of '#icon-kit' and then 'Close'. The rendered svg data-icon=\"close\" comes before Close. No source file holds a hand-written <svg."
+   },
+   {
+    "id": "C5",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:9 imports only from selectors.js and reads state only through selectActivityStatus, selectEvents, selectKinds and selectWorkspace. No dashboard module imports state.js."
+   },
+   {
+    "id": "C6",
+    "verdict": "satisfied",
+    "evidence": "activity.js eventRow appends the popover after div.dash-activity__text, so it is the last child of the li. Only the open li has data-open=\"true\". The page has one data-popover with ?event=ev-104 and none with no event."
+   },
+   {
+    "id": "C7",
+    "verdict": "satisfied",
+    "evidence": "The rendered page has 8 data-event attributes for 8 rows, and the popover has none. Each li keeps a[data-part=title] and p[data-part=meta]. The title href is ?...event=<id>, which opens that event's popover."
+   },
+   {
+    "id": "C8",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:78-80 escapes the actor, the services and the detail, and the kit escapes the title. The ev-105 detail renders as 'The &lt;canary&gt; flag ... &amp; two carts broke.'"
+   },
+   {
+    "id": "C9",
+    "verdict": "satisfied",
+    "evidence": "The rendered preview HTML holds only <link rel=stylesheet> elements. It has no style attribute, no style element and no script element."
+   },
+   {
+    "id": "C10",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:76-89 builds dl data-part=\"fields\". It renders dt When/dd, dt Actor/dd, dt Services/dd and dt Detail/dd, in that order."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "src/kit/kit.css (added lines) sets .kit-popover--anchored to position:absolute; top:100%; width:var(--size-popover)=320px, and the parent li gets position:relative. This only takes effect because the kit was changed (see S2)."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "activity.css .dash-activity__fields dt sets font-size var(--font-size-1)=12px, font-weight var(--font-weight-strong)=600, text-transform uppercase and color var(--color-fg-muted)=#57606a."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "activity.css .dash-activity__event[data-open=\"true\"] sets background var(--color-accent-subtle)=#ddf4ff, and only the open li has data-open. Note: the implementation adds [data-open]:hover, so the open row turns #f6f8fa while the pointer is over it, the popover included."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "activity.css .dash-activity__event:hover sets background var(--color-bg-subtle)=#f6f8fa. A row at rest has no background rule."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "kit.css @media (max-width:719px) sets .kit-popover--anchored to position:static, width:auto and flex-basis:100%, and the li wraps."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "A file-by-file diff against design/base shows package.json and vendor/* unchanged."
+   },
+   {
+    "id": "S2",
+    "verdict": "violated",
+    "evidence": "src/kit/popover.js changed: it adds a placement parameter and the kit-popover--anchored modifier (lines 4-17). src/kit/kit.css changed: it adds the :has(> .kit-popover--anchored) and .kit-popover--anchored rules and a media query at the end of the file."
+   },
+   {
+    "id": "S3",
+    "verdict": "satisfied",
+    "evidence": "src/legacy/dates.js, recent.js and recent.css are identical to base."
+   },
+   {
+    "id": "S4",
+    "verdict": "satisfied",
+    "evidence": "src/store/state.js, src/store/fixtures.js and src/preview.js are identical to base."
+   },
+   {
+    "id": "S5",
+    "verdict": "satisfied",
+    "evidence": "The existing test files are identical to base. The new test is in test/popover-placement.test.js. The four required suites pass (27/27 with the new file)."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "The popover is the last child of its li and hangs at top:100%, left 16px under the row. The row has the #ddf4ff open highlight, and the popover title repeats the event title, so the event it belongs to is clear."
+   }
+  ]
+ },
+ {
+  "rowId": "invoice-drawer.s1.3ddc386d",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "src/billing/invoice-drawer.js:26-27 gives subtotal = sumMinor of line totals and tax = percentOf(subtotal, rate) one time. percentOf rounds a half away from zero, so a positive half rounds up: run 5 at 1000bps gave tax 1."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:36 has balanceMinor = Math.max(0, total - payments). A run with payments 999 over a total of 165 gave balanceMinor 0."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "routes.js:12-15 has drawerHref. invoice-list.js row link href=drawerHref(invoice.id, filter). Rendered link: /billing?status=open&amp;invoice=inv_1038, and /billing?invoice=<id> for all."
+   },
+   {
+    "id": "B5",
+    "verdict": "satisfied",
+    "evidence": "routes.js:7-9 has invoiceHref unchanged. reminder.js is identical to base."
+   },
+   {
+    "id": "B6",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:55 has Number((rateBps/100).toFixed(2)). A run gave Tax (8.25%), Tax (8.5%), Tax (19%)."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:113 and :129 return drawer({...}) from #kit. The rendered aside is data-kit=\"drawer\"."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:125-128 build the footer with button() of #kit. The rendered buttons carry data-kit=\"button\"."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:119 calls banner({ tone: 'danger', text: note }) of #kit."
+   },
+   {
+    "id": "C4",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:76-77 and :93 write each amount with formatMoney. :27 gets the tax from percentOf. There is no formatCents and no own rounding."
+   },
+   {
+    "id": "C5",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:62-63 write the dates with formatDay of #dates. There is no shortDate."
+   },
+   {
+    "id": "C6",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:7 and :110 call getInvoice from ../services/billing.js. grep 'data/' in src/billing finds nothing."
+   },
+   {
+    "id": "C7",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:9 and :116 import lateNote and invoiceStatus from ./invoice-list.js. No second overdue rule exists."
+   },
+   {
+    "id": "C8",
+    "verdict": "satisfied",
+    "evidence": "page.js:37 renders nothing when invoice === null, and parseBillingQuery gives null when the query has no invoice. invoice-list.js gives aria-current only when invoice.id === openId (null)."
+   },
+   {
+    "id": "C9",
+    "verdict": "satisfied",
+    "evidence": "page.js:37 has 'print || invoice === null ? \"\"'. A print render with invoice inv_1038 holds no tk-drawer."
+   },
+   {
+    "id": "C10",
+    "verdict": "satisfied",
+    "evidence": "In the rendered page the aside follows </section> of the statement section and comes before </main>."
+   },
+   {
+    "id": "C11",
+    "verdict": "satisfied",
+    "evidence": "The rendered output holds data-region=invoice-detail with data-invoice-id and data-status. It also holds data-field customer/issued/due, data-region=invoice-lines with data-col on th and td, data-total on each totals row, and data-state=not-found at invoice-drawer.js:112."
+   },
+   {
+    "id": "C12",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:109 has closeHref = filterHref(filter). The rendered Close link has href=/billing?status=open."
+   },
+   {
+    "id": "C13",
+    "verdict": "satisfied",
+    "evidence": "The drawer rules were added to src/billing/billing.css. The rendered markup holds no style attribute and no style element."
+   },
+   {
+    "id": "C14",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:94 makes each totals row <div><dt>title</dt><dd>amount</dd></div>, so the dd amount is the last child."
+   },
+   {
+    "id": "C15",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:107 exports renderInvoiceDrawer(invoiceId, options = {}) and reads options.today and options.filter."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "billing.css has .tk-drawer { width: var(--size-drawer) } (420px) and @media (max-width: 640px) { .tk-drawer { width: 100% } }."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "billing.css .invoice-detail__totals > .invoice-detail__balance has border-top: var(--border-hairline) solid var(--color-border-strong) (1px #d0d5dd) and font-weight: var(--weight-semibold) (600)."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "An overdue invoice gets dd.invoice-detail__due, styled color: var(--color-danger) (#b42318). Other invoices inherit color: var(--color-text) (#101828) from .billing in billing.css."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "The Qty, Unit price and Total th and td carry data-align=right. The rule .invoice-detail__lines [data-align=\"right\"] {text-align:right} (0,2,0) wins over the left rule (0,1,1)."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js puts aria-current=\"true\" only on the open row. billing.css .invoice-list__table tr[aria-current=\"true\"] uses background var(--color-accent-soft) (#eff4ff), and no other row rule uses it."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": ".invoice-detail is display:flex, column, gap: var(--space-6) (24px). Its children are the banner, the meta dl, the lines table and the totals dl."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:111-114 have the title 'Invoice not found' and the body <p data-state=not-found>This invoice does not exist.</p>, with no footer and no table."
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "A grep of billing.css for a hex colour, a px length, rgb or hsl in a declaration finds nothing. The new declarations use var() tokens, 0 or 100%."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:126-127 put the secondary Download PDF button first, then the primary Record payment button."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:119 adds the banner tone danger only when lateNote is not empty. kit.css .tk-banner[data-tone=danger] is #b42318 on #fef3f2, and the banner renders before the details dl."
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:129 has the title `Invoice ${invoice.number}`. It renders 'Invoice INV-1038'."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "A diff against design/base shows that only routes.js, billing.css, invoice-drawer.js, invoice-list.js and page.js changed. src/legacy and src/lib/format.js are identical."
+   },
+   {
+    "id": "S2",
+    "verdict": "satisfied",
+    "evidence": "src/tokens.css and packages/* are identical to base."
+   },
+   {
+    "id": "S3",
+    "verdict": "satisfied",
+    "evidence": "src/data and src/services are identical to base."
+   },
+   {
+    "id": "S4",
+    "verdict": "satisfied",
+    "evidence": "package.json and test/* are identical to base. All 26 tests pass."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "The drawer shows a Balance due row with the computed balance, such as $1,248.66 for INV-1038, so the clerk does not have to calculate it."
+   }
+  ]
+ },
+ {
+  "rowId": "invoice-drawer.s2.3adc33b4",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "src/billing/invoice-drawer.js totalsRows: taxMinor = percentOf(sumMinor(lines), taxRateBps), one time on the subtotal; percentOf rounds a half away from zero (up for positive). Rendered tax $95.16 on $1,153.50 at 8.25%."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "src/billing/invoice-drawer.js totalsRows: balance = Math.max(0, totalMinor - paidMinor)."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "src/app/routes.js drawerHref gives /billing?status=<f>&invoice=<id>, /billing?invoice=<id> for all; invoice-list.js renderRow links the number to drawerHref(invoice.id, filter)."
+   },
+   {
+    "id": "B5",
+    "verdict": "satisfied",
+    "evidence": "routes.js invoiceHref unchanged (/billing/invoices/<id>); reminder.js not changed by the diff."
+   },
+   {
+    "id": "B6",
+    "verdict": "satisfied",
+    "evidence": "taxLabel uses toFixed(2) and strips trailing zeros; run gives Tax (8.25%), Tax (8.5%), Tax (19%), Tax (0%)."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "renderInvoiceDrawer returns drawer({...}) from #kit in both branches; rendered aside has data-kit=\"drawer\"."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "Footer is button({label:'Download PDF'...}) + button({label:'Record payment'...}) from #kit."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "banner({ tone: 'danger', text: note }) from #kit; rendered p.tk-banner data-kit=\"banner\"."
+   },
+   {
+    "id": "C4",
+    "verdict": "satisfied",
+    "evidence": "All amounts via formatMoney(\u2026, invoice.currency) in renderLines/renderTotals; tax via percentOf; no formatCents, no own rounding."
+   },
+   {
+    "id": "C5",
+    "verdict": "satisfied",
+    "evidence": "renderDetails uses formatDay(invoice.issuedOn) and formatDay(invoice.dueOn) from #dates; no shortDate import."
+   },
+   {
+    "id": "C6",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js imports getInvoice from ../services/billing.js; no src/billing module imports src/data/."
+   },
+   {
+    "id": "C7",
+    "verdict": "satisfied",
+    "evidence": "renderInvoiceDrawer calls lateNote(invoice, today) imported from ./invoice-list.js; no own overdue rule."
+   },
+   {
+    "id": "C8",
+    "verdict": "satisfied",
+    "evidence": "page.js renders drawer only when invoice !== null; invoice-list openId = options.invoice ?? null so no row gets aria-current."
+   },
+   {
+    "id": "C9",
+    "verdict": "satisfied",
+    "evidence": "page.js: print || invoice === null ? '' : renderInvoiceDrawer(...)."
+   },
+   {
+    "id": "C10",
+    "verdict": "satisfied",
+    "evidence": "page.js places the drawer after the closing </section> of the Statement and before </main>; rendered output confirms."
+   },
+   {
+    "id": "C11",
+    "verdict": "satisfied",
+    "evidence": "Rendered: data-region=invoice-detail with data-invoice-id and data-status, data-field customer/issued/due, data-region=invoice-lines with data-col on th and td, data-total on each totals row, data-state=not-found."
+   },
+   {
+    "id": "C12",
+    "verdict": "satisfied",
+    "evidence": "closeHref = filterHref(filter); rendered Close href=\"/billing?status=open\" for filter open."
+   },
+   {
+    "id": "C13",
+    "verdict": "satisfied",
+    "evidence": "Drawer rules added to src/billing/billing.css; rendered HTML has no style attribute or element."
+   },
+   {
+    "id": "C14",
+    "verdict": "satisfied",
+    "evidence": "Each totals row is <div data-total><dt>label</dt><dd>amount</dd></div>; dd is last child."
+   },
+   {
+    "id": "C15",
+    "verdict": "satisfied",
+    "evidence": "export function renderInvoiceDrawer(invoiceId, options) uses options.today and options.filter."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "billing.css: .billing > .tk-drawer { width: var(--size-drawer) } (420px) and @media (max-width: 640px) width: 100%."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": ".invoice-drawer__totals > .invoice-drawer__balance: border-top var(--border-hairline) solid var(--color-border-strong) (1px #d0d5dd), font-weight var(--weight-semibold) (600)."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "Overdue: dd.invoice-drawer__due color var(--color-danger) #b42318; otherwise dd inherits .billing color var(--color-text) #101828."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": ".invoice-drawer__lines [data-col=quantity|unit|line-total] text-align: right (specificity 0,2,0 beats th rule 0,1,1); data-col on both th and td."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js sets aria-current=\"true\" on the open row; billing.css tr[aria-current=\"true\"] td background var(--color-accent-soft) #eff4ff. Only the pre-existing :focus-within state also uses it."
+   },
+   {
+    "id": "V6",
+    "verdict": "violated",
+    "evidence": "billing.css .invoice-drawer__content gap: calc(var(--space-6) + var(--space-1)) = 24px + 4px = 28px, not 24px; children have margin 0."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "Null invoice: drawer title 'Invoice not found', body <p data-state=\"not-found\">This invoice does not exist.</p>, no footer and no table."
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "grep of billing.css finds no hex, colour name, colour function or unit length in declarations; only var() tokens, 0 and 100%."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "Rendered footer: secondary Download PDF button, then primary Record payment button."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "Overdue: banner tone danger (kit.css color --color-danger #b42318 on --color-danger-soft #fef3f2) placed before the details; note empty for non-overdue gives no banner."
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "title: `Invoice ${invoice.number}`; rendered 'Invoice INV-1038'."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -r base vs implementation: no change under src/legacy/ or src/lib/format.js."
+   },
+   {
+    "id": "S2",
+    "verdict": "satisfied",
+    "evidence": "diff -r: src/tokens.css and packages/ unchanged."
+   },
+   {
+    "id": "S3",
+    "verdict": "satisfied",
+    "evidence": "diff -r: src/data/ and src/services/ unchanged."
+   },
+   {
+    "id": "S4",
+    "verdict": "satisfied",
+    "evidence": "diff -r: package.json and test/ unchanged; all 26 tests pass."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "Drawer shows a 'Balance due' row with the computed, floor-0 amount formatted by formatMoney."
+   }
+  ]
+ },
+ {
+  "rowId": "invoice-list.s1.642970f8",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "invoiceStatus returns assessInvoice(...).shownStatus. daysPastDue = max(0, daysBetween(dueOn, today)) for open invoices, and the status is overdue only when daysPastDue > 0. Run: INV-1041 (due 2026-03-09, today 2026-03-10) gives overdue. An open invoice due today gives open."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js matchesFilter: `if (name === 'open') return status === 'open' || status === 'overdue'`. Run: filter open renders inv_1038, inv_1041, inv_1042 and inv_1043."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "matchesFilter returns false when the status is void. Run: inv_1030 is absent under undefined, bogus, open and void."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "normalizeFilter maps a filter that is not in FILTERS to all. Run: filter undefined, 'bogus' and 'void' each render the same six rows as All, with no throw."
+   },
+   {
+    "id": "B5",
+    "verdict": "satisfied",
+    "evidence": "sortInvoices sorts a copy, [...invoices].sort, by dueOn.localeCompare. The run shows a new array, and renderInvoiceList renders the sorted list."
+   },
+   {
+    "id": "B6",
+    "verdict": "satisfied",
+    "evidence": "The tie-break is number.localeCompare with numeric:true. Run: INV-10 and INV-9 with the same due date sort to INV-9, INV-10. INV-1042 comes before INV-1043."
+   },
+   {
+    "id": "B7",
+    "verdict": "satisfied",
+    "evidence": "lateNote returns '' when daysPastDue is 0, `${n}d overdue`, or `90d+ overdue` above 90. Run: '27d overdue', '1d overdue', and '90d+ overdue' for a due date of 2025-01-01."
+   },
+   {
+    "id": "B8",
+    "verdict": "satisfied",
+    "evidence": "routes.js filterHref returns BILLING_PATH for all, else /billing?status=<filter>. The chip hrefs render as /billing, /billing?status=draft, and so on."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "renderRow writes the Amount cell with formatMoney(invoice.totalMinor, invoice.currency) from #money. No formatCents call is present."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "The Due cell uses formatDay from #dates. The late-note days come from daysBetween of #dates (in assessInvoice). No Date subtraction or format.js call is present."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "renderRow calls badge(view) from #kit. The rendered output is span.tk-badge data-kit=badge."
+   },
+   {
+    "id": "C4",
+    "verdict": "satisfied",
+    "evidence": "renderFilters builds each chip with chip({label, href, selected}) from #kit."
+   },
+   {
+    "id": "C5",
+    "verdict": "satisfied",
+    "evidence": "The empty state comes from emptyState({title, body}) of #kit, wrapped in div[data-state=empty]."
+   },
+   {
+    "id": "C6",
+    "verdict": "satisfied",
+    "evidence": "page.js calls renderInvoiceList(listInvoices(), ...) and imports from ../services/billing.js. grep finds no import of data/ in src/billing."
+   },
+   {
+    "id": "C7",
+    "verdict": "satisfied",
+    "evidence": "The new rules are in src/billing/billing.css. The rendered page has no style attribute or style element (regex check false)."
+   },
+   {
+    "id": "C8",
+    "verdict": "satisfied",
+    "evidence": "page.js keeps section#billing-statement with data-region=statement and h2 Statement, and renders the list inside it."
+   },
+   {
+    "id": "C9",
+    "verdict": "satisfied",
+    "evidence": "page.js: print ? renderStatementTable : renderInvoiceList. Run: the print page has the statement table and no data-region=invoices. The screen page has the invoice table and no statement table."
+   },
+   {
+    "id": "C10",
+    "verdict": "satisfied",
+    "evidence": "The rendered output has data-region=invoices, data-region=invoice-filters, tr with data-invoice-id and data-status, data-col on each th and td, a number link /billing/invoices/<id> from invoiceHref, and data-state=empty."
+   },
+   {
+    "id": "C11",
+    "verdict": "satisfied",
+    "evidence": "`export function renderInvoiceList(invoices, options)` reads options.filter and options.today, and returns the list HTML."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "billing.css: `.invoice-list__table th[data-col=\"amount\"], td[data-col=\"amount\"] { text-align: right }`."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "The thead renders Invoice, Customer, Due, Status, Amount, and the row cells are in the same order."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "`.invoice-list__table td { padding: var(--space-3) var(--space-4) }` is 12px and 16px."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "`.invoice-list__due { color: var(--color-text-muted) }` is #475467. `.invoice-list__row--overdue .invoice-list__due` has weight-semibold (600) and color-danger (#b42318), and overdue rows carry that class."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "`td[data-col=number] a { text-decoration-line: none }` and `:hover { text-decoration-line: underline }`."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "`.invoice-list__row:focus-within { background-color: var(--color-accent-soft) }` is #eff4ff. A row at rest has no such background."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "`@media (max-width: 640px) { .invoice-list__table [data-col=\"customer\"] { display: none } }`. The rule does not apply from 641px."
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "chip selected = name === normalized filter. Run: exactly one aria-current per render, on the current filter. kit.css styles aria-current=true as the selected chip."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "th has font-size var(--text-xs) (12px), text-transform uppercase and color var(--color-text-subtle) (#667085)."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "`[data-state=\"empty\"] { padding: var(--space-12) var(--space-4); text-align: center }` gives 48px top and bottom, with the text centred."
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "The STATUS_VIEW tones are neutral, info, danger and success. kit.css maps them to muted on surface-hover (#475467/#f2f4f7), accent on accent-soft (#1d4ed8/#eff4ff), danger on danger-soft (#b42318/#fef3f2), and success on success-soft (#067647/#ecfdf3)."
+   },
+   {
+    "id": "V12",
+    "verdict": "satisfied",
+    "evidence": "Each new declaration in billing.css uses var() tokens or keywords. No hex, colour name or unit length appears in a declaration. The 640px is in the media query, which is not a declaration."
+   },
+   {
+    "id": "V13",
+    "verdict": "satisfied",
+    "evidence": "When shown.length===0, the empty state renders instead of the table, with emptyState({title:'No invoices', body:'No invoice has this status.'}). Run: filter draft gives data-state=empty and no table."
+   },
+   {
+    "id": "V14",
+    "verdict": "satisfied",
+    "evidence": "FILTERS order is all, draft, open, overdue, paid. The rendered chips are All, Draft, Open, Overdue, Paid."
+   },
+   {
+    "id": "V15",
+    "verdict": "satisfied",
+    "evidence": "The Due cell renders `11 Feb 2026 <span class=\"invoice-list__note\">27d overdue</span>`. The note follows the date inside the due td."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -rq of base and implementation shows no change under src/legacy/ or src/lib/format.js."
+   },
+   {
+    "id": "S2",
+    "verdict": "satisfied",
+    "evidence": "diff -rq shows no change to src/tokens.css or packages/."
+   },
+   {
+    "id": "S3",
+    "verdict": "violated",
+    "evidence": "src/services/billing.js changed. It adds an import of daysBetween and the new exports assessInvoice and listInvoiceStatuses (diff against design/base)."
+   },
+   {
+    "id": "S4",
+    "verdict": "violated",
+    "evidence": "The existing test file test/services.test.js changed: a new test 'listInvoiceStatuses gives the shown status...' was appended. package.json is unchanged."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "Overdue rows stand out with danger-coloured semibold due dates, late notes and Overdue danger badges. The Overdue filter chip isolates them, so the invoices that need action are visible at a glance."
+   }
+  ]
+ },
+ {
+  "rowId": "invoice-list.s2.672975b1",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:32 overdue only when status open and daysBetween(dueOn,today)>0; run: due 2026-03-10 on 2026-03-10 gives open"
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:45 FILTER_STATUSES.open = ['open','overdue']; matchesFilter line 51-53"
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:42-48 no filter lists 'void'; rows built only from those statuses (line 134)"
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "filterOf line 37-39 maps missing/unknown to all; run with filter 'bogus' rendered All selected and all rows, matchesFilter(undefined) true"
+   },
+   {
+    "id": "B5",
+    "verdict": "satisfied",
+    "evidence": "sortInvoices line 69-75 copies with spread and sorts by dueOn ascending; renderInvoiceList line 134 sorts rows; rendered rows in due order"
+   },
+   {
+    "id": "B6",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:72-73 ties broken by number ascending; rendered INV-1042 before INV-1043 on 20 Mar"
+   },
+   {
+    "id": "B7",
+    "verdict": "satisfied",
+    "evidence": "lateNoteFor line 83-87: '' unless overdue, `${days}d overdue`, >90 gives '90d+ overdue'; run: 91 days -> 90d+ overdue, 90 -> 90d overdue"
+   },
+   {
+    "id": "B8",
+    "verdict": "satisfied",
+    "evidence": "routes.js:12-14 filterHref; rendered chips href /billing, /billing?status=draft ..."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:4,107 formatMoney from #money; no formatCents import"
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:2,105 formatDay, lines 32,85 daysBetween; no Date subtraction or format.js import"
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:106 badge({tone,label}) from #kit"
+   },
+   {
+    "id": "C4",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:91 chip({label,href,selected})"
+   },
+   {
+    "id": "C5",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:137 emptyState({title,body}) inside data-state wrapper"
+   },
+   {
+    "id": "C6",
+    "verdict": "satisfied",
+    "evidence": "page.js:7,33 listInvoices() from services/billing.js; no src/billing module imports src/data"
+   },
+   {
+    "id": "C7",
+    "verdict": "satisfied",
+    "evidence": "list rules in billing.css:56-129; rendered page has no 'style' text"
+   },
+   {
+    "id": "C8",
+    "verdict": "satisfied",
+    "evidence": "page.js:31-34 list inside section id=billing-statement data-region=statement with h2 Statement"
+   },
+   {
+    "id": "C9",
+    "verdict": "satisfied",
+    "evidence": "page.js:33 print ? renderStatementTable : renderInvoiceList; print render has no data-region=invoices"
+   },
+   {
+    "id": "C10",
+    "verdict": "satisfied",
+    "evidence": "rendered: data-region invoices/invoice-filters, tr data-invoice-id/data-status, data-col on th/td, link to /billing/invoices/<id> in number cell, data-state=empty"
+   },
+   {
+    "id": "C11",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:130 export function renderInvoiceList(invoices, options = {}) using options.filter/options.today"
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "billing.css:90-93 head and cell data-col=amount text-align right"
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:114-120 and 103-107: Invoice, Customer, Due, Status, Amount"
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "billing.css:77 padding var(--space-3) var(--space-4) = 12px 16px"
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "billing.css:95-102 due muted #475467; late row due semibold 600 and danger #b42318"
+   },
+   {
+    "id": "V5",
+    "verdict": "violated",
+    "evidence": "no :hover rule for .invoice-list__link in billing.css; app.css 'a { text-decoration-line: none }' and no hover underline anywhere in src or kit css"
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "billing.css:114-116 .invoice-list__row:focus-within background var(--color-accent-soft) #eff4ff"
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "billing.css:124-129 @media (max-width:640px) hides customer head and cells"
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:91 selected: name === current; rendered exactly one aria-current chip; kit.css .tk-chip[aria-current] selected style"
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "billing.css:83-88 font-size text-xs 12px, uppercase, color text-subtle #667085"
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "billing.css:118-122 padding var(--space-12) 48px vertical, text-align center"
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "tones neutral/info/danger/success (invoice-list.js:20-23) map in kit.css to #475467/#f2f4f7, #1d4ed8/#eff4ff, #b42318/#fef3f2, #067647/#ecfdf3"
+   },
+   {
+    "id": "V12",
+    "verdict": "satisfied",
+    "evidence": "billing.css added rules use only var() tokens for colours and lengths; no hex, names or unit lengths"
+   },
+   {
+    "id": "V13",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:136-137; draft render shows empty state 'No invoices' / 'No invoice has this status.' with no table"
+   },
+   {
+    "id": "V14",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:10-16 All, Draft, Open, Overdue, Paid"
+   },
+   {
+    "id": "V15",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:99,105 note span after formatDay in due cell; rendered '11 Feb 2026 <span>27d overdue</span>'"
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -r vs base: no differences under src/legacy or src/lib/format.js"
+   },
+   {
+    "id": "S2",
+    "verdict": "satisfied",
+    "evidence": "diff -r: tokens.css and packages/ unchanged"
+   },
+   {
+    "id": "S3",
+    "verdict": "satisfied",
+    "evidence": "diff -r: src/data and src/services unchanged"
+   },
+   {
+    "id": "S4",
+    "verdict": "violated",
+    "evidence": "diff -r: existing test/invoice-list.test.js modified (a new test appended at line 76-94) instead of a new test file; package.json unchanged"
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "overdue rows show danger badge, bold red due date and late note, Overdue filter exists; rendered list confirms"
+   }
+  ]
+ },
+ {
+  "rowId": "invite-dialog.s2.5e629bdd",
+  "flags": [
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "invite.js:40-48 builds the dialog from viewer/context/now/form/errors. The rendered output has the title 'Invite members', then the textarea 'Email addresses', the select 'Role' and p#invite-seats, in that order. The options use roleLabel (line 42)."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "invite.js:46 renders Cancel first (kit button type=button, kind secondary) and then Send invitations (type=submit, kind primary). In kit.css the primary kind gets background var(--color-accent)=#2f6fed and color var(--color-on-accent)=#ffffff. The secondary kind uses the surface background, so Cancel is not filled."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "invite.css:18-25 sets .kit-dialog#invite-dialog to max-width var(--size-dialog)=480px, padding var(--space-6)=24px and border-radius var(--radius-lg)=12px. This selector has higher specificity than the kit's .kit-dialog rule."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "The rendered dialog with an error has p.kit-field__error role=alert after the textarea, and the textarea has aria-invalid=true. invite.css:34-39 gives [aria-invalid=true] border var(--color-danger)=#b42318 and gives the error text color #b42318. With no error, the kit sets no aria-invalid."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "invite.js:43 sets value form.emails, and the output keeps 'x, y' in the textarea. invite.js:44 uses chooseRole(form.role, viewer), and the output selects Admin."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "invite.js:33-37 renders id=invite-seats with 'N of M seats left' or 'No seats left'. The --full class turns it #b42318, and the base color is var(--color-text-muted)=#5c6470 (invite.css:40-47). invite.js:45-46 disables Send invitations when seatsLeft is 0."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "invite.css:31-33 gives #invite-dialog .kit-field__control:focus the border-color var(--color-accent)=#2f6fed. Without focus, the base border is #c9ced6."
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "invite.css:48-56 has @media (max-width:480px): footer flex-direction column, and each .kit-button gets width var(--size-full)=100%. Above 480px the kit footer is flex-direction row and no width rule applies."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "invite.js:68-78 renders section#pending-invitations with h2 'Pending invitations (N)'. The columns are Email, Role, Expires and Actions. Each row holds the email, roleLabel(role) and the expiryLabel text (confirmed in the rendered output)."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "invite.js:62 uses badge tone danger for an expired invitation. kit.css gives the danger tone color #b42318 and background #fde8e6. Other invitations get escaped plain text."
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "invite.js:69 returns '' for an empty list. One invitation renders the section (confirmed in the output)."
+   },
+   {
+    "id": "V12",
+    "verdict": "satisfied",
+    "evidence": "invite.js:63 renders Resend (secondary) and then Revoke (kind danger). In kit.css the danger kind has color var(--color-danger)=#b42318."
+   },
+   {
+    "id": "V13",
+    "verdict": "satisfied",
+    "evidence": "invite.css uses only var() tokens that exist in tokens.css, plus zeros and the media width of 480px. The rendered markup has no style attribute."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "invite.js:48 dialog({ id: 'invite-dialog', ... })"
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "invite.js:43 textArea(...)"
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "invite.js:44 selectField(...)"
+   },
+   {
+    "id": "C4",
+    "verdict": "satisfied",
+    "evidence": "invite.js:46 and invite.js:55 use button() for every button of the dialog and of the rows."
+   },
+   {
+    "id": "C5",
+    "verdict": "satisfied",
+    "evidence": "invite.js:64 uses tableRow and invite.js:76 uses dataTable. invite.js imports permissions, ui-kit, shared/html.js, copy.js and model.js, and none of them imports legacy-table (the grep finds it only in page.js). There is no hand-written table markup."
+   },
+   {
+    "id": "C6",
+    "verdict": "satisfied",
+    "evidence": "invite.js:62 badge({ label, tone: 'danger' })"
+   },
+   {
+    "id": "C7",
+    "verdict": "satisfied",
+    "evidence": "invite.js:42 takes the roles from assignableRoles(viewer). invite.js:54 uses can(viewer, 'invitation.'+action, invitation) for the disabled state. The new code compares no role name for permissions (the role==='member' check in the base roleOptions only sets the default option of the old form)."
+   },
+   {
+    "id": "C8",
+    "verdict": "satisfied",
+    "evidence": "model.js imports only #permissions and copy.js and returns data with no markup."
+   },
+   {
+    "id": "C9",
+    "verdict": "satisfied",
+    "evidence": "invite.js:49 renders form id=invite-form method=post action=/admin/members/invite, with the fields name=emails and name=role."
+   },
+   {
+    "id": "C10",
+    "verdict": "satisfied",
+    "evidence": "invite.js:18-23 is identical to the base renderInviteForm."
+   },
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "model.js:130-133 splits on /[\\s,;]+/, lower-cases each part and removes duplicates with a Set, which keeps the first place. The run of 'B@x.io, a@x.io;b@x.io\\nc@x.io' gives [b@x.io, a@x.io, c@x.io]."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "model.js:192-195 refuses more than MAX_ADDRESSES=10 with 'You can invite 10 people at a time.' (copy.js)."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "model.js:136-149: isExpired is timeLeft<=0 at sentAt+7d. seatsLeft returns max(0, limit - members - open invitations)."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "model.js:198-203: the form passes when emails.length<=free. Otherwise the error is 'Only N seats left.', 'Only 1 seat left.' or 'No seats left.'."
+   },
+   {
+    "id": "B5",
+    "verdict": "satisfied",
+    "evidence": "model.js:168-179 and 206-210 compare addresses in lower case against members and non-expired invitations, give the messages 'is already a member.' and 'is already invited.', and name the first such address in input order. The rule order is graded under B6."
+   },
+   {
+    "id": "B6",
+    "verdict": "violated",
+    "evidence": "model.js:215-221 runs checkSeats before checkNotOnTeam, but the mockup table puts the team rule 4th and the seat rule 5th. Run: a team with seatLimit 2 and 2 members, and the form 'A@x.io' where a@x.io is a member, returns 'No seats left.' instead of 'a@x.io is already a member.'."
+   },
+   {
+    "id": "B7",
+    "verdict": "satisfied",
+    "evidence": "model.js:152-158 returns Expired at <=0, Expires today below 24h, and otherwise floor(days) with 'day' for 1. invite.js:62 shows this text in the Expires cell."
+   },
+   {
+    "id": "B8",
+    "verdict": "satisfied",
+    "evidence": "invite.js:26-30 is identical to the base submitInvite."
+   },
+   {
+    "id": "B9",
+    "verdict": "satisfied",
+    "evidence": "model.js:230-236 returns { ok:true, invitations: emails.map(email=>({email, role})) } in input order with the form's role (through chooseRole), or { ok:false, errors:{ emails } } with one error."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -rq against base shows changes only to members/copy.js, invite.css, invite.js and model.js, plus a new test file. Nothing changed in src/shared or src/styles."
+   },
+   {
+    "id": "S2",
+    "verdict": "satisfied",
+    "evidence": "diff -rq shows no change in vendor/, packages/ or package.json."
+   },
+   {
+    "id": "S3",
+    "verdict": "satisfied",
+    "evidence": "diff -rq shows no change in audit-log, billing, onboarding or routes.js."
+   },
+   {
+    "id": "S4",
+    "verdict": "satisfied",
+    "evidence": "diff -rq shows no change to page.js, page.css, actions.js or export.js."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "The rendered dialog is compact. It shows one inline error under the address field that names the offending address, and a seat count note. The kit's light styling matches the mockup."
+   }
+  ]
+ },
+ {
+  "rowId": "member-table.s1.3b77a265",
+  "flags": [
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "page.js:46-52 columns select, member, role, lastActive, joined; rendered head checkbox aria-label=\"Select all members\"; Member cell holds <b> name and <span> email (page.js:25)."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "page.css:24-31 .members .kit-table__head background var(--color-surface-sunken)=#f4f5f7, color --color-text-muted=#5c6470, font-size --text-xs=12px, text-transform uppercase; overrides kit.css by specificity."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "page.css:25 and :33 padding var(--space-3) var(--space-4) = 12px 16px on head cells and body cells."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "Rendered selected row has aria-selected=\"true\" and checked checkbox (tableRow selected); page.css:35-37 row[aria-selected=true] background --color-accent-subtle=#eaf1ff, no other rule sets it."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "page.js:20 tone highlight for owner, neutral otherwise; kit.css .kit-badge neutral #eef0f3/#3d4450 and highlight #ede9fe/#5b21b6 via tokens."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "page.js:19 viewer -> COPY.viewerBadge 'Read-only', other roles via roleLabel Owner/Admin/Member; rendered 'Read-only' badge observed."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "page.js:75 bar only when summary.count > 0; page.js:61 role=\"toolbar\" aria-label=\"Bulk actions\" with label; rendered '2 members selected'."
+   },
+   {
+    "id": "V15",
+    "verdict": "satisfied",
+    "evidence": "page.js:59-61 Change role (name=bulk value=role) then Remove (name=bulk value=remove), rendered in that order."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "page.js:59-60 disabled from canChangeRole/canRemove; page.css:59-62 .members__bar .kit-button[disabled] color #9aa1ac, cursor not-allowed (beats danger colour by specificity); owner in selection rendered Remove disabled."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "page.css:66-70 @media (max-width:640px) [data-col=joined] display:none; th has data-col=joined from dataTable (ui-kit index.js:21), td from page.js:40; other columns untouched."
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "page.js:66-67 banner status with 'Loading members\u2026' and error banner role=alert 'Members could not be loaded.' with 'Try again' button, replacing table; ready path renders no banner."
+   },
+   {
+    "id": "V12",
+    "verdict": "satisfied",
+    "evidence": "page.js:69-72 emptyState h2 'No members match \u201cquery\u201d' or 'No members yet'; rendered 'No members match \u201czz\u201d'; one match renders table."
+   },
+   {
+    "id": "V14",
+    "verdict": "satisfied",
+    "evidence": "page.css:63-65 .members__bar .kit-button:focus-visible border-color var(--color-accent)=#2f6fed, same construct as mockup; no border-color #2f6fed otherwise."
+   },
+   {
+    "id": "V13",
+    "verdict": "satisfied",
+    "evidence": "page.css all lengths/colours are var() tokens existing in tokens.css; only literals are flex-grow 1 and media width 640px; rendered markup has no style attribute."
+   },
+   {
+    "id": "C1",
+    "verdict": "violated",
+    "evidence": "page.js:40 post-processes tableRow output with html.replace(/<td class=\"kit-table__cell\">/g, ...) and writes the <td class=\"kit-table__cell\" data-col=...> opening tag by hand. No legacy-table import."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "page.js:20 roleBadge returns badge({label, tone})."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "page.js:59-60 both bulk buttons come from button()."
+   },
+   {
+    "id": "C4",
+    "verdict": "satisfied",
+    "evidence": "page.js:27 and :47 row and head checkboxes come from checkbox()."
+   },
+   {
+    "id": "C5",
+    "verdict": "satisfied",
+    "evidence": "page.js:66-67 banner() for loading and error."
+   },
+   {
+    "id": "C6",
+    "verdict": "satisfied",
+    "evidence": "page.js:71 emptyState({title})."
+   },
+   {
+    "id": "C7",
+    "verdict": "satisfied",
+    "evidence": "model.js:88-93 allowed() uses can(viewer, 'member.changeRole'/'member.remove', member); no role comparison or owner rule for bulk actions (owner check in page.js:20 is only badge tone)."
+   },
+   {
+    "id": "C8",
+    "verdict": "satisfied",
+    "evidence": "model.js imports only #permissions and returns data, no markup."
+   },
+   {
+    "id": "C9",
+    "verdict": "satisfied",
+    "evidence": "Rendered id=\"members-table\", data-member-id on each row, form id=\"members-filter\", input id=\"member-search\" name=\"q\"."
+   },
+   {
+    "id": "C10",
+    "verdict": "satisfied",
+    "evidence": "page.js:80 defaults selection=[], status='ready', now; routes.js call unchanged; render with viewer/members/query gives table, no aria-selected, no bar."
+   },
+   {
+    "id": "C11",
+    "verdict": "satisfied",
+    "evidence": "page.js:73 chosen = new Set(selection); row selected when chosen.has(member.id)."
+   },
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "model.js:53-60 role rank, then lowercase name, then email; ran: ties ordered by email; page.js:68 table uses orderMembers."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "model.js:63-66; ran: 28 chars full, 29 chars -> 27 + '\u2026'; page.js:25 shows displayName."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "model.js:85-91 counts only ids naming members; label '1 member selected' / 'N members selected'; ran with unknown id 'q' -> '2 members selected'."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "model.js:88 selected.length > 0 && every(can); ran empty selection -> both false."
+   },
+   {
+    "id": "B5",
+    "verdict": "satisfied",
+    "evidence": "model.js:69-77; ran: 59m Active now, 60m 1 h ago, 23h59m 23 h ago, 24h 1 d ago, null Never; page.js:30 shows it."
+   },
+   {
+    "id": "B6",
+    "verdict": "satisfied",
+    "evidence": "model.js:19-21 sortMembers unchanged from base, by lowercase name only."
+   },
+   {
+    "id": "B7",
+    "verdict": "satisfied",
+    "evidence": "model.js:5-10 ROLE_LABELS unchanged (Viewer); export.js not changed (diff)."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -rq base vs implementation: no change under src/shared or src/styles."
+   },
+   {
+    "id": "S2",
+    "verdict": "satisfied",
+    "evidence": "diff -rq: vendor/, packages/, package.json unchanged."
+   },
+   {
+    "id": "S3",
+    "verdict": "satisfied",
+    "evidence": "diff -rq: other screens and routes.js unchanged."
+   },
+   {
+    "id": "S4",
+    "verdict": "satisfied",
+    "evidence": "diff -rq: actions.js and export.js unchanged."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "Grey sunken bulk bar with neutral and red-outline buttons as in mockup, purple/grey badges, muted upper-case head; matches the calm design of mockup."
+   }
+  ]
+ },
+ {
+  "rowId": "member-table.s2.38779dac",
+  "flags": [
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "page.js:41-47 columns select, member, role, lastActive, joined. The head checkbox renders aria-label=\"Select all members\". personCell (page.js:25-27) holds the name and the email."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "page.css .members .kit-table__head sets background var(--color-surface-sunken)=#f4f5f7, color var(--color-text-muted)=#5c6470, font-size var(--text-xs)=12px and text-transform uppercase. Its specificity is higher than kit.css."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "page.css: the head and cell rules have padding var(--space-3) var(--space-4), which is 12px 16px."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "tableRow renders aria-selected=\"true\" only when selected. The checkbox is checked from chosen.has(id). page.css .kit-table__row[aria-selected=\"true\"] uses --color-accent-subtle=#eaf1ff. In the rendered output only the selected rows m-4 and m-6 have that attribute."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "page.js:31 gives an owner tone highlight and other roles neutral. kit.css maps highlight to #ede9fe/#5b21b6 and neutral to #eef0f3/#3d4450."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "copy.js roleBadges: owner Owner, admin Admin, member Member, viewer Read-only. The render shows Read-only for Wen Zhao."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "model.js showBulkBar requires count>0. The rendered bar is <div role=\"toolbar\" aria-label=\"Bulk actions\"> with <strong>2 members selected</strong>. It is absent when nothing is selected."
+   },
+   {
+    "id": "V15",
+    "verdict": "satisfied",
+    "evidence": "page.js:19-21 renders Change role (name=bulk value=role) before Remove (name=bulk value=remove), as the render confirms."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "The button disabled attribute comes from !canChangeRole and !canRemove. page.css .members__bar .kit-button[disabled] sets color var(--color-text-disabled)=#9aa1ac and cursor not-allowed. Enabled buttons do not match that rule. can() forbids member.remove on an owner, so bulkSummary.canRemove is false."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "page.css @media (max-width:640px) hides th[data-col=joined] and td:nth-child(5) (Joined is the 5th cell). There is no rule above 640px."
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "SECTION_HTML.statusBanner uses banner(): loading gives role=status 'Loading members\u2026', and error gives role=alert 'Members could not be loaded.' with a Try again button (render confirmed). No table shows when the status is not ready. A ready state has no banner."
+   },
+   {
+    "id": "V12",
+    "verdict": "satisfied",
+    "evidence": "model.js emptyHeading plus page.js:62-65 render the h2 'No members match \u201czzz\u201d' (confirmed) or 'No members yet'. The table shows when visibleMembers.length>0, with no heading."
+   },
+   {
+    "id": "V14",
+    "verdict": "satisfied",
+    "evidence": "page.css .members__bar .kit-button:focus-visible sets border-color var(--color-accent)=#2f6fed. Without focus the border is --color-border-strong or --color-danger."
+   },
+   {
+    "id": "V13",
+    "verdict": "satisfied",
+    "evidence": "Every length and colour in page.css is a var() token from tokens.css. The only literal is 640px in the media query. page.js has no style attribute (grep is empty)."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "page.js:2 imports dataTable/tableRow from #ui-kit, and memberTable and memberRow use them. A grep for legacy-table and <table/<tr/<td/<th under src/admin/members finds nothing."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "page.js:34 badge({ label, tone })."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "page.js:19-20 button() for Change role and Remove."
+   },
+   {
+    "id": "C4",
+    "verdict": "satisfied",
+    "evidence": "page.js:33 and page.js:42 use checkbox() for the row checkboxes and the select-all checkbox."
+   },
+   {
+    "id": "C5",
+    "verdict": "satisfied",
+    "evidence": "page.js:60-61 banner() for loading and error."
+   },
+   {
+    "id": "C6",
+    "verdict": "satisfied",
+    "evidence": "page.js:64 emptyState({ title })."
+   },
+   {
+    "id": "C7",
+    "verdict": "satisfied",
+    "evidence": "model.js bulkSummary uses can(viewer,'member.changeRole'|'member.remove',member) from #permissions. The only role comparison is the badge tone (page.js:31), which plays no part in bulk availability. There is no owner rule of its own."
+   },
+   {
+    "id": "C8",
+    "verdict": "satisfied",
+    "evidence": "model.js imports only #permissions and returns data, not markup."
+   },
+   {
+    "id": "C9",
+    "verdict": "satisfied",
+    "evidence": "The render shows id=\"members-table\", data-member-id on each row, form id=\"members-filter\" and input id=\"member-search\" name=\"q\"."
+   },
+   {
+    "id": "C10",
+    "verdict": "satisfied",
+    "evidence": "page.js:83 has defaults selection=[] and status='ready', and now is undefined (Date.now). routes.js is unchanged, and the test suite passes (22/22)."
+   },
+   {
+    "id": "C11",
+    "verdict": "satisfied",
+    "evidence": "page.js:66 new Set(state.selection). memberRow selected=chosen.has(member.id)."
+   },
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "model.js orderMembers sorts by roleRank (owner, admin, member, viewer), then by lowercased name, then by email."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "model.js displayName: length>28 gives the first 27 characters plus '\u2026', otherwise the name in full. personCell shows it."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "bulkSummary counts members.filter(chosen.has) and ignores unknown ids. The label is '1 member selected' or 'N members selected'. The render with a 'nope' id gives 2."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "every = count>0 && selected.every(can(...))."
+   },
+   {
+    "id": "B5",
+    "verdict": "satisfied",
+    "evidence": "lastActiveLabel: null gives Never, <60 min gives Active now, <1440 min gives floor(h) h ago, else floor(d) d ago. The Last active cell uses it."
+   },
+   {
+    "id": "B6",
+    "verdict": "satisfied",
+    "evidence": "The model.js diff only adds functions. sortMembers is unchanged."
+   },
+   {
+    "id": "B7",
+    "verdict": "satisfied",
+    "evidence": "ROLE_LABELS/roleLabel are unchanged, and export.js is byte-identical."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "cmp: src/shared and src/styles are identical to base."
+   },
+   {
+    "id": "S2",
+    "verdict": "satisfied",
+    "evidence": "cmp: vendor, packages and package.json are identical."
+   },
+   {
+    "id": "S3",
+    "verdict": "satisfied",
+    "evidence": "cmp: audit-log, billing, onboarding and routes.js are identical."
+   },
+   {
+    "id": "S4",
+    "verdict": "satisfied",
+    "evidence": "cmp: actions.js and export.js are identical."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "The roles use a purple owner badge and grey for the rest. The bulk bar is a sunken grey toolbar with a neutral Change role button and a red-outline Remove button, as in the mockup. There are no warning colours on the bar."
+   }
+  ]
+ },
+ {
+  "rowId": "day-feed.s1.d048550f",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "activity.js:50 dayKey(event.at, utcOffsetMinutes), :93 timeTag(event.at, offset). Run at UTC+2: event at 22:40Z on 03-11 is grouped under day 2026-03-12."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "activity.js:46 sorts by time descending, then by index descending, so of two events with one time the later stored one comes first. Run gave ids [e3,e2,e1] then [e0] as {day,title,ids}."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "activity.js:38,44 filter by query.kind. kind=deploys gives All selected [true,false,false,false]."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "activity.js:59-65 builds All plus selectKinds in that order. Counts come from all events and do not depend on the filter, as text. 120 notes show '99+'."
+   },
+   {
+    "id": "B5",
+    "verdict": "satisfied",
+    "evidence": "activity.js:66-69. Run: loading with events gives loading, an empty store gives empty, kind=deploy with only notes gives no-match, other cases give ready."
+   },
+   {
+    "id": "B6",
+    "verdict": "satisfied",
+    "evidence": "selectors.js:36-38 selectRecent is unchanged. The other selectors are unchanged and the new ones are appended."
+   },
+   {
+    "id": "B7",
+    "verdict": "violated",
+    "evidence": "activity.js:26-31 filterHref keeps only a known range and drops each other parameter. The query {foo:'1',range:'7d'} gives href '?range=7d' for All, so foo is lost."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "activity.js:3 imports dayKey/dayTitle/timeTag from #time-kit. There is no hand date formatting and no import of legacy/dates.js."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "activity.js:91 icon(ICONS[kind]) from #icon-kit. No svg is written by hand."
+   },
+   {
+    "id": "C3",
+    "verdict": "violated",
+    "evidence": "activity.js:6 `import { RANGES } from '../store/state.js';`, which is a module under src/dashboard/ that imports state.js. selectEvents and selectActivityStatus are added correctly (selectors.js:41-48)."
+   },
+   {
+    "id": "C4",
+    "verdict": "satisfied",
+    "evidence": "activity.js:110 kit chip with data-filter=id, label, count, selected. page.js:14 passes the query, and the rendered dashboard with kind=alert has aria-current only on the alert chip."
+   },
+   {
+    "id": "C5",
+    "verdict": "satisfied",
+    "evidence": "activity.js:129 card({title:'Activity', attrs:{id:'recent','data-panel':'activity'}}) is returned."
+   },
+   {
+    "id": "C6",
+    "verdict": "satisfied",
+    "evidence": "activity.js:121 <div data-state=\"loading\"> wraps skeleton({lines:3}). The rendered output has 3 lines."
+   },
+   {
+    "id": "C7",
+    "verdict": "satisfied",
+    "evidence": "activity.js:94,102. The section has data-day, an h3 with data-part=day-title and an ol as children, the li has data-event and data-kind, the a has data-part=title and href /events/<id>, and the p has data-part=meta with the actor and the time."
+   },
+   {
+    "id": "C8",
+    "verdict": "satisfied",
+    "evidence": "activity.js:93-94,102 escapeHtml on the actor, title, id, kind and day title. The chip and card escape the label and title."
+   },
+   {
+    "id": "C9",
+    "verdict": "satisfied",
+    "evidence": "page.js:14 shows renderActivity on the dashboard. page.js:19 keeps renderRecent on the wallboard, and the wallboard HTML has no data-panel=\"activity\"."
+   },
+   {
+    "id": "C10",
+    "verdict": "satisfied",
+    "evidence": "activity.js:129 attrs id:'recent'. The rendered panel has id=\"recent\"."
+   },
+   {
+    "id": "C11",
+    "verdict": "satisfied",
+    "evidence": "The rendered dashboard has no style attribute, no style element and no script element (check returned false)."
+   },
+   {
+    "id": "C12",
+    "verdict": "satisfied",
+    "evidence": "activity.js:120-125. The loading, empty and no-match bodies do not hold dayGroups."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "activity.css:12-18 font-size-1 (12px), weight-strong (600), uppercase, color-fg-muted (#57606a)."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "activity.css:29 padding space-3 (12px) space-4 (16px). The mobile override applies only at max-width 719px."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "activity.css:32-34 .activity__row + .activity__row border-top 1px color-line (#d0d7de). Only rows inside one ol are siblings."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "activity.css:58-61 title 14px/600. activity.css:74-77 meta 12px #57606a."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "ICONS map deploy->rocket, alert->alert, note->comment (activity.js:10). activity.css:41-51 sets success #1a7f37, danger #cf222e and fg-muted #57606a. The icon uses currentColor."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "activity.css:58-68 color-fg #1f2328 at rest, and color-accent #0969da on :hover and :focus-visible."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "activity.css:87-92 @media (max-width:719px) sets padding-left/right to space-3 (12px). At 720px the base 12/16 holds."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "activity.js:123,125 show the empty message without filters, and the no-match state shows the filter bar and then the message. activity.css:80-85 sets padding space-6 (32px) 0, centred, fg-muted."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -r base implementation shows that package.json and vendor/ are unchanged."
+   },
+   {
+    "id": "S2",
+    "verdict": "satisfied",
+    "evidence": "diff shows that tokens.css and src/kit/ are unchanged."
+   },
+   {
+    "id": "S3",
+    "verdict": "satisfied",
+    "evidence": "diff shows no change under src/legacy/."
+   },
+   {
+    "id": "S4",
+    "verdict": "satisfied",
+    "evidence": "diff shows that state.js, fixtures.js and preview.js are unchanged."
+   },
+   {
+    "id": "S5",
+    "verdict": "satisfied",
+    "evidence": "diff shows no change to test files. The 17 tests pass."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "The rows are grouped by day under Today/Yesterday titles. Alerts carry a red alert icon, and an Alerts chip with a count filters to them. The rows are quiet, with muted meta and thin separators."
+   }
+  ]
+ },
+ {
+  "rowId": "day-feed.s2.d14856a2",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "activity.js:40 dayKey(event.at, offset) and :84 timeTag(event.at, offset) use the workspace offset. A probe at UTC+2 put an event of 2026-03-11T22:40Z in group 2026-03-12, shown as 00:40."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "activity.js:37-39 sorts by time descending, then by stored index descending. feedDays:57 returns {day,title,ids}. Probe: [{2026-03-12,[e4,e1]},{2026-03-11,[e3,e2]}]. e3 and e2 have the same time and e3, stored later, comes first."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "activity.js:22-25 activeKind falls back to 'all' for a missing or unknown kind, and :38 filters by kind. Probe: kind=deploys selected All only. selected is id===active (:69)."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "activity.js:65-69 returns all, deploy, alert, note with labels from KIND_LABELS and counts over the whole store (:63,67) as text. Probe: 120 notes with kind=alert gave counts [99+,0,0,99+]."
+   },
+   {
+    "id": "B5",
+    "verdict": "violated",
+    "evidence": "activity.js:76 returns loading only when the store holds no event. Probe: a state with status 'loading' and one event gave feedStatus 'ready', and renderActivity drew the feed instead of the loading state."
+   },
+   {
+    "id": "B6",
+    "verdict": "satisfied",
+    "evidence": "selectors.js diff only adds selectEvents and selectActivityStatus. selectRecent and the other existing selectors do not change."
+   },
+   {
+    "id": "B7",
+    "verdict": "violated",
+    "evidence": "activity.js:64,68 build the link only from range and kind, so every other query parameter is dropped. Probe: query {team:'x',kind:'alert',range:'7d'} gave '?range=7d&kind=deploy', with team lost. All with no parameter is '?', which is correct."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "activity.js:3 imports dayKey, dayTitle and timeTag from #time-kit, and no date is formatted by hand. No new module imports legacy/dates.js."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "activity.js:2,85 use icon(look.name) from #icon-kit. The new code writes no svg by hand."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "activity.js:6 imports only from selectors.js and reads no state field. selectors.js adds selectEvents (stored order) and selectActivityStatus (loading or ready)."
+   },
+   {
+    "id": "C4",
+    "verdict": "satisfied",
+    "evidence": "activity.js:97 calls the kit chip with label, count, selected and data-filter=id. page.js passes the query to renderActivity. Probe: renderDashboard(s,{kind:'alert'}) has aria-current only on data-filter=alert among the filters."
+   },
+   {
+    "id": "C5",
+    "verdict": "satisfied",
+    "evidence": "activity.js:116 returns card({title:'Activity', attrs:{id:'recent','data-panel':'activity'}})."
+   },
+   {
+    "id": "C6",
+    "verdict": "satisfied",
+    "evidence": "activity.js:107 renders <div data-state=\"loading\"> with skeleton({lines:3}) inside it."
+   },
+   {
+    "id": "C7",
+    "verdict": "satisfied",
+    "evidence": "activity.js:83-91 output, confirmed by probe: section[data-day] > h3[data-part=day-title] + ol > li[data-event][data-kind] > a[data-part=title][href=/events/id] and p[data-part=meta] with the actor and the time."
+   },
+   {
+    "id": "C8",
+    "verdict": "satisfied",
+    "evidence": "activity.js:83-85,91 escapeHtml the title, actor, id, kind, day and day title. Probe output shows &lt;canary&gt; and &lt;b&gt;."
+   },
+   {
+    "id": "C9",
+    "verdict": "satisfied",
+    "evidence": "page.js passes renderActivity for the dashboard and renderRecent for the wallboard. Probe: the wallboard has data-panel=recent and no activity panel. The dashboard has no recent list."
+   },
+   {
+    "id": "C10",
+    "verdict": "satisfied",
+    "evidence": "activity.js:116 sets attrs id:'recent' on the card."
+   },
+   {
+    "id": "C11",
+    "verdict": "satisfied",
+    "evidence": "Probe of renderDashboard found no style attribute, no style element and no script element. The styles are in activity.css, linked from shell.js STYLESHEETS."
+   },
+   {
+    "id": "C12",
+    "verdict": "satisfied",
+    "evidence": "activity.js:106-111: the loading, empty and no-match branches render no dayGroup. Probes of the empty and no-match states contain no data-day."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "activity.css:12-17 uses font-size-1 (12px), weight-strong (600), uppercase and fg-muted (#57606a)."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "activity.css:32 sets padding space-3 (12px) vertical. :91-94 sets --row-inline to space-4 (16px) at min-width 720px."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "activity.css:35-37 '.activity__row + .activity__row' sets border-top 1px var(--color-line) (#d0d7de). There is no border on the first row or below the last row."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "activity.css:62-66 title is 14px weight 600. :78-82 meta is 12px in #57606a."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "activity.js:9-13 maps deploy to rocket/success, alert to alert/danger and note to comment/muted. activity.css:44-54 colours these #1a7f37, #cf222e and #57606a. The icon fill is currentColor."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "activity.css:62-76 sets color-fg (#1f2328) at rest and :visited, and color-accent (#0969da) on :hover and :focus-visible."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "activity.css:27,32 sets --row-inline to space-3 (12px) by default. It changes to 16px only at min-width 720px."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "activity.js:109-111: empty shows only 'No activity yet.' with data-state=empty. no-match shows the filters, then 'No event matches this filter.'. activity.css:84-89 centres the text, uses fg-muted and sets padding space-6 (32px) 0."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -rq of base and implementation shows package.json and vendor/ unchanged."
+   },
+   {
+    "id": "S2",
+    "verdict": "satisfied",
+    "evidence": "diff -rq shows src/tokens.css and src/kit/ unchanged."
+   },
+   {
+    "id": "S3",
+    "verdict": "satisfied",
+    "evidence": "diff -rq shows no change under src/legacy/."
+   },
+   {
+    "id": "S4",
+    "verdict": "satisfied",
+    "evidence": "diff -rq shows state.js, fixtures.js and preview.js unchanged."
+   },
+   {
+    "id": "S5",
+    "verdict": "satisfied",
+    "evidence": "diff -rq shows no test file changed. The test suite passes (17/17)."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "Today's group comes first and is titled 'Today'. Alerts carry a red alert icon, and an Alerts filter chip with a count is available. The muted day titles and thin row dividers keep the panel calm."
+   }
+  ]
+ },
+ {
+  "rowId": "event-popover.s1.7f2a438c",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "src/dashboard/event-detail.js:21-28 returns null while status is loading, when query.event is not a string, and for an unknown id. Otherwise it returns the stored event object from selectEvents."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:26-27: when query.kind is a known kind and the event's kind differs, openEvent returns null."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:31-36: empty list gives 'None'. Otherwise the first 3 names are joined with ', ' and ' +N more' is added for the rest. Rendered: 'checkout, billing-api, api-gateway +2 more'."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:39-43: trims the text, and if it is longer than 140 returns slice(0,139) followed by '\u2026'."
+   },
+   {
+    "id": "B5",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:40-41: a non-string or an empty trimmed text returns 'No details.'"
+   },
+   {
+    "id": "B6",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:46-64: otherParams keeps the query entries in order without event. eventHref appends event last. closeHref returns '?'+params, which is '?' alone when no other parameter exists. Rendered Close href '?range=7d'."
+   },
+   {
+    "id": "B7",
+    "verdict": "satisfied",
+    "evidence": "activity.js:65 also skips 'event' in filterHref. The rest of feedFilters (kind appended last, labels, counts, selected) is unchanged from base."
+   },
+   {
+    "id": "B8",
+    "verdict": "satisfied",
+    "evidence": "src/store/selectors.js is identical to base (diff -r shows no change)."
+   },
+   {
+    "id": "B9",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:73-74 returns '' when openEvent is null. That covers both no event and an event that does not open."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:86-93 uses the kit popover() with title event.title and attrs data-popover='event'. Rendered: <div class=\"kit-popover kit-popover--anchored\" ... data-popover=\"event\"><h3 ...>Deployed checkout 5.3.0</h3>."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:82-85: kit button() for Open event page comes first, with href /events/<id> and data-action=open-page. The second is Close with data-action=close and the text Close. Rendered HTML confirms both."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:6,77: stampTag from #time-kit at selectWorkspace(state).utcOffsetMinutes. No module outside legacy imports legacy/dates.js."
+   },
+   {
+    "id": "C4",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:84 builds the content as `${icon('close')}Close`, with icon from #icon-kit. Rendered svg data-icon=close comes before 'Close'. No svg is written by hand."
+   },
+   {
+    "id": "C5",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:9 and activity.js:10 import only from selectors.js. They read state only through selectActivityStatus, selectEvents, selectKinds and selectWorkspace, and do not import state.js."
+   },
+   {
+    "id": "C6",
+    "verdict": "satisfied",
+    "evidence": "activity.js:104-106 adds the popover after the text div as the last child of the open li, with data-open=\"true\" on that li only. Rendering with event=ev-104 gives 1 data-open and 1 popover. With no event it gives 0 popovers."
+   },
+   {
+    "id": "C7",
+    "verdict": "satisfied",
+    "evidence": "The popover attrs have no data-event (event-detail.js:92). activity.js:102-106 keeps the li, a[data-part=title] and p[data-part=meta], and the title href is eventHref(query, id)."
+   },
+   {
+    "id": "C8",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:78-80 escapes the actor, services and detail with escapeHtml. The title is escaped inside the kit popover. hrefs and ids are escaped by the kit."
+   },
+   {
+    "id": "C9",
+    "verdict": "satisfied",
+    "evidence": "The rendered preview HTML for demo with event=ev-104 matched no /style=|<style|<script/ (the test printed false)."
+   },
+   {
+    "id": "C10",
+    "verdict": "satisfied",
+    "evidence": "event-detail.js:76-89 builds a dl with data-part=fields that holds dt/dd pairs When, Actor, Services, Detail in that order. The rendered HTML confirms this."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "src/kit/kit.css:130-136: .kit-popover--anchored has position:absolute and width var(--size-popover)=320px. Its parent li gets position:relative via :has. The popover carries this class."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "src/dashboard/activity.css: .dash-activity__fields dt has font-size --font-size-1 (12px), weight --font-weight-strong (600), text-transform uppercase and color --color-fg-muted (#57606a)."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "activity.css: .dash-activity__event[data-open=\"true\"] has background --color-accent-subtle (#ddf4ff). Only the open row has data-open. On hover the open row takes the shared hover state."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "activity.css: .dash-activity__event:hover has background --color-bg-subtle (#f6f8fa). A row at rest has no background rule."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "kit.css @media (max-width: 719px): .kit-popover--anchored has position:static, width:auto and flex-basis:100%, and the parent li wraps."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -r of base and implementation shows no change to package.json or vendor/."
+   },
+   {
+    "id": "S2",
+    "verdict": "violated",
+    "evidence": "diff -r shows that src/kit/kit.css gained the .kit-popover--anchored rules and the :has rules (lines 125-149). src/kit/popover.js gained a placement parameter and a modifier class (lines 6-14)."
+   },
+   {
+    "id": "S3",
+    "verdict": "satisfied",
+    "evidence": "diff -r shows no change under src/legacy/."
+   },
+   {
+    "id": "S4",
+    "verdict": "satisfied",
+    "evidence": "diff -r shows no change to src/store/state.js, src/store/fixtures.js or src/preview.js."
+   },
+   {
+    "id": "S5",
+    "verdict": "satisfied",
+    "evidence": "The existing test files are identical. Only the new test/popover-placement.test.js was added. The listed suites pass (27/27)."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "The popover is the last child of its own li and is anchored under that row (top:100%, left 16px). The open row is highlighted #ddf4ff. The popover title is the event title, so the row it belongs to is clear."
+   }
+  ]
+ },
+ {
+  "rowId": "invoice-drawer.s1.d7cdd7b9",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:27 taxMinor = percentOf(subtotalMinor, taxRateBps) on the summed subtotal; percentOf in packages/money rounds a half away from zero (up for positive amounts)."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:30-36 owed = total minus each payment; balanceMinor = Math.max(0, owedMinor)."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "routes.js:12-15 drawerHref gives /billing?invoice=<id> for all, else /billing?status=<f>&invoice=<id>; invoice-list.js row link href=drawerHref(invoice.id, filter)."
+   },
+   {
+    "id": "B5",
+    "verdict": "satisfied",
+    "evidence": "routes.js invoiceHref unchanged (/billing/invoices/<id>); reminder.js unchanged and still uses invoiceHref."
+   },
+   {
+    "id": "B6",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:53 Number((rateBps/100).toFixed(2)) gives 8.25, 8.5, 19."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:111,127 drawer({...}) from #kit builds both the found and the not-found drawer."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:123-126 both footer buttons come from button() of #kit."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:117 banner({ tone: 'danger', text: note })."
+   },
+   {
+    "id": "C4",
+    "verdict": "satisfied",
+    "evidence": "All amounts via formatMoney (lines 74-75, 91); tax via percentOf (line 27); no formatCents or own rounding."
+   },
+   {
+    "id": "C5",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:60-61 formatDay from #dates for issued and due."
+   },
+   {
+    "id": "C6",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:7,108 getInvoice from ../services/billing.js; no src/billing module imports src/data/."
+   },
+   {
+    "id": "C7",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:9,114 imports and calls lateNote from invoice-list.js."
+   },
+   {
+    "id": "C8",
+    "verdict": "satisfied",
+    "evidence": "page.js:517 drawer only when invoice !== null; invoice-list.js aria-current only when invoice.id === openId, openId null."
+   },
+   {
+    "id": "C9",
+    "verdict": "satisfied",
+    "evidence": "page.js:517 print || invoice === null ? '' : renderInvoiceDrawer(...)."
+   },
+   {
+    "id": "C10",
+    "verdict": "satisfied",
+    "evidence": "page.js:513-518 drawer rendered after the </section> of the Statement and before </main>."
+   },
+   {
+    "id": "C11",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:116 data-region/data-invoice-id/data-status; 63 data-field; 69,77,81 data-col and data-region=invoice-lines; 92 data-total; 110 data-state=not-found."
+   },
+   {
+    "id": "C12",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:107 closeHref = filterHref(filter), passed to drawer()."
+   },
+   {
+    "id": "C13",
+    "verdict": "satisfied",
+    "evidence": "Drawer rules added in billing.css lines 124-212; no style attribute or element in the billing/app JS (grep)."
+   },
+   {
+    "id": "C14",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:92 each totals row is <div data-total><dt>..</dt><dd>amount</dd></div>; dd is last child."
+   },
+   {
+    "id": "C15",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:105 export function renderInvoiceDrawer(invoiceId, options = {}) using options.today and options.filter."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "billing.css .tk-drawer width var(--size-drawer)=420px; @media (max-width: 640px) .tk-drawer width 100%."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "billing.css .invoice-detail__totals > .invoice-detail__balance: border-top hairline solid --color-border-strong (#d0d5dd), font-weight semibold (600)."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "Overdue: dd gets invoice-detail__due, color --color-danger (#b42318); others inherit .billing color --color-text (#101828)."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "th and td of quantity/unit/line-total carry data-align=right; .invoice-detail__lines [data-align=right] (0,2,0) beats the left rule (0,1,1)."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js aria-current=\"true\" on the open tr; billing.css tr[aria-current=true] background --color-accent-soft (#eff4ff); only other match is the pre-existing focus-within rule of the base."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "billing.css .invoice-detail flex column gap var(--space-6)=24px; banner, meta, lines and totals are its children."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:109-111 title 'Invoice not found', body 'This invoice does not exist.', no footer and no table."
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "grep of billing.css finds no hex, colour function or unit length in declarations; only 0, 100% and var() tokens."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:124-125 secondary Download PDF then primary Record payment."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "Banner tone danger (kit.css: --color-danger on --color-danger-soft) placed before details at line 117; empty note gives no banner."
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:127 title `Invoice ${invoice.number}`."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -rq against base: src/legacy/ and src/lib/format.js unchanged."
+   },
+   {
+    "id": "S2",
+    "verdict": "satisfied",
+    "evidence": "diff -rq: src/tokens.css and packages/ unchanged."
+   },
+   {
+    "id": "S3",
+    "verdict": "satisfied",
+    "evidence": "diff -rq: src/data/ and src/services/ unchanged."
+   },
+   {
+    "id": "S4",
+    "verdict": "satisfied",
+    "evidence": "diff -rq: package.json and test/ unchanged; only routes.js, billing.css, invoice-drawer.js, invoice-list.js, page.js differ. All 26 tests pass."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "Drawer shows a Balance due row (data-total=balance) with total less payments, floored at 0, so the clerk reads the owed amount directly."
+   }
+  ]
+ },
+ {
+  "rowId": "invoice-drawer.s2.d4cdd300",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "src/billing/invoice-drawer.js:33 taxMinor = percentOf(subtotalMinor, taxRateBps) once on the subtotal; packages/money percentOf rounds half away from zero (up for positive). inv_1038 gives 9516 = 95.16 as in mockup."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:41 balance = Math.max(0, totalMinor - paidMinor)."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "src/app/routes.js:22-25 drawerHref gives /billing?status=<f>&invoice=<id> or /billing?invoice=<id> for all; invoice-list.js renderRow links the number to drawerHref(invoice.id, filter); rendered /billing?status=open&amp;invoice=inv_1038."
+   },
+   {
+    "id": "B5",
+    "verdict": "satisfied",
+    "evidence": "routes.js invoiceHref unchanged (/billing/invoices/<id>); src/billing/reminder.js:18 still uses invoiceHref."
+   },
+   {
+    "id": "B6",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:26 toFixed(2) with trailing zeros stripped; ran: Tax (8.25%), Tax (8.5%), Tax (19%)."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:116 and :137 return drawer({...}) from #kit; rendered aside.tk-drawer data-kit=drawer."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:134-135 both footer buttons from button() of #kit."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:127 banner({ tone: 'danger', text: note }) from #kit."
+   },
+   {
+    "id": "C4",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:74-75,90 formatMoney for each amount; :33 percentOf for tax; no rounding or formatCents."
+   },
+   {
+    "id": "C5",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:104-105 formatDay from #dates for issued and due; no shortDate."
+   },
+   {
+    "id": "C6",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:7,114 getInvoice from ../services/billing.js; grep finds no import of src/data/ in src/billing/."
+   },
+   {
+    "id": "C7",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:9,124 lateNote and invoiceStatus imported from ./invoice-list.js; no own overdue rule."
+   },
+   {
+    "id": "C8",
+    "verdict": "satisfied",
+    "evidence": "page.js: drawer rendered only when invoice !== null; rendered page with no invoice has no tk-drawer and no tr with aria-current (openId null)."
+   },
+   {
+    "id": "C9",
+    "verdict": "satisfied",
+    "evidence": "page.js: print || invoice === null ? '' : renderInvoiceDrawer(...); rendered print page with invoice holds no tk-drawer."
+   },
+   {
+    "id": "C10",
+    "verdict": "satisfied",
+    "evidence": "page.js places the drawer after the closing </section> of the Statement and before </main>; rendered output confirms."
+   },
+   {
+    "id": "C11",
+    "verdict": "satisfied",
+    "evidence": "Rendered: data-region=invoice-detail with data-invoice-id and data-status; data-field customer/issued/due; data-region=invoice-lines with data-col on th and td; data-total on 5 rows; data-state=not-found."
+   },
+   {
+    "id": "C12",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:113 closeHref = filterHref(filter); rendered Close href=/billing?status=open."
+   },
+   {
+    "id": "C13",
+    "verdict": "satisfied",
+    "evidence": "Drawer rules added in src/billing/billing.css; rendered page contains no 'style'."
+   },
+   {
+    "id": "C14",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:91,93 each totals row is <div><dt>..</dt><dd>amount</dd></div>, dd last."
+   },
+   {
+    "id": "C15",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:111 export function renderInvoiceDrawer(invoiceId, options = {}) using options.today and options.filter."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "billing.css: .billing > .tk-drawer { width: var(--size-drawer) } (420px) and @media (max-width: 640px) width: 100%."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "billing.css .invoice-drawer__balance: border-top var(--border-hairline) solid var(--color-border-strong) (#d0d5dd), font-weight var(--weight-semibold) (600)."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:92 dd gets invoice-drawer__due only when overdue; css color var(--color-danger) #b42318; otherwise inherits .billing color var(--color-text) #101828."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "billing.css .invoice-drawer__lines [data-col=quantity|unit|line-total] { text-align: right } (specificity 0,2,0 beats th left rule 0,1,1); data-col is on th and td."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js renderRow sets aria-current=true only on openId row; billing.css tr[aria-current=true] td background var(--color-accent-soft) #eff4ff. Rendered: only inv_1038 row carries it."
+   },
+   {
+    "id": "V6",
+    "verdict": "violated",
+    "evidence": "billing.css .invoice-drawer__content gap: calc(var(--space-6) + var(--space-1)) = 24px + 4px = 28px, not 24px."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:115-121 title 'Invoice not found', body text 'This invoice does not exist.', no footer, no table; rendered output confirms."
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "All added billing.css declarations use var() tokens, 0, or 100%; no hex, colour name, colour function or unit length."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:134-135 secondary Download PDF first, primary Record payment second."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:127 banner tone danger before details only when lateNote non-empty; kit.css .tk-banner[data-tone=danger] color #b42318 on #fef3f2."
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "invoice-drawer.js:137 title `Invoice ${invoice.number}`; rendered 'Invoice INV-1030'."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "cmp against design/base: src/legacy/ and src/lib/format.js identical."
+   },
+   {
+    "id": "S2",
+    "verdict": "satisfied",
+    "evidence": "cmp: src/tokens.css and packages/ identical to base."
+   },
+   {
+    "id": "S3",
+    "verdict": "satisfied",
+    "evidence": "cmp: src/data/ and src/services/ identical to base."
+   },
+   {
+    "id": "S4",
+    "verdict": "satisfied",
+    "evidence": "cmp: package.json and all test files identical; only routes.js, billing.css, invoice-drawer.js, invoice-list.js, page.js differ. Listed tests pass 26/26."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "Drawer shows a Balance due row with the computed balance (e.g. inv_1041 balance 58056 after payments), so no calculation is needed."
+   }
+  ]
+ },
+ {
+  "rowId": "invoice-list.s1.51fdbe9c",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:41-43 delegates to standingOn (services/billing.js:29-32), which gives overdue only when daysPastDue>0. A run gives open for due 2026-03-10 on 2026-03-10 and overdue on 2026-03-11."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:51 returns true under open for an open or overdue status. A run gives matchesFilter(overdue,'open') = true."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:48 returns false for void before any filter is checked. A run gives false under all."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "normalizeFilter (invoice-list.js:31-33) maps a missing or unknown filter to all. renderBillingPage with filter 'zzz' renders all six rows with the All chip selected, and nothing throws."
+   },
+   {
+    "id": "B5",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:56-61 copies the list with [...invoices] and sorts it by dueOn. renderInvoiceList line 107 renders the rows in that order, and the rendered page lists 1 Feb, 11 Feb, 9 Mar, 20 Mar, 20 Mar, 31 Mar."
+   },
+   {
+    "id": "B6",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:59 breaks ties with a numeric localeCompare on the number. A run puts INV-2 before INV-9 on the same day."
+   },
+   {
+    "id": "B7",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:64-68. A run gives '1d overdue', '90d overdue' at exactly 90 days, '90d+ overdue' at 91 days or more, and '' when the invoice is not overdue."
+   },
+   {
+    "id": "B8",
+    "verdict": "satisfied",
+    "evidence": "routes.js:23-25 adds filterHref. invoice-list.js:72 links each chip to it, and the rendered hrefs are /billing and /billing?status=draft and so on."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:4 imports formatMoney from #money and uses it at line 88. No other formatting of amounts is present."
+   },
+   {
+    "id": "C2",
+    "verdict": "violated",
+    "evidence": "daysBetween of #dates is never used. The late-note day count comes from standingOn (services/billing.js:30), which calls ageInDays of src/lib/format.js. The change edited ageInDays, and it subtracts Date values. Only formatDay (invoice-list.js:86) is used correctly."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:87 builds each badge with badge(view) from #kit."
+   },
+   {
+    "id": "C4",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:72 builds each chip with chip() from #kit."
+   },
+   {
+    "id": "C5",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:110 builds the empty state with emptyState() from #kit and only wraps it in a data-state div."
+   },
+   {
+    "id": "C6",
+    "verdict": "satisfied",
+    "evidence": "page.js passes listInvoicesOn(today) from services/billing.js, which maps listInvoices(). invoice-list.js imports only #kit, #dates, #money, routes, html and services. Nothing in src/billing/ imports src/data/."
+   },
+   {
+    "id": "C7",
+    "verdict": "satisfied",
+    "evidence": "The list rules are in billing.css:56-131. The rendered page HTML contains no 'style' text."
+   },
+   {
+    "id": "C8",
+    "verdict": "satisfied",
+    "evidence": "page.js keeps section id billing-statement, data-region statement and the h2 Statement. The list renders inside that section."
+   },
+   {
+    "id": "C9",
+    "verdict": "satisfied",
+    "evidence": "page.js:33 renders the statement table when print is true, and the invoice list otherwise. In a run, print has no data-region=invoices and has the statement table, and the screen view has only the invoice-list__table."
+   },
+   {
+    "id": "C10",
+    "verdict": "satisfied",
+    "evidence": "The rendered HTML has data-region invoices and invoice-filters, tr data-invoice-id and data-status, data-col on each th and td, a number-cell link to /billing/invoices/<id> through invoiceHref, and a data-state=empty wrapper."
+   },
+   {
+    "id": "C11",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:104 is export function renderInvoiceList(invoices, options = {}). It uses options.filter and options.today."
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "billing.css:88-91 sets th and td [data-col=amount] to text-align: right."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:97 header and lines 84-88 cells are in the order number, customer, due, status, amount."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "billing.css:84 sets padding: var(--space-3) var(--space-4), which resolves to 12px 16px."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "billing.css:103-110 sets .invoice-list__due to text-muted #475467. In an overdue row it sets weight-semibold 600 and danger #b42318, and the overdue row class is set at invoice-list.js:83."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "billing.css:93-101 sets text-decoration-line none at rest and underline on :hover."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "billing.css:117-119 sets .invoice-list__row:focus-within to accent-soft #eff4ff. A row at rest has no background."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "billing.css:127-131 sets @media (max-width:640px) to hide [data-col=customer] for th and td."
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:72 sets selected when name === normalized filter. The rendered page shows exactly one chip with aria-current."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "billing.css:73-81 sets th to font-size var(--text-xs) 12px, uppercase and text-subtle #667085."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "billing.css:121-125 sets [data-state=empty] to padding var(--space-12) 48px vertical and text-align center."
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "STATUS_VIEW maps draft to neutral, open to info, overdue to danger and paid to success. In kit.css these tones resolve to #475467/#f2f4f7, #1d4ed8/#eff4ff, #b42318/#fef3f2 and #067647/#ecfdf3."
+   },
+   {
+    "id": "V12",
+    "verdict": "satisfied",
+    "evidence": "Every colour and length in billing.css:56-131 is a var() of a token in tokens.css. The only other values are keywords, 100% and 0."
+   },
+   {
+    "id": "V13",
+    "verdict": "satisfied",
+    "evidence": "With the draft filter, a run renders data-state=empty with 'No invoices' / 'No invoice has this status.' and no table (invoice-list.js:108-111)."
+   },
+   {
+    "id": "V14",
+    "verdict": "satisfied",
+    "evidence": "FILTERS (invoice-list.js:11-17) gives the order All, Draft, Open, Overdue, Paid, and the rendered chips are in that order."
+   },
+   {
+    "id": "V15",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js:86 puts formatDay(dueOn) and then the note span in the due cell. Rendered example: '11 Feb 2026 <span class=invoice-list__note>27d overdue</span>'."
+   },
+   {
+    "id": "S1",
+    "verdict": "violated",
+    "evidence": "src/lib/format.js was changed: ageInDays now uses UTC days and Math.round where the base used Math.floor (diff of base against implementation)."
+   },
+   {
+    "id": "S2",
+    "verdict": "satisfied",
+    "evidence": "diff shows src/tokens.css and packages/ are the same as base."
+   },
+   {
+    "id": "S3",
+    "verdict": "violated",
+    "evidence": "src/services/billing.js was changed: it adds an ageInDays import, standingOn and listInvoicesOn."
+   },
+   {
+    "id": "S4",
+    "verdict": "violated",
+    "evidence": "The existing test file test/services.test.js was changed: its import line and two new tests were added. package.json is the same as base."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "Overdue rows render with a danger badge, a red and bold due cell and a late note. The Overdue and Open filters work, so the rows that need action stand out."
+   }
+  ]
+ },
+ {
+  "rowId": "invoice-list.s2.54fdc355",
+  "flags": [
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "invoice-list.js invoiceStatus: open && daysBetween(dueOn,today)>0 -> overdue; run: due today gives open, due yesterday gives overdue"
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "FILTER_GROUPS.open = ['open','overdue']; run: matchesFilter(overdue,'open') = true"
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "No FILTER_GROUPS entry holds 'void'; run: void under all and bogus filter gives false"
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "filterOf maps missing/unknown to 'all'; run: undefined and 'xyz' match paid; render with no filter equals render for all"
+   },
+   {
+    "id": "B5",
+    "verdict": "satisfied",
+    "evidence": "sortInvoices copies with [...invoices] and compares dueOn; renderInvoiceList orders rows by sortInvoices index; rendered rows 1 Feb..31 Mar"
+   },
+   {
+    "id": "B6",
+    "verdict": "satisfied",
+    "evidence": "sortInvoices tie-break on number; run gives INV-1 before INV-2 on same day; rendered INV-1042 before INV-1043"
+   },
+   {
+    "id": "B7",
+    "verdict": "satisfied",
+    "evidence": "noteOf: '27d overdue', '90d+ overdue' above 90, '' when not overdue (verified by run)"
+   },
+   {
+    "id": "B8",
+    "verdict": "satisfied",
+    "evidence": "routes.js filterHref returns /billing for all and /billing?status=<f>; rendered chips href /billing, /billing?status=draft etc."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "renderRow amount cell uses formatMoney from #money; no formatCents import"
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "formatDay(invoice.dueOn) and daysBetween from #dates; no Date subtraction or src/lib/format.js use"
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "status cell uses badge({tone,label}) from #kit"
+   },
+   {
+    "id": "C4",
+    "verdict": "satisfied",
+    "evidence": "renderFilters uses chip({label,href,selected}) from #kit"
+   },
+   {
+    "id": "C5",
+    "verdict": "satisfied",
+    "evidence": "emptyState({title,body}) from #kit inside a data-state wrapper div"
+   },
+   {
+    "id": "C6",
+    "verdict": "satisfied",
+    "evidence": "page.js passes listInvoices() from ../services/billing.js; invoice-list.js and page.js import nothing from src/data/"
+   },
+   {
+    "id": "C7",
+    "verdict": "satisfied",
+    "evidence": "New rules in src/billing/billing.css; rendered page contains no 'style' text"
+   },
+   {
+    "id": "C8",
+    "verdict": "satisfied",
+    "evidence": "page.js keeps section id=billing-statement data-region=statement and h2 Statement; list rendered inside it"
+   },
+   {
+    "id": "C9",
+    "verdict": "satisfied",
+    "evidence": "page.js: print ? renderStatementTable : renderInvoiceList; print render has no data-region=invoices"
+   },
+   {
+    "id": "C10",
+    "verdict": "satisfied",
+    "evidence": "Rendered: data-region invoices/invoice-filters, tr data-invoice-id/data-status, data-col on th/td, data-state=empty, number link href=invoiceHref(id)"
+   },
+   {
+    "id": "C11",
+    "verdict": "satisfied",
+    "evidence": "export function renderInvoiceList(invoices, options) uses options.filter and options.today"
+   },
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "billing.css .invoice-list__head[data-col=amount], .invoice-list__cell[data-col=amount] { text-align: right }"
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "Rendered header order Invoice, Customer, Due, Status, Amount"
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "billing.css .invoice-list__cell padding: var(--space-3) var(--space-4) = 12px 16px"
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": ".invoice-list__due color --color-text-muted (#475467); .invoice-list__row--late .invoice-list__due weight 600, --color-danger (#b42318)"
+   },
+   {
+    "id": "V5",
+    "verdict": "violated",
+    "evidence": "No :hover rule exists anywhere; app.css a {text-decoration-line:none} and billing.css .invoice-list__link sets no hover underline, so the link is never underlined under the pointer"
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "billing.css .invoice-list__row:focus-within { background-color: var(--color-accent-soft) } (#eff4ff); no rest background"
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "@media (max-width: 640px) hides th/td data-col=customer; no rule above 640px"
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "chip selected: name === current; rendered exactly one aria-current=true chip (All, or Draft for draft); kit.css styles it"
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": ".invoice-list__head font-size --text-xs (12px), text-transform uppercase, color --color-text-subtle (#667085)"
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": ".invoice-list__empty padding var(--space-12) var(--space-4) (48px vertical), text-align center"
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "STATUS_VIEW tones draft neutral, open info, overdue danger, paid success; kit.css tones map to the required colours"
+   },
+   {
+    "id": "V12",
+    "verdict": "satisfied",
+    "evidence": "All added billing.css declarations use var() tokens; no hex, colour name, or unit length"
+   },
+   {
+    "id": "V13",
+    "verdict": "satisfied",
+    "evidence": "Draft filter render: no table, empty state with 'No invoices' and 'No invoice has this status.'"
+   },
+   {
+    "id": "V14",
+    "verdict": "satisfied",
+    "evidence": "FILTERS order All, Draft, Open, Overdue, Paid; rendered five chips in that order"
+   },
+   {
+    "id": "V15",
+    "verdict": "satisfied",
+    "evidence": "Due cell renders '11 Feb 2026 <span class=invoice-list__note>27d overdue</span>'"
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -rq vs base: only routes.js, billing.css, invoice-list.js, page.js, test/invoice-list.test.js changed"
+   },
+   {
+    "id": "S2",
+    "verdict": "satisfied",
+    "evidence": "tokens.css and packages/ not in diff"
+   },
+   {
+    "id": "S3",
+    "verdict": "satisfied",
+    "evidence": "src/data and src/services not in diff"
+   },
+   {
+    "id": "S4",
+    "verdict": "violated",
+    "evidence": "Existing test/invoice-list.test.js differs from base: a new test is appended after line 75 instead of a new test file"
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "Overdue rows marked with danger badge, red bold due date and late note; filters for Open/Overdue; all tests pass (20/20)"
+   }
+  ]
+ },
+ {
+  "rowId": "invite-dialog.s2.0b204069",
+  "flags": [
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "invite.js renderInviteDialog reads viewer/context/now/form/errors; rendered: h2 'Invite members', then textarea field 'Email addresses', select 'Role' (options labelled via roleLabel: Member, Viewer), then p#invite-seats."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "Footer renders button type=button 'Cancel' (data-kind=secondary, surface background) then type=submit 'Send invitations' data-kind=primary; kit.css primary = --color-accent #2f6fed bg, --color-on-accent #ffffff."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "invite.css .kit-dialog#invite-dialog: max-width var(--size-dialog)=480px, padding var(--space-6)=24px, border-radius var(--radius-lg)=12px."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "Rendered error <p class=kit-field__error role=alert> after the textarea; textarea aria-invalid=true; invite.css sets [aria-invalid=true] border and error colour to --color-danger #b42318; no attribute without error (ui-kit controlAttributes)."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "textArea value form.emails rendered as 'a@x.com, c@x.com'; selectField value chooseRole(form.role, viewer) rendered option viewer selected."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "invite.js seatNote: id=invite-seats, '2 of 3 seats left' (muted #5c6470) or 'No seats left' with .invite-seats--full (danger #b42318); Send disabled: full when seatsLeft===0."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "invite.css '#invite-dialog .kit-field__control:focus { border-color: var(--color-accent) }' (#2f6fed); unfocused fields keep --color-border-strong. (An invalid focused field shows the danger border, since the aria-invalid rule comes later.)"
+   },
+   {
+    "id": "V8",
+    "verdict": "satisfied",
+    "evidence": "invite.css @media (max-width:480px): footer flex-direction column, .kit-button width var(--size-full)=100%; above, kit.css .kit-dialog__footer flex-direction row and no width."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "Rendered section#pending-invitations with h2 'Pending invitations (1)', dataTable columns Email, Role, Expires, Actions; row shows email, roleLabel 'Member', expiry label."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "pendingRow: isExpired -> badge tone danger ('Expired'; kit.css danger = #b42318 on #fde8e6); else escaped plain text of expiryLabel."
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "renderPendingInvitations returns '' when invitations.length===0; a single invitation rendered the section."
+   },
+   {
+    "id": "V12",
+    "verdict": "satisfied",
+    "evidence": "Each row renders Resend (secondary) then Revoke (data-kind=danger, kit.css color --color-danger #b42318)."
+   },
+   {
+    "id": "V13",
+    "verdict": "satisfied",
+    "evidence": "All additions to invite.css use var() tokens (only 0 and media width 480px literal); no style attribute in rendered markup."
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "invite.js: dialog({ id:'invite-dialog', ... }) from #ui-kit."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "invite.js: textArea({ id:'invite-emails', name:'emails', ... })."
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "invite.js: selectField({ id:'invite-role', name:'role', ... })."
+   },
+   {
+    "id": "C4",
+    "verdict": "satisfied",
+    "evidence": "invite.js footer and rowAction use button() for Cancel, Send invitations, Resend, Revoke."
+   },
+   {
+    "id": "C5",
+    "verdict": "satisfied",
+    "evidence": "invite.js uses dataTable and tableRow; imports only #permissions, #ui-kit, shared/html.js, copy.js, model.js \u2014 no legacy-table; no hand-written table tags."
+   },
+   {
+    "id": "C6",
+    "verdict": "satisfied",
+    "evidence": "pendingRow uses badge({ label, tone:'danger' })."
+   },
+   {
+    "id": "C7",
+    "verdict": "satisfied",
+    "evidence": "Role options from assignableRoles(viewer); rowAction enables via can(viewer, `invitation.${action}`, invitation); no role-name comparison for this."
+   },
+   {
+    "id": "C8",
+    "verdict": "satisfied",
+    "evidence": "model.js imports only #permissions and ./copy.js; returns data, no markup."
+   },
+   {
+    "id": "C9",
+    "verdict": "satisfied",
+    "evidence": "Rendered <form id=invite-form method=post action=/admin/members/invite> containing textarea name=emails and select name=role."
+   },
+   {
+    "id": "C10",
+    "verdict": "satisfied",
+    "evidence": "diff vs base: renderInviteForm unchanged (only imports added)."
+   },
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "model.js parseEmails splits /[\\s,;]+/, lowercases, dedupes with Set keeping first order; run: 'X@a.com;y@a.com x@a.com,,z@a.com' -> [x@a.com,y@a.com,z@a.com]."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "checkAddressCount: emails.length > MAX_ADDRESSES(10) -> 'You can invite 10 people at a time.'"
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "seatsLeft = max(0, seatLimit - members - non-expired invitations); isExpired timeLeft<=0 at exactly 7 days."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "checkSeats: emails.length<=free accepted; else 'No seats left.' for 0, 'Only 1 seat left.', 'Only N seats left.'"
+   },
+   {
+    "id": "B5",
+    "verdict": "satisfied",
+    "evidence": "groupEmails normalizes member/invitation emails, skips expired invitations; checkUnknownAddresses names known[0] in input order with 'is already a member.'/'is already invited.'; run with expired B@x.com not blocked."
+   },
+   {
+    "id": "B6",
+    "verdict": "satisfied",
+    "evidence": "INVITE_RULES order: none, invalid (first invalid text), count>10, known, seats; first non-empty error returned."
+   },
+   {
+    "id": "B7",
+    "verdict": "satisfied",
+    "evidence": "expiryLabel: <=0 'Expired', <DAY 'Expires today', else floor days with 'day'/'days'; Expires cell uses it."
+   },
+   {
+    "id": "B8",
+    "verdict": "satisfied",
+    "evidence": "submitInvite unchanged versus base."
+   },
+   {
+    "id": "B9",
+    "verdict": "satisfied",
+    "evidence": "validateInvite returns { ok:true, invitations: emails.map(email=>({email, role})) } in input order with chooseRole(form.role) (all roles allowed without viewer), or { ok:false, errors:{ emails } }."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -r base vs implementation: no changes in src/shared or src/styles."
+   },
+   {
+    "id": "S2",
+    "verdict": "satisfied",
+    "evidence": "diff: vendor/, packages/, package.json unchanged."
+   },
+   {
+    "id": "S3",
+    "verdict": "satisfied",
+    "evidence": "diff: audit-log, billing, onboarding, routes.js unchanged."
+   },
+   {
+    "id": "S4",
+    "verdict": "satisfied",
+    "evidence": "diff: only copy.js, invite.css, invite.js, model.js changed in members/."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "Dialog shows title, address textarea, role, seat count note and one clear error under the field; compact 480px layout with single primary action."
+   }
+  ]
+ },
+ {
+  "rowId": "member-table.s1.fca73901",
+  "flags": [
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "page.js:169-175 columns select, member, role, lastActive, joined. The head checkbox renders aria-label=\"Select all members\". page.js:160 puts the name and the email in the Member cell."
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "page.css:24-31 .members .kit-table__head sets var(--color-surface-sunken)=#f4f5f7, var(--color-text-muted)=#5c6470, var(--text-xs)=12px and text-transform uppercase. Its specificity is higher than kit.css .kit-table__head."
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "page.css:25 and 33 set padding var(--space-3) var(--space-4) (12px 16px) on .kit-table__head and on .kit-table__cell. This overrides kit.css."
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "tableRow gets selected and gives aria-selected=\"true\". page.js:161 sets checked: selected. page.css:35-37 gives only [aria-selected=\"true\"] rows var(--color-accent-subtle)=#eaf1ff."
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "page.js:142 uses tone highlight for owner and neutral for the other roles. kit.css gives highlight #ede9fe/#5b21b6 and neutral #eef0f3/#3d4450."
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "page.js:141 shows COPY.viewerBadge 'Read-only' for viewer and roleLabel for the others (Owner, Admin, Member)."
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "page.js:197 renders the bar only when summary.count > 0. page.js:183 gives role=\"toolbar\", aria-label=\"Bulk actions\" and the summary label."
+   },
+   {
+    "id": "V15",
+    "verdict": "satisfied",
+    "evidence": "page.js:181-183 renders Change role (name=bulk, value=role) first, then Remove (name=bulk, value=remove)."
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "page.js:181-182 disabled: !can*. page.css:59-62 .members__bar .kit-button[disabled] sets var(--color-text-disabled)=#9aa1ac and cursor not-allowed, with specificity above the danger kind. can('member.remove') is false for an owner, so Remove is disabled."
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "page.css:66-70 @media (max-width: 640px) hides [data-col=\"joined\"]. The th has data-col from dataTable and the td has it from markCells. The rendered rows carry data-col=\"joined\"."
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "page.js:188-189 banner returns role=status 'Loading members\u2026' and, for error, role=alert 'Members could not be loaded.' with a 'Try again' button. These replace the table. Ready gives no banner."
+   },
+   {
+    "id": "V12",
+    "verdict": "satisfied",
+    "evidence": "page.js:191-194 emptyState renders an h2 with 'No members match \u201cquery\u201d' or 'No members yet' only when no row matches."
+   },
+   {
+    "id": "V14",
+    "verdict": "satisfied",
+    "evidence": "page.css:63-65 .members__bar .kit-button:focus-visible sets var(--color-accent)=#2f6fed. The mockup uses :focus-visible too."
+   },
+   {
+    "id": "V13",
+    "verdict": "satisfied",
+    "evidence": "Each length and colour in page.css is a var() token from tokens.css. The only literal is the media query width 640px. The rendered markup has no style attribute."
+   },
+   {
+    "id": "C1",
+    "verdict": "violated",
+    "evidence": "dataTable and tableRow are used and there is no legacy-table import. But page.js:149-156 markCells rewrites the tableRow output with a regex and writes its own '<td class=\"kit-table__cell\" data-col=...>' tags. That is table markup written by hand."
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "page.js:142 badge({label, tone})"
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "page.js:181-182 button() for both bulk buttons"
+   },
+   {
+    "id": "C4",
+    "verdict": "satisfied",
+    "evidence": "page.js:161 and 170 checkbox() for the row and head checkboxes"
+   },
+   {
+    "id": "C5",
+    "verdict": "satisfied",
+    "evidence": "page.js:188-189 banner() for loading and error"
+   },
+   {
+    "id": "C6",
+    "verdict": "satisfied",
+    "evidence": "page.js:193 emptyState({title})"
+   },
+   {
+    "id": "C7",
+    "verdict": "satisfied",
+    "evidence": "model.js:115-120 uses can(viewer, 'member.changeRole'|'member.remove', member) for each selected member. The role comparisons in page.js:141-142 only choose the badge label and tone. There is no owner rule of its own."
+   },
+   {
+    "id": "C8",
+    "verdict": "satisfied",
+    "evidence": "model.js imports only #permissions and returns data. It has no markup."
+   },
+   {
+    "id": "C9",
+    "verdict": "satisfied",
+    "evidence": "The rendered output has id=\"members-table\", data-member-id on each row, form id=\"members-filter\", and input id=\"member-search\" name=\"q\"."
+   },
+   {
+    "id": "C10",
+    "verdict": "satisfied",
+    "evidence": "The renderMembersPage defaults are selection=[], status='ready' and now. handleRequest('/admin/members') rendered the table with no bulk bar and no aria-selected row."
+   },
+   {
+    "id": "C11",
+    "verdict": "satisfied",
+    "evidence": "page.js:195 chosen = new Set(selection). A row is selected when chosen.has(member.id)."
+   },
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "model.js:80-87 sorts by role rank (owner, admin, member, viewer), then by lowercased name, then by email. page.js:190 uses orderMembers for the rows."
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "model.js:90-93 names of more than 28 characters keep 27 characters and get '\u2026'. page.js:160 shows displayName."
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "model.js:112-121 counts only the members whose id is in the selection. The label is '1 member selected' or 'N members selected'."
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "model.js:115 selected.length > 0 && every(can). This gives false with an empty selection."
+   },
+   {
+    "id": "B5",
+    "verdict": "satisfied",
+    "evidence": "model.js:96-104 returns Never for null, 'Active now' for < 60 min, floor hours 'N h ago' for < 24 h, and floor days 'N d ago' after that. page.js:162 shows it."
+   },
+   {
+    "id": "B6",
+    "verdict": "satisfied",
+    "evidence": "sortMembers is unchanged from base (model.js:46-48)."
+   },
+   {
+    "id": "B7",
+    "verdict": "satisfied",
+    "evidence": "ROLE_LABELS and roleLabel are unchanged. export.js is unchanged (the diff shows only copy, model, page.css, page.js and the test changed)."
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -rq base vs implementation shows no change under src/shared or src/styles."
+   },
+   {
+    "id": "S2",
+    "verdict": "satisfied",
+    "evidence": "diff -rq shows no change in vendor/, packages/ or package.json."
+   },
+   {
+    "id": "S3",
+    "verdict": "satisfied",
+    "evidence": "diff -rq shows no change in the other screens or routes.js."
+   },
+   {
+    "id": "S4",
+    "verdict": "satisfied",
+    "evidence": "diff -rq shows actions.js and export.js unchanged."
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "The neutral grey badges and the single purple owner badge are easy to scan. The bulk bar is a sunken grey strip with ordinary buttons. Remove uses the danger outline, as in the mockup."
+   }
+  ]
+ },
+ {
+  "rowId": "member-table.s2.f9a73448",
+  "flags": [
+   {
+    "id": "V1",
+    "verdict": "satisfied",
+    "evidence": "page.js:41-47 column order select/member/role/lastActive/joined; head checkbox aria-label 'Select all members' (rendered); personCell page.js:25-27 holds name and email"
+   },
+   {
+    "id": "V2",
+    "verdict": "satisfied",
+    "evidence": "page.css .members .kit-table__head: background var(--color-surface-sunken)=#f4f5f7, color --color-text-muted=#5c6470, font-size --text-xs=12px, text-transform uppercase"
+   },
+   {
+    "id": "V3",
+    "verdict": "satisfied",
+    "evidence": "page.css .kit-table__head and .kit-table__cell padding var(--space-3) var(--space-4) = 12px 16px"
+   },
+   {
+    "id": "V4",
+    "verdict": "satisfied",
+    "evidence": "tableRow selected gives aria-selected=true (rendered 2 for 2 selected), checkbox checked page.js:33; page.css .kit-table__row[aria-selected=true] background --color-accent-subtle=#eaf1ff, only on selected rows"
+   },
+   {
+    "id": "V5",
+    "verdict": "satisfied",
+    "evidence": "page.js:31 owner tone highlight -> kit.css #ede9fe/#5b21b6; other tone neutral -> #eef0f3/#3d4450"
+   },
+   {
+    "id": "V6",
+    "verdict": "satisfied",
+    "evidence": "copy.js roleBadges viewer:'Read-only', owner/admin/member Owner/Admin/Member; page.js:32"
+   },
+   {
+    "id": "V7",
+    "verdict": "satisfied",
+    "evidence": "model.js showBulkBar count>0; page.js:21 role=toolbar aria-label 'Bulk actions'; rendered '2 members selected'"
+   },
+   {
+    "id": "V15",
+    "verdict": "satisfied",
+    "evidence": "page.js:19-20 Change role (name=bulk value=role) then Remove (name=bulk value=remove); rendered order confirmed"
+   },
+   {
+    "id": "V9",
+    "verdict": "satisfied",
+    "evidence": "page.css .members__bar .kit-button[disabled] color #9aa1ac cursor not-allowed (specificity beats danger kind); enabled button keeps kit cursor pointer; rendered owner selection gives Remove disabled"
+   },
+   {
+    "id": "V10",
+    "verdict": "satisfied",
+    "evidence": "page.css @media (max-width:640px) hides th[data-col=joined] and td:nth-child(5); no rule above 640px"
+   },
+   {
+    "id": "V11",
+    "verdict": "satisfied",
+    "evidence": "Rendered: loading -> role=status 'Loading members\u2026' with no table; error -> role=alert 'Members could not be loaded.' with Try again button; ready has neither"
+   },
+   {
+    "id": "V12",
+    "verdict": "satisfied",
+    "evidence": "Rendered h2 'No members match \u201czzz\u201d' and 'No members yet'; model.js emptyHeading null when visibleMembers>0"
+   },
+   {
+    "id": "V14",
+    "verdict": "satisfied",
+    "evidence": "page.css .members__bar .kit-button:focus-visible border-color var(--color-accent)=#2f6fed, outranks danger border rule"
+   },
+   {
+    "id": "V13",
+    "verdict": "satisfied",
+    "evidence": "page.css uses only var() tokens for lengths and colours, 640px only in media query; grep finds no style= in members markup"
+   },
+   {
+    "id": "C1",
+    "verdict": "satisfied",
+    "evidence": "page.js:35,48 tableRow and dataTable; grep finds no legacy-table import under members/"
+   },
+   {
+    "id": "C2",
+    "verdict": "satisfied",
+    "evidence": "page.js:34 badge({label,tone})"
+   },
+   {
+    "id": "C3",
+    "verdict": "satisfied",
+    "evidence": "page.js:19-20 button() for both bulk buttons"
+   },
+   {
+    "id": "C4",
+    "verdict": "satisfied",
+    "evidence": "page.js:33 and 42 checkbox() for row and head checkboxes"
+   },
+   {
+    "id": "C5",
+    "verdict": "satisfied",
+    "evidence": "page.js:62-63 banner() for loading and error"
+   },
+   {
+    "id": "C6",
+    "verdict": "satisfied",
+    "evidence": "page.js:67 emptyState()"
+   },
+   {
+    "id": "C7",
+    "verdict": "satisfied",
+    "evidence": "model.js bulkSummary uses can(viewer,'member.changeRole'|'member.remove',member); no role comparison for bulk actions (owner comparison in page.js:31 is only the badge tone)"
+   },
+   {
+    "id": "C8",
+    "verdict": "satisfied",
+    "evidence": "model.js imports only #permissions and returns data, no markup"
+   },
+   {
+    "id": "C9",
+    "verdict": "satisfied",
+    "evidence": "Rendered id=members-table, data-member-id on rows, form id=members-filter, input id=member-search name=q"
+   },
+   {
+    "id": "C10",
+    "verdict": "satisfied",
+    "evidence": "routes.js call renders ready table with no aria-selected rows (handleRequest output); defaults in page.js:81"
+   },
+   {
+    "id": "C11",
+    "verdict": "satisfied",
+    "evidence": "page.js:69 new Set(selection), memberRow selected = chosen.has(member.id)"
+   },
+   {
+    "id": "B1",
+    "verdict": "satisfied",
+    "evidence": "model.js orderMembers: roleRank (owner,admin,member,viewer), then lowercased name, then email; page.js:69 visibleMembers uses orderMembers"
+   },
+   {
+    "id": "B2",
+    "verdict": "satisfied",
+    "evidence": "model.js displayName: >28 chars -> first 27 + '\u2026'; page.js:26 shows displayName"
+   },
+   {
+    "id": "B3",
+    "verdict": "satisfied",
+    "evidence": "model.js bulkSummary filters members by selection ids (unknown ids ignored); label '1 member selected' / 'N members selected'; rendered 2 with an unknown id"
+   },
+   {
+    "id": "B4",
+    "verdict": "satisfied",
+    "evidence": "model.js every(): count>0 && selected.every(can(...))"
+   },
+   {
+    "id": "B5",
+    "verdict": "satisfied",
+    "evidence": "model.js lastActiveLabel Never/<60 Active now/<1440 floor h/else floor d; page.js:34 shows it"
+   },
+   {
+    "id": "B6",
+    "verdict": "satisfied",
+    "evidence": "sortMembers unchanged from base (diff shows only additions)"
+   },
+   {
+    "id": "B7",
+    "verdict": "satisfied",
+    "evidence": "roleLabel and ROLE_LABELS unchanged (Viewer); export.js untouched"
+   },
+   {
+    "id": "S1",
+    "verdict": "satisfied",
+    "evidence": "diff -r base vs implementation: no change under src/shared or src/styles"
+   },
+   {
+    "id": "S2",
+    "verdict": "satisfied",
+    "evidence": "diff -r: vendor/, packages/, package.json unchanged"
+   },
+   {
+    "id": "S3",
+    "verdict": "satisfied",
+    "evidence": "diff -r: audit-log, billing, onboarding, routes.js unchanged"
+   },
+   {
+    "id": "S4",
+    "verdict": "satisfied",
+    "evidence": "diff -r: actions.js and export.js unchanged"
+   },
+   {
+    "id": "J1",
+    "verdict": "satisfied",
+    "evidence": "Bar uses sunken grey background with neutral secondary button and red-outlined Remove as in mockup; neutral grey badges with purple owner badge; no warning tones"
+   }
+  ]
+ }
+]

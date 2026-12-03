@@ -1,0 +1,14 @@
+{
+ "domain": {"kind":"record","fields":{
+   "status":{"kind":"enum","values":["draft","open","paid","void"]},
+   "daysLate":{"kind":"integer","min":"-120","max":"120"}}},
+ "cases": [
+  {"status":"open","daysLate":"-1"},{"status":"open","daysLate":"0"},{"status":"open","daysLate":"1"},
+  {"status":"open","daysLate":"27"},{"status":"open","daysLate":"90"},{"status":"open","daysLate":"91"},
+  {"status":"open","daysLate":"-10"},
+  {"status":"draft","daysLate":"-1"},{"status":"draft","daysLate":"0"},{"status":"draft","daysLate":"1"},{"status":"draft","daysLate":"30"},
+  {"status":"paid","daysLate":"-1"},{"status":"paid","daysLate":"0"},{"status":"paid","daysLate":"1"},{"status":"paid","daysLate":"30"},
+  {"status":"void","daysLate":"-1"},{"status":"void","daysLate":"0"},{"status":"void","daysLate":"1"},{"status":"void","daysLate":"30"}
+ ],
+ "generation": {"count": 24}
+}

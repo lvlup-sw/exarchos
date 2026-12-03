@@ -1,0 +1,231 @@
+{
+ "domain": {
+  "kind": "record",
+  "fields": {
+   "status": {
+    "kind": "enum",
+    "values": [
+     "loading",
+     "ready"
+    ]
+   },
+   "kinds": {
+    "kind": "array",
+    "element": {
+     "kind": "enum",
+     "values": [
+      "deploy",
+      "alert",
+      "note"
+     ]
+    },
+    "minLength": 0,
+    "maxLength": 8
+   },
+   "filter": {
+    "kind": "nullable",
+    "value": {
+     "kind": "enum",
+     "values": [
+      "deploy",
+      "alert",
+      "note"
+     ]
+    }
+   }
+  }
+ },
+ "cases": [
+  {
+   "status": "loading",
+   "kinds": [],
+   "filter": null
+  },
+  {
+   "status": "loading",
+   "kinds": [],
+   "filter": "deploy"
+  },
+  {
+   "status": "loading",
+   "kinds": [],
+   "filter": "alert"
+  },
+  {
+   "status": "loading",
+   "kinds": [],
+   "filter": "note"
+  },
+  {
+   "status": "loading",
+   "kinds": [
+    "deploy"
+   ],
+   "filter": null
+  },
+  {
+   "status": "loading",
+   "kinds": [
+    "deploy"
+   ],
+   "filter": "deploy"
+  },
+  {
+   "status": "loading",
+   "kinds": [
+    "deploy"
+   ],
+   "filter": "alert"
+  },
+  {
+   "status": "loading",
+   "kinds": [
+    "deploy"
+   ],
+   "filter": "note"
+  },
+  {
+   "status": "loading",
+   "kinds": [
+    "alert",
+    "note"
+   ],
+   "filter": null
+  },
+  {
+   "status": "loading",
+   "kinds": [
+    "alert",
+    "note"
+   ],
+   "filter": "deploy"
+  },
+  {
+   "status": "loading",
+   "kinds": [
+    "alert",
+    "note"
+   ],
+   "filter": "alert"
+  },
+  {
+   "status": "loading",
+   "kinds": [
+    "alert",
+    "note"
+   ],
+   "filter": "note"
+  },
+  {
+   "status": "loading",
+   "kinds": [
+    "deploy",
+    "alert",
+    "note"
+   ],
+   "filter": null
+  },
+  {
+   "status": "loading",
+   "kinds": [
+    "deploy",
+    "alert",
+    "note"
+   ],
+   "filter": "deploy"
+  },
+  {
+   "status": "loading",
+   "kinds": [
+    "deploy",
+    "alert",
+    "note"
+   ],
+   "filter": "alert"
+  },
+  {
+   "status": "loading",
+   "kinds": [
+    "deploy",
+    "alert",
+    "note"
+   ],
+   "filter": "note"
+  },
+  {
+   "status": "ready",
+   "kinds": [],
+   "filter": null
+  },
+  {
+   "status": "ready",
+   "kinds": [],
+   "filter": "alert"
+  },
+  {
+   "status": "ready",
+   "kinds": [
+    "deploy"
+   ],
+   "filter": null
+  },
+  {
+   "status": "ready",
+   "kinds": [
+    "deploy"
+   ],
+   "filter": "deploy"
+  },
+  {
+   "status": "ready",
+   "kinds": [
+    "deploy"
+   ],
+   "filter": "alert"
+  },
+  {
+   "status": "ready",
+   "kinds": [
+    "alert",
+    "note"
+   ],
+   "filter": "note"
+  },
+  {
+   "status": "ready",
+   "kinds": [
+    "alert",
+    "note"
+   ],
+   "filter": "deploy"
+  },
+  {
+   "status": "ready",
+   "kinds": [
+    "deploy",
+    "alert",
+    "note"
+   ],
+   "filter": null
+  },
+  {
+   "status": "ready",
+   "kinds": [
+    "note",
+    "note"
+   ],
+   "filter": "note"
+  },
+  {
+   "status": "ready",
+   "kinds": [
+    "note",
+    "note"
+   ],
+   "filter": "alert"
+  }
+ ],
+ "generation": {
+  "count": 40
+ }
+}

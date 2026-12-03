@@ -1,0 +1,332 @@
+[
+ {
+  "status": "loading",
+  "kinds": [],
+  "filter": null
+ },
+ {
+  "status": "loading",
+  "kinds": [],
+  "filter": "deploy"
+ },
+ {
+  "status": "loading",
+  "kinds": [],
+  "filter": "alert"
+ },
+ {
+  "status": "loading",
+  "kinds": [],
+  "filter": "note"
+ },
+ {
+  "status": "loading",
+  "kinds": [
+   "deploy"
+  ],
+  "filter": null
+ },
+ {
+  "status": "loading",
+  "kinds": [
+   "deploy"
+  ],
+  "filter": "deploy"
+ },
+ {
+  "status": "loading",
+  "kinds": [
+   "deploy"
+  ],
+  "filter": "alert"
+ },
+ {
+  "status": "loading",
+  "kinds": [
+   "deploy"
+  ],
+  "filter": "note"
+ },
+ {
+  "status": "loading",
+  "kinds": [
+   "alert",
+   "note"
+  ],
+  "filter": null
+ },
+ {
+  "status": "loading",
+  "kinds": [
+   "alert",
+   "note"
+  ],
+  "filter": "deploy"
+ },
+ {
+  "status": "loading",
+  "kinds": [
+   "alert",
+   "note"
+  ],
+  "filter": "alert"
+ },
+ {
+  "status": "loading",
+  "kinds": [
+   "alert",
+   "note"
+  ],
+  "filter": "note"
+ },
+ {
+  "status": "loading",
+  "kinds": [
+   "deploy",
+   "alert",
+   "note"
+  ],
+  "filter": null
+ },
+ {
+  "status": "loading",
+  "kinds": [
+   "deploy",
+   "alert",
+   "note"
+  ],
+  "filter": "deploy"
+ },
+ {
+  "status": "loading",
+  "kinds": [
+   "deploy",
+   "alert",
+   "note"
+  ],
+  "filter": "alert"
+ },
+ {
+  "status": "loading",
+  "kinds": [
+   "deploy",
+   "alert",
+   "note"
+  ],
+  "filter": "note"
+ },
+ {
+  "status": "ready",
+  "kinds": [],
+  "filter": null
+ },
+ {
+  "status": "ready",
+  "kinds": [],
+  "filter": "alert"
+ },
+ {
+  "status": "ready",
+  "kinds": [
+   "deploy"
+  ],
+  "filter": null
+ },
+ {
+  "status": "ready",
+  "kinds": [
+   "deploy"
+  ],
+  "filter": "deploy"
+ },
+ {
+  "status": "ready",
+  "kinds": [
+   "deploy"
+  ],
+  "filter": "alert"
+ },
+ {
+  "status": "ready",
+  "kinds": [
+   "alert",
+   "note"
+  ],
+  "filter": "note"
+ },
+ {
+  "status": "ready",
+  "kinds": [
+   "alert",
+   "note"
+  ],
+  "filter": "deploy"
+ },
+ {
+  "status": "ready",
+  "kinds": [
+   "deploy",
+   "alert",
+   "note"
+  ],
+  "filter": null
+ },
+ {
+  "status": "ready",
+  "kinds": [
+   "note",
+   "note"
+  ],
+  "filter": "note"
+ },
+ {
+  "status": "ready",
+  "kinds": [
+   "note",
+   "note"
+  ],
+  "filter": "alert"
+ },
+ {
+  "status": "loading",
+  "kinds": [
+   "deploy",
+   "deploy",
+   "deploy",
+   "deploy",
+   "deploy",
+   "deploy",
+   "deploy",
+   "deploy"
+  ],
+  "filter": null
+ },
+ {
+  "status": "loading",
+  "kinds": [
+   "alert"
+  ],
+  "filter": null
+ },
+ {
+  "status": "loading",
+  "kinds": [
+   "note"
+  ],
+  "filter": null
+ },
+ {
+  "status": "loading",
+  "kinds": [
+   "alert",
+   "note",
+   "deploy",
+   "alert",
+   "note",
+   "alert"
+  ],
+  "filter": null
+ },
+ {
+  "status": "ready",
+  "kinds": [
+   "alert",
+   "alert"
+  ],
+  "filter": "deploy"
+ },
+ {
+  "status": "ready",
+  "kinds": [],
+  "filter": "note"
+ },
+ {
+  "status": "ready",
+  "kinds": [
+   "deploy",
+   "deploy",
+   "deploy",
+   "deploy",
+   "note"
+  ],
+  "filter": "alert"
+ },
+ {
+  "status": "loading",
+  "kinds": [
+   "alert",
+   "alert",
+   "alert",
+   "note",
+   "note",
+   "note",
+   "note",
+   "note"
+  ],
+  "filter": null
+ },
+ {
+  "status": "loading",
+  "kinds": [
+   "deploy",
+   "alert",
+   "deploy",
+   "alert",
+   "note"
+  ],
+  "filter": "deploy"
+ },
+ {
+  "status": "ready",
+  "kinds": [
+   "note",
+   "deploy"
+  ],
+  "filter": "deploy"
+ },
+ {
+  "status": "loading",
+  "kinds": [
+   "note",
+   "alert",
+   "deploy"
+  ],
+  "filter": "note"
+ },
+ {
+  "status": "ready",
+  "kinds": [
+   "deploy",
+   "note",
+   "note",
+   "alert",
+   "alert",
+   "note",
+   "note",
+   "note"
+  ],
+  "filter": "alert"
+ },
+ {
+  "status": "ready",
+  "kinds": [
+   "deploy",
+   "alert",
+   "alert",
+   "note"
+  ],
+  "filter": "note"
+ },
+ {
+  "status": "loading",
+  "kinds": [
+   "note",
+   "alert",
+   "alert",
+   "alert",
+   "deploy",
+   "alert"
+  ],
+  "filter": "alert"
+ }
+]

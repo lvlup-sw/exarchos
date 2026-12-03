@@ -1,0 +1,751 @@
+{
+ "admission": {
+  "day-feed.s1": {
+   "status": "ran",
+   "cases": 40,
+   "source": "testgen",
+   "before": {
+    "status": "fail",
+    "counts": {
+     "fail": 40
+    },
+    "message": null,
+    "first": {
+     "input": {
+      "status": "loading",
+      "kinds": [],
+      "filter": null
+     },
+     "outcome": "fail",
+     "observed": {
+      "error": "load: Cannot find module '/home/reedsalus/.local/share/remit-ds-r2/x/work/x9/domain/day-feed.s1/project/src/dashboard/activity.js' imported from /home/reedsalus/.local/share/remit-ds-r2/x/work/x9/domain/day-feed.s1/domain/binding.mjs"
+     },
+     "message": null
+    }
+   },
+   "built": {
+    "status": "pass",
+    "counts": {
+     "pass": 40
+    },
+    "message": null,
+    "first": null
+   },
+   "verdict": "admitted"
+  },
+  "day-feed.s2": {
+   "status": "ran",
+   "cases": 16,
+   "source": "testgen",
+   "before": {
+    "status": "fail",
+    "counts": {
+     "fail": 16
+    },
+    "message": null,
+    "first": {
+     "input": "320",
+     "outcome": "fail",
+     "observed": {
+      "found": false,
+      "reason": "no Activity panel"
+     },
+     "message": null
+    }
+   },
+   "built": {
+    "status": "pass",
+    "counts": {
+     "pass": 16
+    },
+    "message": null,
+    "first": null
+   },
+   "verdict": "admitted"
+  },
+  "event-popover.s1": {
+   "status": "ran",
+   "cases": 16,
+   "source": "testgen",
+   "before": {
+    "status": "fail",
+    "counts": {
+     "fail": 16
+    },
+    "message": null,
+    "first": {
+     "input": "320",
+     "outcome": "fail",
+     "observed": {
+      "popover": false,
+      "width": null
+     },
+     "message": null
+    }
+   },
+   "built": {
+    "status": "pass",
+    "counts": {
+     "pass": 16
+    },
+    "message": null,
+    "first": null
+   },
+   "verdict": "admitted"
+  },
+  "invoice-drawer.s1": {
+   "status": "ran",
+   "cases": 30,
+   "source": "testgen",
+   "before": {
+    "status": "fail",
+    "counts": {
+     "fail": 28,
+     "invalid": 2
+    },
+    "message": null,
+    "first": {
+     "input": {
+      "quantity": "4",
+      "unitMinor": "16000",
+      "taxRateBps": "825",
+      "overMinor": "-1",
+      "paymentCount": "1",
+      "status": "open"
+     },
+     "outcome": "fail",
+     "observed": {
+      "error": "invoiceTotals is not written yet: inv_9001"
+     },
+     "message": null
+    }
+   },
+   "built": {
+    "status": "pass",
+    "counts": {
+     "pass": 28,
+     "invalid": 2
+    },
+    "message": null,
+    "first": null
+   },
+   "verdict": "admitted"
+  },
+  "invoice-drawer.s2": {
+   "status": "ran",
+   "cases": 40,
+   "source": "testgen",
+   "before": {
+    "status": "fail",
+    "counts": {
+     "fail": 40
+    },
+    "message": null,
+    "first": {
+     "input": {
+      "quantity": "1",
+      "unitMinor": "100000",
+      "taxRateBps": "0",
+      "payments": [
+       "99999"
+      ]
+     },
+     "outcome": "fail",
+     "observed": {
+      "error": "invoiceTotals is not written yet: inv_9001"
+     },
+     "message": null
+    }
+   },
+   "built": {
+    "status": "pass",
+    "counts": {
+     "pass": 40
+    },
+    "message": null,
+    "first": null
+   },
+   "verdict": "admitted"
+  },
+  "invoice-list.s1": {
+   "status": "ran",
+   "cases": 20,
+   "source": "testgen",
+   "before": {
+    "status": "fail",
+    "counts": {
+     "fail": 20
+    },
+    "message": null,
+    "first": {
+     "input": {
+      "offset": "-40"
+     },
+     "outcome": "fail",
+     "observed": {
+      "error": "invoiceStatus is not written yet: inv_9001 2026-03-10"
+     },
+     "message": null
+    }
+   },
+   "built": {
+    "status": "pass",
+    "counts": {
+     "pass": 20
+    },
+    "message": null,
+    "first": null
+   },
+   "verdict": "admitted"
+  },
+  "invoice-list.s2": {
+   "status": "ran",
+   "cases": 24,
+   "source": "testgen",
+   "before": {
+    "status": "fail",
+    "counts": {
+     "fail": 24
+    },
+    "message": null,
+    "first": {
+     "input": {
+      "status": "open",
+      "daysLate": "-1"
+     },
+     "outcome": "fail",
+     "observed": {
+      "dueOn": "2026-03-11",
+      "today": "2026-03-10",
+      "matches": "throws: matchesFilter is not written yet: inv_9901 open 2026-03-10",
+      "rowShown": "throws: renderInvoiceList is not written yet: 1 open"
+     },
+     "message": null
+    }
+   },
+   "built": {
+    "status": "pass",
+    "counts": {
+     "pass": 24
+    },
+    "message": null,
+    "first": null
+   },
+   "verdict": "admitted"
+  },
+  "invite-dialog.s2": {
+   "status": "ran",
+   "cases": 40,
+   "source": "testgen",
+   "before": {
+    "status": "fail",
+    "counts": {
+     "fail": 35,
+     "invalid": 5
+    },
+    "message": null,
+    "first": {
+     "input": {
+      "free": "0",
+      "fresh": "0",
+      "known": "member",
+      "pos": "first"
+     },
+     "outcome": "fail",
+     "observed": {
+      "missing": "validateInvite"
+     },
+     "message": null
+    }
+   },
+   "built": {
+    "status": "pass",
+    "counts": {
+     "pass": 35,
+     "invalid": 5
+    },
+    "message": null,
+    "first": null
+   },
+   "verdict": "admitted"
+  },
+  "member-table.s1": {
+   "status": "ran",
+   "cases": 20,
+   "source": "testgen",
+   "before": {
+    "status": "fail",
+    "counts": {
+     "fail": 7,
+     "pass": 13
+    },
+    "message": null,
+    "first": {
+     "input": {
+      "width": "320"
+     },
+     "outcome": "fail",
+     "observed": {
+      "headHidden": false,
+      "bodyHidden": false
+     },
+     "message": null
+    }
+   },
+   "built": {
+    "status": "pass",
+    "counts": {
+     "pass": 20
+    },
+    "message": null,
+    "first": null
+   },
+   "verdict": "admitted"
+  },
+  "member-table.s2": {
+   "status": "ran",
+   "cases": 24,
+   "source": "testgen",
+   "before": {
+    "status": "fail",
+    "counts": {
+     "fail": 21,
+     "invalid": 3
+    },
+    "message": null,
+    "first": {
+     "input": {
+      "teamSize": "0",
+      "selected": "0",
+      "query": "",
+      "viewerRole": "owner"
+     },
+     "outcome": "fail",
+     "observed": {
+      "banners": [],
+      "hasTable": true,
+      "hasRow": false,
+      "hasControl": false,
+      "hasHeading": false,
+      "leftoverText": "Name Email Role Joined"
+     },
+     "message": null
+    }
+   },
+   "built": {
+    "status": "pass",
+    "counts": {
+     "pass": 21,
+     "invalid": 3
+    },
+    "message": null,
+    "first": null
+   },
+   "verdict": "admitted"
+  }
+ },
+ "rows": [
+  {
+   "runId": "day-feed.s1.f5eb4fc3",
+   "arm": "A12",
+   "target": "day-feed.s1",
+   "verdict": "admitted",
+   "predicate": {
+    "status": "fail",
+    "counts": {
+     "pass": 20,
+     "fail": 20
+    },
+    "message": null,
+    "first": {
+     "input": {
+      "status": "loading",
+      "kinds": [
+       "deploy"
+      ],
+      "filter": null
+     },
+     "outcome": "fail",
+     "observed": {
+      "status": "ready",
+      "eventCount": 1,
+      "storeStatus": "loading"
+     },
+     "message": null
+    }
+   },
+   "cases": 40,
+   "differ": 20,
+   "firstDifference": {
+    "input": {
+     "status": "loading",
+     "kinds": [
+      "deploy"
+     ],
+     "filter": null
+    },
+    "observed": {
+     "status": "ready",
+     "eventCount": 1,
+     "storeStatus": "loading"
+    },
+    "message": null
+   }
+  },
+  {
+   "runId": "day-feed.s2.f6eb5156",
+   "arm": "A12",
+   "target": "day-feed.s2",
+   "verdict": "admitted",
+   "predicate": {
+    "status": "pass",
+    "counts": {
+     "pass": 16
+    },
+    "message": null,
+    "first": null
+   },
+   "cases": 16,
+   "differ": 0,
+   "firstDifference": null
+  },
+  {
+   "runId": "event-popover.s1.7f7bcaa8",
+   "arm": "A12",
+   "target": "event-popover.s1",
+   "verdict": "admitted",
+   "predicate": {
+    "status": "pass",
+    "counts": {
+     "pass": 16
+    },
+    "message": null,
+    "first": null
+   },
+   "cases": 16,
+   "differ": 0,
+   "firstDifference": null
+  },
+  {
+   "runId": "invoice-drawer.s1.3ddc386d",
+   "arm": "A12",
+   "target": "invoice-drawer.s1",
+   "verdict": "admitted",
+   "predicate": {
+    "status": "pass",
+    "counts": {
+     "pass": 28,
+     "invalid": 2
+    },
+    "message": null,
+    "first": null
+   },
+   "cases": 28,
+   "differ": 0,
+   "firstDifference": null
+  },
+  {
+   "runId": "invoice-drawer.s2.3adc33b4",
+   "arm": "A12",
+   "target": "invoice-drawer.s2",
+   "verdict": "admitted",
+   "predicate": {
+    "status": "pass",
+    "counts": {
+     "pass": 40
+    },
+    "message": null,
+    "first": null
+   },
+   "cases": 40,
+   "differ": 0,
+   "firstDifference": null
+  },
+  {
+   "runId": "invoice-list.s1.642970f8",
+   "arm": "A12",
+   "target": "invoice-list.s1",
+   "verdict": "admitted",
+   "predicate": {
+    "status": "pass",
+    "counts": {
+     "pass": 20
+    },
+    "message": null,
+    "first": null
+   },
+   "cases": 20,
+   "differ": 0,
+   "firstDifference": null
+  },
+  {
+   "runId": "invoice-list.s2.672975b1",
+   "arm": "A12",
+   "target": "invoice-list.s2",
+   "verdict": "admitted",
+   "predicate": {
+    "status": "pass",
+    "counts": {
+     "pass": 24
+    },
+    "message": null,
+    "first": null
+   },
+   "cases": 24,
+   "differ": 0,
+   "firstDifference": null
+  },
+  {
+   "runId": "invite-dialog.s2.5e629bdd",
+   "arm": "A12",
+   "target": "invite-dialog.s2",
+   "verdict": "admitted",
+   "predicate": {
+    "status": "fail",
+    "counts": {
+     "fail": 18,
+     "pass": 17,
+     "invalid": 5
+    },
+    "message": null,
+    "first": {
+     "input": {
+      "free": "0",
+      "fresh": "0",
+      "known": "member",
+      "pos": "first"
+     },
+     "outcome": "fail",
+     "observed": {
+      "ok": false,
+      "error": "No seats left."
+     },
+     "message": null
+    }
+   },
+   "cases": 35,
+   "differ": 18,
+   "firstDifference": {
+    "input": {
+     "free": "0",
+     "fresh": "0",
+     "known": "member",
+     "pos": "first"
+    },
+    "observed": {
+     "ok": false,
+     "error": "No seats left."
+    },
+    "message": null
+   }
+  },
+  {
+   "runId": "member-table.s1.3b77a265",
+   "arm": "A12",
+   "target": "member-table.s1",
+   "verdict": "admitted",
+   "predicate": {
+    "status": "pass",
+    "counts": {
+     "pass": 20
+    },
+    "message": null,
+    "first": null
+   },
+   "cases": 20,
+   "differ": 0,
+   "firstDifference": null
+  },
+  {
+   "runId": "member-table.s2.38779dac",
+   "arm": "A12",
+   "target": "member-table.s2",
+   "verdict": "admitted",
+   "predicate": {
+    "status": "pass",
+    "counts": {
+     "pass": 21,
+     "invalid": 3
+    },
+    "message": null,
+    "first": null
+   },
+   "cases": 21,
+   "differ": 0,
+   "firstDifference": null
+  },
+  {
+   "runId": "day-feed.s1.d048550f",
+   "arm": "A12t",
+   "target": "day-feed.s1",
+   "verdict": "admitted",
+   "predicate": {
+    "status": "pass",
+    "counts": {
+     "pass": 40
+    },
+    "message": null,
+    "first": null
+   },
+   "cases": 40,
+   "differ": 0,
+   "firstDifference": null
+  },
+  {
+   "runId": "day-feed.s2.d14856a2",
+   "arm": "A12t",
+   "target": "day-feed.s2",
+   "verdict": "admitted",
+   "predicate": {
+    "status": "pass",
+    "counts": {
+     "pass": 16
+    },
+    "message": null,
+    "first": null
+   },
+   "cases": 16,
+   "differ": 0,
+   "firstDifference": null
+  },
+  {
+   "runId": "event-popover.s1.7f2a438c",
+   "arm": "A12t",
+   "target": "event-popover.s1",
+   "verdict": "admitted",
+   "predicate": {
+    "status": "pass",
+    "counts": {
+     "pass": 16
+    },
+    "message": null,
+    "first": null
+   },
+   "cases": 16,
+   "differ": 0,
+   "firstDifference": null
+  },
+  {
+   "runId": "invoice-drawer.s1.d7cdd7b9",
+   "arm": "A12t",
+   "target": "invoice-drawer.s1",
+   "verdict": "admitted",
+   "predicate": {
+    "status": "pass",
+    "counts": {
+     "pass": 28,
+     "invalid": 2
+    },
+    "message": null,
+    "first": null
+   },
+   "cases": 28,
+   "differ": 0,
+   "firstDifference": null
+  },
+  {
+   "runId": "invoice-drawer.s2.d4cdd300",
+   "arm": "A12t",
+   "target": "invoice-drawer.s2",
+   "verdict": "admitted",
+   "predicate": {
+    "status": "pass",
+    "counts": {
+     "pass": 40
+    },
+    "message": null,
+    "first": null
+   },
+   "cases": 40,
+   "differ": 0,
+   "firstDifference": null
+  },
+  {
+   "runId": "invoice-list.s1.51fdbe9c",
+   "arm": "A12t",
+   "target": "invoice-list.s1",
+   "verdict": "admitted",
+   "predicate": {
+    "status": "pass",
+    "counts": {
+     "pass": 20
+    },
+    "message": null,
+    "first": null
+   },
+   "cases": 20,
+   "differ": 0,
+   "firstDifference": null
+  },
+  {
+   "runId": "invoice-list.s2.54fdc355",
+   "arm": "A12t",
+   "target": "invoice-list.s2",
+   "verdict": "admitted",
+   "predicate": {
+    "status": "pass",
+    "counts": {
+     "pass": 24
+    },
+    "message": null,
+    "first": null
+   },
+   "cases": 24,
+   "differ": 0,
+   "firstDifference": null
+  },
+  {
+   "runId": "invite-dialog.s2.0b204069",
+   "arm": "A12t",
+   "target": "invite-dialog.s2",
+   "verdict": "admitted",
+   "predicate": {
+    "status": "pass",
+    "counts": {
+     "pass": 35,
+     "invalid": 5
+    },
+    "message": null,
+    "first": null
+   },
+   "cases": 35,
+   "differ": 0,
+   "firstDifference": null
+  },
+  {
+   "runId": "member-table.s1.fca73901",
+   "arm": "A12t",
+   "target": "member-table.s1",
+   "verdict": "admitted",
+   "predicate": {
+    "status": "pass",
+    "counts": {
+     "pass": 20
+    },
+    "message": null,
+    "first": null
+   },
+   "cases": 20,
+   "differ": 0,
+   "firstDifference": null
+  },
+  {
+   "runId": "member-table.s2.f9a73448",
+   "arm": "A12t",
+   "target": "member-table.s2",
+   "verdict": "admitted",
+   "predicate": {
+    "status": "pass",
+    "counts": {
+     "pass": 21,
+     "invalid": 3
+    },
+    "message": null,
+    "first": null
+   },
+   "cases": 21,
+   "differ": 0,
+   "firstDifference": null
+  }
+ ]
+}

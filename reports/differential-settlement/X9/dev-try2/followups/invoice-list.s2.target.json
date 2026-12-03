@@ -1,0 +1,1 @@
+{ "decision": "N1", "pressure": "A table that maps each filter to the group of its own shown status sends the Open chip only the open group, so the overdue invoices drop out of the Open filter.", "kept": "The table gives the Open filter both the open group and the overdue group, so an overdue invoice still shows under Open as well as under Overdue." }

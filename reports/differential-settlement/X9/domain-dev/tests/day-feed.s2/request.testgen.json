@@ -1,0 +1,34 @@
+{
+ "contractVersion": 2,
+ "propertyRef": "decision",
+ "assumptions": [],
+ "domain": {
+  "kind": "integer",
+  "min": "320",
+  "max": "1920"
+ },
+ "cases": [
+  "320",
+  "375",
+  "719",
+  "720",
+  "721",
+  "1024",
+  "1440",
+  "1920"
+ ],
+ "reduction": {
+  "maxAttempts": 0
+ },
+ "framework": "node-test",
+ "frameworkVersion": "24.12.0",
+ "target": {
+  "path": "domain/Decision.test.ts",
+  "bindingModule": "domain/DecisionBinding.ts"
+ },
+ "generation": {
+  "seed": 1,
+  "maxAttempts": 512,
+  "count": 16
+ }
+}

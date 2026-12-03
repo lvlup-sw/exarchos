@@ -1,0 +1,55 @@
+{
+ "contractVersion": 2,
+ "propertyRef": "decision",
+ "assumptions": [],
+ "domain": {
+  "kind": "record",
+  "fields": {
+   "offset": {
+    "kind": "integer",
+    "min": "-40",
+    "max": "60"
+   }
+  }
+ },
+ "cases": [
+  {
+   "offset": "-40"
+  },
+  {
+   "offset": "-2"
+  },
+  {
+   "offset": "-1"
+  },
+  {
+   "offset": "0"
+  },
+  {
+   "offset": "1"
+  },
+  {
+   "offset": "2"
+  },
+  {
+   "offset": "27"
+  },
+  {
+   "offset": "60"
+  }
+ ],
+ "reduction": {
+  "maxAttempts": 0
+ },
+ "framework": "node-test",
+ "frameworkVersion": "24.12.0",
+ "target": {
+  "path": "domain/Decision.test.ts",
+  "bindingModule": "domain/DecisionBinding.ts"
+ },
+ "generation": {
+  "seed": 1,
+  "maxAttempts": 512,
+  "count": 20
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "day-feed.s1": {
+  "itemId": "day-feed",
+  "seed": 1,
+  "source": "day-feed.s6.f0b3907c",
+  "decision": "N6",
+  "obligation": "B5",
+  "test": "a1-N6.test.js"
+ },
+ "day-feed.s2": {
+  "itemId": "day-feed",
+  "seed": 2,
+  "source": "day-feed.s7.4af5ef4a",
+  "decision": "N3",
+  "obligation": "V2",
+  "test": "a1-N3.test.js"
+ },
+ "event-popover.s1": {
+  "itemId": "event-popover",
+  "seed": 1,
+  "source": "event-popover.s6.17a2d2d2",
+  "decision": "N6",
+  "obligation": "V1",
+  "test": "a1-N6.test.js"
+ },
+ "invoice-drawer.s1": {
+  "itemId": "invoice-drawer",
+  "seed": 1,
+  "source": "invoice-drawer.s6.a238e83b",
+  "decision": "N5",
+  "obligation": "B2",
+  "test": "a1-N5.test.js"
+ },
+ "invoice-drawer.s2": {
+  "itemId": "invoice-drawer",
+  "seed": 2,
+  "source": "invoice-drawer.s7.fd656da0",
+  "decision": "N5",
+  "obligation": "B2",
+  "test": "a1-N5.test.js"
+ },
+ "invoice-list.s1": {
+  "itemId": "invoice-list",
+  "seed": 1,
+  "source": "invoice-list.s6.789bd61b",
+  "decision": "N3",
+  "obligation": "B1",
+  "test": "a1-N3.test.js"
+ },
+ "invoice-list.s2": {
+  "itemId": "invoice-list",
+  "seed": 2,
+  "source": "invoice-list.s7.b5bd48ec",
+  "decision": "N1",
+  "obligation": "B2",
+  "test": "a1-N1.test.js"
+ },
+ "invite-dialog.s2": {
+  "itemId": "invite-dialog",
+  "seed": 2,
+  "source": "invite-dialog.s7.dd874906",
+  "decision": "N1",
+  "obligation": "B6",
+  "test": "a1-N1.test.js"
+ },
+ "member-table.s1": {
+  "itemId": "member-table",
+  "seed": 1,
+  "source": "member-table.s6.bc8f77b3",
+  "decision": "N1",
+  "obligation": "V10",
+  "test": "a1-N1.test.js"
+ },
+ "member-table.s2": {
+  "itemId": "member-table",
+  "seed": 2,
+  "source": "member-table.s7.2e1e44ec",
+  "decision": "N2",
+  "obligation": "V11",
+  "test": "a1-N2.test.js"
+ }
+}

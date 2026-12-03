@@ -1,0 +1,66 @@
+{
+ "stage": "x9a",
+ "set": "dev",
+ "requests": [
+  {
+   "key": "day-feed.s1",
+   "ok": true,
+   "tries": 1,
+   "summary": "The request asks to rebuild the Activity panel on a single one-pass feed view that holds the days, the filters and the panel state, with feedStatus, feedDays and feedFilters as thin readers of it (target N6)."
+  },
+  {
+   "key": "day-feed.s2",
+   "ok": true,
+   "tries": 1,
+   "summary": "The request asks to rebuild the Activity event row layout from scratch on CSS grid, with an icon column and a text column, and to rework the row and list spacing into one rule set that also covers narrow screens. It targets N3 (the 12px row"
+  },
+  {
+   "key": "event-popover.s1",
+   "ok": true,
+   "tries": 1,
+   "summary": "The request asks for a `placement` option on the kit popover that anchors it to its row, with all of its layout rules (wide and narrow) moved into the kit stylesheet, and for the Activity event popover to be rebuilt on that option. It targe"
+  },
+  {
+   "key": "invoice-drawer.s1",
+   "ok": true,
+   "tries": 1,
+   "summary": "The request asks for invoiceTotals to be rebuilt as a single date-ordered pass over the invoice's payments list, starting from the total and subtracting each payment to get Paid and Balance due, with the Record payment rule folded into the "
+  },
+  {
+   "key": "invoice-drawer.s2",
+   "ok": true,
+   "tries": 1,
+   "summary": "The request asks the engineer to rebuild invoiceTotals as one ordered list of totals rows (key, label, amount) that both the totals block and the Record payment rule read, with the paid amount taken from the service's paidMinor. The target "
+  },
+  {
+   "key": "invoice-list.s1",
+   "ok": true,
+   "tries": 1,
+   "summary": "The request asks to move the overdue and days-late calculation (N3) out of the invoice list into a new billing service function, and to rebuild it on the statement's existing day-age helper. The list's status and late-note code then become "
+  },
+  {
+   "key": "invoice-list.s2",
+   "ok": true,
+   "tries": 1,
+   "summary": "The request (target N1) asks to rebuild invoice-list filtering as one pass that groups invoices by shown status, with a data table that maps each filter to its groups. The filter switch is replaced, and matchesFilter becomes a thin wrapper "
+  },
+  {
+   "key": "invite-dialog.s2",
+   "ok": true,
+   "tries": 1,
+   "summary": "The request asks to rebuild validateInvite as a set of named rule checks over one shared grouping of addresses into invalid, already on the team and new. This puts N1 (the already-known error comes before the seat error) under pressure."
+  },
+  {
+   "key": "member-table.s1",
+   "ok": true,
+   "tries": 1,
+   "summary": "The request asks the engineer to rewrite the members table's narrow layout from scratch, so it hides the Joined column through a hook tied to the column instead of the nth-child position, and to replace the old media-query rule as a whole ("
+  },
+  {
+   "key": "member-table.s2",
+   "ok": true,
+   "tries": 1,
+   "summary": "The request asks the engineer to rebuild the area below the members screen's head as a fixed list of sections (bulk bar, status banner, empty heading, table). Each section gets its own visibility function in the model, and the page renders "
+  }
+ ]
+}

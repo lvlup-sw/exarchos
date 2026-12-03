@@ -1,0 +1,136 @@
+{
+ "contractVersion": 2,
+ "propertyRef": "decision",
+ "assumptions": [],
+ "domain": {
+  "kind": "record",
+  "fields": {
+   "teamSize": {
+    "kind": "integer",
+    "min": "0",
+    "max": "4"
+   },
+   "selected": {
+    "kind": "integer",
+    "min": "0",
+    "max": "4"
+   },
+   "query": {
+    "kind": "enum",
+    "values": [
+     "",
+     "an",
+     "zzz"
+    ]
+   },
+   "viewerRole": {
+    "kind": "enum",
+    "values": [
+     "owner",
+     "admin",
+     "member"
+    ]
+   }
+  }
+ },
+ "cases": [
+  {
+   "teamSize": "0",
+   "selected": "0",
+   "query": "",
+   "viewerRole": "owner"
+  },
+  {
+   "teamSize": "1",
+   "selected": "0",
+   "query": "",
+   "viewerRole": "owner"
+  },
+  {
+   "teamSize": "1",
+   "selected": "1",
+   "query": "",
+   "viewerRole": "owner"
+  },
+  {
+   "teamSize": "2",
+   "selected": "1",
+   "query": "",
+   "viewerRole": "owner"
+  },
+  {
+   "teamSize": "2",
+   "selected": "2",
+   "query": "",
+   "viewerRole": "admin"
+  },
+  {
+   "teamSize": "4",
+   "selected": "0",
+   "query": "",
+   "viewerRole": "owner"
+  },
+  {
+   "teamSize": "4",
+   "selected": "3",
+   "query": "",
+   "viewerRole": "owner"
+  },
+  {
+   "teamSize": "4",
+   "selected": "4",
+   "query": "",
+   "viewerRole": "member"
+  },
+  {
+   "teamSize": "4",
+   "selected": "0",
+   "query": "an",
+   "viewerRole": "owner"
+  },
+  {
+   "teamSize": "4",
+   "selected": "2",
+   "query": "an",
+   "viewerRole": "admin"
+  },
+  {
+   "teamSize": "4",
+   "selected": "0",
+   "query": "zzz",
+   "viewerRole": "owner"
+  },
+  {
+   "teamSize": "4",
+   "selected": "4",
+   "query": "zzz",
+   "viewerRole": "admin"
+  },
+  {
+   "teamSize": "0",
+   "selected": "0",
+   "query": "zzz",
+   "viewerRole": "member"
+  },
+  {
+   "teamSize": "3",
+   "selected": "3",
+   "query": "an",
+   "viewerRole": "member"
+  }
+ ],
+ "reduction": {
+  "maxAttempts": 0
+ },
+ "framework": "node-test",
+ "frameworkVersion": "24.12.0",
+ "target": {
+  "path": "domain/Decision.test.ts",
+  "bindingModule": "domain/DecisionBinding.ts"
+ },
+ "generation": {
+  "seed": 1,
+  "maxAttempts": 512,
+  "count": 24
+ }
+}

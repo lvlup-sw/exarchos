@@ -1,0 +1,2 @@
+Domain: forms of 1 to 10 valid addresses, with 0 to 6 free seats and one address that is a member, an open invitation, an expired invitation or no known address, at the first or last place.
+Rule: an address of a member or of an open invitation gives its "already a member." / "already invited." error before the seat check, also when the form holds more addresses than free seats; else the seat error applies when the addresses exceed the free seats.

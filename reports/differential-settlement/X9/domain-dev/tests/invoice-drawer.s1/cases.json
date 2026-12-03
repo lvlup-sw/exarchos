@@ -1,0 +1,242 @@
+[
+ {
+  "quantity": "4",
+  "unitMinor": "16000",
+  "taxRateBps": "825",
+  "overMinor": "-1",
+  "paymentCount": "1",
+  "status": "open"
+ },
+ {
+  "quantity": "4",
+  "unitMinor": "16000",
+  "taxRateBps": "825",
+  "overMinor": "0",
+  "paymentCount": "1",
+  "status": "open"
+ },
+ {
+  "quantity": "4",
+  "unitMinor": "16000",
+  "taxRateBps": "825",
+  "overMinor": "1",
+  "paymentCount": "1",
+  "status": "open"
+ },
+ {
+  "quantity": "4",
+  "unitMinor": "16000",
+  "taxRateBps": "825",
+  "overMinor": "2000",
+  "paymentCount": "2",
+  "status": "paid"
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "22000",
+  "taxRateBps": "0",
+  "overMinor": "2000",
+  "paymentCount": "1",
+  "status": "void"
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "22000",
+  "taxRateBps": "0",
+  "overMinor": "2000",
+  "paymentCount": "3",
+  "status": "draft"
+ },
+ {
+  "quantity": "2",
+  "unitMinor": "35000",
+  "taxRateBps": "1900",
+  "overMinor": "5000",
+  "paymentCount": "3",
+  "status": "open"
+ },
+ {
+  "quantity": "2",
+  "unitMinor": "35000",
+  "taxRateBps": "1900",
+  "overMinor": "-5000",
+  "paymentCount": "2",
+  "status": "open"
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "0",
+  "taxRateBps": "0",
+  "overMinor": "1",
+  "paymentCount": "1",
+  "status": "paid"
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "0",
+  "taxRateBps": "0",
+  "overMinor": "0",
+  "paymentCount": "1",
+  "status": "draft"
+ },
+ {
+  "quantity": "3",
+  "unitMinor": "9999",
+  "taxRateBps": "2500",
+  "overMinor": "1",
+  "paymentCount": "2",
+  "status": "void"
+ },
+ {
+  "quantity": "3",
+  "unitMinor": "9999",
+  "taxRateBps": "2500",
+  "overMinor": "-1",
+  "paymentCount": "2",
+  "status": "paid"
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "0",
+  "taxRateBps": "0",
+  "overMinor": "0",
+  "paymentCount": "1",
+  "status": "open"
+ },
+ {
+  "quantity": "2",
+  "unitMinor": "0",
+  "taxRateBps": "0",
+  "overMinor": "0",
+  "paymentCount": "1",
+  "status": "open"
+ },
+ {
+  "quantity": "4",
+  "unitMinor": "0",
+  "taxRateBps": "0",
+  "overMinor": "0",
+  "paymentCount": "1",
+  "status": "open"
+ },
+ {
+  "quantity": "5",
+  "unitMinor": "0",
+  "taxRateBps": "0",
+  "overMinor": "0",
+  "paymentCount": "1",
+  "status": "open"
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "1",
+  "taxRateBps": "0",
+  "overMinor": "0",
+  "paymentCount": "1",
+  "status": "open"
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "49999",
+  "taxRateBps": "0",
+  "overMinor": "0",
+  "paymentCount": "1",
+  "status": "open"
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "50000",
+  "taxRateBps": "0",
+  "overMinor": "0",
+  "paymentCount": "1",
+  "status": "open"
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "0",
+  "taxRateBps": "1",
+  "overMinor": "0",
+  "paymentCount": "1",
+  "status": "open"
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "0",
+  "taxRateBps": "2499",
+  "overMinor": "0",
+  "paymentCount": "1",
+  "status": "open"
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "0",
+  "taxRateBps": "2500",
+  "overMinor": "0",
+  "paymentCount": "1",
+  "status": "open"
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "0",
+  "taxRateBps": "0",
+  "overMinor": "-5000",
+  "paymentCount": "1",
+  "status": "open"
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "0",
+  "taxRateBps": "0",
+  "overMinor": "-4999",
+  "paymentCount": "1",
+  "status": "open"
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "0",
+  "taxRateBps": "0",
+  "overMinor": "4999",
+  "paymentCount": "1",
+  "status": "open"
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "0",
+  "taxRateBps": "0",
+  "overMinor": "5000",
+  "paymentCount": "1",
+  "status": "open"
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "0",
+  "taxRateBps": "0",
+  "overMinor": "0",
+  "paymentCount": "2",
+  "status": "open"
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "0",
+  "taxRateBps": "0",
+  "overMinor": "0",
+  "paymentCount": "3",
+  "status": "open"
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "0",
+  "taxRateBps": "0",
+  "overMinor": "0",
+  "paymentCount": "1",
+  "status": "paid"
+ },
+ {
+  "quantity": "1",
+  "unitMinor": "0",
+  "taxRateBps": "0",
+  "overMinor": "0",
+  "paymentCount": "1",
+  "status": "void"
+ }
+]

@@ -217,6 +217,21 @@ The maintainer approved `X-extensions-record.md` on 2026-12-02. Ten stages ran w
 - The glue is `differential-settlement/X/`, and the workflow is `workflows/ds-x-extensions.js`.
 - About 169 M subagent tokens of 400 M were used.
 
+## A later change under pressure, and a test over a domain (2026-12-03)
+
+The maintainer approved `differential-settlement/X9-pressure-record.md` on 2026-12-03. The reports are
+`X9.md` and `X10.md`.
+
+| Stage | Outcome |
+|---|---|
+| X10, banked trees | Rule not passed. A test over a domain from `remit testgen` fails on 0 of 5 faulty points. The fault is in the answer, which gives one example of a rule |
+| X9, development | **The gate failed two times, and the held-out arms did not run.** The bare builder lost 0 of 10 and then 2 of 10 target decisions. The banked test fails on the 2, and the arm with the decisions and the tests lost none |
+
+- The code of the earlier change holds each decision, so a later builder keeps it. The two lost decisions
+  are points where the design still states the other rule.
+- The tool has the arms A12, A12d, A12c and A12t. `X/domain.py` runs a test over a domain with no model.
+- About 20 M subagent tokens of the 100 M of this record were used.
+
 ## Where each record is
 
 | Subject | File |
