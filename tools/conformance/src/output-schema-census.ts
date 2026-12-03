@@ -7,7 +7,7 @@
  *
  * This module is the detector. It partitions each action declaration into vacuous and substantive.
  * The vacuity rule in `output-schema-census.test.ts` reads {@link OutputSchemaCensusReport.vacuous}
- * and refuses each vacuous verb that `VacuityWaiverId` does not name.
+ * and refuses every vacuous verb.
  *
  * The verdict reads the schema object, not the source text, because a grep misses the same
  * expression bound to a named constant. Each count is derived on each call, and an empty subject
@@ -66,7 +66,7 @@ export type VacuityReason =
 
 /** One enumerated action declaration and its verdict. */
 export interface OutputSchemaRecord {
-  /** Composite tool name, for example `remit_view`. */
+  /** Tool group name, for example `remit`. */
   readonly tool: string;
   /** Action name within that tool, for example `telemetry`. */
   readonly action: string;

@@ -119,7 +119,7 @@ async function setup(blockers: string[] = []) {
     const interaction = { leavesExecuted: 2, eventsAppended: 2, requests: 1, deferred: [] };
     const runDigest = await events.bundleStore.put(encodeExecuteIntentBundle({ bundleVersion: '1.0', kind: 'execute-intent-run', operationId: seg, streamId,
       intent: 'task-completion', requestDigest, outcome: 'committed', tailSequence: complete.sequence, interaction, input: { intent: 'task-completion', streamId, args },
-      leaves: leaves.map((leaf, index) => ({ index, action: leaf.action, tool: 'remit_orchestrate', onFail: 'stop', observationStreamId: streamId,
+      leaves: leaves.map((leaf, index) => ({ index, action: leaf.action, tool: 'verb', onFail: 'stop', observationStreamId: streamId,
         args: { taskId }, events: leaf.events, startedAt: TIME, endedAt: TIME, disposition: { kind: 'invoked', handler: { success: true } }, verdict: { status: 'passed' } })) }));
     const runRef = { artifactId: 'run-bundle:segment', digest: runDigest };
     const terminal = { type: 'orchestrate.intent_executed', timestamp: TIME, schemaVersion: '1.0', data: OrchestrateIntentExecutedData.parse({ operationId: seg,

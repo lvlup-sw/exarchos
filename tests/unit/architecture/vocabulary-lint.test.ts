@@ -150,7 +150,7 @@ describe('scanRegistryActions (DR-4/DR-5)', () => {
   it('scanRegistryActions_BogusInvToken_IsFlagged', async () => {
     const loader = fixtureLoader([
       {
-        name: 'remit_orchestrate',
+        name: 'remit',
         actions: [
           {
             name: 'do_thing',
@@ -166,13 +166,13 @@ describe('scanRegistryActions (DR-4/DR-5)', () => {
     expect(findings.length).toBe(1);
     expect(findings[0]!.token).toBe('INV-99');
     expect(findings[0]!.kind).toBe('unknown-invariant');
-    expect(findings[0]!.file).toBe('registry.ts#remit_orchestrate.do_thing');
+    expect(findings[0]!.file).toBe('registry.ts#remit.do_thing');
   });
 
   it('scanRegistryActions_ValidInvToken_IsNotFlagged', async () => {
     const loader = fixtureLoader([
       {
-        name: 'remit_workflow',
+        name: 'remit',
         actions: [
           {
             name: 'get',
@@ -196,7 +196,7 @@ describe('scanRegistryActions (DR-4/DR-5)', () => {
   it('scanRegistryActions_ScansActionNameToo_NotJustDescription', async () => {
     const loader = fixtureLoader([
       {
-        name: 'remit_view',
+        name: 'remit',
         actions: [
           { name: 'action-citing-INV-99-in-its-name', description: 'harmless prose' },
         ],
@@ -213,19 +213,19 @@ describe('scanRegistryActions (DR-4/DR-5)', () => {
   it('scanRegistryActions_MultipleCompositeTools_AreAllEnumerated', async () => {
     const loader = fixtureLoader([
       {
-        name: 'remit_workflow',
+        name: 'fixture_one',
         actions: [{ name: 'a', description: 'cites INV-101' }],
       },
       {
-        name: 'remit_event',
+        name: 'fixture_two',
         actions: [{ name: 'b', description: 'cites INV-102' }],
       },
       {
-        name: 'remit_orchestrate',
+        name: 'fixture_three',
         actions: [{ name: 'c', description: 'cites INV-103' }],
       },
       {
-        name: 'remit_view',
+        name: 'fixture_four',
         actions: [{ name: 'd', description: 'cites INV-104' }],
       },
     ]);
@@ -273,7 +273,7 @@ describe('scanRegistryActions (DR-4/DR-5)', () => {
 
   it('scanRegistryActions_MalformedToolMissingActions_FailsClosed', async () => {
     const malformedLoader = (() =>
-      [{ name: 'remit_workflow' }] as unknown) as RegistryLoader;
+      [{ name: 'remit' }] as unknown) as RegistryLoader;
     await expect(
       scanRegistryActions(malformedLoader, {
         invariantsDoc: INVARIANTS_DOC,
@@ -285,7 +285,7 @@ describe('scanRegistryActions (DR-4/DR-5)', () => {
   it('scanRegistryActions_MalformedActionMissingDescription_FailsClosed', async () => {
     const malformedLoader = (() =>
       [
-        { name: 'remit_workflow', actions: [{ name: 'only_a_name' }] },
+        { name: 'remit', actions: [{ name: 'only_a_name' }] },
       ] as unknown) as RegistryLoader;
     await expect(
       scanRegistryActions(malformedLoader, {

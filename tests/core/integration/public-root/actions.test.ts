@@ -332,14 +332,14 @@ describe('DR-27 — the T1 tier cannot be vacuous', () => {
         success: false,
         error: {
           code: 'INVALID_INPUT',
-          message: 'remit_workflow: unknown action "nope". Valid actions: init',
+          message: 'remit: unknown action "nope". Valid actions: init',
         },
       }),
     ).toBe('unknown-action');
     expect(
       classifyRouting({
         success: false,
-        error: { code: 'INVALID_INPUT', message: 'remit_workflow/init: featureId is required' },
+        error: { code: 'INVALID_INPUT', message: 'remit/init: featureId is required' },
       }),
     ).toBeNull();
     expect(classifyRouting({ success: true, data: {} })).toBeNull();
@@ -360,7 +360,7 @@ describe('DR-27 — the T1 tier cannot be vacuous', () => {
   });
 });
 
-/** `TOOL_REGISTRY` plus one extra, never-exercised action on `remit_event`. */
+/** `TOOL_REGISTRY` plus one extra, never-exercised action on the `remit` group. */
 function seededRegistry(): readonly CompositeTool[] {
   return TOOL_REGISTRY.map((tool) => {
     if (tool.name !== 'remit') return tool;

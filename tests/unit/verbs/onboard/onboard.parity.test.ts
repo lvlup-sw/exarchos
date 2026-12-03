@@ -156,8 +156,6 @@ function makeDeps(
  */
 function normalize(value: unknown): unknown {
   return harnessNormalize(value, {
-    timestampPlaceholder: '<TS>',
-    uuidPlaceholder: '<UUID>',
     keyPlaceholders: { durationMs: '<MS>' },
     dropKeys: new Set(['_perf', '_meta']),
   });

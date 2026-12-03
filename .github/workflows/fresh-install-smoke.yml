@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Published release tag to smoke-test'
+        description: 'Published release tag to smoke-test. Empty means the current release.'
         required: false
-        default: 'v3.0.0-rc.2'
+        default: ''
         type: string
   schedule:
     # Weekly Monday 04:00 UTC — off-peak for both the release pipeline
@@ -41,8 +41,33 @@ jobs:
         # the bootstrap script, not the build pipeline.
         run: npm ci
 
+      # With no requested tag, pick the release that get-remit.sh installs by
+      # default: the newest stable release with a signed manifest, else the
+      # newest such pre-release. Keep this rule in step with
+      # resolve_latest_version in tools/release/get-remit.sh.
+      - name: Resolve the release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          if [ -n "$REQUESTED" ]; then
+            tag="$REQUESTED"
+          else
+            tag="$(gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/releases?per_page=100" | node -e '
+              const releases = JSON.parse(require("node:fs").readFileSync(0, "utf8")).flat();
+              const eligible = releases.filter(r => !r.draft && /^v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$/.test(r.tag_name)
+                && r.assets.some(a => a.name === "remit-release-manifest.json"));
+              const pick = eligible.find(r => !r.prerelease) ?? eligible.find(r => r.prerelease);
+              if (!pick) { console.error("no published Remit release found"); process.exit(1); }
+              console.log(pick.tag_name);
+            ')"
+          fi
+          echo "Smoke-testing ${tag}"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+
       - name: Run fresh-install smoke
         env:
           ENABLE_E2E_SMOKE: '1'
-          REMIT_SMOKE_VERSION: ${{ inputs.version || 'v3.0.0-rc.2' }}
+          REMIT_SMOKE_VERSION: ${{ steps.release.outputs.tag }}
         run: npx vitest run tests/e2e/fresh-install-bootstrap.test.ts

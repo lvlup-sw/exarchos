@@ -115,6 +115,28 @@ describe('loadRemitConfig', () => {
     );
   });
 
+  /**
+   * A removed key fails the strict load with one message. The message gives the full dotted path of the key and tells the
+   * operator to remove it. A removed block, such as `tools`, is named as one key.
+   */
+  it('loadConfig_RemovedKey_RefusedWithRemoveMessage', () => {
+    const worktree = join(tmpRoot, 'wt');
+    mkdirSync(worktree, { recursive: true });
+    const cfgPath = join(worktree, '.remit.yml');
+
+    writeFileSync(cfgPath, 'agents:\n  default-model: opus\n', 'utf-8');
+    expect(loadRemitConfigOutcome(worktree, { findRepoRoot: () => null })).toEqual({
+      kind: 'invalid',
+      source: resolve(cfgPath),
+      message: `Invalid .remit.yml at ${resolve(cfgPath)}: \`agents.default-model\` is not a recognised key, so remove it`,
+    });
+
+    writeFileSync(cfgPath, 'tools:\n  auto-merge: true\n', 'utf-8');
+    expect(() => loadRemitConfig(worktree, { findRepoRoot: () => null })).toThrow(
+      /: `tools` is not a recognised key, so remove it$/,
+    );
+  });
+
   it('loadConfig_FailsSchema_UnsafeChars_ThrowsWithReason', () => {
     const worktree = join(tmpRoot, 'wt');
     mkdirSync(worktree, { recursive: true });
@@ -184,7 +206,8 @@ describe('loadRemitConfig', () => {
       cfgPath,
       [
         'agents:',
-        '  default-model: opus',
+        '  tier-models:',
+        '    low: sonnet',
         'invariants:',
         '  devCatalog: enabled',
         '',

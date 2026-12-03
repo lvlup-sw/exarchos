@@ -1204,9 +1204,9 @@ describe('handleTaskComplete names the cause and the recovery of a refusal', () 
     const refusal = await handleTaskComplete({ taskId: 'T-07', streamId: 'wf-gate-msg' }, tempDir, store);
     const guidance = getReservedEventAppendRegistration('gate.executed')?.guidance ?? '';
     const delegateSkill = await readFile('content/delivery/skills/delegate/SKILL.md', 'utf-8');
-    const completion = findStepOrAction('remit_orchestrate', 'task_complete')?.description ?? '';
+    const completion = findStepOrAction('task_complete')?.description ?? '';
     const taskIdField =
-      findStepOrAction('remit_orchestrate', 'check_static_analysis')?.schema.shape.taskId?.description ?? '';
+      findStepOrAction('check_static_analysis')?.schema.shape.taskId?.description ?? '';
 
     expect(Object.keys(STATIC_ANALYSIS_STEP_PARAMS)).toEqual(['repoRoot', 'worktreePath', 'taskId']);
     expect(unnamedStepParams(refusal.error?.message ?? '', { rerunFor: 'T-07' })).toEqual([]);

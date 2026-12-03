@@ -5,11 +5,14 @@
  * site in an unacknowledged module, and on a stale acknowledgement. It checks the real system: a
  * source scan, the live registry, and a probe of the real runner. The scan resolves constants,
  * aliased imports, and hoisted event objects.
+ *
+ * The gate producer arm requires an exact typed owner for each gate emitter, runner call,
+ * gate-class definition, provider registration and shell guard.
  */
 
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 
 import { ContentAddressedStore } from '../../../../src/storage/artifacts/content-addressed-store.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
@@ -29,6 +32,14 @@ import { ADMISSION_EVENT_TYPES } from '../../../../src/workflow/admission/types.
 import { runGate } from '../../../../src/verbs/gates/gate-runner.js';
 import type { GateProviderRegistry } from '../../../../src/verbs/gates/gate-provider-registry.js';
 import { BUILTIN_GATE_PROVIDER_REGISTRY } from '../../../../src/verbs/gates/gate-provider-registry.js';
+import {
+  GATE_PRODUCER_DISPOSITIONS,
+  scanGateProducers,
+  validateGateProducerDispositions,
+  type GateProducerDisposition,
+  type GateProducerFinding,
+  type GateProducerKind,
+} from './gate-producer-census.js';
 
 /** Repo-relative module that is permitted to append admission evidence. */
 export const CANONICAL_EVIDENCE_EMITTER_MODULE = 'verbs/gates/gate-runner.ts';
@@ -133,6 +144,13 @@ export interface OwnershipCensusModel {
   readonly unresolvedDiscriminants?: readonly UnresolvedDiscriminantSite[];
   /** Override for {@link ACKNOWLEDGED_UNRESOLVED_MODULES} (kill fixtures). */
   readonly acknowledgedUnresolvedModules?: ReadonlySet<string>;
+  /**
+   * The gate producer findings of a source scan. When a caller omits them, the census does not
+   * run the gate producer arm, because an absent scan is not a clean tree.
+   */
+  readonly gateProducerFindings?: readonly GateProducerFinding[];
+  /** Override for {@link GATE_PRODUCER_DISPOSITIONS} (kill fixtures). */
+  readonly gateProducerDispositions?: readonly GateProducerDisposition[];
 }
 
 /**
@@ -166,6 +184,25 @@ export type OwnershipCensusDiagnostic =
   | {
       readonly code: 'STALE_UNRESOLVED_ACKNOWLEDGEMENT';
       readonly module: string;
+      readonly message: string;
+    }
+  | {
+      readonly code: 'INVALID_GATE_PRODUCER_DISPOSITION';
+      readonly message: string;
+    }
+  | {
+      readonly code: 'UNOWNED_GATE_PRODUCER';
+      readonly file: string;
+      readonly kind: GateProducerKind;
+      readonly line: number;
+      readonly message: string;
+    }
+  | {
+      readonly code: 'GATE_PRODUCER_COUNT_DRIFT';
+      readonly file: string;
+      readonly kind: GateProducerKind;
+      readonly expected: number;
+      readonly actual: number;
       readonly message: string;
     };
 
@@ -255,7 +292,81 @@ export function runOwnershipCensus(
     }
   }
 
+  if (model.gateProducerFindings !== undefined) {
+    diagnostics.push(
+      ...judgeGateProducers(
+        model.gateProducerFindings,
+        model.gateProducerDispositions ?? GATE_PRODUCER_DISPOSITIONS,
+      ),
+    );
+  }
+
   return Object.freeze({ ok: diagnostics.length === 0, diagnostics });
+}
+
+function unownedProducerMessage(kind: GateProducerKind): string {
+  if (kind === 'legacy-custom-shell' || kind === 'guard-definition') {
+    return 'Unowned legacy custom-shell transition guard. Do not add a new guard path.';
+  }
+  if (kind === 'provider-registration' || kind === 'gate-class-definition') {
+    return 'Unowned GateClass/provider registration. Register the class exactly once in verbs/gates/gate-provider-registry.ts.';
+  }
+  return (
+    'Direct gate emitter is not owned. Route enforceable gate production through ' +
+    'runDurableGateProducer/runPhaseGateWithEvidence. Use a typed observation disposition only ' +
+    'when the site cannot affect a transition.'
+  );
+}
+
+/**
+ * Compares the gate producer findings with the dispositions in both directions. A finding over
+ * the owned count is unowned. An owned count over the findings is drift, so a stale row fails too.
+ */
+function judgeGateProducers(
+  findings: readonly GateProducerFinding[],
+  dispositions: readonly GateProducerDisposition[],
+): OwnershipCensusDiagnostic[] {
+  const diagnostics: OwnershipCensusDiagnostic[] = validateGateProducerDispositions(
+    dispositions,
+  ).map((message) => ({ code: 'INVALID_GATE_PRODUCER_DISPOSITION', message }));
+
+  const groups = new Map<string, GateProducerFinding[]>();
+  for (const finding of findings) {
+    const key = `${finding.file}\0${finding.kind}`;
+    const group = groups.get(key) ?? [];
+    group.push(finding);
+    groups.set(key, group);
+  }
+  const owned = new Map<string, number>();
+  for (const row of dispositions) {
+    const key = `${row.file}\0${row.kind}`;
+    owned.set(key, row.count);
+    const actual = groups.get(key)?.length ?? 0;
+    if (actual < row.count) {
+      diagnostics.push({
+        code: 'GATE_PRODUCER_COUNT_DRIFT',
+        file: row.file,
+        kind: row.kind,
+        expected: row.count,
+        actual,
+        message:
+          `Owned gate producer count drifted for ${row.file} (${row.kind}): expected ` +
+          `${row.count}, found ${actual}. Lower the disposition in the change that removes the site.`,
+      });
+    }
+  }
+  for (const [key, group] of groups) {
+    for (const finding of group.slice(owned.get(key) ?? 0)) {
+      diagnostics.push({
+        code: 'UNOWNED_GATE_PRODUCER',
+        file: finding.file,
+        kind: finding.kind,
+        line: finding.line,
+        message: `${finding.file}:${finding.line} [${finding.kind}] ${unownedProducerMessage(finding.kind)}`,
+      });
+    }
+  }
+  return diagnostics;
 }
 
 /**
@@ -486,15 +597,17 @@ export async function witnessRunnerDurability(): Promise<DurabilityWitness> {
 /**
  * Collect the full ownership model from the live system and return the verdict.
  * This is the callable the exit-proof harness drives against the real tree.
+ * `sourceRoot` is the `src` directory, and its parent is the repository root of the gate producer scan.
  */
 export async function auditEvidenceOwnership(
   sourceRoot: string,
   scan: EvidenceEmissionScanner,
   registry: GateProviderRegistry = BUILTIN_GATE_PROVIDER_REGISTRY,
 ): Promise<OwnershipCensusResult> {
-  const [emitters, durability] = await Promise.all([
+  const [emitters, durability, gateProducerFindings] = await Promise.all([
     scanEvidenceEmitters(sourceRoot, scan),
     witnessRunnerDurability(),
+    scanGateProducers(dirname(sourceRoot)),
   ]);
   return runOwnershipCensus({
     emitterSites: emitters.sites,
@@ -502,5 +615,6 @@ export async function auditEvidenceOwnership(
     registry,
     durability,
     unresolvedDiscriminants: emitters.unresolvedDiscriminants,
+    gateProducerFindings,
   });
 }

@@ -459,7 +459,7 @@ function wireEnvelopeOf(data: unknown): unknown {
 
 /** The output schema that the registry declares for `settle`. A carrier parses each response against it. */
 function declaredSettleOutputSchema(): NonNullable<ReturnType<typeof findActionInRegistry>>['outputSchema'] {
-  const action = findActionInRegistry('remit_orchestrate', 'settle');
+  const action = findActionInRegistry('settle');
   if (action === undefined) throw new Error('the registry declares no settle action');
   return action.outputSchema;
 }
@@ -662,7 +662,7 @@ describe('the capped settle receipt', () => {
 
     const dispatched = enforceResponseEconomy(
       { success: true, data: receipt },
-      'remit_orchestrate',
+      'settle',
       'settle',
     );
     expect(dispatched.data).toStrictEqual(summary);
@@ -893,7 +893,7 @@ describe('the capped settle receipt', () => {
       SETTLE_ECONOMY_BUDGET_TOKENS,
     );
 
-    const dispatched = enforceResponseEconomy({ success: true, data: receipt }, 'remit_orchestrate', 'settle');
+    const dispatched = enforceResponseEconomy({ success: true, data: receipt }, 'settle', 'settle');
     expect(dispatched.data).toStrictEqual(summary);
   });
 
@@ -970,7 +970,7 @@ describe('the capped settle receipt', () => {
     expect(Object.keys(summary)).not.toContain('unresolved');
     expect({ ...summary, summary: '', outcome: '' }).toStrictEqual({ ...summarizeSettlementReceipt(settled), summary: '', outcome: '' });
     expect(declaredSettleOutputSchema().safeParse(wireEnvelopeOf(summary)).success).toBe(true);
-    const dispatched = enforceResponseEconomy({ success: true, data: receipt }, 'remit_orchestrate', 'settle');
+    const dispatched = enforceResponseEconomy({ success: true, data: receipt }, 'settle', 'settle');
     expect(dispatched.data).toStrictEqual(summary);
   });
 
@@ -1025,7 +1025,7 @@ describe('the capped settle receipt', () => {
       expect(Object.keys(summary).filter((key) => ['pendingDeviations', 'decisions', 'designRevision'].includes(key))).toEqual([]);
       expect(Object.keys(summary)).not.toContain('unresolved');
       expect(CappedDataSchema.safeParse(JSON.parse(JSON.stringify(summary))).success).toBe(true);
-      const dispatched = enforceResponseEconomy({ success: true, data: sparse }, 'remit_orchestrate', 'settle');
+      const dispatched = enforceResponseEconomy({ success: true, data: sparse }, 'settle', 'settle');
       expect(dispatched.data).toStrictEqual(summary);
     }
 
@@ -1082,8 +1082,8 @@ describe('the capped settle receipt', () => {
    * The capped receipt keeps the settlement bundle reference, so export can read the full record.
    */
   it('SettleEconomy_ACappedResponse_KeepsTheBundleReference', () => {
-    const settle = findActionInRegistry('remit_orchestrate', 'settle');
-    const exported = findActionInRegistry('remit_view', 'export');
+    const settle = findActionInRegistry('settle');
+    const exported = findActionInRegistry('export');
     expect(Object.keys(settle?.schema.shape ?? {})).not.toContain('limit');
     expect(Object.keys(settle?.schema.shape ?? {})).not.toContain('offset');
     expect(exported).toBeDefined();
@@ -1091,7 +1091,7 @@ describe('the capped settle receipt', () => {
     const receipt = { ...maximalSubmittedCorrectiveReceipt(), streamId: 'durable-stream' };
     const dispatched = enforceResponseEconomy(
       { success: true, data: receipt },
-      'remit_orchestrate',
+      'settle',
       'settle',
     );
     expect((dispatched._meta as { truncated?: unknown }).truncated).toBe(true);
@@ -1212,7 +1212,7 @@ describe('the capped settle receipt', () => {
 
         const dispatched = enforceResponseEconomy(
           { success: true, data: receipt },
-          'remit_orchestrate',
+          'settle',
           'settle',
         );
         expect(estimateOutputTokens(dispatched.data)).toBeLessThanOrEqual(SETTLE_ECONOMY_BUDGET_TOKENS);

@@ -13,12 +13,6 @@ import {
   SUITE_REPORT_FORMATS,
   VerificationProfileSchema,
 } from '../workflow/verification/profile.js';
-import {
-  REMOVED_PRUNE_CONFIG_KNOBS,
-  PRUNE_CONFIG_KNOWN_KEYS,
-  removedPruneKnobMessage,
-  unrecognizedPruneKeyMessage,
-} from './prune-removed-knobs.js';
 import { tokenizeCommand } from './tokenize-command.js';
 
 const DimensionSeverity = z.enum(['blocking', 'warning', 'disabled']);
@@ -44,34 +38,13 @@ const GateConfig = z.object({
   params: z.record(z.string(), z.unknown()).optional(),
 }).strict();
 
-const RiskWeights = z.record(z.string(), z.number()).refine(
-  (weights) => {
-    const values = Object.values(weights);
-    if (values.length === 0) return true;
-    const sum = values.reduce((acc, v) => acc + v, 0);
-    return Math.abs(sum - 1.0) < 0.001;
-  },
-  { message: 'Risk weights must sum to 1.0' },
-);
-
-const RoutingConfig = z.object({
-  'coderabbit-threshold': z.number().min(0).max(1).optional(),
-  'risk-weights': RiskWeights.optional(),
-}).strict();
-
 const ReviewConfig = z.object({
   dimensions: DimensionsMap.optional(),
   gates: z.record(z.string(), GateConfig).optional(),
-  routing: RoutingConfig.optional(),
-}).strict();
-
-const PhaseConfig = z.object({
-  'human-checkpoint': z.boolean().optional(),
 }).strict();
 
 const WorkflowConfig = z.object({
   'skip-phases': z.array(z.string()).optional(),
-  'max-fix-cycles': z.number().int().min(1).max(10).optional(),
   /**
    * Cap on plan-review revise cycles. The transition injects it as the ephemeral
    * `_maxPlanRevisions` for the `revisionsExhausted` guard. It is never event-sourced, because a
@@ -79,11 +52,9 @@ const WorkflowConfig = z.object({
    */
   'max-plan-revisions': z.number().int().min(1).max(10).optional(),
   'required-reviews': z.array(z.string().min(1)).optional(),
-  phases: z.record(z.string(), PhaseConfig).optional(),
 }).strict();
 
 const AgentModelValue = z.enum(['opus', 'sonnet', 'haiku']);
-const AgentSpecIdKey = z.enum(['implementer', 'fixer', 'reviewer', 'scaffolder']);
 
 /**
  * Keys of the tier-to-model policy. The record is partial, so an operator can map one tier and
@@ -93,64 +64,7 @@ const AgentSpecIdKey = z.enum(['implementer', 'fixer', 'reviewer', 'scaffolder']
 const RiskTierKey = z.enum(['low', 'medium', 'high']);
 
 const AgentsConfig = z.object({
-  'default-model': AgentModelValue.optional(),
-  models: z.partialRecord(AgentSpecIdKey, AgentModelValue).optional(),
   'tier-models': z.partialRecord(RiskTierKey, AgentModelValue).optional(),
-}).strict();
-
-const ToolsConfig = z.object({
-  'default-branch': z.string().optional(),
-  'commit-style': z.enum(['conventional', 'freeform']).optional(),
-  'pr-template': z.string().optional(),
-  'auto-merge': z.boolean().optional(),
-  'pr-strategy': z.enum(['github-native', 'single']).optional(),
-}).strict();
-
-const HookAction = z.object({
-  command: z.string(),
-  timeout: z.number().int().min(1000).max(300000).optional(),
-}).strict();
-
-const HooksConfig = z.object({
-  on: z.record(z.string(), z.array(HookAction)).optional(),
-}).strict();
-
-const PluginConfig = z.object({
-  enabled: z.boolean().default(true),
-}).strict();
-
-const PluginsConfig = z.object({
-  impeccable: PluginConfig.optional(),
-}).strict();
-
-/**
- * The `prune:` block. Per-phase staleness lives in the `staleness` blocks of `topology.yaml`.
- * A bare `.strict()` reports a removed staleness key as an opaque `unrecognized_keys` error.
- * Thus `.passthrough().superRefine` gives the shared actionable message for a removed key, and
- * rejects every other unknown key.
- */
-const PruneConfig = z
-  .object({
-    'max-batch-size': z.number().int().min(1).max(100).default(25),
-    'phase-exclusions': z.array(z.string()).default(['delegate', 'review', 'synthesize']),
-    'malformed-handling': z.enum(['report', 'include', 'skip']).default('report'),
-    'require-dry-run': z.boolean().default(true),
-  })
-  .passthrough()
-  .superRefine((val, ctx) => {
-    for (const key of Object.keys(val)) {
-      if (REMOVED_PRUNE_CONFIG_KNOBS.has(key)) {
-        ctx.addIssue({ code: 'custom', path: [key], message: removedPruneKnobMessage(key) });
-      } else if (!PRUNE_CONFIG_KNOWN_KEYS.has(key)) {
-        ctx.addIssue({ code: 'custom', path: [key], message: unrecognizedPruneKeyMessage(key) });
-      }
-    }
-  });
-
-const CheckpointConfig = z.object({
-  'operation-threshold': z.number().int().min(1).default(20),
-  'enforce-on-phase-transition': z.boolean().default(true),
-  'enforce-on-wave-dispatch': z.boolean().default(true),
 }).strict();
 
 /**
@@ -344,11 +258,6 @@ export const ProjectConfigSchema = z.object({
   artifacts: ArtifactsConfig.optional(),
   review: ReviewConfig.optional(),
   workflow: WorkflowConfig.optional(),
-  tools: ToolsConfig.optional(),
-  hooks: HooksConfig.optional(),
-  plugins: PluginsConfig.optional(),
-  prune: PruneConfig.optional(),
-  checkpoint: CheckpointConfig.optional(),
   events: EventsConfig.optional(),
   verification: VerificationConfig.optional(),
   invariants: InvariantsConfigSchema.optional(),

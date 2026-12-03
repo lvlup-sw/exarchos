@@ -101,7 +101,7 @@ describe('Roots featureId inference is gated on the receiving schema (#1838)', (
 
   /**
    * Names five actions that must not receive an inferred `featureId`, so a wrong predicate fails on
-   * a named action and not inside a count. `remit_view` `inspect` must stay eligible, or the
+   * a named action and not inside a count. `inspect` must stay eligible, or the
    * predicate disables inference for every action.
    */
   it('RootsInference_NamedRegressionVictims_AreIneligible', () => {
@@ -208,7 +208,7 @@ describe('Roots featureId inference is gated on the receiving schema (#1838)', (
     };
 
     const result = await dispatch(
-      'remit_workflow',
+      'feedback',
       { action: 'feedback', message: 'roots inference guard' },
       {
         stateDir,

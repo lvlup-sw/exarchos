@@ -55,7 +55,7 @@ describe('RemitView — registry↔dispatch EQUALITY guard (DR-4/DR-7, view DOA 
       expect(routed, `handleOrchestrate must route '${name}'`).toContain(name);
       expect(
         registered,
-        `remit_view must register '${name}'`,
+        `the registry must register '${name}'`,
       ).toContain(name);
     }
 

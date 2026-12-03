@@ -18,14 +18,9 @@ describe('ProjectConfigSchema', () => {
       review: {
         dimensions: { D1: 'blocking', D3: 'warning', D5: 'disabled' },
         gates: { 'security-scan': { enabled: true, blocking: true } },
-        routing: { 'coderabbit-threshold': 0.6, 'risk-weights': {
-          'security-path': 0.30, 'api-surface': 0.20, 'diff-complexity': 0.15,
-          'new-files': 0.10, 'infra-config': 0.15, 'cross-module': 0.10
-        }}
       },
-      workflow: { 'skip-phases': ['plan-review'], 'max-fix-cycles': 2, phases: { synthesize: { 'human-checkpoint': false } } },
-      tools: { 'default-branch': 'main', 'commit-style': 'conventional', 'auto-merge': true, 'pr-strategy': 'github-native' },
-      hooks: { on: { 'workflow.transition': [{ command: 'echo test', timeout: 5000 }] } }
+      workflow: { 'skip-phases': ['plan-review'], 'max-plan-revisions': 2, 'required-reviews': ['D1'] },
+      agents: { 'tier-models': { low: 'sonnet' } },
     });
     expect(result.success).toBe(true);
   });
@@ -50,22 +45,6 @@ describe('ProjectConfigSchema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('ProjectConfigSchema_RiskWeights_MustSumToOne', () => {
-    const result = ProjectConfigSchema.safeParse({ review: { routing: { 'risk-weights': {
-      'security-path': 0.30, 'api-surface': 0.20, 'diff-complexity': 0.15,
-      'new-files': 0.10, 'infra-config': 0.05, 'cross-module': 0.05
-    }}}});
-    expect(result.success).toBe(false);
-  });
-
-  it('ProjectConfigSchema_RiskWeights_SumToOne_Passes', () => {
-    const result = ProjectConfigSchema.safeParse({ review: { routing: { 'risk-weights': {
-      'security-path': 0.30, 'api-surface': 0.20, 'diff-complexity': 0.15,
-      'new-files': 0.10, 'infra-config': 0.15, 'cross-module': 0.10
-    }}}});
-    expect(result.success).toBe(true);
-  });
-
   it('ProjectConfigSchema_UnknownTopLevelKey_Fails', () => {
     const result = ProjectConfigSchema.safeParse({ foo: 1 });
     expect(result.success).toBe(false);
@@ -80,213 +59,11 @@ describe('ProjectConfigSchema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('ProjectConfigSchema_MaxFixCycles_ValidatesRange', () => {
-    expect(ProjectConfigSchema.safeParse({ workflow: { 'max-fix-cycles': 0 } }).success).toBe(false);
-    expect(ProjectConfigSchema.safeParse({ workflow: { 'max-fix-cycles': 5 } }).success).toBe(true);
-    expect(ProjectConfigSchema.safeParse({ workflow: { 'max-fix-cycles': 11 } }).success).toBe(false);
-  });
-
-  /** The bound is the same as for `max-fix-cycles`: an integer from 1 to 10. */
+  /** The bound is an integer from 1 to 10. */
   it('ProjectConfigSchema_MaxPlanRevisions_ValidatesRange', () => {
     expect(ProjectConfigSchema.safeParse({ workflow: { 'max-plan-revisions': 0 } }).success).toBe(false);
     expect(ProjectConfigSchema.safeParse({ workflow: { 'max-plan-revisions': 3 } }).success).toBe(true);
     expect(ProjectConfigSchema.safeParse({ workflow: { 'max-plan-revisions': 11 } }).success).toBe(false);
-  });
-
-  it('ProjectConfigSchema_HookAction_RequiresCommand', () => {
-    const result = ProjectConfigSchema.safeParse({ hooks: { on: { 'workflow.transition': [{ timeout: 5000 }] } } });
-    expect(result.success).toBe(false);
-  });
-
-  it('ProjectConfigSchema_HookTimeout_ValidatesRange', () => {
-    expect(ProjectConfigSchema.safeParse({ hooks: { on: { 'test': [{ command: 'echo', timeout: 500 }] } } }).success).toBe(false);
-    expect(ProjectConfigSchema.safeParse({ hooks: { on: { 'test': [{ command: 'echo', timeout: 300001 }] } } }).success).toBe(false);
-    expect(ProjectConfigSchema.safeParse({ hooks: { on: { 'test': [{ command: 'echo', timeout: 5000 }] } } }).success).toBe(true);
-  });
-
-  it('ProjectConfigSchema_ToolsSection_ValidatesEnums', () => {
-    expect(ProjectConfigSchema.safeParse({ tools: { 'commit-style': 'conventional' } }).success).toBe(true);
-    expect(ProjectConfigSchema.safeParse({ tools: { 'commit-style': 'invalid' } }).success).toBe(false);
-    expect(ProjectConfigSchema.safeParse({ tools: { 'pr-strategy': 'github-native' } }).success).toBe(true);
-    expect(ProjectConfigSchema.safeParse({ tools: { 'pr-strategy': 'invalid' } }).success).toBe(false);
-  });
-
-  describe('prune section', () => {
-    it('PruneConfigSchema_ValidFullConfig_Parses', () => {
-      const result = ProjectConfigSchema.safeParse({
-        prune: {
-          'max-batch-size': 50,
-          'phase-exclusions': ['delegate', 'review'],
-          'malformed-handling': 'include',
-          'require-dry-run': false,
-        },
-      });
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.data.prune?.['max-batch-size']).toBe(50);
-        expect(result.data.prune?.['phase-exclusions']).toEqual(['delegate', 'review']);
-        expect(result.data.prune?.['malformed-handling']).toBe('include');
-        expect(result.data.prune?.['require-dry-run']).toBe(false);
-      }
-    });
-
-    it('PruneConfigSchema_EmptyObject_UsesDefaults', () => {
-      const result = ProjectConfigSchema.parse({ prune: {} });
-      expect(result.prune?.['max-batch-size']).toBe(25);
-      expect(result.prune?.['phase-exclusions']).toEqual(['delegate', 'review', 'synthesize']);
-      expect(result.prune?.['malformed-handling']).toBe('report');
-      expect(result.prune?.['require-dry-run']).toBe(true);
-    });
-
-    /**
-     * `stale-after-days` is not a `prune:` key. A bare `.strict()` reports it as an opaque
-     * `unrecognized_keys` error. `PruneConfig` gives an actionable message that names the key, the
-     * removal issue and `topology.yaml`, and it emits no `unrecognized_keys` issue for the key.
-     */
-    it('PruneConfigSchema_RemovedStaleAfterDays_ActionableRemovalError', () => {
-      const result = ProjectConfigSchema.safeParse({ prune: { 'stale-after-days': 30 } });
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        const message = result.error.issues.map((i) => i.message).join('; ');
-        expect(message).toContain('stale-after-days');
-        expect(message).toContain('#1334');
-        expect(message).toContain('topology.yaml');
-        expect(
-          result.error.issues.some((i) => i.code === 'unrecognized_keys'),
-        ).toBe(false);
-      }
-    });
-
-    /** A typo is not a removed key, and the schema must still reject it. */
-    it('PruneConfigSchema_UnknownTypoKey_StillRejected', () => {
-      const result = ProjectConfigSchema.safeParse({ prune: { 'max-bath-size': 10 } });
-      expect(result.success).toBe(false);
-      if (!result.success) {
-        const message = result.error.issues.map((i) => i.message).join('; ');
-        expect(message).toContain('max-bath-size');
-      }
-    });
-
-    it('PruneConfigSchema_InvalidMalformedHandling_Rejects', () => {
-      const result = ProjectConfigSchema.safeParse({ prune: { 'malformed-handling': 'invalid' } });
-      expect(result.success).toBe(false);
-    });
-
-    it('PruneConfigSchema_PhaseExclusions_AcceptsStringArray', () => {
-      const result = ProjectConfigSchema.safeParse({
-        prune: { 'phase-exclusions': ['plan', 'implement', 'review'] },
-      });
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.data.prune?.['phase-exclusions']).toEqual(['plan', 'implement', 'review']);
-      }
-    });
-  });
-
-  describe('checkpoint section', () => {
-    it('CheckpointConfigSchema_ValidFullConfig_Parses', () => {
-      const result = ProjectConfigSchema.safeParse({
-        checkpoint: {
-          'operation-threshold': 10,
-          'enforce-on-phase-transition': false,
-          'enforce-on-wave-dispatch': false,
-        },
-      });
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.data.checkpoint?.['operation-threshold']).toBe(10);
-        expect(result.data.checkpoint?.['enforce-on-phase-transition']).toBe(false);
-        expect(result.data.checkpoint?.['enforce-on-wave-dispatch']).toBe(false);
-      }
-    });
-
-    it('CheckpointConfigSchema_EmptyObject_UsesDefaults', () => {
-      const result = ProjectConfigSchema.parse({ checkpoint: {} });
-      expect(result.checkpoint?.['operation-threshold']).toBe(20);
-      expect(result.checkpoint?.['enforce-on-phase-transition']).toBe(true);
-      expect(result.checkpoint?.['enforce-on-wave-dispatch']).toBe(true);
-    });
-
-    it('CheckpointConfigSchema_InvalidThreshold_Rejects', () => {
-      expect(ProjectConfigSchema.safeParse({ checkpoint: { 'operation-threshold': 0 } }).success).toBe(false);
-      expect(ProjectConfigSchema.safeParse({ checkpoint: { 'operation-threshold': -5 } }).success).toBe(false);
-    });
-
-    it('CheckpointConfigSchema_BooleanFlags_AcceptsBothValues', () => {
-      const trueResult = ProjectConfigSchema.safeParse({
-        checkpoint: { 'enforce-on-phase-transition': true, 'enforce-on-wave-dispatch': true },
-      });
-      expect(trueResult.success).toBe(true);
-
-      const falseResult = ProjectConfigSchema.safeParse({
-        checkpoint: { 'enforce-on-phase-transition': false, 'enforce-on-wave-dispatch': false },
-      });
-      expect(falseResult.success).toBe(true);
-    });
-  });
-
-  describe('plugins section', () => {
-    it('ProjectConfigSchema_Plugins_AcceptsValidConfig', () => {
-      const result = ProjectConfigSchema.safeParse({
-        plugins: { impeccable: { enabled: false } },
-      });
-      expect(result.success).toBe(true);
-    });
-
-    it('ProjectConfigSchema_Plugins_DefaultsEnabledTrue', () => {
-      const result = ProjectConfigSchema.parse({ plugins: { impeccable: {} } });
-      expect(result.plugins?.impeccable?.enabled).toBe(true);
-    });
-
-    it('ProjectConfigSchema_Plugins_AllowsDisabling', () => {
-      const result = ProjectConfigSchema.safeParse({
-        plugins: { impeccable: { enabled: false } },
-      });
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.data.plugins?.impeccable?.enabled).toBe(false);
-      }
-    });
-
-    it('ProjectConfigSchema_Plugins_AcceptsPartialConfig', () => {
-      const result = ProjectConfigSchema.safeParse({
-        plugins: { impeccable: { enabled: true } },
-      });
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.data.plugins?.impeccable?.enabled).toBe(true);
-      }
-    });
-
-    /** `axiom` is not a plugin key, so the strict `PluginsConfig` must reject it. */
-    it('PluginsConfig_WithAxiomKey_Rejected', () => {
-      const result = ProjectConfigSchema.safeParse({
-        plugins: { axiom: { enabled: true } },
-      });
-      expect(result.success).toBe(false);
-    });
-
-    it('ProjectConfigSchema_Plugins_OmittedSectionIsValid', () => {
-      const result = ProjectConfigSchema.safeParse({});
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.data.plugins).toBeUndefined();
-      }
-    });
-
-    it('ProjectConfigSchema_Plugins_RejectsUnknownPluginKeys', () => {
-      const result = ProjectConfigSchema.safeParse({
-        plugins: { unknown: {} },
-      });
-      expect(result.success).toBe(false);
-    });
-
-    it('ProjectConfigSchema_Plugins_RejectsUnknownPropertiesInPlugin', () => {
-      const result = ProjectConfigSchema.safeParse({
-        plugins: { impeccable: { enabled: true, extra: 'value' } },
-      });
-      expect(result.success).toBe(false);
-    });
   });
 
   describe('default .remit.yml', () => {
@@ -393,47 +170,46 @@ describe('ProjectConfigSchema', () => {
   });
 
   describe('agents section', () => {
-    it('ProjectConfigSchema_AgentsSection_AcceptsValidConfig', () => {
-      const result = ProjectConfigSchema.safeParse({
-        agents: {
-          'default-model': 'opus',
-          models: { implementer: 'opus', reviewer: 'sonnet', scaffolder: 'haiku' },
-        },
-      });
-      expect(result.success).toBe(true);
+    it('ProjectConfigSchema_AgentsTierModels_AcceptsPartialMap', () => {
+      expect(ProjectConfigSchema.safeParse({ agents: { 'tier-models': { medium: 'opus' } } }).success).toBe(true);
     });
 
-    it('ProjectConfigSchema_AgentsSection_AcceptsPartialConfig', () => {
-      const result = ProjectConfigSchema.safeParse({
-        agents: { 'default-model': 'sonnet' },
-      });
-      expect(result.success).toBe(true);
+    it('ProjectConfigSchema_AgentsTierModels_RejectsInvalidModelAndTier', () => {
+      expect(ProjectConfigSchema.safeParse({ agents: { 'tier-models': { low: 'gpt4' } } }).success).toBe(false);
+      expect(ProjectConfigSchema.safeParse({ agents: { 'tier-models': { critical: 'opus' } } }).success).toBe(false);
     });
+  });
 
-    it('ProjectConfigSchema_AgentsSection_RejectsInvalidModel', () => {
-      const result = ProjectConfigSchema.safeParse({
-        agents: { 'default-model': 'gpt4' },
-      });
+  /**
+   * The inactive keys are gone from the strict schema. Each one gives an `unrecognized_keys` issue at its parent.
+   * The issue names the key, or the whole block when the block is gone.
+   */
+  describe('removed keys', () => {
+    it.each([
+      ['agents.default-model', { agents: { 'default-model': 'opus' } }, ['agents'], 'default-model'],
+      ['agents.models', { agents: { models: { implementer: 'opus' } } }, ['agents'], 'models'],
+      ['tools.default-branch', { tools: { 'default-branch': 'main' } }, [], 'tools'],
+      ['tools.commit-style', { tools: { 'commit-style': 'conventional' } }, [], 'tools'],
+      ['tools.pr-template', { tools: { 'pr-template': 'PR.md' } }, [], 'tools'],
+      ['tools.auto-merge', { tools: { 'auto-merge': true } }, [], 'tools'],
+      ['tools.pr-strategy', { tools: { 'pr-strategy': 'single' } }, [], 'tools'],
+      ['plugins.impeccable', { plugins: { impeccable: { enabled: true } } }, [], 'plugins'],
+      ['workflow.max-fix-cycles', { workflow: { 'max-fix-cycles': 3 } }, ['workflow'], 'max-fix-cycles'],
+      ['workflow.phases', { workflow: { phases: { review: { 'human-checkpoint': false } } } }, ['workflow'], 'phases'],
+      ['review.routing', { review: { routing: { 'coderabbit-threshold': 0.5 } } }, ['review'], 'routing'],
+      ['prune', { prune: { 'max-batch-size': 10 } }, [], 'prune'],
+      ['checkpoint', { checkpoint: { 'operation-threshold': 10 } }, [], 'checkpoint'],
+      ['handoffLint', { handoffLint: { hardFail: false } }, [], 'handoffLint'],
+      ['cli.followPollIntervalMs', { cli: { followPollIntervalMs: 250 } }, [], 'cli'],
+      ['hooks.on', { hooks: { on: {} } }, [], 'hooks'],
+    ])('FullRemitConfigSchema_RemovedKey_%s_IsRefused', (_key, document, parent, unknown) => {
+      const result = FullRemitConfigSchema.safeParse(document);
       expect(result.success).toBe(false);
-    });
-
-    it('ProjectConfigSchema_AgentsSection_RejectsInvalidAgentKey', () => {
-      const result = ProjectConfigSchema.safeParse({
-        agents: { models: { orchestrator: 'opus' } },
-      });
-      expect(result.success).toBe(false);
-    });
-
-    it('ProjectConfigSchema_AgentsSection_OmittedIsValid', () => {
-      const result = ProjectConfigSchema.safeParse({});
-      expect(result.success).toBe(true);
-    });
-
-    it('ProjectConfigSchema_AgentsSection_RejectsUnknownKeys', () => {
-      const result = ProjectConfigSchema.safeParse({
-        agents: { 'default-model': 'opus', extra: true },
-      });
-      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.error.issues).toEqual([
+          expect.objectContaining({ code: 'unrecognized_keys', path: parent, keys: [unknown] }),
+        ]);
+      }
     });
   });
 });

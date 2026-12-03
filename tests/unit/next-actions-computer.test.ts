@@ -8,14 +8,14 @@ import { findActionInRegistry } from '../../src/registry.js';
  */
 describe('D.8 — annotations.safety is queryable from registry (DIM-1 SoT)', () => {
   it('SafetyConsumerContract_ReadOnlyInspect_ResolvesToReadOnly', () => {
-    const action = findActionInRegistry('remit_view', 'inspect');
+    const action = findActionInRegistry('inspect');
     expect(action).toBeDefined();
     expect(action?.annotations.safety).toBe('read-only');
   });
 
   /** `feedback` changes the local event store and no remote system. */
   it('SafetyConsumerContract_FeedbackAction_ResolvesToLocalMutation', () => {
-    const action = findActionInRegistry('remit_workflow', 'feedback');
+    const action = findActionInRegistry('feedback');
     expect(action).toBeDefined();
     expect(action?.annotations.safety).toBe('local-mutation');
   });
@@ -25,14 +25,14 @@ describe('D.8 — annotations.safety is queryable from registry (DIM-1 SoT)', ()
    * consumer must check for that result.
    */
   it('SafetyConsumerContract_UnknownToolOrAction_ReturnsUndefined', () => {
-    expect(findActionInRegistry('remit_workflow', 'not-a-real-action')).toBeUndefined();
+    expect(findActionInRegistry('not-a-real-action')).toBeUndefined();
     expect(findActionInRegistry('not_a_real_tool', 'get')).toBeUndefined();
   });
 
   /**
-   * The test samples action names on the four visible tools through `findActionInRegistry`. It
-   * requires at least one action for each of `read-only` and `local-mutation`. No kept action is
-   * `compensable`, because cancel retired. The loop skips a name that a tool does not hold.
+   * The test samples verb names through `findActionInRegistry`. It requires at least one action
+   * for each of `read-only` and `local-mutation`. No kept action is `compensable`, because cancel
+   * retired. The loop skips a name that the registry does not hold.
    */
   it('SafetyConsumerContract_CurrentlyClassifiedSafetyValues_AllResolveThroughLookup', () => {
     const expectedCoverage: ReadonlyArray<'read-only' | 'local-mutation'> = [
@@ -40,18 +40,15 @@ describe('D.8 — annotations.safety is queryable from registry (DIM-1 SoT)', ()
       'local-mutation',
     ];
 
-    const toolNames = ['remit_workflow', 'remit_event', 'remit_orchestrate', 'remit_view'] as const;
     const sampleActions = [
       'feedback', 'describe', 'inspect', 'export', 'prepare', 'settle', 'doctor',
     ] as const;
 
     const observed = new Set<string>();
-    for (const toolName of toolNames) {
-      for (const actionName of sampleActions) {
-        const action = findActionInRegistry(toolName, actionName);
-        if (action) {
-          observed.add(action.annotations.safety);
-        }
+    for (const actionName of sampleActions) {
+      const action = findActionInRegistry(actionName);
+      if (action) {
+        observed.add(action.annotations.safety);
       }
     }
     expect(observed.has('compensable')).toBe(false);

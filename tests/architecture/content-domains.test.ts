@@ -9,7 +9,6 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '../../');
@@ -179,27 +178,7 @@ const CONTENT_ROOT_COMMANDS_BY_NAME = new Map<string, string>(
   }),
 );
 
-describe('SkillFixtures', () => {
-  const VALIDATOR_DIR = join(REPO_ROOT, 'tools/skill-validators');
-  const FIXTURES_DIR = join(REPO_ROOT, 'tests/support/skill-fixtures');
-
-  /**
-   * Runs the fixture suite of the validator. A pass proves that the validator
-   * resolves the fixtures, not only that they exist on disk.
-   */
-  it('AfterRelocation_AreStillReadByTheirValidators', async () => {
-    expect(existsSync(FIXTURES_DIR)).toBe(true);
-    expect(directoriesIn(FIXTURES_DIR).length).toBeGreaterThan(0);
-
-    const script = join(VALIDATOR_DIR, 'validate-frontmatter.test.sh');
-    expect(existsSync(script)).toBe(true);
-
-    const output = await execFileAsync('bash', [script], {
-      cwd: REPO_ROOT,
-    });
-    expect(output).toMatch(/Results: (\d+)\/\1 passed, 0 failed/);
-  });
-
+describe('FixturePackaging', () => {
   /**
    * A `files` negation is necessary only while a shipped root holds what it
    * excludes. The check keys on shipped roots and not on repository presence,

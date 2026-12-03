@@ -29,7 +29,7 @@ const FIXTURE_BY_TIER: Readonly<Record<EventTier, EventRegistration>> = {
   capability: {
     lifecycle: 'active',
     tier: 'capability',
-    provider: 'remit_orchestrate',
+    provider: 'remit',
     consumedBy: ['task-store@v1'],
   },
   observation: {
@@ -54,7 +54,7 @@ const FIXTURE_BY_TIER: Readonly<Record<EventTier, EventRegistration>> = {
 /** The weld reference that each fixture must give. A person writes it, so it is a second authority. */
 const EXPECTED_WELD_REF: Readonly<Record<EventTier, string>> = {
   substrate: 'transition-record',
-  capability: 'remit_orchestrate',
+  capability: 'remit',
   observation: 'worktree',
   judgment: 'test-adequacy',
   'workflow-local': 'sdlc',
@@ -94,7 +94,7 @@ describe('EventRegistration', () => {
     const retired: EventRegistration = {
       lifecycle: 'retired',
       tier: 'capability',
-      provider: 'remit_event',
+      provider: 'remit',
       consumedBy: ['rehydration@v1'],
     };
 

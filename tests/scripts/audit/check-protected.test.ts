@@ -84,8 +84,8 @@ describe('discoverProtectedFiles — generated from the LIVE tree, not hand-list
     expect(files).toContain(`${PRIMARY_ROOT}/parity-harness.ts`);
   });
 
-  it('finds the shared CLI and MCP parity suite by explicit name', () => {
-    expect(files).toContain(`${PRIMARY_ROOT}/parity.test.ts`);
+  it('finds the CLI and dispatch envelope suite by its suffix', () => {
+    expect(files).toContain(`${PRIMARY_ROOT}/adapters/cli/envelope.parity.test.ts`);
   });
 
   it('finds the projections/views/parity and events/parity area files (literal name, not suffix-matched)', () => {

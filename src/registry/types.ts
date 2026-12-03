@@ -46,8 +46,8 @@ export interface ToolAction {
    * This consumer field takes {@link RegisteredOutputSchema}, so built-in and `.remit.yml` tools share one action type.
    * The declaration types narrow it: {@link BuiltinToolAction} takes `DeclaredOutputSchema` only.
    *
-   * `withCappedShape` makes a substantive schema. `vacuityWaiver` takes only an id from the vacuity allowlist.
-   * So a new built-in action cannot declare a vacuous `outputSchema`. The `_OutputSchema*` proofs in
+   * `withCappedShape` makes a substantive schema and is the only maker of that brand.
+   * So a built-in action cannot declare a vacuous `outputSchema`. The `_OutputSchema*` proofs in
    * `output-schema-declaration.ts` check this.
    */
   readonly outputSchema: RegisteredOutputSchema;
@@ -81,7 +81,7 @@ export interface CompositeTool {
 
 /**
  * An action declared in {@link TOOL_REGISTRY}. Its `outputSchema` is a {@link DeclaredOutputSchema}.
- * Only `withCappedShape` and `vacuityWaiver` make that brand. `unregisteredActionOutputSchema` makes the extension brand, which does not fit here.
+ * Only `withCappedShape` makes that brand. `unregisteredActionOutputSchema` makes the extension brand, which does not fit here.
  * `TOOL_REGISTRY` is a `readonly BuiltinCompositeTool[]`, so that escape does not compile in the registry.
  */
 export interface BuiltinToolAction extends ToolAction {

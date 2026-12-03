@@ -1,4 +1,4 @@
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,10 +19,17 @@ import {
   witnessRunnerDurability,
   type OwnershipCensusModel,
 } from '../../../../tools/conformance/src/censuses/gate-ownership-census.js';
+import {
+  GATE_PRODUCER_DISPOSITIONS,
+  findGateProducers,
+  scanGateProducers,
+  type GateProducerDisposition,
+} from '../../../../tools/conformance/src/censuses/gate-producer-census.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 
 const EVIDENCE_TYPE = ADMISSION_EVENT_TYPES.EVIDENCE_RECORDED;
 const SRC_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../../src');
+const TREE_ROOT = dirname(SRC_ROOT);
 
 /** The census's own scanner, so these tests exercise the shipped resolution. */
 const emits = (source: string): boolean =>
@@ -422,6 +429,101 @@ describe('real enforceable gate coverage', () => {
       const resolution = BUILTIN_GATE_PROVIDER_REGISTRY.resolve(gate.gateClass);
       expect(resolution.success, gate.gateClass).toBe(true);
     }
+  });
+});
+
+/**
+ * The probe cases give the census an empty disposition table, so each probe finding is unowned and
+ * no real disposition reports drift.
+ */
+describe('gate producer ownership', () => {
+  const PROBE = 'src/verbs/probe.ts';
+  const judgeProbe = (source: string, dispositions: readonly GateProducerDisposition[] = []) =>
+    runOwnershipCensus(
+      greenModel({
+        gateProducerFindings: findGateProducers(PROBE, source),
+        gateProducerDispositions: dispositions,
+      }),
+    );
+  const probeRow = (overrides: Partial<GateProducerDisposition> = {}): GateProducerDisposition => ({
+    file: PROBE,
+    kind: 'direct-gate-emitter',
+    count: 1,
+    owner: 'probe',
+    category: 'diagnostic-observation',
+    rationale: 'probe',
+    ...overrides,
+  });
+
+  const rejections: ReadonlyArray<readonly [string, string, string]> = [
+    ['DirectEmitter', "emitGateEvent(store, featureId, 'rogue', 'review', true);", 'direct-gate-emitter'],
+    ['ManualGateEvent', "await store.append(id, { type: 'gate.executed', data });", 'manual-gate-event'],
+    ['RunnerCall', 'await runDurableGateProducer(request, deps);', 'durable-runner'],
+    ['ProviderTable', "const ROGUE_GATE_PROVIDERS = { security: { actionName: 'scan' } };", 'provider-registration'],
+    ['GateClass', "export type RogueGateClass = 'rogue';", 'gate-class-definition'],
+    ['GuardDefinition', 'export interface RogueGuardDefinition { command: string }', 'guard-definition'],
+    ['ShellGuard', "executeGuard({ command: 'echo bypass' });", 'legacy-custom-shell'],
+  ];
+
+  for (const [label, source, kind] of rejections) {
+    it(`GateProducerCensus_Unowned${label}_FailsClosed`, () => {
+      const result = judgeProbe(source);
+      expect(result.ok).toBe(false);
+      expect(result.diagnostics).toContainEqual(
+        expect.objectContaining({ code: 'UNOWNED_GATE_PRODUCER', file: PROBE, kind, line: 1 }),
+      );
+    });
+  }
+
+  it('GateProducerCensus_FindingWithinOwnedCount_Passes', () => {
+    expect(judgeProbe("emitGateEvent(store, id, 'g', 'p', true);", [probeRow()])).toEqual({
+      ok: true,
+      diagnostics: [],
+    });
+  });
+
+  it('GateProducerCensus_OwnedCountAboveFindings_ReportsDrift', () => {
+    const result = judgeProbe("emitGateEvent(store, id, 'g', 'p', true);", [probeRow({ count: 2 })]);
+    expect(result.diagnostics).toContainEqual(
+      expect.objectContaining({ code: 'GATE_PRODUCER_COUNT_DRIFT', file: PROBE, expected: 2, actual: 1 }),
+    );
+  });
+
+  it('GateProducerCensus_DuplicateDisposition_IsInvalid', () => {
+    const row = probeRow({ kind: 'durable-runner', category: 'canonical-runner' });
+    const result = judgeProbe('await runGate(request, deps);', [row, row]);
+    expect(result.diagnostics).toContainEqual(
+      expect.objectContaining({ code: 'INVALID_GATE_PRODUCER_DISPOSITION' }),
+    );
+  });
+
+  /** The walk reads production sources only. It skips test files and fixture directories. */
+  it('GateProducerScan_PlantedTreeOnDisk_FindsOnlyProductionSources', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'remit-producer-census-'));
+    try {
+      await mkdir(join(root, 'src', 'verbs', '__fixtures__'), { recursive: true });
+      const emit = "emitGateEvent(store, id, 'g', 'p', true);\n";
+      await writeFile(join(root, 'src', 'verbs', 'rogue.ts'), emit, 'utf8');
+      await writeFile(join(root, 'src', 'verbs', 'rogue.test.ts'), emit, 'utf8');
+      await writeFile(join(root, 'src', 'verbs', '__fixtures__', 'fixture.ts'), emit, 'utf8');
+
+      const findings = await scanGateProducers(root);
+      expect(findings.map((finding) => finding.file)).toEqual(['src/verbs/rogue.ts']);
+    } finally {
+      await rmrfAsync(root);
+    }
+  });
+
+  /** The live findings must equal the owned counts exactly, so an empty scan cannot pass. */
+  it('GateProducerCensus_LiveTree_EveryFindingHasAnExactOwner', async () => {
+    const findings = await scanGateProducers(TREE_ROOT);
+    const owned = GATE_PRODUCER_DISPOSITIONS.reduce((sum, row) => sum + row.count, 0);
+    expect(owned).toBeGreaterThan(0);
+    expect(findings).toHaveLength(owned);
+    expect(runOwnershipCensus(greenModel({ gateProducerFindings: findings }))).toEqual({
+      ok: true,
+      diagnostics: [],
+    });
   });
 });
 

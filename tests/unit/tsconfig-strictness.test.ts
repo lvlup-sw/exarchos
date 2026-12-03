@@ -73,16 +73,17 @@ describe('DR-14: strict-flag ratchet (satellite projects)', () => {
 });
 
 /**
- * The census counts `x!`, `as` and `as any` sites in the non-test `.ts` files under `CENSUS_ROOTS`.
- * Each count must stay in `[BASELINE, BASELINE + DELTA_BUDGET]`, and the `as any` count must not
- * grow. `DELTA_BUDGET` is the number of sites that work can add before the next re-baseline.
+ * The census counts `x!`, `as`, `as any` and `as unknown as` sites in the non-test `.ts` files under
+ * `CENSUS_ROOTS`. Each count must stay in `[BASELINE, BASELINE + DELTA_BUDGET]`. The `as any` and
+ * `as unknown as` counts must not grow. `DELTA_BUDGET` is the number of sites that work can add
+ * before the next re-baseline.
  *
  * `PACKAGE_ROOTS` holds the directories whose tsconfig projects the census roots must cover.
  */
 describe('DR-14: escape-hatch census', () => {
-  const BASELINE: CastCounts = { nonNull: 25, asCast: 552, asAny: 0 };
+  const BASELINE: CastCounts = { nonNull: 25, asCast: 548, asAny: 0, asUnknownAs: 25 };
 
-  const DELTA_BUDGET: CastCounts = { nonNull: 5, asCast: 5, asAny: 0 };
+  const DELTA_BUDGET: CastCounts = { nonNull: 5, asCast: 5, asAny: 0, asUnknownAs: 0 };
 
   const CENSUS_ROOTS: readonly string[] = [
     'src',
@@ -110,12 +111,15 @@ describe('DR-14: escape-hatch census', () => {
       nonNull: counts.nonNull - BASELINE.nonNull,
       asCast: counts.asCast - BASELINE.asCast,
       asAny: counts.asAny - BASELINE.asAny,
+      asUnknownAs: counts.asUnknownAs - BASELINE.asUnknownAs,
     };
     expect(delta.asAny).toBeLessThanOrEqual(DELTA_BUDGET.asAny);
+    expect(delta.asUnknownAs).toBeLessThanOrEqual(DELTA_BUDGET.asUnknownAs);
     expect(delta.nonNull).toBeLessThanOrEqual(DELTA_BUDGET.nonNull);
     expect(delta.asCast).toBeLessThanOrEqual(DELTA_BUDGET.asCast);
     expect(counts.nonNull).toBeGreaterThanOrEqual(BASELINE.nonNull);
     expect(counts.asCast).toBeGreaterThanOrEqual(BASELINE.asCast);
+    expect(counts.asUnknownAs).toBeGreaterThanOrEqual(BASELINE.asUnknownAs);
   });
 
   /**

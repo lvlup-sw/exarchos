@@ -51,7 +51,7 @@ describe('AgentSpec capability declarations', () => {
   it('REVIEWER_SystemPrompt_LacksForbiddenActionsBlock', () => {
     expect(REVIEWER.systemPrompt).not.toContain('Forbidden MCP Actions');
     expect(REVIEWER.systemPrompt).not.toContain('You MUST NOT call any other MCP action');
-    expect(REVIEWER.systemPrompt).not.toContain('remit_event append/batch_append');
+    expect(REVIEWER.systemPrompt).not.toContain('append/batch_append');
   });
 
   /**

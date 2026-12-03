@@ -87,7 +87,7 @@ describe('generate-docs', () => {
     it('should derive phases from registry actions and include all in phase mappings', async () => {
       const registry = [
         {
-          name: 'remit_workflow',
+          name: 'remit_flow',
           description: 'Workflow management',
           actions: [
             {

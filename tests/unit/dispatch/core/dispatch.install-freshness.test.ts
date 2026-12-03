@@ -22,7 +22,7 @@ import {
 import { resetInstallFreshnessGateForTest } from '../../../../src/install/freshness-gate.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 
-const MUTATING_TOOL = 'remit_workflow';
+const MUTATING_TOOL = 'feedback';
 const MUTATING_ARGS = { action: 'feedback', message: 'p05-freshness' };
 
 /** The temp plugin root, in the installed layout. */

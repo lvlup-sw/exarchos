@@ -311,7 +311,7 @@ describe('prepare pins the profile of the checkout', () => {
     expect(profileOf(receiptOf(result))).toStrictEqual(nodeTestProfile());
     expect(estimateOutputTokens(result.data)).toBeLessThanOrEqual(PREPARE_ECONOMY_BUDGET_TOKENS);
 
-    const dispatched = enforceResponseEconomy(result, 'remit_orchestrate', 'prepare');
+    const dispatched = enforceResponseEconomy(result, 'prepare', 'prepare');
     expect(dispatched._meta ?? {}).not.toHaveProperty(ECONOMY_META_TRUNCATED);
     expect(dispatched.data).toStrictEqual(result.data);
   });

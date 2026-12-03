@@ -79,7 +79,7 @@ const SITES: readonly Site[] = Object.freeze([
     id: 'generate-docs',
     script: 'tools/audit/core/generate-docs.ts',
     runner: 'tsx',
-    verdictMarker: '# Remit MCP Tool Reference',
+    verdictMarker: '# Remit Verb Reference',
     invokedBy: 'package.json: `generate:docs` → `tsx tools/audit/core/generate-docs.ts`',
   },
 ]);

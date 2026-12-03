@@ -104,7 +104,7 @@ describe('#1855 — every readiness and workflow consumer answers', () => {
     readonly run: () => Promise<ToolResult>;
   }> = [
     {
-      label: 'remit_view inspect',
+      label: 'inspect',
       run: () => handleOrchestrate({ action: 'inspect', featureId: STREAM }, ctx),
     },
   ];
@@ -172,15 +172,15 @@ describe('#1855 — the reserved code still separates its neighbours', () => {
   it('SuggestedFix_NeverNamesTheCallThatFailed', () => {
     expect(
       isSameCall(
-        { tool: 'remit_view', params: { action: 'export', featureId: STREAM } },
-        { tool: 'remit_view', action: 'export' },
+        { tool: 'remit', params: { action: 'export', featureId: STREAM } },
+        { tool: 'remit', action: 'export' },
       ),
       'a remedy identical to the failing call must be recognised as circular',
     ).toBe(true);
     expect(
       isSameCall(
-        { tool: 'remit_view', params: { action: 'export', featureId: STREAM } },
-        { tool: 'remit_view', action: 'inspect' },
+        { tool: 'remit', params: { action: 'export', featureId: STREAM } },
+        { tool: 'remit', action: 'inspect' },
       ),
     ).toBe(false);
   });

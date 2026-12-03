@@ -117,7 +117,7 @@ describe('prettyPrint', () => {
       {
         _corrections: {
           applied: [
-            { param: 'limit', value: 50, rule: 'remit_event:query:limit' },
+            { param: 'limit', value: 50, rule: 'remit:inspect:limit' },
           ],
         },
       },
@@ -127,7 +127,7 @@ describe('prettyPrint', () => {
 
     const stderrOutput = stderrSpy.mock.calls.map(c => c[0]).join('');
     expect(stderrOutput).toContain('Auto-corrections applied');
-    expect(stderrOutput).toContain('limit: remit_event:query:limit');
+    expect(stderrOutput).toContain('limit: remit:inspect:limit');
   });
 
   it('PrettyPrint_TableFormat_PrintsAlignedColumns', () => {

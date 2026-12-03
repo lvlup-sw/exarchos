@@ -334,7 +334,7 @@ describe('TaskCompletionTextCensus — completion texts name a gated writer', ()
   /** A list element in a YAML block sequence of a `set` payload, with a bare value, is found. Its twins are clean. */
   it('TaskCompletionTextCensus_SeededBlockSequenceElement_IsFoundAndItsTwinsAreClean', () => {
     const block = (status: string): string =>
-      ['```yaml', 'remit_workflow set:', '  updates:', '    tasks:', '      - id: T-001', `        status: ${status}`, '```'].join(
+      ['```yaml', 'workflow set:', '  updates:', '    tasks:', '      - id: T-001', `        status: ${status}`, '```'].join(
         '\n',
       );
     expect(findingsIn(markdownUnits('seed.md', block('complete')))).toEqual([
@@ -365,7 +365,7 @@ describe('TaskCompletionTextCensus — completion texts name a gated writer', ()
     const seeded = [
       'const reply = {',
       '  suggestedFix: {',
-      "    tool: 'remit_workflow',",
+      "    tool: 'remit',",
       "    params: { action: 'update', updates: { tasks: open.map((t) => ({ id: t.id, status: 'complete' })) } },",
       '  },',
       '};',
@@ -375,8 +375,8 @@ describe('TaskCompletionTextCensus — completion texts name a gated writer', ()
     ]);
 
     const twin = seeded.replace(
-      "tool: 'remit_workflow',\n    params: { action: 'update', updates: { tasks: open.map((t) => ({ id: t.id, status: 'complete' })) } },",
-      "tool: 'remit_orchestrate',\n    params: { action: 'settle' },",
+      "tool: 'remit',\n    params: { action: 'update', updates: { tasks: open.map((t) => ({ id: t.id, status: 'complete' })) } },",
+      "tool: 'remit',\n    params: { action: 'settle' },",
     );
     expect(twin).not.toBe(seeded);
     expect(findingsIn(guardReplyUnits('guard.ts', twin))).toEqual([]);

@@ -3,8 +3,8 @@
 #
 # tests/scripts/validate-plugin.test.ts runs only in path-filtered CI jobs.
 # This script asserts the same fail-closed properties in the unfiltered
-# `grep-gates` job, which runs on every PR. check-type-debt.test.sh and
-# check-coverage-ratchet.test.sh use the same pattern.
+# `grep-gates` job, which runs on every PR. check-coverage-ratchet.test.sh
+# uses the same pattern.
 #
 # Cases 1 to 6 exercise the shipped policy document, not a copy of the rules, so
 # the fixtures cannot drift from the gate.

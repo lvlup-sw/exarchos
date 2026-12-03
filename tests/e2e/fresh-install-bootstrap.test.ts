@@ -1,12 +1,16 @@
 /** Runs the public signed installer on glibc and checks the explicit refusal on musl. */
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { z } from 'zod';
 
 import { spawnAsync } from '../../tools/test-helpers/spawn.js';
 
 const BOOTSTRAP_SCRIPT = fileURLToPath(new URL('../../tools/release/get-remit.sh', import.meta.url));
 const MOUNT_PATH = '/mnt/get-remit.sh';
-const VERSION = process.env.REMIT_SMOKE_VERSION ?? 'v3.0.0-rc.2';
+const PACKAGE_VERSION = z.object({ version: z.string() })
+  .parse(JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'))).version;
+const VERSION = process.env.REMIT_SMOKE_VERSION ?? `v${PACKAGE_VERSION}`;
 const ENABLED = process.env.ENABLE_E2E_SMOKE === '1';
 
 function buildDockerArgs(image: string, command: string): string[] {

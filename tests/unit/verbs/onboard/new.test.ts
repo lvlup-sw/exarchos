@@ -99,8 +99,6 @@ async function onboardEvents(fx: Fixture): Promise<string[]> {
  */
 function normalizeResult(value: unknown, repoRoot: string): unknown {
   const normalized = harnessNormalize(value, {
-    timestampPlaceholder: '<TS>',
-    uuidPlaceholder: '<UUID>',
     keyPlaceholders: { durationMs: '<MS>' },
     dropKeys: new Set(['_perf', '_meta']),
   });

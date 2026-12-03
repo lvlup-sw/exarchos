@@ -176,7 +176,7 @@ export async function walkSettledFeature(stateDir: string, repository: ScopedRep
   const prepare = async (): Promise<WalkPreparation> => {
     const intent = await approvedPlanIntent(repository.checkout,
       [task(first), task(second), task(third, { blockedBy: [first] })], INTEGRATION_BRANCH);
-    const receipt = PreparedReceiptSchema.parse(await call('prepare', 'remit_orchestrate', { action: 'prepare', repoRoot: repository.checkout, intent }));
+    const receipt = PreparedReceiptSchema.parse(await call('prepare', 'prepare', { action: 'prepare', repoRoot: repository.checkout, intent }));
     const phase = receipt.capsule.graph.tasks[0]?.stepId;
     if (phase === undefined) throw new Error('The prepared replay fixture has no task step.');
     const preparation = {
@@ -192,7 +192,7 @@ export async function walkSettledFeature(stateDir: string, repository: ScopedRep
   const settlements: WalkSettlement[] = [];
   const settle = async (batchId: string, capsuleVersion: number, fields: Readonly<Record<string, unknown>>): Promise<z.infer<typeof SettleReceiptSchema>> => {
     const receipt = SettleReceiptSchema.parse(
-      await call(`settle ${batchId}`, 'remit_orchestrate', { action: 'settle', capsuleVersion, batchId, ...fields }),
+      await call(`settle ${batchId}`, 'settle', { action: 'settle', capsuleVersion, batchId, ...fields }),
     );
     settlements.push({
       batchId: receipt.capsule.batchId,

@@ -1,5 +1,5 @@
 /**
- * Tests for the `remit_view` composite router. The router keeps `inspect`, `export` and
+ * Tests for the read verbs of the verb router. The router keeps `inspect`, `export` and
  * `describe`. A retired view name and an unknown name both get `UNKNOWN_ACTION` from the router,
  * because the adapters refuse a retired name before dispatch.
  */

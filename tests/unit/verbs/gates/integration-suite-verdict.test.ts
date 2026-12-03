@@ -288,7 +288,7 @@ describe('the input of the gate', () => {
   /** The action schema is strict, so a call of an earlier client that still passes the removed field is refused before the handler. */
   it('CheckIntegrationSuite_ATestScriptArgument_IsRefused', async () => {
     const result = await dispatch(
-      'remit_orchestrate',
+      'check_integration_suite',
       { action: 'check_integration_suite', featureId: FEATURE, repoRoot: stateDir, testScript: 'test:ci' },
       withTrustedCaller({ stateDir, eventStore: store, enableTelemetry: false }),
     );

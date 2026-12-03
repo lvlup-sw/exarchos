@@ -596,7 +596,7 @@ describe('The gap check catches a seeded unexercised action against the real led
 import { TOOL_REGISTRY, type CompositeTool, type ToolAction } from '../../../src/registry.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 
-/** Returns the registry with one more `remit_event` action, `p0502_unexercised_seed`. */
+/** Returns the registry with one more `remit` action, `p0502_unexercised_seed`. */
 function seededRegistry(): readonly CompositeTool[] {
   return TOOL_REGISTRY.map((tool) => {
     if (tool.name !== 'remit') return tool;

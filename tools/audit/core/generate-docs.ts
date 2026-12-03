@@ -107,7 +107,7 @@ function generatePhaseMappings(registry: readonly CompositeTool[], allPhases: st
 export function generateDocsMarkdown(): string {
   const allPhases = collectPhasesFromRegistry(TOOL_REGISTRY);
   const sections: string[] = [
-    '# Remit MCP Tool Reference',
+    '# Remit Verb Reference',
     '',
     '> Auto-generated from tool registry. Do not edit manually.',
     '',

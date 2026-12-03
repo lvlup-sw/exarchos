@@ -1364,7 +1364,7 @@ describe('prepare — the continuation after a design revision', () => {
     expect(next.recompile).toStrictEqual(NAMED_RECOMPILE);
     expect(await recompileRows()).toMatchObject([NAMED_RECOMPILE]);
 
-    const declared = findActionInRegistry('remit_orchestrate', 'prepare')?.outputSchema;
+    const declared = findActionInRegistry('prepare')?.outputSchema;
     if (declared === undefined) throw new Error('the registry declares no output schema for prepare');
     expect(declared.safeParse(wireEnvelopeOf(first)).success).toBe(true);
     expect(declared.safeParse(wireEnvelopeOf(next)).success).toBe(true);
@@ -2242,14 +2242,14 @@ describe('prepare — the accepted design changes as knowledge', () => {
 
     expect(estimateOutputTokens(next)).toBeLessThan(PREPARE_ECONOMY_BUDGET_TOKENS);
     const result: ToolResult = { success: true, data: next };
-    expect(enforceResponseEconomy(result, 'remit_orchestrate', 'prepare')).toBe(result);
+    expect(enforceResponseEconomy(result, 'prepare', 'prepare')).toBe(result);
   });
 });
 
 describe('prepare — the registered action', () => {
   /** An agent reads the refusals of an action from its description, so the description names each code. */
   it('PrepareAction_ItsDescription_NamesTheUnreadableRevisionRefusal', () => {
-    const description = findActionInRegistry('remit_orchestrate', 'prepare')?.description ?? '';
+    const description = findActionInRegistry('prepare')?.description ?? '';
     expect(PREPARE_REFUSAL_CODES).toContain('REVISION_UNREADABLE');
     expect(description).toContain('REVISION_UNREADABLE');
     expect(PREPARE_REFUSAL_CODES.filter((code) => !description.includes(code))).toEqual([]);

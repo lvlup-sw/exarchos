@@ -273,11 +273,11 @@ describe('a direct diff-gate run with no base', () => {
     const ctx = await startedWorkflow(featureId);
     const args = { action: 'check_contract_drift', featureId, repoRoot, riskTier: 'medium', boundaryTouching: true };
 
-    const control = await dispatch('remit_orchestrate', { ...args, taskId: 'task-with-base', baseBranch: 'main' }, ctx);
+    const control = await dispatch('remit', { ...args, taskId: 'task-with-base', baseBranch: 'main' }, ctx);
     expect(control.success).toBe(true);
     expect(dataOf(control).discriminant).toBe('profile-unresolved');
 
-    const result = await dispatch('remit_orchestrate', { ...args, taskId: 'task-no-base' }, ctx);
+    const result = await dispatch('remit', { ...args, taskId: 'task-no-base' }, ctx);
 
     expect(result.error).toBeUndefined();
     expect(result.success).toBe(true);
@@ -303,12 +303,12 @@ describe('a direct diff-gate run with no base', () => {
     const ctx = await startedWorkflow(featureId);
     const args = { action: 'check_mock_boundary', featureId, repoRoot, riskTier: 'medium', boundaryTouching: true };
 
-    const control = await dispatch('remit_orchestrate', { ...args, taskId: 'task-with-base', baseBranch: 'main' }, ctx);
+    const control = await dispatch('remit', { ...args, taskId: 'task-with-base', baseBranch: 'main' }, ctx);
     expect(control.success).toBe(true);
     expect(dataOf(control).discriminant).toBeUndefined();
     expect(diffRanges()).toEqual(['main']);
 
-    const result = await dispatch('remit_orchestrate', { ...args, taskId: 'task-no-base' }, ctx);
+    const result = await dispatch('remit', { ...args, taskId: 'task-no-base' }, ctx);
 
     expect(result.error).toBeUndefined();
     expect(result.success).toBe(true);

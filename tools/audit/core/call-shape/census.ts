@@ -257,8 +257,8 @@ const LOOPS: Readonly<Record<string, string>> = {
 /** The role of a call: a work call, a describe read, a runbook fetch or a harness call. */
 export function roleOf(call: string): CallRole {
   if (call.startsWith('native:')) return 'native';
-  if (call.endsWith('.describe') || call === 'remit.inspect' || call === 'remit_view.inspect') return 'describe';
-  if (call === 'remit_orchestrate.runbook') return 'runbook-fetch';
+  if (call.endsWith('.describe') || call === 'remit.inspect') return 'describe';
+  if (call.endsWith('.runbook')) return 'runbook-fetch';
   return 'work';
 }
 

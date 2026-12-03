@@ -187,7 +187,7 @@ describe('Runbook definitions', () => {
 
   /** The source-revert kill probe is retired. The registry does not hold it, and no runbook step names it. */
   it('RetiredKillProbe_IsInNoRunbookAndNotRegistered', () => {
-    expect(findActionInRegistry('remit_orchestrate', 'check_test_adequacy')).toBeUndefined();
+    expect(findActionInRegistry('check_test_adequacy')).toBeUndefined();
     const probeSteps = ALL_RUNBOOKS.flatMap((runbook) =>
       runbook.steps.filter((step) => step.action === 'check_test_adequacy').map(() => runbook.id));
     expect(probeSteps).toEqual([]);

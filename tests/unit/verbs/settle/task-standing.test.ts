@@ -105,7 +105,7 @@ async function setup(chain = false, graph?: Readonly<Record<string, readonly str
     const run = { bundleVersion: '1.0' as const, kind: 'execute-intent-run' as const, operationId: ids.segment, streamId,
       intent: 'task-completion', requestDigest, outcome: 'committed' as const, tailSequence: completion.sequence, interaction,
       ...(options.legacy ? {} : { input: { intent: 'task-completion', streamId, args } }),
-      leaves: leaves.map((leaf, index) => ({ index, action: leaf.action, tool: 'remit_orchestrate', onFail: 'stop' as const,
+      leaves: leaves.map((leaf, index) => ({ index, action: leaf.action, tool: 'verb', onFail: 'stop' as const,
         observationStreamId: streamId, args: { taskId }, events: leaf.events, startedAt: TIME, endedAt: TIME,
         disposition: { kind: 'invoked' as const, handler: { success: true } }, verdict: { status: leaf.status } })),
     };

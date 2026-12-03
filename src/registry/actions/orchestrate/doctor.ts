@@ -1,5 +1,7 @@
 /** The `doctor` registration of `remit`: the local environment diagnosis and its `--fix` repair. */
-import { vacuityWaiver } from '../../../output-schema-declaration.js';
+import { EnvelopeSchema } from '../../../contract/schemas/envelope.js';
+import { withCappedShape } from '../../../output-schema-declaration.js';
+import { DoctorResultSchema } from '../../../verbs/doctor/schema.js';
 import { z } from 'zod';
 import { declared, none, withActionContract } from '../../action-contract.js';
 import { LOCAL_MUTATION } from '../../annotations.js';
@@ -26,7 +28,7 @@ export const doctorActions: readonly BuiltinToolAction[] = [
       }),
       phases: ALL_PHASES,
       roles: ROLE_ANY,
-      outputSchema: vacuityWaiver('remit.doctor'),
+      outputSchema: withCappedShape(EnvelopeSchema(DoctorResultSchema)),
       /**
        * `doctor` appends an event on each call, so the annotation is a local mutation. A read-only
        * annotation lets a read-only client cause event-store writes.
