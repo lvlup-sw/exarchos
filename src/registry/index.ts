@@ -127,12 +127,10 @@ export function findActionInRegistry(toolName: string, actionName?: string): Too
 export type {
   _OutputSchemaNewActionDeclaringVacuousFailsCompile,
   _OutputSchemaNewActionDeclaringVacuousIsNotRegistered,
-  _OutputSchemaNewActionCannotBeWaived,
   _OutputSchemaRegistryActionUsingExtensionEscapeFailsCompile,
   _OutputSchemaExtensionActionIsNotABuiltinDeclaration,
   _OutputSchemaRegistryDoorRejectsUnnarrowedTools,
   _OutputSchemaCappedShapeSatisfiesTheField,
-  _OutputSchemaWaiverSatisfiesTheField,
   _OutputSchemaExtensionEscapeSatisfiesTheExtensionField,
   _OutputSchemaBuiltinActionIsAToolAction,
   _OutputSchemaExtensionActionIsAToolAction,

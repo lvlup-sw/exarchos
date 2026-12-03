@@ -5,6 +5,7 @@
  */
 
 import { z } from 'zod';
+import { ReconcilePlanSchema, ReconcileResultSchema } from '../../dispatch/core/onboarding/types.js';
 
 export const CheckStatusSchema = z.enum(['Pass', 'Warning', 'Fail', 'Skipped']);
 
@@ -92,19 +93,44 @@ export const DoctorSummarySchema = z.object({
   skipped: z.number().int().nonnegative(),
 });
 
-/** The full doctor output. The refinement requires the summary tally to equal `checks.length`. */
-export const DoctorOutputSchema = z
-  .object({
-    checks: z.array(CheckResultSchema),
-    summary: DoctorSummarySchema,
-  })
-  .refine(
-    (o) =>
-      o.summary.passed + o.summary.warnings + o.summary.failed + o.summary.skipped ===
-      o.checks.length,
-    { message: 'summary tally must equal checks.length', path: ['summary'] },
+/** The check list and its summary tally, before the tally refinement. */
+const DoctorReportSchema = z.object({
+  checks: z.array(CheckResultSchema),
+  summary: DoctorSummarySchema,
+});
+
+/** True when the summary tally equals the number of checks. */
+function tallyMatchesChecks(o: z.infer<typeof DoctorReportSchema>): boolean {
+  return (
+    o.summary.passed + o.summary.warnings + o.summary.failed + o.summary.skipped ===
+    o.checks.length
   );
+}
+
+const TALLY_ISSUE = { message: 'summary tally must equal checks.length', path: ['summary'] };
+
+/** The full doctor output. The refinement requires the summary tally to equal `checks.length`. */
+export const DoctorOutputSchema = DoctorReportSchema.refine(tallyMatchesChecks, TALLY_ISSUE);
+
+/** The reconcile summary of a `doctor --fix` run: the plan, the apply result and the post-fix residual. */
+export const DoctorFixSummarySchema = z.object({
+  /** The plan that the fix reconciled. This is the structured doctor diff. */
+  plan: ReconcilePlanSchema,
+  /** The apply result. It is absent when the reconciler applied nothing. */
+  result: ReconcileResultSchema.optional(),
+  /** The plan steps that are still outstanding after the fix. */
+  residual: ReconcilePlanSchema,
+});
+
+/**
+ * The success `data` of the `doctor` verb. It is the doctor output, plus `postFix` under `--fix`.
+ * The tally refinement is the same as in {@link DoctorOutputSchema}.
+ */
+export const DoctorResultSchema = DoctorReportSchema.extend({
+  postFix: DoctorFixSummarySchema.optional(),
+}).refine(tallyMatchesChecks, TALLY_ISSUE);
 
 export type CheckResult = z.infer<typeof CheckResultSchema>;
 export type DoctorSummary = z.infer<typeof DoctorSummarySchema>;
 export type DoctorOutput = z.infer<typeof DoctorOutputSchema>;
+export type DoctorFixSummary = z.infer<typeof DoctorFixSummarySchema>;

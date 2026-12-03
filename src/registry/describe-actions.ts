@@ -1,7 +1,6 @@
 import { EnvelopeSchema } from '../contract/schemas/envelope.js';
 import { EventDescribeOutputSchema, WorkflowDescribeOutputSchema } from '../contract/schemas/describe.js';
-import { vacuityWaiver, withCappedShape } from '../output-schema-declaration.js';
-import type { VacuityWaiverId } from '../output-schema-declaration.js';
+import { withCappedShape } from '../output-schema-declaration.js';
 import { z } from 'zod';
 import { none, withActionContract, type ActionContract } from './action-contract.js';
 import { READ_ONLY_LOCAL } from './annotations.js';
@@ -36,27 +35,6 @@ const describeSchema = z.object({
     .describe('When true, returns the full event emission catalog grouped by source.'),
 });
 
-/**
- * Create the shared describe action for composite tools.
- * Its output is verbose by design, so it gets the describe token budget.
- */
-export function makeDescribeAction(waiverId: VacuityWaiverId): BuiltinToolAction {
-  return withActionContract(
-    {
-      name: 'describe',
-      description: 'Return full schemas, descriptions, gate metadata, and phase/role info for specific actions',
-      schema: describeSchema,
-      phases: ALL_PHASES,
-      roles: ROLE_ANY,
-      economy: { budgetTokens: DESCRIBE_ECONOMY_BUDGET_TOKENS },
-      outputSchema: vacuityWaiver(waiverId),
-      annotations: READ_ONLY_LOCAL,
-    },
-    DESCRIBE_CONTRACT,
-    { annotations: READ_ONLY_LOCAL },
-  );
-}
-
 /** The workflow describe schema accepts action names and a config request. */
 const workflowDescribeSchema = z.object({
   actions: z.array(z.string()).min(1).max(10)
@@ -70,7 +48,6 @@ const workflowDescribeSchema = z.object({
 /**
  * Creates the workflow describe action. It returns annotated project config on request.
  * Its output is verbose by design, so it gets the describe token budget.
- * It declares {@link WorkflowDescribeOutputSchema}, so it takes no waiver id.
  */
 export function makeWorkflowDescribeAction(): BuiltinToolAction {
   return withActionContract(

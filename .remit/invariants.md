@@ -892,8 +892,7 @@ invariants:
         definition is that literal — `WorkflowUpdateOutputSchema` **is**
         `EnvelopeSchema(z.unknown())`; (c) a wrapper/intersection constraining
         only `_meta`/`_perf`/deprecation while `data` stays `z.unknown()` —
-        `WorkflowTransitionOutputSchema`; (d) any `vacuityWaiver(...)` entry,
-        which records vacuity *tolerated*, never *satisfied*.
+        `WorkflowTransitionOutputSchema`.
 
 
         **Operable test: name one wrong response shape this schema rejects.** If
@@ -906,9 +905,8 @@ invariants:
         Report each vacuous declaration by action + file:line. The live baseline
         is enumerated by
         `tools/conformance/src/output-schema-census.ts` — read
-        it rather than quoting a count — and held shrink-only by
-        `VACUITY_WAIVERS` in `src/output-schema-declaration.ts`. A diff adding a
-        vacuous declaration, or adding a waiver id, is a violation.
+        it rather than quoting a count — and held at zero by its vacuity rule.
+        A diff adding a vacuous declaration is a violation.
     severity:
       default: advisory
     integrity-class: substrate

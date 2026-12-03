@@ -1,4 +1,6 @@
-import { vacuityWaiver } from '../../../output-schema-declaration.js';
+import { EnvelopeSchema } from '../../../contract/schemas/envelope.js';
+import { withCappedShape } from '../../../output-schema-declaration.js';
+import { OnboardOutputSchema } from '../../../verbs/onboard/schema.js';
 import { z } from 'zod';
 import { declared, none, withActionContract } from '../../action-contract.js';
 import { LOCAL_MUTATION } from '../../annotations.js';
@@ -39,7 +41,7 @@ export const onboardingActions: readonly BuiltinToolAction[] = [
       }),
       phases: ALL_PHASES,
       roles: ROLE_ANY,
-      outputSchema: vacuityWaiver('remit.onboard'),
+      outputSchema: withCappedShape(EnvelopeSchema(OnboardOutputSchema)),
       annotations: LOCAL_MUTATION,
     },
     {

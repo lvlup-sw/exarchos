@@ -34,7 +34,6 @@ import {
   type ActionContract,
 } from '../../src/registry/action-contract.js';
 import {
-  makeDescribeAction,
   makeEventDescribeAction,
   makeWorkflowDescribeAction,
 } from '../../src/registry/describe-actions.js';
@@ -1754,7 +1753,6 @@ describe('validateAction', () => {
 
   it('DescribeFactory_EmitsCompleteContract', () => {
     const factories = [
-      makeDescribeAction('remit.describe'),
       makeWorkflowDescribeAction(),
       makeEventDescribeAction(),
     ];
@@ -2175,6 +2173,15 @@ const BASELINE_DATA_BY_ACTION: Readonly<Record<string, Record<string, unknown>>>
     actions: ['feedback'],
     config: { message: 'No .remit.yml project config loaded. Using all defaults.' },
   },
+  'remit.doctor': {
+    checks: [
+      { category: 'runtime', name: 'runtime-node-version', status: 'Pass', message: 'ok', durationMs: 1 },
+    ],
+    summary: { passed: 1, warnings: 0, failed: 0, skipped: 0 },
+  },
+  'remit.onboard': {
+    greenfield: false, dryRun: true, plan: { steps: [] }, durationMs: 0,
+  },
 };
 
 /**
@@ -2186,8 +2193,8 @@ describe('typed output schemas admit the baseline data and the capped data', () 
    * Pins the count of typed-output actions, so a new typed action or a lost one fails here.
    * The count grows when a new action declares its `data`. Each typed action needs a baseline fixture, and each fixture names a typed action.
    */
-  it('nine actions declare a typed data schema, and each one has a baseline fixture', () => {
-    expect(TYPED_OUTPUT_ACTIONS).toHaveLength(9);
+  it('eleven actions declare a typed data schema, and each one has a baseline fixture', () => {
+    expect(TYPED_OUTPUT_ACTIONS).toHaveLength(11);
     expect(TYPED_OUTPUT_ACTIONS.map(([key]) => key).sort()).toEqual(Object.keys(BASELINE_DATA_BY_ACTION).sort());
   });
 
