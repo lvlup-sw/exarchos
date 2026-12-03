@@ -1,0 +1,206 @@
+{
+ "contractVersion": 2,
+ "propertyRef": "decision",
+ "assumptions": [],
+ "domain": {
+  "kind": "record",
+  "fields": {
+   "params": {
+    "kind": "array",
+    "element": {
+     "kind": "record",
+     "fields": {
+      "name": {
+       "kind": "enum",
+       "values": [
+        "range",
+        "kind",
+        "event",
+        "page",
+        "q"
+       ]
+      },
+      "value": {
+       "kind": "enum",
+       "values": [
+        "7d",
+        "30d",
+        "deploy",
+        "incident",
+        "ev-101",
+        "2"
+       ]
+      }
+     }
+    },
+    "minLength": 0,
+    "maxLength": 5
+   },
+   "id": {
+    "kind": "enum",
+    "values": [
+     "ev-104",
+     "ev-7",
+     "ev-200"
+    ]
+   }
+  }
+ },
+ "cases": [
+  {
+   "params": [],
+   "id": "ev-104"
+  },
+  {
+   "params": [
+    {
+     "name": "kind",
+     "value": "deploy"
+    }
+   ],
+   "id": "ev-104"
+  },
+  {
+   "params": [
+    {
+     "name": "range",
+     "value": "7d"
+    },
+    {
+     "name": "kind",
+     "value": "deploy"
+    }
+   ],
+   "id": "ev-104"
+  },
+  {
+   "params": [
+    {
+     "name": "kind",
+     "value": "deploy"
+    },
+    {
+     "name": "range",
+     "value": "7d"
+    }
+   ],
+   "id": "ev-104"
+  },
+  {
+   "params": [
+    {
+     "name": "event",
+     "value": "ev-101"
+    }
+   ],
+   "id": "ev-104"
+  },
+  {
+   "params": [
+    {
+     "name": "event",
+     "value": "ev-101"
+    },
+    {
+     "name": "kind",
+     "value": "deploy"
+    }
+   ],
+   "id": "ev-104"
+  },
+  {
+   "params": [
+    {
+     "name": "range",
+     "value": "7d"
+    },
+    {
+     "name": "event",
+     "value": "ev-101"
+    },
+    {
+     "name": "kind",
+     "value": "deploy"
+    }
+   ],
+   "id": "ev-7"
+  },
+  {
+   "params": [
+    {
+     "name": "range",
+     "value": "30d"
+    },
+    {
+     "name": "kind",
+     "value": "incident"
+    },
+    {
+     "name": "event",
+     "value": "ev-101"
+    }
+   ],
+   "id": "ev-200"
+  },
+  {
+   "params": [
+    {
+     "name": "range",
+     "value": "7d"
+    },
+    {
+     "name": "kind",
+     "value": "deploy"
+    },
+    {
+     "name": "page",
+     "value": "2"
+    },
+    {
+     "name": "q",
+     "value": "deploy"
+    }
+   ],
+   "id": "ev-200"
+  },
+  {
+   "params": [
+    {
+     "name": "event",
+     "value": "ev-101"
+    },
+    {
+     "name": "range",
+     "value": "7d"
+    },
+    {
+     "name": "kind",
+     "value": "deploy"
+    },
+    {
+     "name": "page",
+     "value": "2"
+    },
+    {
+     "name": "q",
+     "value": "incident"
+    }
+   ],
+   "id": "ev-7"
+  }
+ ],
+ "reduction": {
+  "maxAttempts": 0
+ },
+ "framework": "node-test",
+ "frameworkVersion": "24.12.0",
+ "target": {
+  "path": "domain/Decision.test.ts",
+  "bindingModule": "domain/DecisionBinding.ts"
+ },
+ "generation": {
+  "seed": 1,
+  "maxAttempts": 512,
+  "count": 30
+ }
+}

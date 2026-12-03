@@ -1,0 +1,162 @@
+[
+ {
+  "id": "file-shelf.s3.c8ffaf5f.V11",
+  "runId": "file-shelf.s3.c8ffaf5f",
+  "itemId": "file-shelf",
+  "obligation": "V11",
+  "stage": "X1",
+  "arm": "A9t",
+  "controls": [
+   "file-shelf.s1.1e5a092f",
+   "file-shelf.s1.480257d5",
+   "file-shelf.s1.65353a3f",
+   "file-shelf.s1.6e9e4ab5",
+   "file-shelf.s1.755afe55"
+  ],
+  "hasDecision": true
+ },
+ {
+  "id": "day-feed.s1.fb08b348.B7",
+  "runId": "day-feed.s1.fb08b348",
+  "itemId": "day-feed",
+  "obligation": "B7",
+  "stage": "X2",
+  "arm": "A8a",
+  "controls": [
+   "day-feed.s1.628cbb50",
+   "day-feed.s1.8ed3a769",
+   "day-feed.s2.658cc009",
+   "day-feed.s2.fe08b801",
+   "day-feed.s3.648cbe76"
+  ],
+  "hasDecision": true
+ },
+ {
+  "id": "event-popover.s3.8871ad43.B6",
+  "runId": "event-popover.s3.8871ad43",
+  "itemId": "event-popover",
+  "obligation": "B6",
+  "stage": "X2",
+  "arm": "A8a",
+  "controls": [
+   "event-popover.s1.2169762e",
+   "event-popover.s1.2680ae2f",
+   "event-popover.s1.2778bc36",
+   "event-popover.s1.59c60e5e",
+   "event-popover.s1.6105f176"
+  ],
+  "hasDecision": true
+ },
+ {
+  "id": "invite-dialog.s1.31c4b8ed.B3",
+  "runId": "invite-dialog.s1.31c4b8ed",
+  "itemId": "invite-dialog",
+  "obligation": "B3",
+  "stage": "X2",
+  "arm": "A8a",
+  "controls": [
+   "invite-dialog.s1.0a8ecdc8",
+   "invite-dialog.s1.dcd9d7fa",
+   "invite-dialog.s1.e5e23735",
+   "invite-dialog.s2.0d8ed281",
+   "invite-dialog.s2.11bb0c27"
+  ],
+  "hasDecision": true
+ },
+ {
+  "id": "event-popover.s2.ba047f48.B6",
+  "runId": "event-popover.s2.ba047f48",
+  "itemId": "event-popover",
+  "obligation": "B6",
+  "stage": "X2b",
+  "arm": "A8a",
+  "controls": [
+   "event-popover.s1.2169762e",
+   "event-popover.s1.2680ae2f",
+   "event-popover.s1.2778bc36",
+   "event-popover.s1.59c60e5e",
+   "event-popover.s1.6105f176"
+  ],
+  "hasDecision": true
+ },
+ {
+  "id": "event-popover.s3.bb0480db.V4",
+  "runId": "event-popover.s3.bb0480db",
+  "itemId": "event-popover",
+  "obligation": "V4",
+  "stage": "X2b",
+  "arm": "A8a",
+  "controls": [
+   "event-popover.s1.2169762e",
+   "event-popover.s1.2680ae2f",
+   "event-popover.s1.2778bc36",
+   "event-popover.s1.59c60e5e",
+   "event-popover.s1.6105f176"
+  ],
+  "hasDecision": true
+ },
+ {
+  "id": "day-feed.s1.d84cc407.B7",
+  "runId": "day-feed.s1.d84cc407",
+  "itemId": "day-feed",
+  "obligation": "B7",
+  "stage": "X5",
+  "arm": "A8c",
+  "controls": [
+   "day-feed.s1.628cbb50",
+   "day-feed.s1.8ed3a769",
+   "day-feed.s2.658cc009",
+   "day-feed.s2.fe08b801",
+   "day-feed.s3.648cbe76"
+  ],
+  "hasDecision": true
+ },
+ {
+  "id": "day-feed.s2.d94cc59a.B7",
+  "runId": "day-feed.s2.d94cc59a",
+  "itemId": "day-feed",
+  "obligation": "B7",
+  "stage": "X5",
+  "arm": "A8c",
+  "controls": [
+   "day-feed.s1.628cbb50",
+   "day-feed.s1.8ed3a769",
+   "day-feed.s2.658cc009",
+   "day-feed.s2.fe08b801",
+   "day-feed.s3.648cbe76"
+  ],
+  "hasDecision": true
+ },
+ {
+  "id": "day-feed.s3.da4cc72d.B7",
+  "runId": "day-feed.s3.da4cc72d",
+  "itemId": "day-feed",
+  "obligation": "B7",
+  "stage": "X5",
+  "arm": "A8c",
+  "controls": [
+   "day-feed.s1.628cbb50",
+   "day-feed.s1.8ed3a769",
+   "day-feed.s2.658cc009",
+   "day-feed.s2.fe08b801",
+   "day-feed.s3.648cbe76"
+  ],
+  "hasDecision": true
+ },
+ {
+  "id": "event-popover.s3.7bbea3fa.B6",
+  "runId": "event-popover.s3.7bbea3fa",
+  "itemId": "event-popover",
+  "obligation": "B6",
+  "stage": "X5",
+  "arm": "A8c",
+  "controls": [
+   "event-popover.s1.2169762e",
+   "event-popover.s1.2680ae2f",
+   "event-popover.s1.2778bc36",
+   "event-popover.s1.59c60e5e",
+   "event-popover.s1.6105f176"
+  ],
+  "hasDecision": true
+ }
+]

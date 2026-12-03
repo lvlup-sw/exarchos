@@ -1,0 +1,194 @@
+[
+ {
+  "seatLimit": "10",
+  "members": "2",
+  "open": "2",
+  "expired": "0",
+  "openAge": "fresh",
+  "expiredAge": "old"
+ },
+ {
+  "seatLimit": "10",
+  "members": "2",
+  "open": "2",
+  "expired": "1",
+  "openAge": "fresh",
+  "expiredAge": "old"
+ },
+ {
+  "seatLimit": "10",
+  "members": "6",
+  "open": "2",
+  "expired": "1",
+  "openAge": "fresh",
+  "expiredAge": "edge"
+ },
+ {
+  "seatLimit": "10",
+  "members": "2",
+  "open": "2",
+  "expired": "0",
+  "openAge": "edge",
+  "expiredAge": "old"
+ },
+ {
+  "seatLimit": "10",
+  "members": "6",
+  "open": "3",
+  "expired": "0",
+  "openAge": "fresh",
+  "expiredAge": "old"
+ },
+ {
+  "seatLimit": "10",
+  "members": "6",
+  "open": "4",
+  "expired": "0",
+  "openAge": "fresh",
+  "expiredAge": "old"
+ },
+ {
+  "seatLimit": "10",
+  "members": "6",
+  "open": "5",
+  "expired": "0",
+  "openAge": "fresh",
+  "expiredAge": "old"
+ },
+ {
+  "seatLimit": "10",
+  "members": "9",
+  "open": "0",
+  "expired": "0",
+  "openAge": "fresh",
+  "expiredAge": "old"
+ },
+ {
+  "seatLimit": "10",
+  "members": "10",
+  "open": "0",
+  "expired": "0",
+  "openAge": "fresh",
+  "expiredAge": "old"
+ },
+ {
+  "seatLimit": "10",
+  "members": "11",
+  "open": "0",
+  "expired": "0",
+  "openAge": "fresh",
+  "expiredAge": "old"
+ },
+ {
+  "seatLimit": "10",
+  "members": "8",
+  "open": "1",
+  "expired": "2",
+  "openAge": "fresh",
+  "expiredAge": "old"
+ },
+ {
+  "seatLimit": "10",
+  "members": "8",
+  "open": "3",
+  "expired": "2",
+  "openAge": "edge",
+  "expiredAge": "edge"
+ },
+ {
+  "seatLimit": "0",
+  "members": "0",
+  "open": "0",
+  "expired": "0",
+  "openAge": "fresh",
+  "expiredAge": "old"
+ },
+ {
+  "seatLimit": "0",
+  "members": "0",
+  "open": "1",
+  "expired": "0",
+  "openAge": "fresh",
+  "expiredAge": "old"
+ },
+ {
+  "seatLimit": "12",
+  "members": "0",
+  "open": "0",
+  "expired": "3",
+  "openAge": "fresh",
+  "expiredAge": "old"
+ },
+ {
+  "seatLimit": "12",
+  "members": "0",
+  "open": "6",
+  "expired": "3",
+  "openAge": "edge",
+  "expiredAge": "old"
+ },
+ {
+  "seatLimit": "1",
+  "members": "0",
+  "open": "0",
+  "expired": "0",
+  "openAge": "fresh",
+  "expiredAge": "old"
+ },
+ {
+  "seatLimit": "11",
+  "members": "0",
+  "open": "0",
+  "expired": "0",
+  "openAge": "fresh",
+  "expiredAge": "old"
+ },
+ {
+  "seatLimit": "12",
+  "members": "0",
+  "open": "0",
+  "expired": "0",
+  "openAge": "fresh",
+  "expiredAge": "old"
+ },
+ {
+  "seatLimit": "0",
+  "members": "1",
+  "open": "0",
+  "expired": "0",
+  "openAge": "fresh",
+  "expiredAge": "old"
+ },
+ {
+  "seatLimit": "0",
+  "members": "11",
+  "open": "0",
+  "expired": "0",
+  "openAge": "fresh",
+  "expiredAge": "old"
+ },
+ {
+  "seatLimit": "0",
+  "members": "12",
+  "open": "0",
+  "expired": "0",
+  "openAge": "fresh",
+  "expiredAge": "old"
+ },
+ {
+  "seatLimit": "0",
+  "members": "0",
+  "open": "5",
+  "expired": "0",
+  "openAge": "fresh",
+  "expiredAge": "old"
+ },
+ {
+  "seatLimit": "0",
+  "members": "0",
+  "open": "6",
+  "expired": "0",
+  "openAge": "fresh",
+  "expiredAge": "old"
+ }
+]

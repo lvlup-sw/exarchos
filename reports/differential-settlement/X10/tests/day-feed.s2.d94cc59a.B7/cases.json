@@ -1,0 +1,34 @@
+[
+ {
+  "range": "7d",
+  "kind": null
+ },
+ {
+  "range": "7d",
+  "kind": "deploy"
+ },
+ {
+  "range": "7d",
+  "kind": "alert"
+ },
+ {
+  "range": "7d",
+  "kind": "note"
+ },
+ {
+  "range": "24h",
+  "kind": null
+ },
+ {
+  "range": "24h",
+  "kind": "deploy"
+ },
+ {
+  "range": "24h",
+  "kind": "alert"
+ },
+ {
+  "range": "24h",
+  "kind": "note"
+ }
+]

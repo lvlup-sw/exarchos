@@ -1,0 +1,23 @@
+{
+ "domain": {"kind":"record","fields":{
+   "range":{"kind":"enum","values":["24h","7d"]},
+   "filter":{"kind":"enum","values":["deploy","alert","note"]},
+   "active":{"kind":"nullable","value":{"kind":"enum","values":["deploy","alert","note"]}},
+   "fixture":{"kind":"enum","values":["demo","calm","empty","loading"]}}},
+ "cases": [
+  {"range":"7d","filter":"deploy","active":null,"fixture":"demo"},
+  {"range":"7d","filter":"alert","active":null,"fixture":"demo"},
+  {"range":"7d","filter":"note","active":null,"fixture":"demo"},
+  {"range":"24h","filter":"deploy","active":null,"fixture":"demo"},
+  {"range":"24h","filter":"alert","active":null,"fixture":"demo"},
+  {"range":"24h","filter":"note","active":null,"fixture":"demo"},
+  {"range":"7d","filter":"deploy","active":"deploy","fixture":"demo"},
+  {"range":"7d","filter":"deploy","active":"alert","fixture":"demo"},
+  {"range":"7d","filter":"alert","active":"note","fixture":"demo"},
+  {"range":"24h","filter":"note","active":"deploy","fixture":"demo"},
+  {"range":"7d","filter":"alert","active":"alert","fixture":"calm"},
+  {"range":"7d","filter":"deploy","active":null,"fixture":"empty"},
+  {"range":"24h","filter":"note","active":null,"fixture":"loading"}
+ ],
+ "generation": {"count": 20}
+}

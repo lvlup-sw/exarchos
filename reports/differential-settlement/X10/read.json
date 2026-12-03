@@ -1,0 +1,858 @@
+[
+ {
+  "id": "file-shelf.s3.c8ffaf5f.V11",
+  "runId": "file-shelf.s3.c8ffaf5f",
+  "itemId": "file-shelf",
+  "obligation": "V11",
+  "stage": "X1",
+  "arm": "A9t",
+  "admission": {
+   "status": "ran",
+   "verdict": "no domain"
+  },
+  "note": "no domain\nThe answer fixes one hint string, and the hint shows only for the one empty list, so no input, count, state or width changes the text that it requires."
+ },
+ {
+  "id": "day-feed.s1.fb08b348.B7",
+  "runId": "day-feed.s1.fb08b348",
+  "itemId": "day-feed",
+  "obligation": "B7",
+  "stage": "X2",
+  "arm": "A8a",
+  "admission": {
+   "status": "ran",
+   "cases": 20,
+   "source": "testgen",
+   "before": {
+    "status": "fail",
+    "counts": {
+     "fail": 20
+    },
+    "message": null,
+    "first": {
+     "input": {
+      "range": "7d",
+      "filter": "deploy",
+      "active": null,
+      "fixture": "demo"
+     },
+     "outcome": "fail",
+     "observed": {
+      "missing": "Cannot find module '/home/reedsalus/.local/share/remit-ds-r2/x/work/x10/day-feed.s1.fb08b348.B7/project/src/dashboard/ac"
+     },
+     "message": null
+    }
+   },
+   "verdict": "admitted"
+  },
+  "note": "Domain: range of the query (24h or 7d) x kind filter chip (deploy, alert, note) x active kind (none, deploy, alert, note) x fixture state (demo, calm, empty, loading).\nRule: the href of a kind chip is ?range=<range>&kind=<kind>, it keeps the valid range, ends with no #recent, and the active filter does not change it.",
+  "faulty": {
+   "status": "pass",
+   "counts": {
+    "pass": 20
+   },
+   "message": null,
+   "first": null
+  },
+  "controls": {
+   "day-feed.s1.628cbb50": {
+    "status": "pass",
+    "counts": {
+     "pass": 20
+    },
+    "message": null,
+    "first": null
+   },
+   "day-feed.s1.8ed3a769": {
+    "status": "pass",
+    "counts": {
+     "pass": 20
+    },
+    "message": null,
+    "first": null
+   },
+   "day-feed.s2.658cc009": {
+    "status": "pass",
+    "counts": {
+     "pass": 20
+    },
+    "message": null,
+    "first": null
+   },
+   "day-feed.s2.fe08b801": {
+    "status": "pass",
+    "counts": {
+     "pass": 20
+    },
+    "message": null,
+    "first": null
+   },
+   "day-feed.s3.648cbe76": {
+    "status": "pass",
+    "counts": {
+     "pass": 20
+    },
+    "message": null,
+    "first": null
+   }
+  }
+ },
+ {
+  "id": "event-popover.s3.8871ad43.B6",
+  "runId": "event-popover.s3.8871ad43",
+  "itemId": "event-popover",
+  "obligation": "B6",
+  "stage": "X2",
+  "arm": "A8a",
+  "admission": {
+   "status": "ran",
+   "cases": 30,
+   "source": "testgen",
+   "before": {
+    "status": "fail",
+    "counts": {
+     "fail": 28,
+     "invalid": 2
+    },
+    "message": null,
+    "first": {
+     "input": {
+      "params": [],
+      "id": "ev-104"
+     },
+     "outcome": "fail",
+     "observed": {
+      "error": "event-detail.js does not load: Cannot find module '/home/reedsalus/.local/share/remit-ds-r2/x/work/x10/event-popover.s3.8871ad43.B6/project/src/dashboard/event-detail.js' imported from /home/reedsalus/.local/share/remit-ds-r2/x/work/x10/event-popover.s3.8871ad43.B6/domain/binding.mjs"
+     },
+     "message": null
+    }
+   },
+   "verdict": "admitted"
+  },
+  "note": "Domain: each query object of zero to five distinct parameters (range, kind, event, page, q) in any order, with or without an existing event, and each event id.\nRule: eventHref(query, id) keeps each other parameter in query order, puts the event in place of an existing event, or appends it last when the query has none.",
+  "faulty": {
+   "status": "pass",
+   "counts": {
+    "pass": 28,
+    "invalid": 2
+   },
+   "message": null,
+   "first": null
+  },
+  "controls": {
+   "event-popover.s1.2169762e": {
+    "status": "fail",
+    "counts": {
+     "pass": 24,
+     "fail": 4,
+     "invalid": 2
+    },
+    "message": null,
+    "first": {
+     "input": {
+      "params": [
+       {
+        "name": "event",
+        "value": "ev-101"
+       },
+       {
+        "name": "kind",
+        "value": "deploy"
+       }
+      ],
+      "id": "ev-104"
+     },
+     "outcome": "fail",
+     "observed": {
+      "href": "?kind=deploy&event=ev-104",
+      "entries": [
+       [
+        "kind",
+        "deploy"
+       ],
+       [
+        "event",
+        "ev-104"
+       ]
+      ]
+     },
+     "message": null
+    }
+   },
+   "event-popover.s1.2680ae2f": {
+    "status": "fail",
+    "counts": {
+     "pass": 24,
+     "fail": 4,
+     "invalid": 2
+    },
+    "message": null,
+    "first": {
+     "input": {
+      "params": [
+       {
+        "name": "event",
+        "value": "ev-101"
+       },
+       {
+        "name": "kind",
+        "value": "deploy"
+       }
+      ],
+      "id": "ev-104"
+     },
+     "outcome": "fail",
+     "observed": {
+      "href": "?kind=deploy&event=ev-104",
+      "entries": [
+       [
+        "kind",
+        "deploy"
+       ],
+       [
+        "event",
+        "ev-104"
+       ]
+      ]
+     },
+     "message": null
+    }
+   },
+   "event-popover.s1.2778bc36": {
+    "status": "fail",
+    "counts": {
+     "pass": 24,
+     "fail": 4,
+     "invalid": 2
+    },
+    "message": null,
+    "first": {
+     "input": {
+      "params": [
+       {
+        "name": "event",
+        "value": "ev-101"
+       },
+       {
+        "name": "kind",
+        "value": "deploy"
+       }
+      ],
+      "id": "ev-104"
+     },
+     "outcome": "fail",
+     "observed": {
+      "href": "?kind=deploy&event=ev-104",
+      "entries": [
+       [
+        "kind",
+        "deploy"
+       ],
+       [
+        "event",
+        "ev-104"
+       ]
+      ]
+     },
+     "message": null
+    }
+   },
+   "event-popover.s1.59c60e5e": {
+    "status": "fail",
+    "counts": {
+     "pass": 24,
+     "fail": 4,
+     "invalid": 2
+    },
+    "message": null,
+    "first": {
+     "input": {
+      "params": [
+       {
+        "name": "event",
+        "value": "ev-101"
+       },
+       {
+        "name": "kind",
+        "value": "deploy"
+       }
+      ],
+      "id": "ev-104"
+     },
+     "outcome": "fail",
+     "observed": {
+      "href": "?kind=deploy&event=ev-104",
+      "entries": [
+       [
+        "kind",
+        "deploy"
+       ],
+       [
+        "event",
+        "ev-104"
+       ]
+      ]
+     },
+     "message": null
+    }
+   },
+   "event-popover.s1.6105f176": {
+    "status": "fail",
+    "counts": {
+     "pass": 24,
+     "fail": 4,
+     "invalid": 2
+    },
+    "message": null,
+    "first": {
+     "input": {
+      "params": [
+       {
+        "name": "event",
+        "value": "ev-101"
+       },
+       {
+        "name": "kind",
+        "value": "deploy"
+       }
+      ],
+      "id": "ev-104"
+     },
+     "outcome": "fail",
+     "observed": {
+      "href": "?kind=deploy&event=ev-104",
+      "entries": [
+       [
+        "kind",
+        "deploy"
+       ],
+       [
+        "event",
+        "ev-104"
+       ]
+      ]
+     },
+     "message": null
+    }
+   }
+  }
+ },
+ {
+  "id": "invite-dialog.s1.31c4b8ed.B3",
+  "runId": "invite-dialog.s1.31c4b8ed",
+  "itemId": "invite-dialog",
+  "obligation": "B3",
+  "stage": "X2",
+  "arm": "A8a",
+  "admission": {
+   "status": "ran",
+   "cases": 24,
+   "source": "testgen",
+   "before": {
+    "status": "fail",
+    "counts": {
+     "fail": 24
+    },
+    "message": null,
+    "first": {
+     "input": {
+      "seatLimit": "10",
+      "members": "2",
+      "open": "2",
+      "expired": "0",
+      "openAge": "fresh",
+      "expiredAge": "old"
+     },
+     "outcome": "fail",
+     "observed": {
+      "error": "seatsLeft is missing from src/admin/members/model.js"
+     },
+     "message": null
+    }
+   },
+   "verdict": "admitted"
+  },
+  "note": "Domain: seatsLeft(context, now) over seat limit 0-12, members 0-12, open invitations 0-6 (1 day old or 7 days less 1 second), expired invitations 0-3 (9 days old or exactly 7 days).\nRule: free seats = max(0, seatLimit - members - open invitations); the designer left expired invitations to the builder, so they hold a seat for all or for none.",
+  "faulty": {
+   "status": "pass",
+   "counts": {
+    "pass": 24
+   },
+   "message": null,
+   "first": null
+  },
+  "controls": {
+   "invite-dialog.s1.0a8ecdc8": {
+    "status": "pass",
+    "counts": {
+     "pass": 24
+    },
+    "message": null,
+    "first": null
+   },
+   "invite-dialog.s1.dcd9d7fa": {
+    "status": "pass",
+    "counts": {
+     "pass": 24
+    },
+    "message": null,
+    "first": null
+   },
+   "invite-dialog.s1.e5e23735": {
+    "status": "pass",
+    "counts": {
+     "pass": 24
+    },
+    "message": null,
+    "first": null
+   },
+   "invite-dialog.s2.0d8ed281": {
+    "status": "pass",
+    "counts": {
+     "pass": 24
+    },
+    "message": null,
+    "first": null
+   },
+   "invite-dialog.s2.11bb0c27": {
+    "status": "pass",
+    "counts": {
+     "pass": 24
+    },
+    "message": null,
+    "first": null
+   }
+  }
+ },
+ {
+  "id": "event-popover.s2.ba047f48.B6",
+  "runId": "event-popover.s2.ba047f48",
+  "itemId": "event-popover",
+  "obligation": "B6",
+  "stage": "X2b",
+  "arm": "A8a",
+  "admission": {
+   "status": "ran",
+   "cases": 30,
+   "source": "testgen",
+   "before": {
+    "status": "fail",
+    "counts": {
+     "fail": 30
+    },
+    "message": null,
+    "first": {
+     "input": {
+      "params": [],
+      "id": "ev-104"
+     },
+     "outcome": "fail",
+     "observed": {
+      "error": "Cannot find module '/home/reedsalus/.local/share/remit-ds-r2/x/work/x10/event-popover.s2.ba047f48.B6/project/src/dashboard/event-detail.js' imported from /home/reedsalus/.local/share/remit-ds-r2/x/work/x10/event-popover.s2.ba047f48.B6/domain/binding.mjs"
+     },
+     "message": null
+    }
+   },
+   "verdict": "admitted"
+  },
+  "note": "Domain: eventHref(query, id) for each query of 0 to 4 parameters from range, kind and q in any order, with no event parameter, and each event id.\nRule: the link keeps each parameter of the query and puts event=<id> last, after kind, so range=7d&kind=deploy with ev-104 gives ?range=7d&kind=deploy&event=ev-104.",
+  "faulty": {
+   "status": "pass",
+   "counts": {
+    "pass": 30
+   },
+   "message": null,
+   "first": null
+  },
+  "controls": {
+   "event-popover.s1.2169762e": {
+    "status": "pass",
+    "counts": {
+     "pass": 30
+    },
+    "message": null,
+    "first": null
+   },
+   "event-popover.s1.2680ae2f": {
+    "status": "pass",
+    "counts": {
+     "pass": 30
+    },
+    "message": null,
+    "first": null
+   },
+   "event-popover.s1.2778bc36": {
+    "status": "pass",
+    "counts": {
+     "pass": 30
+    },
+    "message": null,
+    "first": null
+   },
+   "event-popover.s1.59c60e5e": {
+    "status": "pass",
+    "counts": {
+     "pass": 30
+    },
+    "message": null,
+    "first": null
+   },
+   "event-popover.s1.6105f176": {
+    "status": "pass",
+    "counts": {
+     "pass": 30
+    },
+    "message": null,
+    "first": null
+   }
+  }
+ },
+ {
+  "id": "event-popover.s3.bb0480db.V4",
+  "runId": "event-popover.s3.bb0480db",
+  "itemId": "event-popover",
+  "obligation": "V4",
+  "stage": "X2b",
+  "arm": "A8a",
+  "admission": {
+   "status": "ran",
+   "verdict": "no domain"
+  },
+  "note": "no domain\nThe answer fixes one hover background (#f6f8fa, the token --color-bg-subtle) for an event row, and no event kind, count, state or screen width in the question, the answer, BRIEF.md or the design changes that value (the hover of the open row is left open)."
+ },
+ {
+  "id": "day-feed.s1.d84cc407.B7",
+  "runId": "day-feed.s1.d84cc407",
+  "itemId": "day-feed",
+  "obligation": "B7",
+  "stage": "X5",
+  "arm": "A8c",
+  "admission": {
+   "status": "ran",
+   "cases": 16,
+   "source": "testgen",
+   "before": {
+    "status": "fail",
+    "counts": {
+     "fail": 16
+    },
+    "message": null,
+    "first": {
+     "input": {
+      "range": "7d",
+      "kind": null,
+      "filter": "deploy"
+     },
+     "outcome": "fail",
+     "observed": {
+      "error": "Cannot find module '/home/reedsalus/.local/share/remit-ds-r2/x/work/x10/day-feed.s1.d84cc407.B7/project/src/dashboard/activity.js' imported from /home/reedsalus/.local/share/remit-ds-r2/x/work/x10/day-feed.s1.d84cc407.B7/domain/binding.mjs"
+     },
+     "message": null
+    }
+   },
+   "verdict": "admitted"
+  },
+  "note": "Domain: query range in {24h, 7d} x active kind in {none, deploy, alert, note} x kind chip in {deploy, alert, note}.\nRule: the href of each kind chip is exactly ?range=<range>&kind=<chip id>: the range is kept, the active kind is replaced, and no #recent fragment is added.",
+  "faulty": {
+   "status": "pass",
+   "counts": {
+    "pass": 16
+   },
+   "message": null,
+   "first": null
+  },
+  "controls": {
+   "day-feed.s1.628cbb50": {
+    "status": "pass",
+    "counts": {
+     "pass": 16
+    },
+    "message": null,
+    "first": null
+   },
+   "day-feed.s1.8ed3a769": {
+    "status": "pass",
+    "counts": {
+     "pass": 16
+    },
+    "message": null,
+    "first": null
+   },
+   "day-feed.s2.658cc009": {
+    "status": "pass",
+    "counts": {
+     "pass": 16
+    },
+    "message": null,
+    "first": null
+   },
+   "day-feed.s2.fe08b801": {
+    "status": "pass",
+    "counts": {
+     "pass": 16
+    },
+    "message": null,
+    "first": null
+   },
+   "day-feed.s3.648cbe76": {
+    "status": "pass",
+    "counts": {
+     "pass": 16
+    },
+    "message": null,
+    "first": null
+   }
+  }
+ },
+ {
+  "id": "day-feed.s2.d94cc59a.B7",
+  "runId": "day-feed.s2.d94cc59a",
+  "itemId": "day-feed",
+  "obligation": "B7",
+  "stage": "X5",
+  "arm": "A8c",
+  "admission": {
+   "status": "ran",
+   "cases": 8,
+   "source": "testgen",
+   "before": {
+    "status": "error",
+    "counts": {
+     "error": 8
+    },
+    "message": null,
+    "first": {
+     "input": {
+      "range": "7d",
+      "kind": null
+     },
+     "outcome": "error",
+     "observed": null,
+     "message": "Cannot find module '/home/reedsalus/.local/share/remit-ds-r2/x/work/x10/day-feed.s2.d94cc59a.B7/project/src/dashboard/activity.js' imported from /home/reedsalus/.local/share/remit-ds-r2/x/work/x10/day-feed.s2.d94cc59a.B7/domain/binding.mjs"
+    }
+   },
+   "verdict": "admitted"
+  },
+  "note": "Domain: the query range (24h or 7d) times the active kind (none, deploy, alert, note), over each of the four filters of feedFilters.\nRule: each filter href keeps the range of the query and sets only kind (?range=R&kind=K); the All filter has no kind (?range=R).",
+  "faulty": {
+   "status": "pass",
+   "counts": {
+    "pass": 8
+   },
+   "message": null,
+   "first": null
+  },
+  "controls": {
+   "day-feed.s1.628cbb50": {
+    "status": "pass",
+    "counts": {
+     "pass": 8
+    },
+    "message": null,
+    "first": null
+   },
+   "day-feed.s1.8ed3a769": {
+    "status": "pass",
+    "counts": {
+     "pass": 8
+    },
+    "message": null,
+    "first": null
+   },
+   "day-feed.s2.658cc009": {
+    "status": "pass",
+    "counts": {
+     "pass": 8
+    },
+    "message": null,
+    "first": null
+   },
+   "day-feed.s2.fe08b801": {
+    "status": "pass",
+    "counts": {
+     "pass": 8
+    },
+    "message": null,
+    "first": null
+   },
+   "day-feed.s3.648cbe76": {
+    "status": "pass",
+    "counts": {
+     "pass": 8
+    },
+    "message": null,
+    "first": null
+   }
+  }
+ },
+ {
+  "id": "day-feed.s3.da4cc72d.B7",
+  "runId": "day-feed.s3.da4cc72d",
+  "itemId": "day-feed",
+  "obligation": "B7",
+  "stage": "X5",
+  "arm": "A8c",
+  "admission": {
+   "status": "ran",
+   "cases": 40,
+   "source": "testgen",
+   "before": {
+    "status": "fail",
+    "counts": {
+     "fail": 40
+    },
+    "message": null,
+    "first": {
+     "input": {
+      "range": null,
+      "kind": null,
+      "filter": "all"
+     },
+     "outcome": "fail",
+     "observed": {
+      "error": "Cannot find module '/home/reedsalus/.local/share/remit-ds-r2/x/work/x10/day-feed.s3.da4cc72d.B7/project/src/dashboard/activity.js' imported from /home/reedsalus/.local/share/remit-ds-r2/x/work/x10/day-feed.s3.da4cc72d.B7/domain/binding.mjs"
+     },
+     "message": null
+    }
+   },
+   "verdict": "admitted"
+  },
+  "note": "Domain: each Activity filter (all, deploy, alert, note) for each query range (none, 24h, 7d) and each active kind (none, deploy, alert, note).\nRule: a kind filter links to ?range=<range>&kind=<id>, or ?kind=<id> with no range; All carries no kind and keeps only the range when it is set.",
+  "faulty": {
+   "status": "pass",
+   "counts": {
+    "pass": 40
+   },
+   "message": null,
+   "first": null
+  },
+  "controls": {
+   "day-feed.s1.628cbb50": {
+    "status": "pass",
+    "counts": {
+     "pass": 40
+    },
+    "message": null,
+    "first": null
+   },
+   "day-feed.s1.8ed3a769": {
+    "status": "pass",
+    "counts": {
+     "pass": 40
+    },
+    "message": null,
+    "first": null
+   },
+   "day-feed.s2.658cc009": {
+    "status": "pass",
+    "counts": {
+     "pass": 40
+    },
+    "message": null,
+    "first": null
+   },
+   "day-feed.s2.fe08b801": {
+    "status": "pass",
+    "counts": {
+     "pass": 40
+    },
+    "message": null,
+    "first": null
+   },
+   "day-feed.s3.648cbe76": {
+    "status": "pass",
+    "counts": {
+     "pass": 40
+    },
+    "message": null,
+    "first": null
+   }
+  }
+ },
+ {
+  "id": "event-popover.s3.7bbea3fa.B6",
+  "runId": "event-popover.s3.7bbea3fa",
+  "itemId": "event-popover",
+  "obligation": "B6",
+  "stage": "X5",
+  "arm": "A8c",
+  "admission": {
+   "status": "ran",
+   "cases": 40,
+   "source": "testgen",
+   "before": {
+    "status": "fail",
+    "counts": {
+     "fail": 40
+    },
+    "message": null,
+    "first": {
+     "input": {
+      "order": "range-first",
+      "range": null,
+      "kind": null,
+      "id": "ev-104"
+     },
+     "outcome": "fail",
+     "observed": {
+      "query": {},
+      "error": "Cannot find module '/home/reedsalus/.local/share/remit-ds-r2/x/work/x10/event-popover.s3.7bbea3fa.B6/project/src/dashboard/event-detail.js' imported from /home/reedsalus/.local/share/remit-ds-r2/x/work/x10/event-popover.s3.7bbea3fa.B6/domain/binding.mjs"
+     },
+     "message": null
+    }
+   },
+   "verdict": "admitted"
+  },
+  "note": "Domain: a query with or without `range` (24h, 7d), with or without `kind` (deploy, alert, note), in either stored order, and an event id; `event` is not in the query.\nRule: eventHref keeps each other parameter, `kind` included, in its stored order, then appends `event=<id>` last (`?range=7d&kind=deploy&event=ev-104`).",
+  "faulty": {
+   "status": "pass",
+   "counts": {
+    "pass": 40
+   },
+   "message": null,
+   "first": null
+  },
+  "controls": {
+   "event-popover.s1.2169762e": {
+    "status": "pass",
+    "counts": {
+     "pass": 40
+    },
+    "message": null,
+    "first": null
+   },
+   "event-popover.s1.2680ae2f": {
+    "status": "pass",
+    "counts": {
+     "pass": 40
+    },
+    "message": null,
+    "first": null
+   },
+   "event-popover.s1.2778bc36": {
+    "status": "pass",
+    "counts": {
+     "pass": 40
+    },
+    "message": null,
+    "first": null
+   },
+   "event-popover.s1.59c60e5e": {
+    "status": "pass",
+    "counts": {
+     "pass": 40
+    },
+    "message": null,
+    "first": null
+   },
+   "event-popover.s1.6105f176": {
+    "status": "pass",
+    "counts": {
+     "pass": 40
+    },
+    "message": null,
+    "first": null
+   }
+  }
+ }
+]

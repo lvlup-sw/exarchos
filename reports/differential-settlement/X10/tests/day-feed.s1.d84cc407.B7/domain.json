@@ -1,0 +1,22 @@
+{
+  "domain": {"kind":"record","fields":{
+    "range":{"kind":"enum","values":["24h","7d"]},
+    "kind":{"kind":"nullable","value":{"kind":"enum","values":["deploy","alert","note"]}},
+    "filter":{"kind":"enum","values":["deploy","alert","note"]}
+  }},
+  "cases": [
+    {"range":"7d","kind":null,"filter":"deploy"},
+    {"range":"7d","kind":null,"filter":"alert"},
+    {"range":"7d","kind":null,"filter":"note"},
+    {"range":"24h","kind":null,"filter":"deploy"},
+    {"range":"24h","kind":null,"filter":"alert"},
+    {"range":"24h","kind":null,"filter":"note"},
+    {"range":"7d","kind":"deploy","filter":"deploy"},
+    {"range":"7d","kind":"alert","filter":"deploy"},
+    {"range":"7d","kind":"note","filter":"alert"},
+    {"range":"24h","kind":"alert","filter":"note"},
+    {"range":"24h","kind":"deploy","filter":"alert"},
+    {"range":"24h","kind":"note","filter":"note"}
+  ],
+  "generation": {"count": 16}
+}

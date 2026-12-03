@@ -1,0 +1,18 @@
+{
+  "domain": {"kind":"record","fields":{
+    "params":{"kind":"array","element":{"kind":"record","fields":{
+      "name":{"kind":"enum","values":["range","kind","q"]},
+      "value":{"kind":"enum","values":["7d","24h","deploy","note","x1"]}}},"minLength":0,"maxLength":4},
+    "id":{"kind":"enum","values":["ev-104","ev-101","e2"]}}},
+  "cases": [
+    {"params":[],"id":"ev-104"},
+    {"params":[{"name":"kind","value":"deploy"}],"id":"ev-104"},
+    {"params":[{"name":"range","value":"7d"}],"id":"ev-101"},
+    {"params":[{"name":"range","value":"7d"},{"name":"kind","value":"deploy"}],"id":"ev-104"},
+    {"params":[{"name":"kind","value":"note"},{"name":"range","value":"24h"}],"id":"e2"},
+    {"params":[{"name":"range","value":"7d"},{"name":"kind","value":"deploy"},{"name":"q","value":"x1"}],"id":"ev-104"},
+    {"params":[{"name":"q","value":"x1"},{"name":"kind","value":"note"},{"name":"range","value":"24h"}],"id":"ev-101"},
+    {"params":[{"name":"q","value":"x1"},{"name":"range","value":"7d"}],"id":"e2"}
+  ],
+  "generation": {"count": 30}
+}

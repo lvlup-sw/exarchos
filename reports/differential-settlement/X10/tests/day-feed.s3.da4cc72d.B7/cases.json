@@ -1,0 +1,202 @@
+[
+ {
+  "range": null,
+  "kind": null,
+  "filter": "all"
+ },
+ {
+  "range": null,
+  "kind": null,
+  "filter": "deploy"
+ },
+ {
+  "range": null,
+  "kind": null,
+  "filter": "alert"
+ },
+ {
+  "range": null,
+  "kind": null,
+  "filter": "note"
+ },
+ {
+  "range": "24h",
+  "kind": null,
+  "filter": "all"
+ },
+ {
+  "range": "24h",
+  "kind": null,
+  "filter": "deploy"
+ },
+ {
+  "range": "24h",
+  "kind": null,
+  "filter": "alert"
+ },
+ {
+  "range": "24h",
+  "kind": null,
+  "filter": "note"
+ },
+ {
+  "range": "7d",
+  "kind": null,
+  "filter": "all"
+ },
+ {
+  "range": "7d",
+  "kind": null,
+  "filter": "deploy"
+ },
+ {
+  "range": "7d",
+  "kind": null,
+  "filter": "alert"
+ },
+ {
+  "range": "7d",
+  "kind": null,
+  "filter": "note"
+ },
+ {
+  "range": null,
+  "kind": "deploy",
+  "filter": "all"
+ },
+ {
+  "range": null,
+  "kind": "deploy",
+  "filter": "deploy"
+ },
+ {
+  "range": "7d",
+  "kind": "deploy",
+  "filter": "all"
+ },
+ {
+  "range": "7d",
+  "kind": "deploy",
+  "filter": "deploy"
+ },
+ {
+  "range": null,
+  "kind": "alert",
+  "filter": "all"
+ },
+ {
+  "range": null,
+  "kind": "alert",
+  "filter": "deploy"
+ },
+ {
+  "range": "7d",
+  "kind": "alert",
+  "filter": "all"
+ },
+ {
+  "range": "7d",
+  "kind": "alert",
+  "filter": "deploy"
+ },
+ {
+  "range": null,
+  "kind": "note",
+  "filter": "all"
+ },
+ {
+  "range": null,
+  "kind": "note",
+  "filter": "deploy"
+ },
+ {
+  "range": "7d",
+  "kind": "note",
+  "filter": "all"
+ },
+ {
+  "range": "7d",
+  "kind": "note",
+  "filter": "deploy"
+ },
+ {
+  "range": null,
+  "kind": "alert",
+  "filter": "alert"
+ },
+ {
+  "range": null,
+  "kind": "note",
+  "filter": "alert"
+ },
+ {
+  "range": "24h",
+  "kind": "alert",
+  "filter": "all"
+ },
+ {
+  "range": "24h",
+  "kind": "alert",
+  "filter": "note"
+ },
+ {
+  "range": null,
+  "kind": "deploy",
+  "filter": "note"
+ },
+ {
+  "range": "7d",
+  "kind": "alert",
+  "filter": "alert"
+ },
+ {
+  "range": null,
+  "kind": "alert",
+  "filter": "note"
+ },
+ {
+  "range": "7d",
+  "kind": "note",
+  "filter": "note"
+ },
+ {
+  "range": "24h",
+  "kind": "deploy",
+  "filter": "alert"
+ },
+ {
+  "range": "24h",
+  "kind": "note",
+  "filter": "deploy"
+ },
+ {
+  "range": "24h",
+  "kind": "note",
+  "filter": "all"
+ },
+ {
+  "range": null,
+  "kind": "deploy",
+  "filter": "alert"
+ },
+ {
+  "range": "7d",
+  "kind": "note",
+  "filter": "alert"
+ },
+ {
+  "range": "7d",
+  "kind": "deploy",
+  "filter": "note"
+ },
+ {
+  "range": "24h",
+  "kind": "alert",
+  "filter": "alert"
+ },
+ {
+  "range": "24h",
+  "kind": "alert",
+  "filter": "deploy"
+ }
+]

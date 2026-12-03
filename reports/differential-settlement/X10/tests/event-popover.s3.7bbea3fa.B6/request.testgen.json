@@ -1,0 +1,212 @@
+{
+ "contractVersion": 2,
+ "propertyRef": "decision",
+ "assumptions": [],
+ "domain": {
+  "kind": "record",
+  "fields": {
+   "order": {
+    "kind": "enum",
+    "values": [
+     "range-first",
+     "kind-first"
+    ]
+   },
+   "range": {
+    "kind": "nullable",
+    "value": {
+     "kind": "enum",
+     "values": [
+      "24h",
+      "7d"
+     ]
+    }
+   },
+   "kind": {
+    "kind": "nullable",
+    "value": {
+     "kind": "enum",
+     "values": [
+      "deploy",
+      "alert",
+      "note"
+     ]
+    }
+   },
+   "id": {
+    "kind": "enum",
+    "values": [
+     "ev-104",
+     "e2",
+     "e1"
+    ]
+   }
+  }
+ },
+ "cases": [
+  {
+   "order": "range-first",
+   "range": null,
+   "kind": null,
+   "id": "ev-104"
+  },
+  {
+   "order": "range-first",
+   "range": null,
+   "kind": "deploy",
+   "id": "ev-104"
+  },
+  {
+   "order": "range-first",
+   "range": null,
+   "kind": "alert",
+   "id": "ev-104"
+  },
+  {
+   "order": "range-first",
+   "range": null,
+   "kind": "note",
+   "id": "ev-104"
+  },
+  {
+   "order": "range-first",
+   "range": "24h",
+   "kind": null,
+   "id": "ev-104"
+  },
+  {
+   "order": "range-first",
+   "range": "24h",
+   "kind": "deploy",
+   "id": "ev-104"
+  },
+  {
+   "order": "range-first",
+   "range": "24h",
+   "kind": "alert",
+   "id": "ev-104"
+  },
+  {
+   "order": "range-first",
+   "range": "24h",
+   "kind": "note",
+   "id": "ev-104"
+  },
+  {
+   "order": "range-first",
+   "range": "7d",
+   "kind": null,
+   "id": "ev-104"
+  },
+  {
+   "order": "range-first",
+   "range": "7d",
+   "kind": "deploy",
+   "id": "ev-104"
+  },
+  {
+   "order": "range-first",
+   "range": "7d",
+   "kind": "alert",
+   "id": "ev-104"
+  },
+  {
+   "order": "range-first",
+   "range": "7d",
+   "kind": "note",
+   "id": "ev-104"
+  },
+  {
+   "order": "kind-first",
+   "range": null,
+   "kind": null,
+   "id": "ev-104"
+  },
+  {
+   "order": "kind-first",
+   "range": null,
+   "kind": "deploy",
+   "id": "ev-104"
+  },
+  {
+   "order": "kind-first",
+   "range": null,
+   "kind": "alert",
+   "id": "ev-104"
+  },
+  {
+   "order": "kind-first",
+   "range": null,
+   "kind": "note",
+   "id": "ev-104"
+  },
+  {
+   "order": "kind-first",
+   "range": "24h",
+   "kind": null,
+   "id": "ev-104"
+  },
+  {
+   "order": "kind-first",
+   "range": "24h",
+   "kind": "deploy",
+   "id": "ev-104"
+  },
+  {
+   "order": "kind-first",
+   "range": "24h",
+   "kind": "alert",
+   "id": "ev-104"
+  },
+  {
+   "order": "kind-first",
+   "range": "24h",
+   "kind": "note",
+   "id": "ev-104"
+  },
+  {
+   "order": "kind-first",
+   "range": "7d",
+   "kind": null,
+   "id": "ev-104"
+  },
+  {
+   "order": "kind-first",
+   "range": "7d",
+   "kind": "deploy",
+   "id": "ev-104"
+  },
+  {
+   "order": "kind-first",
+   "range": "7d",
+   "kind": "alert",
+   "id": "ev-104"
+  },
+  {
+   "order": "kind-first",
+   "range": "7d",
+   "kind": "note",
+   "id": "ev-104"
+  },
+  {
+   "order": "range-first",
+   "range": "7d",
+   "kind": "alert",
+   "id": "e2"
+  }
+ ],
+ "reduction": {
+  "maxAttempts": 0
+ },
+ "framework": "node-test",
+ "frameworkVersion": "24.12.0",
+ "target": {
+  "path": "domain/Decision.test.ts",
+  "bindingModule": "domain/DecisionBinding.ts"
+ },
+ "generation": {
+  "seed": 1,
+  "maxAttempts": 512,
+  "count": 40
+ }
+}

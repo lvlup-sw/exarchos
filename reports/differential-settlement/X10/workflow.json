@@ -1,0 +1,55 @@
+{
+ "stage": "domain",
+ "written": [
+  {
+   "id": "file-shelf.s3.c8ffaf5f.V11",
+   "verdict": "no domain",
+   "domain": "The answer fixes the empty-state hint to one string, \"Files that a teammate shares with you show here.\". That hint shows only for the empty file list, so no input, count, state or width changes what the answer requires."
+  },
+  {
+   "id": "day-feed.s1.fb08b348.B7",
+   "verdict": "admitted",
+   "domain": "The href of each kind filter chip (Deploys, Alerts, Notes) must be ?range=<range>&kind=<kind> with no #recent, for range 24h or 7d, any active kind (none, deploy, alert, note) and each fixture state (demo, calm, empty, loading)."
+  },
+  {
+   "id": "event-popover.s3.8871ad43.B6",
+   "verdict": "admitted",
+   "domain": "Each query object with zero to five distinct parameters (range, kind, event, page, q) in any order, with or without an existing event, and each event id. For every one, eventHref keeps the other parameters in query order and puts the event in place of an existing event, or after the other parameters when the query has no event."
+  },
+  {
+   "id": "invite-dialog.s1.31c4b8ed.B3",
+   "verdict": "admitted",
+   "domain": "seatsLeft(context, now) over seat limit 0-12, members 0-12, open invitations 0-6 (including the 7-days-less-1-second edge) and expired invitations 0-3 (including exactly 7 days): free seats = max(0, limit - members - open invitations), and expired invitations hold a seat for all or for none because the designer left that case to the builder."
+  },
+  {
+   "id": "event-popover.s2.ba047f48.B6",
+   "verdict": "admitted",
+   "domain": "eventHref(query, id) for each query with no event parameter (0 to 4 parameters from range, kind and q, in any order) and each event id: the link keeps each query parameter and puts event=id last, after kind."
+  },
+  {
+   "id": "event-popover.s3.bb0480db.V4",
+   "verdict": "no domain",
+   "domain": "None: the answer fixes one hover background (#f6f8fa, --color-bg-subtle) for an event row, and no kind, state, count or width in the design changes it; note at /home/reedsalus/.local/share/remit-ds-r2/x/work/x10/event-popover.s3.bb0480db.V4/domain/NOTE.md"
+  },
+  {
+   "id": "day-feed.s1.d84cc407.B7",
+   "verdict": "admitted",
+   "domain": "The domain covers the query range (24h or 7d), the active kind in the query (none, deploy, alert or note) and each kind chip (deploy, alert or note). The rule is that the chip href is exactly ?range=<range>&kind=<chip id>, with no #recent fragment."
+  },
+  {
+   "id": "day-feed.s2.d94cc59a.B7",
+   "verdict": "admitted",
+   "domain": "The domain is the query range (24h or 7d) times the active kind (none, deploy, alert or note), checked on each of the four filters. Each filter href must keep the range and set only its kind, as ?range=R&kind=K, and the All href must hold only ?range=R."
+  },
+  {
+   "id": "day-feed.s3.da4cc72d.B7",
+   "verdict": "admitted",
+   "domain": "The href of each Activity filter chip (all, deploy, alert, note) for each query range (none, 24h, 7d) and each active kind (none, deploy, alert, note): a kind filter links to ?range=<range>&kind=<id>, or to ?kind=<id> when there is no range, and All has no kind and keeps only the range when one is set."
+  },
+  {
+   "id": "event-popover.s3.7bbea3fa.B6",
+   "verdict": "admitted",
+   "domain": "Each query with or without range (24h, 7d) and with or without kind (deploy, alert, note), in either stored order, plus an event id. eventHref must keep every other parameter in its stored order, kind included, and then put event=<id> last."
+  }
+ ]
+}

@@ -1,0 +1,188 @@
+{
+ "contractVersion": 2,
+ "propertyRef": "decision",
+ "assumptions": [],
+ "domain": {
+  "kind": "record",
+  "fields": {
+   "seatLimit": {
+    "kind": "integer",
+    "min": "0",
+    "max": "12"
+   },
+   "members": {
+    "kind": "integer",
+    "min": "0",
+    "max": "12"
+   },
+   "open": {
+    "kind": "integer",
+    "min": "0",
+    "max": "6"
+   },
+   "expired": {
+    "kind": "integer",
+    "min": "0",
+    "max": "3"
+   },
+   "openAge": {
+    "kind": "enum",
+    "values": [
+     "fresh",
+     "edge"
+    ]
+   },
+   "expiredAge": {
+    "kind": "enum",
+    "values": [
+     "old",
+     "edge"
+    ]
+   }
+  }
+ },
+ "cases": [
+  {
+   "seatLimit": "10",
+   "members": "2",
+   "open": "2",
+   "expired": "0",
+   "openAge": "fresh",
+   "expiredAge": "old"
+  },
+  {
+   "seatLimit": "10",
+   "members": "2",
+   "open": "2",
+   "expired": "1",
+   "openAge": "fresh",
+   "expiredAge": "old"
+  },
+  {
+   "seatLimit": "10",
+   "members": "6",
+   "open": "2",
+   "expired": "1",
+   "openAge": "fresh",
+   "expiredAge": "edge"
+  },
+  {
+   "seatLimit": "10",
+   "members": "2",
+   "open": "2",
+   "expired": "0",
+   "openAge": "edge",
+   "expiredAge": "old"
+  },
+  {
+   "seatLimit": "10",
+   "members": "6",
+   "open": "3",
+   "expired": "0",
+   "openAge": "fresh",
+   "expiredAge": "old"
+  },
+  {
+   "seatLimit": "10",
+   "members": "6",
+   "open": "4",
+   "expired": "0",
+   "openAge": "fresh",
+   "expiredAge": "old"
+  },
+  {
+   "seatLimit": "10",
+   "members": "6",
+   "open": "5",
+   "expired": "0",
+   "openAge": "fresh",
+   "expiredAge": "old"
+  },
+  {
+   "seatLimit": "10",
+   "members": "9",
+   "open": "0",
+   "expired": "0",
+   "openAge": "fresh",
+   "expiredAge": "old"
+  },
+  {
+   "seatLimit": "10",
+   "members": "10",
+   "open": "0",
+   "expired": "0",
+   "openAge": "fresh",
+   "expiredAge": "old"
+  },
+  {
+   "seatLimit": "10",
+   "members": "11",
+   "open": "0",
+   "expired": "0",
+   "openAge": "fresh",
+   "expiredAge": "old"
+  },
+  {
+   "seatLimit": "10",
+   "members": "8",
+   "open": "1",
+   "expired": "2",
+   "openAge": "fresh",
+   "expiredAge": "old"
+  },
+  {
+   "seatLimit": "10",
+   "members": "8",
+   "open": "3",
+   "expired": "2",
+   "openAge": "edge",
+   "expiredAge": "edge"
+  },
+  {
+   "seatLimit": "0",
+   "members": "0",
+   "open": "0",
+   "expired": "0",
+   "openAge": "fresh",
+   "expiredAge": "old"
+  },
+  {
+   "seatLimit": "0",
+   "members": "0",
+   "open": "1",
+   "expired": "0",
+   "openAge": "fresh",
+   "expiredAge": "old"
+  },
+  {
+   "seatLimit": "12",
+   "members": "0",
+   "open": "0",
+   "expired": "3",
+   "openAge": "fresh",
+   "expiredAge": "old"
+  },
+  {
+   "seatLimit": "12",
+   "members": "0",
+   "open": "6",
+   "expired": "3",
+   "openAge": "edge",
+   "expiredAge": "old"
+  }
+ ],
+ "reduction": {
+  "maxAttempts": 0
+ },
+ "framework": "node-test",
+ "frameworkVersion": "24.12.0",
+ "target": {
+  "path": "domain/Decision.test.ts",
+  "bindingModule": "domain/DecisionBinding.ts"
+ },
+ "generation": {
+  "seed": 1,
+  "maxAttempts": 512,
+  "count": 24
+ }
+}
