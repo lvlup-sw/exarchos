@@ -1,7 +1,7 @@
 export const meta = {
   name: 'ds-w3-protocol',
   description: 'W3 and W4 of W-autonomous-record.md: the arm A8 (a skill guides the questions, the agent writes a test for each answer, the build runs until each admitted test passes) and the arm A0q beside it',
-  whenToUse: 'Args: { runs: [{ runId, itemId, family, subject, arm, dir, ci }], packets, keys, base: { itemId: dir }, repo, work, admit, k, skill, bindGuide }. Each run is prepared with prepare-run before this workflow and finalized after it.',
+  whenToUse: 'Args: { runs: [{ runId, itemId, family, subject, arm, dir, ci }] or { list: [[runId, subject, arm]], runsRoot, family: { itemId: family }, ci: { itemId: command } }, packets, keys, repo, work, admit, k }. Each run is prepared with prepare-run before this workflow and finalized after it.',
   phases: [
     { title: 'Ask', detail: 'the subject asks up to K questions and writes no file. In A8 the skill guides it' },
     { title: 'Match', detail: 'two blind matchers on the two models that are not the subject' },
@@ -22,7 +22,11 @@ const FROZEN = {
 }
 const SKILL = args.skill || FROZEN.skill
 const BIND_GUIDE = args.bindGuide || FROZEN.bindGuide
-const RUNS = args.runs
+const RUNS = args.runs || args.list.map(([runId, subject, arm]) => {
+  const itemId = runId.split('.s')[0]
+  return { runId, subject, arm, itemId, family: args.family[itemId], dir: `${args.runsRoot}/${runId}`, ci: args.ci[itemId] }
+})
+const BASE = (run) => (args.base ? args.base[run.itemId] : `${args.repo}/tests/evals/design-fidelity/corpus/${run.family}/${run.itemId}/base`)
 const MODELS = { sonnet: 'claude-sonnet-5-5', opus: 'claude-opus-5-5', haiku: 'claude-haiku-5-5' }
 const OPERATOR_MODEL = MODELS.haiku
 const MATCHERS = { sonnet: ['opus', 'haiku'], opus: ['sonnet', 'haiku'] }
@@ -138,7 +142,7 @@ async function answer(run, round, questions, maps) {
 2. Write this JSON, exactly as given, to ${dir}/a${round}.json : ${JSON.stringify({ map: maps[0] })}
 3. Write this JSON, exactly as given, to ${dir}/b${round}.json : ${JSON.stringify({ map: maps[1] })}
 4. From the directory ${args.repo} run:
-npm run -s eval:design-fidelity -- diverge operator-answer --key ${args.keys}/${run.itemId}.key.json --questions ${dir}/q${round}.json --first ${dir}/a${round}.json --second ${dir}/b${round}.json --out ${dir}/answers${round}.json --text ${run.dir}/${file} --packet ${args.packets}/${run.itemId}.json --public ${run.dir}/design --public ${args.base[run.itemId]}
+npm run -s eval:design-fidelity -- diverge operator-answer --key ${args.keys}/${run.itemId}.key.json --questions ${dir}/q${round}.json --first ${dir}/a${round}.json --second ${dir}/b${round}.json --out ${dir}/answers${round}.json --text ${run.dir}/${file} --packet ${args.packets}/${run.itemId}.json --public ${run.dir}/design --public ${BASE(run)}
 Return the status that the command printed ("answered" or "refused"), the count of answered questions, and the printed line as the summary. Do not report the answers.`, { label: `answer${round}:${run.runId}`, phase: 'Answer', model: OPERATOR_MODEL, schema: ANSWERED })
 }
 
