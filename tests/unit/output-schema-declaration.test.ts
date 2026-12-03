@@ -3,7 +3,7 @@
  *
  * The constructor must refuse a base whose `data` accepts every value. The capped union of that
  * base still accepts every payload, but it carries the declared brand. Without the refusal, a
- * caller can replace a `vacuityWaiver` with this call and leave the response contract unchanged.
+ * caller can wrap a vacuous envelope with this call and leave the response contract unchanged.
  *
  * `tools/conformance/src/output-schema-census.test.ts` holds the census half. There the same union
  * classifies as vacuous when a caller builds it by hand.

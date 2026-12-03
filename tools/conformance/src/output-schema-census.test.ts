@@ -3,8 +3,7 @@
 //
 // These tests pin four facts. The counts derive from the enumerated subject. An empty subject is a
 // failure. A schema that pins a real `data` shape is substantive. A vacuous schema stays vacuous
-// behind a named binding. The vacuity rule refuses each vacuous verb that `VACUITY_WAIVERS` does
-// not name.
+// behind a named binding. The vacuity rule refuses every vacuous verb.
 //
 // Two authorities. The expected classification comes from the declaration form in the registry
 // source text. The census verdict comes from a walk of the Zod schema objects. Source text cannot
@@ -34,7 +33,6 @@ import {
   WorkflowUpdateOutputSchema,
 } from '../../../src/registry.js';
 import { EnvelopeSchema } from '../../../src/contract/schemas/envelope.js';
-import { VACUITY_WAIVERS } from '../../../src/output-schema-declaration.js';
 
 /**
  * The declaration surface: the whole `registry/` tree. The declarations sit in a module for each
@@ -64,10 +62,8 @@ interface DeclarationSite {
   readonly action: string;
   /** Right-hand side, whitespace-collapsed, for example `EnvelopeSchema(z.unknown())`. */
   readonly rhs: string;
-  /** Callee when the RHS is a direct call, for example `vacuityWaiver`. */
+  /** Callee when the RHS is a direct call, for example `withCappedShape`. */
   readonly callee: string | undefined;
-  /** Argument count of that call. Distinguishes a waiver carrying a named binding. */
-  readonly argCount: number;
 }
 
 /** The property name of an object-literal member, quoted or not. */
@@ -114,7 +110,6 @@ function readDeclarationSites(): readonly DeclarationSite[] {
             call !== undefined && ts.isIdentifier(call.expression)
               ? call.expression.text
               : undefined,
-          argCount: call?.arguments.length ?? 0,
         });
       }
     }
@@ -128,15 +123,6 @@ function readDeclarationSites(): readonly DeclarationSite[] {
 const LITERAL_VACUOUS_RHS = 'EnvelopeSchema(z.unknown())';
 /** The sole substantive constructor. */
 const isCappedShapeRhs = (site: DeclarationSite): boolean => site.callee === 'withCappedShape';
-/** The waiver escape: vacuity, declared against an id in `VACUITY_WAIVERS`. */
-const isWaiverRhs = (site: DeclarationSite): boolean => site.callee === 'vacuityWaiver';
-/**
- * A waiver with an explicit schema argument: vacuity through a named binding, not the default
- * envelope. A source-text detector that looks only for the literal vacuous expression scores
- * these as typed.
- */
-const isNamedBindingRhs = (site: DeclarationSite): boolean =>
-  isWaiverRhs(site) && site.argCount >= 2;
 
 /**
  * Builds a synthetic action for the injected `tools` seam. The seam is `CensusableTool`, not
@@ -167,25 +153,18 @@ const WRAPPED_VACUOUS_ENVELOPE = EnvelopeSchema(z.unknown()).and(
 
 describe('outputSchema vacuity census', () => {
   /**
-   * The vacuity rule. No registered verb declares a vacuous success `data` schema, unless
-   * `VACUITY_WAIVERS` names it. A waived verb that is no longer vacuous fails too, so its id
-   * leaves the list. The census must read every declaration, because an unreadable envelope is
-   * not evidence of substance.
+   * The vacuity rule. No registered verb declares a vacuous success `data` schema. The census
+   * must read every declaration, because an unreadable envelope is not evidence of substance.
    */
-  it('OutputSchemaCensus_LiveRegistry_NoVacuousVerbOutsideTheWaivers', () => {
+  it('OutputSchemaCensus_LiveRegistry_NoVacuousVerb', () => {
     const report = censusLiveOutputSchemas();
     expect(report.diagnostics).toEqual([]);
     expect(report.total).toBeGreaterThan(0);
 
-    const waived = Object.keys(VACUITY_WAIVERS).sort();
     expect(
-      report.vacuous.filter((id) => !waived.includes(id)),
+      report.vacuous,
       'a registered verb declares a vacuous success `data` schema. Give it a real schema with ' +
-        'withCappedShape(...). Do not add a waiver.',
-    ).toEqual([]);
-    expect(
-      waived.filter((id) => !report.vacuous.includes(id)),
-      'a waived verb is no longer vacuous, or no longer exists. Remove its id from VACUITY_WAIVERS.',
+        'withCappedShape(...).',
     ).toEqual([]);
   });
 
@@ -331,7 +310,7 @@ describe('outputSchema vacuity census', () => {
    * A named binding hides the vacuous expression from a grep, but the census reads the schema
    * object. An intersection that constrains only `_meta` leaves `data` vacuous. The two deprecated
    * named bindings in `registry/output-schemas.ts` still count as vacuous. No live declaration uses
-   * them, so the live registry holds no named-binding site. `transition` and `update` are retired.
+   * them, and every live site is a `withCappedShape` call. `transition` and `update` are retired.
    */
   it('OutputSchemaCensus_AliasedVacuousSchema_CountedVacuous', () => {
     expect(classifyOutputSchema(ALIASED_VACUOUS_ENVELOPE, OUTPUT_SCHEMA_PORTS)).toEqual({
@@ -353,8 +332,8 @@ describe('outputSchema vacuity census', () => {
       reason: 'unknown-data',
     });
 
-    const namedBindings = readDeclarationSites().filter((s) => isNamedBindingRhs(s));
-    expect(namedBindings).toEqual([]);
+    const uncappedSites = readDeclarationSites().filter((s) => !isCappedShapeRhs(s));
+    expect(uncappedSites).toEqual([]);
 
     const byAction = new Map(censusLiveOutputSchemas().records.map((r) => [r.action, r]));
     expect(byAction.get('transition')).toBeUndefined();
@@ -383,43 +362,38 @@ describe('outputSchema vacuity census', () => {
 
   /**
    * The live counts are measured, and they reconcile against the source-text authority. Every site
-   * is a `vacuityWaiver` or a `withCappedShape`, and no waiver carries a named binding.
-   * Three source sites name `describe`. The registry keeps the unified verb and leaves the other two factories unused.
-   * Two of the eleven verbs are vacuous and nine are substantive.
+   * is a `withCappedShape`. Three source sites name `describe`. The registry keeps the unified verb
+   * and leaves the other two factories unused. All eleven verbs are substantive.
    *
-   * A paydown moves the split, and a new action moves the denominator. `VACUITY_WAIVERS` only
-   * shrinks, so a new action can only arrive capped. The paid-down ids are named, because the
-   * sums also balance if a different declaration moves. The rendered report must state its
-   * denominator.
+   * A new action moves the denominator, and it can only arrive capped. The paid-down ids are
+   * named, because the sums also balance if a different declaration moves. The rendered report
+   * must state its denominator.
    */
   it('OutputSchemaCensus_LiveRegistry_ReportsMeasuredVacuousCount', () => {
     const report = censusLiveOutputSchemas();
     const sites = readDeclarationSites();
     const literalVacuousSites = sites.filter((s) => s.rhs === LITERAL_VACUOUS_RHS).length;
     const cappedSites = sites.filter((s) => isCappedShapeRhs(s)).length;
-    const waiverSites = sites.filter((s) => isWaiverRhs(s)).length;
-    const namedBindingSites = sites.filter((s) => isNamedBindingRhs(s)).length;
 
-    expect(sites).toHaveLength(waiverSites + cappedSites);
+    expect(sites).toHaveLength(cappedSites);
     expect(literalVacuousSites).toBe(0);
-    expect(waiverSites).toBe(3);
-    expect(cappedSites).toBe(11);
-    expect(waiverSites + cappedSites).toBe(14);
-    expect(namedBindingSites).toBe(0);
+    expect(cappedSites).toBe(13);
 
     expect(report.total).toBe(11);
-    expect(report.vacuousCount).toBe(2);
-    expect(report.substantiveCount).toBe(9);
+    expect(report.vacuousCount).toBe(0);
+    expect(report.substantiveCount).toBe(11);
     expect(countByReason(report)).toEqual({
-      'unknown-data': 2,
+      'unknown-data': 0,
       'wrapped-unknown-data': 0,
-      'typed-data': 9,
+      'typed-data': 11,
       'unreadable-envelope': 0,
     });
 
     for (const id of [
       'remit.describe',
+      'remit.doctor',
       'remit.feedback',
+      'remit.onboard',
     ]) {
       expect(report.substantive).toContain(id);
       expect(report.vacuous).not.toContain(id);

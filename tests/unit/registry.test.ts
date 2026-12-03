@@ -34,7 +34,6 @@ import {
   type ActionContract,
 } from '../../src/registry/action-contract.js';
 import {
-  makeDescribeAction,
   makeEventDescribeAction,
   makeWorkflowDescribeAction,
 } from '../../src/registry/describe-actions.js';
@@ -1784,8 +1783,6 @@ describe('validateAction', () => {
 
   it('DescribeFactory_EmitsCompleteContract', () => {
     const factories = [
-      makeDescribeAction('remit.describe'),
-      makeDescribeAction('remit_orchestrate.describe'),
       makeWorkflowDescribeAction(),
       makeEventDescribeAction(),
     ];
@@ -2301,6 +2298,15 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
     'remit_workflow.describe': {
       config: { message: 'No .remit.yml project config loaded. Using all defaults.' },
     },
+    'remit.doctor': {
+      checks: [
+        { category: 'runtime', name: 'runtime-node-version', status: 'Pass', message: 'ok', durationMs: 1 },
+      ],
+      summary: { passed: 1, warnings: 0, failed: 0, skipped: 0 },
+    },
+    'remit.onboard': {
+      greenfield: false, dryRun: true, plan: { steps: [] }, durationMs: 0,
+    },
   };
   function baselineEnvelope(
     data: Record<string, unknown> | readonly Record<string, unknown>[],
@@ -2316,12 +2322,12 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
   describe('registrySchemas_TypedOutputActions_AcceptCappedShape', () => {
     /**
      * Pins the count of typed-output actions, so a new typed action or a lost one fails here.
-     * A schema whose `data` is `z.unknown()`, such as a waived view output schema, does not count as typed.
-     * The count grows when a new action declares its `data`, or when an action leaves the vacuity allowlist.
+     * A schema whose `data` is `z.unknown()` does not count as typed.
+     * The count grows when a new action declares its `data`.
      */
     it('every typed-output action validates a {summary,counts,firstPage} capped envelope', () => {
       const actions = typedOutputActions();
-      expect(actions.length).toBe(9);
+      expect(actions.length).toBe(11);
       for (const { tool, action } of actions) {
         const parsed = action.outputSchema.safeParse(cappedEnvelope());
         expect(

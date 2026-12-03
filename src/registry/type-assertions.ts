@@ -1,6 +1,5 @@
 import { EnvelopeSchema } from '../contract/schemas/envelope.js';
-import { type ExtensionOutputSchema, vacuityWaiver, withCappedShape } from '../output-schema-declaration.js';
-import type { VacuityWaiverId } from '../output-schema-declaration.js';
+import { type ExtensionOutputSchema, withCappedShape } from '../output-schema-declaration.js';
 import { z } from 'zod';
 import type { ActionContract } from './action-contract.js';
 import type { BuiltinCompositeTool, BuiltinToolAction, CompositeTool, ContractedToolAction, ExtensionCompositeTool, ExtensionToolAction, ToolAction } from './types.js';
@@ -28,14 +27,6 @@ export type _OutputSchemaNewActionDeclaringVacuousIsNotRegistered = ExpectTrue<
   NotAssignableTo<ReturnType<typeof EnvelopeSchema<z.ZodUnknown>>, ToolAction['outputSchema']>
 >;
 /**
- * An id that is not in `VACUITY_WAIVERS` is not a `VacuityWaiverId`. So a waiver for a new action
- * needs an edit to that list, which a reviewer sees.
- * @proof
- */
-export type _OutputSchemaNewActionCannotBeWaived = ExpectTrue<
-  NotAssignableTo<'a_brand_new_action', VacuityWaiverId>
->;
-/**
  * The out-of-registry escape returns `ExtensionOutputSchema`, which does not satisfy the
  * `outputSchema` of a built-in action. A registry action that uses
  * `unregisteredActionOutputSchema()` does not compile.
@@ -60,16 +51,12 @@ export type _OutputSchemaRegistryDoorRejectsUnnarrowedTools = ExpectTrue<
   NotAssignableTo<CompositeTool, BuiltinCompositeTool>
 >;
 /**
- * The two approved constructors satisfy the built-in field, and the escape satisfies the extension
+ * The approved constructor satisfies the built-in field, and the escape satisfies the extension
  * field. These aliases keep the checks above from passing on a field that nothing can produce.
  * @proof
  */
 export type _OutputSchemaCappedShapeSatisfiesTheField = ExpectTrue<
   ReturnType<typeof withCappedShape> extends BuiltinToolAction['outputSchema'] ? true : false
->;
-/** @proof */
-export type _OutputSchemaWaiverSatisfiesTheField = ExpectTrue<
-  ReturnType<typeof vacuityWaiver> extends BuiltinToolAction['outputSchema'] ? true : false
 >;
 /** @proof */
 export type _OutputSchemaExtensionEscapeSatisfiesTheExtensionField = ExpectTrue<

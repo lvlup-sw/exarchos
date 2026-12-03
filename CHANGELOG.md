@@ -4,6 +4,10 @@ All notable changes to Remit are documented in this file. Organized by semver re
 
 ## [Unreleased]
 
+### Described output
+
+- `remit describe` now shows a success output schema for `doctor` and `onboard`. Before, their `data` schema accepted any value. The release contract digest changes for this reason.
+
 ### Removed
 
 - The `remit init` and `remit install-skills` rename stubs. Use `remit onboard`.
