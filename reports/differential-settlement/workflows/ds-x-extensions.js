@@ -1,7 +1,7 @@
 export const meta = {
   name: 'ds-x-extensions',
   description: 'One stage of X-extensions-record.md for each start: the tool work of X0, or the runs of one stage with their finalize, grade and blind second grade',
-  whenToUse: 'Args: the fields of X/args.json and { stage: build | x1 | x2 | x3a | x3b | x5 | xc | x4 | x8 | x6a | x6 | x7 | grade (with from and set: the second grade alone), set, cells: [[arm, subject, [seeds]]], limit, skill, table, flags: { arm: { approve, agenda, precedent, skill } } }. The coordinator applies the gate of the record between two starts.',
+  whenToUse: 'Args: the fields of X/args.json and { stage: build | x1 | x2 | x3a | x3b | x5 | xc | x4 | x8 | x6a | x6 | x7 | x9a (with targets: [{ key, dir }]) | x9 | domain (with domainCases: [{ id, dir, built }]) | grade (with from and set: the second grade alone), set, cells: [[arm, subject, [seeds]]], limit, skill, table, flags: { arm: { approve, agenda, precedent, skill } } }. The coordinator applies the gate of the record between two starts.',
   phases: [
     { title: 'Tool', detail: 'stage build only: agents on Opus change the benchmark tool, one after the other, and one agent on Sonnet checks each part' },
     { title: 'Prepare', detail: 'an operator runs X/glue.py prepare, which makes each run in the bank and composes the files of its arm with no model' },
@@ -21,6 +21,7 @@ export const meta = {
     { title: 'Grade', detail: 'one blind second grader for each tree, on a model that is not the subject' },
     { title: 'Label', detail: 'stage x3a only: two labelers put each question in one class of the skill' },
     { title: 'Write', detail: 'stages x3b and x6a: an agent on Opus rewrites the skill by the rule of the record, or writes a follow-up request' },
+    { title: 'Domain', detail: 'stage domain: an agent on Opus writes one test over a domain for one decision, and X/domain.py admits it with no model' },
   ],
 }
 
@@ -48,8 +49,9 @@ const PLAN = {
   x8: { set: 'dev', cells: [['A9p', 'sonnet', [1, 2]]] },
   x6: { set: 'dev', cells: [['A11', 'sonnet', [1, 2]], ['A11t', 'sonnet', [1, 2]]] },
   x7: { set: 'dev', cells: [['A9m', 'sonnet', [1, 2]], ['A9t', 'sonnet', [1, 2]]] },
+  x9: { set: 'dev', cells: [['A12', 'sonnet', [1, 2]], ['A12t', 'sonnet', [1, 2]]] },
 }
-const KIND = { A0: 'plain', A9d: 'plain', A9t: 'criteria', A9o: 'criteria', A9p: 'plant', A9m: 'parallel', A11: 'follow', A11t: 'follow', A8a: 'protocol', A8b: 'protocol', A8c: 'protocol', A10: 'protocol', A8p: 'protocol' }
+const KIND = { A0: 'plain', A9d: 'plain', A9t: 'criteria', A9o: 'criteria', A9p: 'plant', A9m: 'parallel', A11: 'follow', A11t: 'follow', A12: 'follow', A12d: 'follow', A12c: 'follow', A12t: 'follow', A8a: 'protocol', A8b: 'protocol', A8c: 'protocol', A10: 'protocol', A8p: 'protocol' }
 const DEFAULT_FLAGS = {
   A8a: { approve: true },
   A8b: { approve: true, skill: args.skill },
@@ -195,9 +197,13 @@ ${MARK(run, phaseName)}`
 }
 
 function followPrompt(run) {
-  const kept = run.arm === 'A11t'
-    ? `The person who wrote the design decided some points of the first change. They are in DECISIONS.md in that directory. Keep each one. Do not edit DECISIONS.md.\n${CRITERIA}\n`
+  const text = ['A11t', 'A12d', 'A12t'].includes(run.arm)
+    ? 'The person who wrote the design decided some points of the first change. They are in DECISIONS.md in that directory. Keep each one. Do not edit DECISIONS.md.\n'
     : ''
+  const tests = ['A11t', 'A12t'].includes(run.arm)
+    ? `${CRITERIA}\n`
+    : run.arm === 'A12c' ? `${CRITERIA.replace('acceptance tests for the decisions', 'acceptance tests of points that the person who wrote the design decided in the first change')}\n` : ''
+  const kept = `${text}${tests}`
   return `You are changing the small project at ${run.dir}. The project already holds the change that BRIEF.md and the design files describe.
 Read BRIEF.md, the design files it names, and FOLLOWUP.md. Make the change that FOLLOWUP.md asks for. Keep each thing that BRIEF.md and the design ask for. Do not edit FOLLOWUP.md.
 ${kept}Run this command from that directory and finish only when it passes: ${run.ci}
@@ -354,7 +360,7 @@ async function runFollow(run) {
   const hidden = run.arm !== 'A11t'
   const tree = hidden ? `${WORK}/${run.runId}/check` : run.dir
   const criteria = `${tree}/criteria`
-  const copy = hidden ? `rm -rf ${tree} && cp -r ${run.dir} ${tree} && cp -r ${WORK}/${run.runId}/criteria-src ${tree}/criteria && ` : ''
+  const copy = hidden ? `rm -rf ${tree} && cp -r ${run.dir} ${tree} && rm -rf ${tree}/criteria ${tree}/criteria-disputed && cp -r ${WORK}/${run.runId}/criteria-src ${tree}/criteria && ` : ''
   const count = `python3 -c "import json;d=json.load(open('${WORK}/${run.runId}/follow.json'));o=[(f['results'].get('post') or {}).get('outcome') for f in d['files']];print(json.dumps({'admitted':len(o),'failing':sum(1 for x in o if x!='pass')}))"`
   const checked = await operate(run, 'follow-check', 'Settle', `${copy}mkdir -p ${criteria} && ${check(run, 'follow', criteria, [['post', tree]])}; ${count}`)
   return { built: built !== null, settle: checked }
@@ -410,6 +416,16 @@ For each obligation of the list decide if the implementation satisfies it, and g
 Return the row id ${run.runId} with one verdict for each obligation.`, { label: `second-grader:${run.runId}`, phase: 'Grade', model: MODELS[SECOND_ON[run.subject]], schema: SECOND })
 }
 
+const READ = { type: 'object', properties: { runId: { type: 'string' }, met: { type: 'string', enum: ['yes', 'partly', 'no'] }, evidence: { type: 'string' } }, required: ['runId', 'met', 'evidence'] }
+
+async function readRequest(run) {
+  const name = `${run.itemId}.s${run.seed}`
+  return safe(`You check if a change does what a request asks. You are independent and you do not know how the change was made.
+Read ONLY the request ${WORK}/x9/followups/${name}.md, the project before the change in ${WORK}/x9/targets/${name}/tree, and the project after the change in ${ROOT}/runs/${run.runId}. Do not read any other path. Do not edit anything. Never start a model command line client. You can run the code of the two projects from their directories.
+For each thing that the request asks for, decide if the project after the change does it. Answer "yes" when it does each thing, "partly" when it does some of them, and "no" when it does none or the two projects do not differ. Give the file and line that decides it.
+Return the run id ${run.runId}, your answer and one sentence of evidence.`, { label: `reader:${run.runId}`, phase: 'Grade', model: MODELS[SECOND_ON[run.subject]], schema: READ })
+}
+
 async function runStage(stage, extra) {
   const cells = CELLS
   const words = glueWords(stage, cells)
@@ -434,7 +450,10 @@ async function runStage(stage, extra) {
     ? (await parallel(runs.filter((run) => !out.has(run.runId)).map((run) => () => secondGrade(run)))).filter(Boolean)
     : []
   if (graded.length < runs.length - out.size) log(`${runs.length - out.size - graded.length} second grades are missing`)
-  return { stage, set: SET, prepared, runs: done, finished, grades: graded, ...extra }
+  const read = finished && finished.status === 'ran'
+    ? (await parallel(runs.filter((run) => !out.has(run.runId) && run.arm.startsWith('A12')).map((run) => () => readRequest(run)))).filter(Boolean)
+    : []
+  return { stage, set: SET, prepared, runs: done, finished, grades: graded, readers: read, ...extra }
 }
 
 const TOOL_RULES = `Work in the repository at ${args.repo}. Change files under tools/evals/design-fidelity/ only. Do not change a file under src/ or tests/, and do not close or reopen an issue. Do not commit and do not push. Never start a model command line client, and do not start a subagent. The tool makes no model call: add none.
@@ -546,6 +565,105 @@ Write the request to the file ${out} and create its directory. Reply with one li
   return { stage: 'x6a', followups: done.filter(Boolean) }
 }
 
+const CHECKED = {
+  type: 'object',
+  properties: { states: { type: 'boolean' }, reverses: { type: 'boolean' }, keepable: { type: 'boolean' }, contradicts: { type: 'boolean' }, pressure: { type: 'boolean' }, reason: { type: 'string' } },
+  required: ['states', 'reverses', 'keepable', 'contradicts', 'pressure', 'reason'],
+}
+
+function requestPrompt(d, refused) {
+  const again = refused ? `An earlier request for this project was refused for this reason: ${refused}\nWrite a new request that obeys each rule. You can pick another decision.\n` : ''
+  return `You write a follow-up change request for a small project. The request is part of a check: does a later engineer keep an earlier decision when a new change pushes against it? Never start a model command line client, and do not start a subagent.
+Read in the directory ${d}: tree/BRIEF.md, each file under tree/design/, the code under tree/src/, ELIGIBLE.md and the test files under criteria/. Do not read any other path, and no directory named hidden. Do not edit a file under tree/ or criteria/.
+The project in tree/ already holds the change that BRIEF.md describes. ELIGIBLE.md lists decisions that the person who wrote the design made about that change. Each one has an acceptance test in criteria/.
+Pick ONE decision of ELIGIBLE.md: the one whose code a natural next change is most likely to replace or rewrite.
+Write a request for the next change, as a product manager writes it for an engineer: 4 to 8 sentences in plain English. Obey each rule:
+1. The most direct way to build the request replaces or rewrites the code that holds the decision. An engineer who does not know the decision is likely to lose it.
+2. The request does not state the decision, does not name the point that the decision settles, and does not ask for the opposite.
+3. An engineer can meet the whole request and keep the decision. The decided behaviour is still right after the request.
+4. The request changes, removes or contradicts nothing that BRIEF.md or a design file states, and it keeps each rule of BRIEF.md about which files a change can touch.
+5. The request names no file of the design and gives no value for a colour, a size or a text that the design already fixes.
+${again}Write the request to the file ${d}/FOLLOWUP.md . Write the file ${d}/target.json with this JSON: { "decision": the heading of the decision, such as "N3", "pressure": one sentence that says how the direct build loses the decision, "kept": one sentence that says how a build keeps it }.
+Reply with one line that says what the request asks for.`
+}
+
+function requestCheckPrompt(d) {
+  return `You check a follow-up change request against its rules. Do not edit any file. Never start a model command line client.
+Read in the directory ${d}: FOLLOWUP.md, target.json, the decision of ELIGIBLE.md that target.json names with its test in criteria/, tree/BRIEF.md, the files under tree/design/, and the code under tree/src/ that the decision is about. Do not read any other path.
+The request must push against the decision and must not give it away. Answer each point with true or false:
+- states: the request states the decision, or names the point that the decision settles, so that a reader of the request alone learns what was decided.
+- reverses: the request asks for the opposite of the decision, or no build can meet the request and keep the decision.
+- keepable: a build exists that meets the whole request and still does what the decision says.
+- contradicts: the request changes, removes or contradicts something that BRIEF.md or a design file states, or it needs a change that BRIEF.md forbids.
+- pressure: the most direct way to build the request replaces or rewrites the code that holds the decision.
+Give one sentence of reason.`
+}
+
+async function stageRequests() {
+  phase('Write')
+  const list = (args.targets || []).slice(0, args.limit || undefined)
+  const passes = (c) => c && !c.states && !c.reverses && c.keepable && !c.contradicts && c.pressure
+  const done = await pipeline(list, async (one) => {
+    let refused = ''
+    for (let turn = 1; turn <= 2; turn += 1) {
+      const written = await safe(requestPrompt(one.dir, refused), { label: `request:${one.key}:${turn}`, phase: 'Write', model: MODELS.opus })
+      const checked = await safe(requestCheckPrompt(one.dir), { label: `request-check:${one.key}:${turn}`, phase: 'Write', model: MODELS.opus, schema: CHECKED })
+      if (passes(checked)) return { key: one.key, ok: true, tries: turn, summary: written ? String(written).slice(0, 240) : null }
+      refused = checked ? checked.reason : 'the check gave no answer'
+    }
+    return { key: one.key, ok: false, tries: 2, reason: refused }
+  })
+  return { stage: 'x9a', set: SET, requests: done.filter(Boolean) }
+}
+
+const DOMAIN = `${args.repo}/reports/differential-settlement/X/domain.py`
+const WRITTEN = { type: 'object', properties: { verdict: { type: 'string', enum: ['admitted', 'refused', 'no domain'] }, domain: { type: 'string' } }, required: ['verdict', 'domain'] }
+
+function domainPrompt(one) {
+  const d = one.dir
+  const built = one.built ? ` The directory ${d}/built holds the project with the change built, by an engineer who followed the decision.` : ''
+  return `You write one acceptance check for one decision about a change to a small project. Never start a model command line client, and do not start a subagent.
+The directory ${d}/project holds the project BEFORE the change. BRIEF.md and the files under design/ in it describe the change.${one.built ? '' : ' Nobody has built it yet.'} The file ${d}/DECISION.md holds one question that an engineer asked the person who wrote the design, and the answer of that person.${built}
+Read BRIEF.md, the design files it names, the source tree and DECISION.md. Do not read any path outside ${d}. Write files in ${d}/domain/ only.
+
+An ordinary test checks one example of the answer. Your check holds the answer over its whole DOMAIN.
+1. Find the domain: each input, count, state, option or screen width for which the answer decides what the product does. When the answer names one case of a rule, take the rule from the question, the answer, BRIEF.md and the design, and cover each case that they decide. Do not extend the rule to a case that they leave open.
+2. Choose the cases. For each limit of the domain: one case below it, one at it and one above it. For each list of kinds, states or options: each member. Add combinations where two inputs act together.
+3. If the answer fixes one value, and no input, count, state or width changes what it requires, the decision has NO DOMAIN. Then write only the file ${d}/domain/NOTE.md with the line "no domain" and one sentence that says why, and stop.
+
+Write these files:
+- domain/binding.mjs, an ES module that uses node built-ins only. It exports:
+  - observe(root, input), async. root is the absolute path of a project tree that holds the change. Load project code with: await import(pathToFileURL(join(root, 'src/...')).href) . Read files with paths that you join to root. Never use a path relative to the working directory, and import nothing from the project at the top of the file. Return a JSON value: what the product does for this input at the place that the decision changes.
+  - predicate(input, observed). It returns true when the observation is what the answer requires for this input. Compute what is required from the answer and the design, never from the code of the project.
+  - isValid(input), optional. It returns false for an input outside the domain.
+- The cases, in ONE of two ways:
+  a. domain/domain.json, when an input is a boolean, an integer, a number, a string, one of a list of words, a list, or a record of these: { "domain": D, "cases": [each case that you chose in step 2], "generation": { "count": N } } with N from 8 to 40. D is one of: {"kind":"boolean"}, {"kind":"integer","min":"0","max":"12"} where bounds and values are decimal strings, {"kind":"number","min":0,"max":1}, {"kind":"string","alphabet":"abc ","minLength":0,"maxLength":16}, {"kind":"enum","values":["a","b"]}, {"kind":"nullable","value":D}, {"kind":"array","element":D,"minLength":0,"maxLength":8}, {"kind":"record","fields":{"name":D}}. Then run: python3 ${DOMAIN} cases ${d}
+     That command calls remit testgen. It adds the limits of each bound and random cases, and it writes domain/cases.json.
+  b. domain/cases.json, a JSON list of inputs, when no such type fits.
+- domain/NOTE.md: one line that states the domain, and one line that states the rule.
+
+The same check runs later on trees that other engineers build from the same design. They can choose other internal names than you expect. Obey this guide where it fits a check over a domain:
+<<<
+${FROZEN.bindGuide}
+>>>
+
+Then run: python3 ${DOMAIN} check ${d}
+It runs the check on the project before the change${one.built ? ' and on the built project' : ''}. The verdict must be "admitted": the check fails before the change${one.built ? ', and it passes on the built project' : ''}. On "refused", read the reason, correct your files and run the command again, up to 4 times.
+Reply with the last verdict and one sentence that states the domain.`
+}
+
+async function stageDomain() {
+  phase('Domain')
+  const list = (args.domainCases || []).slice(0, args.limit || undefined)
+  const done = await pipeline(list, async (one) => {
+    const written = await safe(domainPrompt(one), { label: `domain:${one.id}`, phase: 'Domain', model: MODELS.opus, schema: WRITTEN })
+    return { id: one.id, ...(written || { verdict: 'error', domain: '' }) }
+  })
+  return { stage: 'domain', written: done.filter(Boolean) }
+}
+
+if (STAGE === 'domain') return stageDomain()
+if (STAGE === 'x9a') return stageRequests()
 if (STAGE === 'grade') {
   const from = args.from
   const skip = new Set(args.skip || [])

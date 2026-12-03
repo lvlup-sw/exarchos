@@ -7,6 +7,8 @@ usage:
   glue.py finish-start, finish-wait        start finish in its own session, and wait for its line
   glue.py merge    <run dir>              merges <run dir>.a and <run dir>.b into <run dir>, file by file
   glue.py labels   --set .. --stage .. --cells ..   writes labels-in.json for each run: id, text and status
+  glue.py targets  --set <dev|heldout>    X9: lists the decisions that can be a target, one directory for each banked run
+  glue.py requests --set <dev|heldout>    X9: checks each written request, scans it and files it for the arms
 
 Each command prints one JSON line last. The run id of a cell is <item>.s<seed>.<8 hex digits>, with no arm in it.
 """
@@ -20,8 +22,10 @@ BANK = f'{REPO}/reports/design-fidelity/bank/design-fidelity-corpus-10'
 CLI = ['npm', 'run', '-s', 'eval:design-fidelity', '--']
 SKIP = 'The operator skips this question'
 CARRIED = ('DECISIONS.md', 'PRECEDENT.md', 'AGENDA.md', 'FOLLOWUP.md', 'ANSWERS.md', 'ANSWERS-2.md', 'criteria', 'criteria-disputed')
-DECIDED = ('A9d', 'A9t', 'A9o', 'A9p', 'A9m', 'A11t')
-TESTED = ('A9t', 'A9o', 'A9p', 'A9m', 'A11t')
+DECIDED = ('A9d', 'A9t', 'A9o', 'A9p', 'A9m', 'A11t', 'A12d', 'A12t')
+TESTED = ('A9t', 'A9o', 'A9p', 'A9m', 'A11t', 'A12c', 'A12t')
+PRESSURE = ('A12', 'A12d', 'A12c', 'A12t')
+FOLLOW = ('A11', 'A11t') + PRESSURE
 SECOND_ON = {'sonnet': 'opus', 'haiku': 'opus', 'opus': 'sonnet'}
 
 
@@ -143,18 +147,35 @@ def scan(item, path, public):
     return bool(out) and not out.get('hits')
 
 
+def request_file(run):
+    """Returns the request of a follow-up run. X6 has one for each handoff, and X9 has one for each banked run."""
+    if run['arm'] in PRESSURE:
+        return f"{ROOT}/work/x9/followups/{run['itemId']}.s{run['seed']}.md"
+    return f"{ROOT}/work/x6/followups/{run['itemId']}.md"
+
+
+def missing(run):
+    """Says why a run cannot start, before the bank gets a row for it."""
+    if run['arm'] in FOLLOW:
+        if banked(run['itemId'], run['seed'], 'sonnet') is None:
+            return 'no banked run with a snapshot'
+        if not os.path.exists(request_file(run)):
+            return 'no request'
+    return None
+
+
 def compose(run):
     """Writes the files that the arm of a run adds to its prepared tree. Returns a note, or raises."""
     arm, item, seed, d = run['arm'], run['itemId'], run['seed'], run['dir']
     work = f"{ROOT}/work/{run['runId']}"
     os.makedirs(work, exist_ok=True)
     note = {}
-    if arm in DECIDED or arm == 'A11':
+    if arm in DECIDED or arm in FOLLOW:
         src = banked(item, seed, 'opus' if arm == 'A9o' else 'sonnet')
         if src is None:
             raise RuntimeError('no banked run with a snapshot')
         note['source'] = src['runId']
-        if arm in ('A11', 'A11t'):
+        if arm in FOLLOW:
             for name in os.listdir(src['tree']):
                 if name in ('BRIEF.md', 'design') or name in CARRIED:
                     continue
@@ -164,7 +185,7 @@ def compose(run):
                     shutil.copytree(path, f'{d}/{name}')
                 else:
                     shutil.copy2(path, f'{d}/{name}')
-            shutil.copy2(f"{ROOT}/work/x6/followups/{item}.md", f'{d}/FOLLOWUP.md')
+            shutil.copy2(request_file(run), f'{d}/FOLLOWUP.md')
             note['hidden'] = len(put_tests(src, f'{work}/criteria-src'))
         if arm in DECIDED:
             text, count = decisions(src)
@@ -202,6 +223,10 @@ def prepare(ns):
     kept = []
     for run in runs:
         try:
+            reason = missing(run)
+            if reason:
+                errors.append(f"{run['runId']}: {reason}")
+                continue
             if not os.path.isdir(run['dir']):
                 cli(['prepare-run', '--item', f"{run['family']}/{run['itemId']}", '--arm', run['arm'], '--seed', str(run['seed']),
                      '--bank', BANK, '--subject', run['subject'], '--variant', 'ambiguous', '--runs-root', f'{ROOT}/runs',
@@ -374,11 +399,96 @@ def labels(ns):
     print(json.dumps({'status': 'ran', 'questions': count}))
 
 
+def violations_of(item):
+    """Returns the confirmed violations of each banked A8 run, from the read files of W4 and W5."""
+    held = ITEMS[item]['set'] == 'heldout'
+    path = f"{HERE}/../{'W4/read-rows-heldout.json' if held else 'W5/read-rows.json'}"
+    return {r['runId']: set(r['latentViolations']) | set(r['otherViolations']) for r in json.load(open(path))}
+
+
+def targets(ns):
+    """Lists, with no model, the decisions of each banked run that a request can push against."""
+    stage_dir = f'{ROOT}/work/x9'
+    os.makedirs(f'{stage_dir}/targets', exist_ok=True)
+    listed = {}
+    for item in [k for k, v in ITEMS.items() if v['set'] == ns.set]:
+        key = {k['id']: k['obligationId'] for k in json.load(open(f"{ARGS['keys']}/{item}.key.json"))['key']}
+        wrong = violations_of(item)
+        for seed in ((1, 2) if ns.set == 'dev' else (1, 2, 3)):
+            src = banked(item, seed, 'sonnet')
+            if src is None:
+                continue
+            byq = {}
+            for a in json.load(open(f"{src['work']}/answers1.json"))['answers']:
+                if a.get('answer') and a.get('matched'):
+                    byq[a['id']] = key[a['matched'][0]]
+            texts = dict(sections(f"{src['pre']}/ANSWERS.md"))
+            eligible = {}
+            for name in proven_tests(src):
+                found = re.match(r'a1-(N\d+)\.test\.js$', name)
+                ident = found.group(1) if found else None
+                if ident in byq and ident in texts and byq[ident] not in wrong.get(src['runId'], set()):
+                    eligible[ident] = {'obligation': byq[ident], 'test': name}
+            name = f'{item}.s{seed}'
+            d = f'{stage_dir}/targets/{name}'
+            if eligible and not os.path.exists(f'{d}/ELIGIBLE.md'):
+                shutil.rmtree(d, ignore_errors=True)
+                os.makedirs(d)
+                shutil.copytree(src['tree'], f'{d}/tree', ignore=shutil.ignore_patterns(*CARRIED))
+                put_tests(src, f'{d}/criteria', only=[e['test'] for e in eligible.values()])
+                text = ['# Decisions of the person who wrote the design', '',
+                        'Each decision below has an acceptance test in the directory criteria/ beside this file.', '']
+                for ident, entry in sorted(eligible.items(), key=lambda kv: int(kv[0][1:])):
+                    text += [f'## {ident}', '', texts[ident], '', f"Test: criteria/{entry['test']}", '']
+                open(f'{d}/ELIGIBLE.md', 'w').write('\n'.join(text))
+            if eligible:
+                listed[name] = {'itemId': item, 'seed': seed, 'source': src['runId'], 'dir': d, 'eligible': eligible}
+    json.dump(listed, open(f'{stage_dir}/targets-{ns.set}.json', 'w'), indent=1)
+    print(json.dumps({'status': 'ran', 'targets': len(listed), 'decisions': sum(len(v['eligible']) for v in listed.values())}))
+
+
+def requests(ns):
+    """Files each request that names a listed decision, passed its check and holds no word of the key."""
+    stage_dir = f'{ROOT}/work/x9'
+    os.makedirs(f'{stage_dir}/followups', exist_ok=True)
+    listed = json.load(open(f'{stage_dir}/targets-{ns.set}.json'))
+    checked_file = f'{stage_dir}/checked-{ns.set}.json'
+    checked = json.load(open(checked_file)) if os.path.exists(checked_file) else {}
+    out, bad = {}, []
+    for name, entry in listed.items():
+        d, item = entry['dir'], entry['itemId']
+        why = None
+        chosen = None
+        if not (os.path.exists(f'{d}/FOLLOWUP.md') and os.path.exists(f'{d}/target.json')):
+            why = 'no request'
+        else:
+            try:
+                chosen = str(json.load(open(f'{d}/target.json')).get('decision', '')).strip().lstrip('#').strip()
+            except ValueError:
+                chosen = None
+            if chosen not in entry['eligible']:
+                why = 'the target is not a listed decision'
+            elif checked.get(name) is False:
+                why = 'the check refused the request two times'
+            elif not scan(item, f'{d}/FOLLOWUP.md', [f'{d}/tree/design', f"{REPO}/tests/evals/design-fidelity/corpus/{ITEMS[item]['family']}/{item}/base"]):
+                why = 'the scan refused the request'
+        filed = f'{stage_dir}/followups/{name}.md'
+        if why:
+            bad.append(f'{name}: {why}')
+            if os.path.exists(filed):
+                os.remove(filed)
+            continue
+        shutil.copy2(f'{d}/FOLLOWUP.md', filed)
+        out[name] = {'itemId': item, 'seed': entry['seed'], 'source': entry['source'], 'decision': chosen, **entry['eligible'][chosen]}
+    json.dump(out, open(f'{stage_dir}/requests-{ns.set}.json', 'w'), indent=1)
+    print(json.dumps({'status': 'ran', 'requests': len(out), 'dropped': bad}))
+
+
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == 'merge':
         return merge(sys.argv[2])
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=['plan', 'prepare', 'finish', 'finish-start', 'finish-wait', 'labels'])
+    parser.add_argument('command', choices=['plan', 'prepare', 'finish', 'finish-start', 'finish-wait', 'labels', 'targets', 'requests'])
     parser.add_argument('--set', required=True, choices=['dev', 'heldout'])
     parser.add_argument('--stage', required=True)
     parser.add_argument('--cells', nargs='+', default=[])
@@ -396,6 +506,10 @@ def main():
         finish_start(ns)
     elif ns.command == 'finish-wait':
         finish_wait(ns)
+    elif ns.command == 'targets':
+        targets(ns)
+    elif ns.command == 'requests':
+        requests(ns)
     else:
         labels(ns)
 
