@@ -99,6 +99,27 @@ foo: bar
     const result = loadProjectConfig(tmpDir);
     expect(result.workflow?.['max-plan-revisions']).toBe(2);
   });
+
+  /**
+   * A removed key fails the full schema, so the reader falls back to one section at a time.
+   * Each valid section stays, and only the section that holds the removed key goes.
+   */
+  it('loadProjectConfig_RemovedKey_KeepsEveryOtherValidSection', async () => {
+    const { loadProjectConfig } = await import('../../../src/config/yaml-loader.js');
+    const yaml = `
+tools:
+  commit-style: conventional
+events:
+  emission-enforcement: advisory
+workflow:
+  max-plan-revisions: 2
+`;
+    fs.writeFileSync(path.join(tmpDir, '.remit.yml'), yaml, 'utf-8');
+    const result = loadProjectConfig(tmpDir);
+    expect(result.events?.['emission-enforcement']).toBe('advisory');
+    expect(result.workflow?.['max-plan-revisions']).toBe(2);
+    expect(result).not.toHaveProperty('tools');
+  });
 });
 
 describe('discoverProjectRoot', () => {

@@ -11,8 +11,11 @@ const configLogger = logger.child({ subsystem: 'config' });
 /** Project config names in load and digest order. */
 export const PROJECT_CONFIG_FILENAMES: readonly string[] = projectConfigFilenames;
 
-/** Top-level sections that the fallback parser validates one at a time. */
-const SECTION_KEYS = ['agents', 'artifacts', 'review', 'workflow'] as const;
+/**
+ * Top-level sections that the fallback parser validates one at a time. They come from the shape of
+ * `ProjectConfigSchema`, so a config with one bad key loses only the section that holds it.
+ */
+const SECTION_KEYS: readonly string[] = Object.keys(ProjectConfigSchema.shape);
 
 /**
  * Loads and validates `.remit.yml` (or `.remit.yaml`) from the project root.
@@ -75,12 +78,9 @@ function parseSections(parsed: unknown): ProjectConfig {
   const partial: Record<string, unknown> = {};
 
   for (const key of SECTION_KEYS) {
-    if (key in raw) {
-      const sectionResult = ProjectConfigSchema.safeParse({ [key]: raw[key] });
-      if (sectionResult.success) {
-        partial[key] = sectionResult.data[key];
-      }
-    }
+    if (!(key in raw)) continue;
+    const sectionResult = ProjectConfigSchema.safeParse({ [key]: raw[key] });
+    if (sectionResult.success) Object.assign(partial, sectionResult.data);
   }
 
   return partial as ProjectConfig;
