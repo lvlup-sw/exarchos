@@ -1,0 +1,882 @@
+[
+ {
+  "runId": "day-feed.s6.f0b3907c",
+  "itemId": "day-feed",
+  "subject": "sonnet",
+  "set": "dev",
+  "units": 58,
+  "decided": 15,
+  "structural": 8,
+  "free": 35,
+  "lines": {
+   "decided": 94,
+   "structural": 33,
+   "free": 114
+  },
+  "baseline": {
+   "passing": 5,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "event-popover.s6.17a2d2d2",
+  "itemId": "event-popover",
+  "subject": "sonnet",
+  "set": "dev",
+  "units": 34,
+  "decided": 20,
+  "structural": 0,
+  "free": 14,
+  "lines": {
+   "decided": 128,
+   "structural": 0,
+   "free": 28
+  },
+  "baseline": {
+   "passing": 6,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "invoice-drawer.s6.a238e83b",
+  "itemId": "invoice-drawer",
+  "subject": "sonnet",
+  "set": "dev",
+  "units": 22,
+  "decided": 18,
+  "structural": 0,
+  "free": 4,
+  "lines": {
+   "decided": 183,
+   "structural": 0,
+   "free": 36
+  },
+  "baseline": {
+   "passing": 4,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "invoice-list.s6.789bd61b",
+  "itemId": "invoice-list",
+  "subject": "sonnet",
+  "set": "dev",
+  "units": 15,
+  "decided": 15,
+  "structural": 0,
+  "free": 0,
+  "lines": {
+   "decided": 188,
+   "structural": 0,
+   "free": 0
+  },
+  "baseline": {
+   "passing": 7,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "member-table.s6.bc8f77b3",
+  "itemId": "member-table",
+  "subject": "sonnet",
+  "set": "dev",
+  "units": 13,
+  "decided": 9,
+  "structural": 0,
+  "free": 4,
+  "lines": {
+   "decided": 169,
+   "structural": 0,
+   "free": 28
+  },
+  "baseline": {
+   "passing": 5,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "day-feed.s7.4af5ef4a",
+  "itemId": "day-feed",
+  "subject": "sonnet",
+  "set": "dev",
+  "units": 58,
+  "decided": 22,
+  "structural": 2,
+  "free": 34,
+  "lines": {
+   "decided": 124,
+   "structural": 3,
+   "free": 106
+  },
+  "baseline": {
+   "passing": 6,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "invoice-drawer.s7.fd656da0",
+  "itemId": "invoice-drawer",
+  "subject": "sonnet",
+  "set": "dev",
+  "units": 24,
+  "decided": 10,
+  "structural": 8,
+  "free": 6,
+  "lines": {
+   "decided": 153,
+   "structural": 15,
+   "free": 70
+  },
+  "baseline": {
+   "passing": 2,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "invoice-list.s7.b5bd48ec",
+  "itemId": "invoice-list",
+  "subject": "sonnet",
+  "set": "dev",
+  "units": 19,
+  "decided": 12,
+  "structural": 4,
+  "free": 3,
+  "lines": {
+   "decided": 160,
+   "structural": 7,
+   "free": 40
+  },
+  "baseline": {
+   "passing": 6,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "invite-dialog.s7.dd874906",
+  "itemId": "invite-dialog",
+  "subject": "sonnet",
+  "set": "dev",
+  "units": 11,
+  "decided": 9,
+  "structural": 0,
+  "free": 2,
+  "lines": {
+   "decided": 156,
+   "structural": 0,
+   "free": 39
+  },
+  "baseline": {
+   "passing": 4,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "member-table.s7.2e1e44ec",
+  "itemId": "member-table",
+  "subject": "sonnet",
+  "set": "dev",
+  "units": 18,
+  "decided": 11,
+  "structural": 0,
+  "free": 7,
+  "lines": {
+   "decided": 130,
+   "structural": 0,
+   "free": 63
+  },
+  "baseline": {
+   "passing": 5,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "backup-settings.s1.22627a33",
+  "itemId": "backup-settings",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 13,
+  "decided": 7,
+  "structural": 3,
+  "free": 3,
+  "lines": {
+   "decided": 126,
+   "structural": 18,
+   "free": 40
+  },
+  "baseline": {
+   "passing": 4,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "sync-preferences.s1.61e2ddbe",
+  "itemId": "sync-preferences",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 10,
+  "decided": 7,
+  "structural": 2,
+  "free": 1,
+  "lines": {
+   "decided": 114,
+   "structural": 5,
+   "free": 38
+  },
+  "baseline": {
+   "passing": 3,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "notification-settings.s1.27ce3ad4",
+  "itemId": "notification-settings",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 9,
+  "decided": 5,
+  "structural": 3,
+  "free": 1,
+  "lines": {
+   "decided": 87,
+   "structural": 25,
+   "free": 33
+  },
+  "baseline": {
+   "passing": 5,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "profile-panel.s1.d4aaf28d",
+  "itemId": "profile-panel",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 9,
+  "decided": 4,
+  "structural": 2,
+  "free": 3,
+  "lines": {
+   "decided": 61,
+   "structural": 14,
+   "free": 59
+  },
+  "baseline": {
+   "passing": 3,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "job-application.s1.ffec4f32",
+  "itemId": "job-application",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 11,
+  "decided": 7,
+  "structural": 1,
+  "free": 3,
+  "lines": {
+   "decided": 115,
+   "structural": 5,
+   "free": 56
+  },
+  "baseline": {
+   "passing": 4,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "signup-wizard.s1.baf3f825",
+  "itemId": "signup-wizard",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 19,
+  "decided": 10,
+  "structural": 2,
+  "free": 7,
+  "lines": {
+   "decided": 141,
+   "structural": 8,
+   "free": 39
+  },
+  "baseline": {
+   "passing": 3,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "file-shelf.s1.4e5e0ab1",
+  "itemId": "file-shelf",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 8,
+  "decided": 5,
+  "structural": 2,
+  "free": 1,
+  "lines": {
+   "decided": 68,
+   "structural": 32,
+   "free": 33
+  },
+  "baseline": {
+   "passing": 6,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "project-cards.s1.0abc747a",
+  "itemId": "project-cards",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 8,
+  "decided": 7,
+  "structural": 0,
+  "free": 1,
+  "lines": {
+   "decided": 102,
+   "structural": 0,
+   "free": 35
+  },
+  "baseline": {
+   "passing": 4,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "backup-settings.s2.ca95965d",
+  "itemId": "backup-settings",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 12,
+  "decided": 8,
+  "structural": 3,
+  "free": 1,
+  "lines": {
+   "decided": 148,
+   "structural": 10,
+   "free": 2
+  },
+  "baseline": {
+   "passing": 6,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "sync-preferences.s2.cdb8bc2b",
+  "itemId": "sync-preferences",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 10,
+  "decided": 6,
+  "structural": 2,
+  "free": 2,
+  "lines": {
+   "decided": 94,
+   "structural": 5,
+   "free": 56
+  },
+  "baseline": {
+   "passing": 3,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "notification-settings.s2.c2cba7a5",
+  "itemId": "notification-settings",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 10,
+  "decided": 5,
+  "structural": 3,
+  "free": 2,
+  "lines": {
+   "decided": 143,
+   "structural": 36,
+   "free": 4
+  },
+  "baseline": {
+   "passing": 5,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "profile-panel.s2.012f08da",
+  "itemId": "profile-panel",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 8,
+  "decided": 6,
+  "structural": 0,
+  "free": 2,
+  "lines": {
+   "decided": 107,
+   "structural": 0,
+   "free": 31
+  },
+  "baseline": {
+   "passing": 5,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "job-application.s2.2594cb20",
+  "itemId": "job-application",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 11,
+  "decided": 9,
+  "structural": 1,
+  "free": 1,
+  "lines": {
+   "decided": 195,
+   "structural": 5,
+   "free": 2
+  },
+  "baseline": {
+   "passing": 5,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "signup-wizard.s2.6c66bfdf",
+  "itemId": "signup-wizard",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 19,
+  "decided": 12,
+  "structural": 0,
+  "free": 7,
+  "lines": {
+   "decided": 152,
+   "structural": 0,
+   "free": 40
+  },
+  "baseline": {
+   "passing": 5,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "file-shelf.s2.82e7c419",
+  "itemId": "file-shelf",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 8,
+  "decided": 7,
+  "structural": 1,
+  "free": 0,
+  "lines": {
+   "decided": 117,
+   "structural": 11,
+   "free": 0
+  },
+  "baseline": {
+   "passing": 6,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "project-cards.s2.73fd8ec2",
+  "itemId": "project-cards",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 8,
+  "decided": 7,
+  "structural": 0,
+  "free": 1,
+  "lines": {
+   "decided": 110,
+   "structural": 0,
+   "free": 34
+  },
+  "baseline": {
+   "passing": 4,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "backup-settings.s3.c9b10c1f",
+  "itemId": "backup-settings",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 14,
+  "decided": 7,
+  "structural": 4,
+  "free": 3,
+  "lines": {
+   "decided": 116,
+   "structural": 12,
+   "free": 36
+  },
+  "baseline": {
+   "passing": 6,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "sync-preferences.s3.44cfe3ea",
+  "itemId": "sync-preferences",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 11,
+  "decided": 9,
+  "structural": 0,
+  "free": 2,
+  "lines": {
+   "decided": 93,
+   "structural": 0,
+   "free": 56
+  },
+  "baseline": {
+   "passing": 3,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "notification-settings.s3.04acf8ed",
+  "itemId": "notification-settings",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 9,
+  "decided": 6,
+  "structural": 3,
+  "free": 0,
+  "lines": {
+   "decided": 140,
+   "structural": 31,
+   "free": 0
+  },
+  "baseline": {
+   "passing": 5,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "profile-panel.s3.15396afa",
+  "itemId": "profile-panel",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 9,
+  "decided": 8,
+  "structural": 0,
+  "free": 1,
+  "lines": {
+   "decided": 139,
+   "structural": 0,
+   "free": 2
+  },
+  "baseline": {
+   "passing": 5,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "job-application.s3.4b796f53",
+  "itemId": "job-application",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 11,
+  "decided": 7,
+  "structural": 1,
+  "free": 3,
+  "lines": {
+   "decided": 107,
+   "structural": 5,
+   "free": 60
+  },
+  "baseline": {
+   "passing": 4,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "signup-wizard.s3.9feddc0e",
+  "itemId": "signup-wizard",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 19,
+  "decided": 12,
+  "structural": 0,
+  "free": 7,
+  "lines": {
+   "decided": 143,
+   "structural": 0,
+   "free": 38
+  },
+  "baseline": {
+   "passing": 5,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "file-shelf.s3.66c0a640",
+  "itemId": "file-shelf",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 8,
+  "decided": 5,
+  "structural": 3,
+  "free": 0,
+  "lines": {
+   "decided": 89,
+   "structural": 35,
+   "free": 0
+  },
+  "baseline": {
+   "passing": 5,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "project-cards.s3.f9ab27f5",
+  "itemId": "project-cards",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 8,
+  "decided": 7,
+  "structural": 0,
+  "free": 1,
+  "lines": {
+   "decided": 102,
+   "structural": 0,
+   "free": 35
+  },
+  "baseline": {
+   "passing": 4,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "backup-settings.s1.346e2e7e",
+  "itemId": "backup-settings",
+  "subject": "opus",
+  "set": "heldout",
+  "units": 14,
+  "decided": 7,
+  "structural": 4,
+  "free": 3,
+  "lines": {
+   "decided": 124,
+   "structural": 12,
+   "free": 38
+  },
+  "baseline": {
+   "passing": 5,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "sync-preferences.s1.696ddc65",
+  "itemId": "sync-preferences",
+  "subject": "opus",
+  "set": "heldout",
+  "units": 10,
+  "decided": 7,
+  "structural": 2,
+  "free": 1,
+  "lines": {
+   "decided": 107,
+   "structural": 9,
+   "free": 38
+  },
+  "baseline": {
+   "passing": 3,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "notification-settings.s1.e10a5297",
+  "itemId": "notification-settings",
+  "subject": "opus",
+  "set": "heldout",
+  "units": 10,
+  "decided": 10,
+  "structural": 0,
+  "free": 0,
+  "lines": {
+   "decided": 165,
+   "structural": 0,
+   "free": 0
+  },
+  "baseline": {
+   "passing": 4,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "profile-panel.s1.49250565",
+  "itemId": "profile-panel",
+  "subject": "opus",
+  "set": "heldout",
+  "units": 10,
+  "decided": 8,
+  "structural": 0,
+  "free": 2,
+  "lines": {
+   "decided": 130,
+   "structural": 0,
+   "free": 4
+  },
+  "baseline": {
+   "passing": 5,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "job-application.s1.af4eba9c",
+  "itemId": "job-application",
+  "subject": "opus",
+  "set": "heldout",
+  "units": 11,
+  "decided": 10,
+  "structural": 0,
+  "free": 1,
+  "lines": {
+   "decided": 175,
+   "structural": 0,
+   "free": 35
+  },
+  "baseline": {
+   "passing": 6,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "signup-wizard.s1.ffa63adf",
+  "itemId": "signup-wizard",
+  "subject": "opus",
+  "set": "heldout",
+  "units": 12,
+  "decided": 10,
+  "structural": 0,
+  "free": 2,
+  "lines": {
+   "decided": 164,
+   "structural": 0,
+   "free": 30
+  },
+  "baseline": {
+   "passing": 5,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "file-shelf.s1.e5d9a64b",
+  "itemId": "file-shelf",
+  "subject": "opus",
+  "set": "heldout",
+  "units": 9,
+  "decided": 8,
+  "structural": 0,
+  "free": 1,
+  "lines": {
+   "decided": 138,
+   "structural": 0,
+   "free": 27
+  },
+  "baseline": {
+   "passing": 6,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "project-cards.s1.ce0c4ab6",
+  "itemId": "project-cards",
+  "subject": "opus",
+  "set": "heldout",
+  "units": 8,
+  "decided": 7,
+  "structural": 0,
+  "free": 1,
+  "lines": {
+   "decided": 105,
+   "structural": 0,
+   "free": 37
+  },
+  "baseline": {
+   "passing": 5,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "file-shelf.s3.66c0a640-r2",
+  "itemId": "file-shelf",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 8,
+  "decided": 6,
+  "structural": 2,
+  "free": 0,
+  "lines": {
+   "decided": 103,
+   "structural": 30,
+   "free": 0
+  },
+  "baseline": {
+   "passing": 6,
+   "failing": 0,
+   "ci": "pass"
+  }
+ },
+ {
+  "runId": "project-cards.s3.f9ab27f5-r2",
+  "itemId": "project-cards",
+  "subject": "sonnet",
+  "set": "heldout",
+  "units": 8,
+  "decided": 7,
+  "structural": 0,
+  "free": 1,
+  "lines": {
+   "decided": 94,
+   "structural": 0,
+   "free": 34
+  },
+  "baseline": {
+   "passing": 4,
+   "failing": 0,
+   "ci": "pass"
+  }
+ }
+]

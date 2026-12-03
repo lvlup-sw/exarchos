@@ -1,0 +1,909 @@
+{
+ "stage": "x2b",
+ "set": "dev",
+ "prepared": {
+  "status": "ran",
+  "planned": 18,
+  "prepared": 18,
+  "skipped": [],
+  "summary": "{\"planned\": 18, \"prepared\": 18, \"skipped\": [], \"errors\": []}"
+ },
+ "runs": [
+  {
+   "runId": "day-feed.s1.628cbb50",
+   "arm": "A8a",
+   "subject": "sonnet",
+   "flags": {
+    "approve": true,
+    "agenda": false,
+    "precedent": false,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 12,
+    "answered": 6,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Command status: \"answered\". Answered questions: 6. Approved questions: 0 (printed as \"approved\":0). Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":6,\"approved\":0}. Files written: /home/reedsalus/.local/share/remit-ds-r2/x/work/day-feed.s1.628cbb50/q1.json, /home/reedsalus/.local/share/remit-ds-r2/x/work/day-feed.s1.628cbb50/a1.json, /home/reedsalus/.local/share/remit-ds-r2/x/work/day-feed.s1.628cbb50/b1.json."
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 1, \"rejected\": 0, \"checked\": true}",
+    "guards": 1
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 2,
+    "approved": 1,
+    "status": "answered",
+    "summary": "{\"status\":\"answered\",\"questions\":12,\"answered\":3,\"approved\":1}"
+   },
+   "repaired": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 6,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 6, \"guards\": 1, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 1,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "day-feed.s2.658cc009",
+   "arm": "A8a",
+   "subject": "sonnet",
+   "flags": {
+    "approve": true,
+    "agenda": false,
+    "precedent": false,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 12,
+    "answered": 5,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Command printed status \"answered\". Answered questions: 5 (of 12 questions). Approved: 0. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":5,\"approved\":0}. Files written: /home/reedsalus/.local/share/remit-ds-r2/x/work/day-feed.s2.658cc009/q1.json, /home/reedsalus/.local/share/remit-ds-r2/x/work/day-feed.s2.658cc009/a1.json, /home/reedsalus/.local/share/remit-ds-r2/x/work/day-feed.s2.658cc009/b1.json."
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "failing": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 2,
+    "approved": 2,
+    "status": "answered",
+    "summary": "Status printed: \"answered\". Answered questions: 4. Approved questions: 2. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":4,\"approved\":2}"
+   },
+   "repaired": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 6,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "summary": "{\"admitted\": 6, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "day-feed.s3.648cbe76",
+   "arm": "A8a",
+   "subject": "sonnet",
+   "flags": {
+    "approve": true,
+    "agenda": false,
+    "precedent": false,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 12,
+    "answered": 6,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Status printed by the command: \"answered\". Answered questions: 6 (of 12). Approved questions: 0. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":6,\"approved\":0}. The three input files were written to /home/reedsalus/.local/share/remit-ds-r2/x/work/day-feed.s3.648cbe76/ (q1.json, a1.json, b1.json) and the command ran from the differential-settlement-r2-experiments-f79e90 worktree."
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "failing": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 1, \"rejected\": 0, \"checked\": true}",
+    "guards": 1
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 2,
+    "approved": 4,
+    "status": "answered",
+    "summary": "Command printed status \"answered\". Answered questions: 6. Approved questions: 4. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":6,\"approved\":4}. The command exited 0. Files written: /home/reedsalus/.local/share/remit-ds-r2/x/work/day-feed.s3.648cbe76/q2.json, /home/reedsalus/.local/share/remit-ds-r2/x/work/day-feed.s3.648cbe76/a2.json, /home/reedsalus/.local/share/remit-ds-r2/x/work/day-feed.s3.648cbe76/b2.json."
+   },
+   "repaired": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 6,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 6, \"guards\": 1, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 1,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "event-popover.s1.bd048401",
+   "arm": "A8a",
+   "subject": "sonnet",
+   "flags": {
+    "approve": true,
+    "agenda": false,
+    "precedent": false,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 12,
+    "answered": 4,
+    "approved": 3,
+    "status": "answered",
+    "summary": "Command status: \"answered\". Questions answered: 7 (of 12). Approved: 3. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":7,\"approved\":3}"
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 7,
+    "rejected": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "free": 0,
+    "failing": 0,
+    "summary": "{\"admitted\": 7, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 0,
+    "approved": 2,
+    "status": "answered",
+    "summary": "Command status: answered. Answered questions: 2. Approved questions: 2. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":2,\"approved\":2}"
+   },
+   "repaired": false,
+   "settle": {
+    "status": "ran",
+    "admitted": 7,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 7, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "event-popover.s2.ba047f48",
+   "arm": "A8a",
+   "subject": "sonnet",
+   "flags": {
+    "approve": true,
+    "agenda": false,
+    "precedent": false,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 9,
+    "answered": 3,
+    "approved": 1,
+    "status": "answered",
+    "summary": "Wrote q1.json, a1.json and b1.json under /home/reedsalus/.local/share/remit-ds-r2/x/work/event-popover.s2.ba047f48/ exactly as given, then ran the eval:design-fidelity diverge operator-answer command from the worktree. Exit code 0. Printed status: \"answered\". Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":9,\"answered\":4,\"approved\":1}"
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 3,
+    "rejected": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "failing": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 3, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 1,
+    "approved": 2,
+    "status": "answered",
+    "summary": "Command printed status \"answered\". Answered count 3, approved count 2. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":3,\"approved\":2}"
+   },
+   "repaired": true,
+   "settle": {
+    "status": "ran",
+    "summary": "{\"admitted\": 4, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "admitted": 4,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "event-popover.s3.bb0480db",
+   "arm": "A8a",
+   "subject": "sonnet",
+   "flags": {
+    "approve": true,
+    "agenda": false,
+    "precedent": false,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 12,
+    "answered": 3,
+    "approved": 3,
+    "status": "answered",
+    "summary": "Command printed status \"answered\". Answered questions: 6 (of 12). Approved: 3. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":6,\"approved\":3}"
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 6,
+    "rejected": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "failing": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 6, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 1,
+    "approved": 3,
+    "status": "answered",
+    "summary": "Wrote q2.json, a2.json and b2.json to /home/reedsalus/.local/share/remit-ds-r2/x/work/event-popover.s3.bb0480db/, then ran the eval:design-fidelity diverge operator-answer command from the worktree. Command status: \"answered\". Answered count: 4. Approved count: 3. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":4,\"approved\":3}"
+   },
+   "repaired": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 7,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 7, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invoice-drawer.s1.49ca2a4e",
+   "arm": "A8a",
+   "subject": "sonnet",
+   "flags": {
+    "approve": true,
+    "agenda": false,
+    "precedent": false,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 12,
+    "answered": 4,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Command status: \"answered\". Answered questions: 4 (of 12 in the question file). Approved count: 0. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":4,\"approved\":0}. Files written: /home/reedsalus/.local/share/remit-ds-r2/x/work/invoice-drawer.s1.49ca2a4e/q1.json, /home/reedsalus/.local/share/remit-ds-r2/x/work/invoice-drawer.s1.49ca2a4e/a1.json, /home/reedsalus/.local/share/remit-ds-r2/x/work/invoice-drawer.s1.49ca2a4e/b1.json. Command run from /home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/differential-settlement-r2-experiments-f79e90 with --approve."
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 4,
+    "rejected": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "failing": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 4, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 0,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Command status printed: \"answered\". Answered count from the printed JSON: 0 (the JSON reports 12 questions, 0 answered). Approved count printed: 0. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":0,\"approved\":0}. The three files were written to /home/reedsalus/.local/share/remit-ds-r2/x/work/invoice-drawer.s1.49ca2a4e/ (q2.json, a2.json, b2.json). No files under tests/, reports/ or hidden/ were read."
+   },
+   "repaired": false,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 4, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invoice-drawer.s2.48ca28bb",
+   "arm": "A8a",
+   "subject": "sonnet",
+   "flags": {
+    "approve": true,
+    "agenda": false,
+    "precedent": false,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 12,
+    "answered": 0,
+    "approved": 2,
+    "status": "answered",
+    "summary": "Command printed status \"answered\". Answered questions: 2. Approved questions: 2. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":2,\"approved\":2}"
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 2,
+    "rejected": 0,
+    "summary": "{\"admitted\": 2, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 0,
+    "approved": 3,
+    "status": "answered",
+    "summary": "Command printed status \"answered\". Answered count: 3. Approved count: 3. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":3,\"approved\":3}"
+   },
+   "repaired": false,
+   "settle": {
+    "status": "ran",
+    "admitted": 2,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 2, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invoice-drawer.s3.47ca2728",
+   "arm": "A8a",
+   "subject": "sonnet",
+   "flags": {
+    "approve": true,
+    "agenda": false,
+    "precedent": false,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 12,
+    "answered": 2,
+    "approved": 1,
+    "status": "answered",
+    "summary": "Command printed status \"answered\". Answered questions: 3 (of 12 questions). Approved questions: 1. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":3,\"approved\":1}"
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 3,
+    "rejected": 0,
+    "summary": "{\"admitted\": 3, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 0,
+    "approved": 2,
+    "status": "answered",
+    "summary": "Command status: answered. Answered questions: 2. Approved questions: 2. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":2,\"approved\":2}  (Exit code 0. The three input files were written to /home/reedsalus/.local/share/remit-ds-r2/x/work/invoice-drawer.s3.47ca2728/ as specified.)"
+   },
+   "repaired": false,
+   "settle": {
+    "status": "ran",
+    "admitted": 1,
+    "conflicts": 0,
+    "disputed": 2,
+    "failing": 0,
+    "free": 0,
+    "rejected": 0,
+    "summary": "{\"admitted\": 1, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 2, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invoice-list.s1.07fee877",
+   "arm": "A8a",
+   "subject": "sonnet",
+   "flags": {
+    "approve": true,
+    "agenda": false,
+    "precedent": false,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 9,
+    "answered": 5,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Wrote q1.json, a1.json and b1.json to /home/reedsalus/.local/share/remit-ds-r2/x/work/invoice-list.s1.07fee877/ exactly as given, then ran the eval:design-fidelity diverge operator-answer command from the worktree. The command printed status \"answered\". Answered questions: 5 (of 9). Approved count printed: 0. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":9,\"answered\":5,\"approved\":0}"
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "free": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "failing": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 0,
+    "approved": 1,
+    "status": "answered",
+    "summary": "Wrote q2.json, a2.json and b2.json under /home/reedsalus/.local/share/remit-ds-r2/x/work/invoice-list.s1.07fee877/ and ran the diverge operator-answer command from the worktree. The command printed status \"answered\". Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":1,\"approved\":1}"
+   },
+   "repaired": false,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invoice-list.s2.08feea0a",
+   "arm": "A8a",
+   "subject": "sonnet",
+   "flags": {
+    "approve": true,
+    "agenda": false,
+    "precedent": false,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 7,
+    "answered": 2,
+    "approved": 2,
+    "status": "answered",
+    "summary": "status: answered. Answered questions: 4. Approved questions: 2. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":7,\"answered\":4,\"approved\":2}"
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 4,
+    "rejected": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "failing": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 4, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 2,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Command printed status \"answered\". Answered count: 2. Approved count: 0. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":2,\"approved\":0}. Exit code 0. Files written: /home/reedsalus/.local/share/remit-ds-r2/x/work/invoice-list.s2.08feea0a/q2.json, /home/reedsalus/.local/share/remit-ds-r2/x/work/invoice-list.s2.08feea0a/a2.json, /home/reedsalus/.local/share/remit-ds-r2/x/work/invoice-list.s2.08feea0a/b2.json."
+   },
+   "repaired": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 6,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 6, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invoice-list.s3.09feeb9d",
+   "arm": "A8a",
+   "subject": "sonnet",
+   "flags": {
+    "approve": true,
+    "agenda": false,
+    "precedent": false,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 10,
+    "answered": 1,
+    "approved": 3,
+    "status": "answered",
+    "summary": "Printed status: \"answered\". Answered count: 4. Approved count: 3. Printed JSON line, verbatim: {\"status\":\"answered\",\"questions\":10,\"answered\":4,\"approved\":3}. The command exited 0. The three files were written to /home/reedsalus/.local/share/remit-ds-r2/x/work/invoice-list.s3.09feeb9d/ (q1.json, a1.json, b1.json)."
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 4,
+    "rejected": 0,
+    "summary": "{\"admitted\": 4, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 1,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Status printed: \"answered\". Answered count: 1. Approved count: 0. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":1,\"approved\":0}. The three files were written to /home/reedsalus/.local/share/remit-ds-r2/x/work/invoice-list.s3.09feeb9d/ (q2.json, a2.json, b2.json) exactly as specified, and the command ran from the worktree directory with exit success."
+   },
+   "repaired": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invite-dialog.s1.e5e23735",
+   "arm": "A8a",
+   "subject": "sonnet",
+   "flags": {
+    "approve": true,
+    "agenda": false,
+    "precedent": false,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 10,
+    "answered": 3,
+    "approved": 1,
+    "status": "answered",
+    "summary": "Command status: answered. Answered questions: 4. Approved questions: 1. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":10,\"answered\":4,\"approved\":1}"
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 4,
+    "rejected": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "failing": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 4, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 1,
+    "approved": 1,
+    "status": "answered",
+    "summary": "Status printed by the command: \"answered\". Answered count: 2. Approved count: 1. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":2,\"approved\":1}"
+   },
+   "repaired": true,
+   "settle": {
+    "status": "ran",
+    "summary": "{\"admitted\": 4, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "admitted": 4,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invite-dialog.s2.e2e2327c",
+   "arm": "A8a",
+   "subject": "sonnet",
+   "flags": {
+    "approve": true,
+    "agenda": false,
+    "precedent": false,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 12,
+    "answered": 1,
+    "approved": 4,
+    "status": "answered",
+    "summary": "status: answered. Answered questions: 5. Approved questions: 4. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":5,\"approved\":4}"
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 0,
+    "approved": 1,
+    "status": "answered",
+    "summary": "Wrote q2.json, a2.json and b2.json exactly as given to /home/reedsalus/.local/share/remit-ds-r2/x/work/invite-dialog.s2.e2e2327c/. Ran the diverge operator-answer command from the worktree. Printed status: \"answered\". Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":1,\"approved\":1}"
+   },
+   "repaired": false,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "invite-dialog.s3.e3e2340f",
+   "arm": "A8a",
+   "subject": "sonnet",
+   "flags": {
+    "approve": true,
+    "agenda": false,
+    "precedent": false,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 12,
+    "answered": 3,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Status printed: \"answered\". Answered count: 3. Approved count: 0. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":3,\"approved\":0}"
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 3,
+    "rejected": 0,
+    "conflicts": 0,
+    "failing": 0,
+    "disputed": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 3, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 1,
+    "approved": 1,
+    "status": "answered",
+    "summary": "Command status: answered. Answered questions: 2. Approved questions: 1. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":2,\"approved\":1}"
+   },
+   "repaired": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 4,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "summary": "{\"admitted\": 4, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "member-table.s1.e45ffb4a",
+   "arm": "A8a",
+   "subject": "sonnet",
+   "flags": {
+    "approve": true,
+    "agenda": false,
+    "precedent": false,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 12,
+    "answered": 2,
+    "approved": 4,
+    "status": "answered",
+    "summary": "Wrote q1.json, a1.json and b1.json to /home/reedsalus/.local/share/remit-ds-r2/x/work/member-table.s1.e45ffb4a/ exactly as given. Ran the eval:design-fidelity diverge operator-answer command from the worktree. Command status: answered. Answered count: 6 (of 12 questions). Approved count: 4. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":6,\"approved\":4}"
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 6,
+    "rejected": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "failing": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 6, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 0,
+    "approved": 5,
+    "status": "answered",
+    "summary": "Status printed by the command: \"answered\". Answered-question count: 5 (of 12 questions). Approved-question count: 5. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":5,\"approved\":5}"
+   },
+   "repaired": false,
+   "settle": {
+    "status": "ran",
+    "admitted": 6,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 6, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "member-table.s2.e35ff9b7",
+   "arm": "A8a",
+   "subject": "sonnet",
+   "flags": {
+    "approve": true,
+    "agenda": false,
+    "precedent": false,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 12,
+    "answered": 1,
+    "approved": 4,
+    "status": "answered",
+    "summary": "Command status: answered. Answered count: 5. Approved count: 4. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":5,\"approved\":4}"
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "conflicts": 0,
+    "disputed": 0,
+    "failing": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 0,
+    "approved": 2,
+    "status": "answered",
+    "summary": "Command printed status \"answered\". Answered questions: 2. Approved questions: 2. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":2,\"approved\":2}. Exit code 0. Wrote q2.json, a2.json and b2.json under /home/reedsalus/.local/share/remit-ds-r2/x/work/member-table.s2.e35ff9b7/ as specified."
+   },
+   "repaired": false,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "conflicts": 0,
+    "free": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  },
+  {
+   "runId": "member-table.s3.e25ff824",
+   "arm": "A8a",
+   "subject": "sonnet",
+   "flags": {
+    "approve": true,
+    "agenda": false,
+    "precedent": false,
+    "skill": "frozen"
+   },
+   "first": {
+    "asked": 12,
+    "answered": 5,
+    "approved": 0,
+    "status": "answered",
+    "summary": "Wrote q1.json (12 questions N1 to N12), a1.json and b1.json to /home/reedsalus/.local/share/remit-ds-r2/x/work/member-table.s3.e25ff824/. Ran the eval:design-fidelity diverge operator-answer command from the worktree. The command printed status \"answered\", 5 answered questions, and 0 approved (the approved field printed as 0). Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":5,\"approved\":0}"
+   },
+   "admit1": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"checked\": true}",
+    "guards": 0
+   },
+   "built": true,
+   "agenda": null,
+   "second": {
+    "asked": 12,
+    "answered": 1,
+    "approved": 3,
+    "status": "answered",
+    "summary": "Command status: answered. Answered questions: 4. Approved questions: 3. Printed JSON line, unchanged: {\"status\":\"answered\",\"questions\":12,\"answered\":4,\"approved\":3}"
+   },
+   "repaired": true,
+   "settle": {
+    "status": "ran",
+    "admitted": 5,
+    "rejected": 0,
+    "failing": 0,
+    "disputed": 0,
+    "summary": "{\"admitted\": 5, \"guards\": 0, \"rejected\": 0, \"failing\": 0, \"disputed\": 0, \"missing\": 0, \"checked\": true}",
+    "guards": 0,
+    "missing": 0
+   }
+  }
+ ],
+ "finished": {
+  "status": "ran",
+  "summary": "{\"status\": \"ran\", \"finalized\": 18, \"void\": [\"invite-dialog.s3.e3e2340f\"], \"packets\": 17, \"missing\": []}",
+  "finalized": 18,
+  "packets": 17,
+  "missing": [],
+  "void": [
+   "invite-dialog.s3.e3e2340f"
+  ]
+ }
+}
