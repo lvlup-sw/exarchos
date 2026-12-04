@@ -6,7 +6,7 @@
  * A new design version marks each earlier version of a unit with a changed text as `revised`.
  * A unit that the plan of a later workflow supersedes gets the state `superseded` in the rows of that later workflow.
  * The lifecycle table of the contract picks each state. A unit that the row also supersedes is `superseded`, not `revised`.
- * The states `revised` and `superseded` are terminal. The fold writes no state row for a unit that is terminal in any stream.
+ * The states `revised` and `superseded` are terminal. The terminal state of a unit in another stream is its state before the row.
  *
  * Prepare runs the same fold step in the commit that pins the capsule, so a rebuild gives the same rows.
  * The store keeps a fold position for each stream, and a backfill folds only the ledger rows after it.
@@ -59,12 +59,14 @@ export function terminalStateOf(
 }
 
 /**
- * The terminal test of a fold step of `feature` at the time `asOf`.
- * The rows of `feature` come from the fold itself, so the test reads only the rows of the other streams.
+ * The terminal state of a unit in the other streams for a fold step of `feature` at the time `asOf`, or `undefined`.
+ * The rows of `feature` come from the fold itself, so the reader reads only the rows of the other streams.
  */
-function terminalInOtherStreams(statesOf: DesignUnitStatesOf | undefined, feature: string, asOf: string): ((reference: string) => boolean) | undefined {
+function terminalInOtherStreams(
+  statesOf: DesignUnitStatesOf | undefined, feature: string, asOf: string,
+): ((reference: string) => string | undefined) | undefined {
   if (statesOf === undefined) return undefined;
-  return reference => terminalStateOf(statesOf, reference, { asOf, except: feature }) !== undefined;
+  return reference => terminalStateOf(statesOf, reference, { asOf, except: feature })?.state;
 }
 
 /** The parts of a unit reference: the feature, the unit id and the optional design version. */
@@ -151,7 +153,7 @@ function resolvedSupersedes(built: PreparedDesignUnits, resolve: ((reference: st
  * `resolve` gives the exact reference of each `supersedes` value. With no `resolve`, the step leaves the `supersedes` entries out.
  * Only the read of an earlier workflow during a rebuild leaves them out, because that read needs only its units and approvals.
  *
- * `terminal` is true for a unit that another stream holds as terminal. The step writes no state row for such a unit.
+ * `terminal` gives the terminal state of a unit in another stream, or `undefined`. That state is the state of the unit before the row.
  * A unit that the row pins first has no state in another stream before the row, so the step does not ask `terminal` for it.
  * The lifecycle table picks each new state from the facts of the unit at the row and its state before the row.
  * `ownState` gives the state of a resolved unit of another stream in its own stream before the row.
@@ -159,7 +161,7 @@ function resolvedSupersedes(built: PreparedDesignUnits, resolve: ((reference: st
  */
 export function foldPreparedUnits(
   current: DesignUnitRowSet, trigger: CommittedRow, built: PreparedDesignUnits,
-  resolve?: (reference: string) => string | undefined, terminal: (reference: string) => boolean = () => false,
+  resolve?: (reference: string) => string | undefined, terminal: (reference: string) => string | undefined = () => undefined,
   ownState?: (reference: string) => string | undefined,
 ): DesignUnitRowSet {
   const superseding = resolvedSupersedes(built, resolve);
@@ -172,8 +174,8 @@ export function foldPreparedUnits(
   const added = rows.filter(row => !known.has(row.reference));
   const supersedesLinks = [...superseding].flatMap(([from, targets]) => targets.map(to => ({ kind: 'supersedes', from, to })));
   const stateRows = touchedUnits(current, added, superseding).flatMap(({ reference, facts, fromOtherStream }) => {
-    if (facts['unit.pinned'] !== true && terminal(reference)) return [];
-    const before = stateInStream(current, reference) ?? (fromOtherStream ? ownState?.(reference) ?? initialUnitState() : undefined);
+    const elsewhere = facts['unit.pinned'] === true ? undefined : terminal(reference);
+    const before = elsewhere ?? stateInStream(current, reference) ?? (fromOtherStream ? ownState?.(reference) ?? initialUnitState() : undefined);
     const state = nextUnitState(before, trigger.type, facts);
     return state === undefined ? [] : [{ reference, state, sequence: trigger.sequence, eventType: trigger.type, timestamp: trigger.timestamp }];
   });
@@ -351,7 +353,7 @@ async function unitsOfRecord(feature: string, record: WorkflowPrepared, bundles:
  * A prepared row whose data does not parse also gives an issue.
  * A row whose `supersedes` value names no unit that the fold can read keeps its units without the `supersedes` entries, and gives an issue.
  *
- * `statesOf` gives the stored states of the other streams, so a unit that another stream made terminal gets no new state.
+ * `statesOf` gives the stored states of the other streams. The terminal state of a unit in another stream is its state before the row.
  */
 async function foldLedger(
   feature: string, rows: LedgerRows, bundles: Pick<RunBundleStore, 'resolve'>, earlier: EarlierWorkflowRows | undefined,

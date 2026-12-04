@@ -145,8 +145,8 @@ describe('the supersedes check of a plan', () => {
 });
 
 /** A test of the fold that reads the terminal states of the other streams from the store, as prepare does. */
-function terminalIn(events: EventStore, feature: string, asOf: string): (reference: string) => boolean {
-  return reference => terminalStateOf(ref => events.readDesignUnitStatesOf(ref), reference, { asOf, except: feature }) !== undefined;
+function terminalIn(events: EventStore, feature: string, asOf: string): (reference: string) => string | undefined {
+  return reference => terminalStateOf(ref => events.readDesignUnitStatesOf(ref), reference, { asOf, except: feature })?.state;
 }
 
 /** The fold of `stream` at a later time that supersedes the given references of the rows of `old`. */
