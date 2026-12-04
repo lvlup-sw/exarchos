@@ -119,6 +119,64 @@ export function replaceDesignUnitRows(db: Database, streamId: string, rows: Desi
   rows.links.forEach((row, index) => link.run(streamId, index, row.kind, row.from, row.to));
   const state = db.prepare('INSERT INTO design_unit_states (streamId, position, reference, state, sequence, event_type, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?)');
   rows.states.forEach((row, index) => state.run(streamId, index, row.reference, row.state, row.sequence, row.eventType, row.timestamp));
+  indexDesignUnitText(db, streamId);
+}
+
+/** Writes the full-text rows of one stream again from its unit rows. The caller holds the transaction. */
+function indexDesignUnitText(db: Database, streamId: string): void {
+  db.prepare('DELETE FROM design_unit_text WHERE streamId = ?').run(streamId);
+  db.prepare("INSERT INTO design_unit_text (streamId, reference, title, text) SELECT streamId, reference, title, json_extract(unit, '$.text') FROM design_units WHERE streamId = ? ORDER BY position")
+    .run(streamId);
+}
+
+/**
+ * Writes the full-text table again from the unit rows when the two counts differ.
+ * A store that got unit rows before the full-text table existed has no text rows. This fill makes the search see them.
+ */
+export function syncDesignUnitText(db: Database): void {
+  const counts = db.prepare('SELECT (SELECT count(*) FROM design_units) AS units, (SELECT count(*) FROM design_unit_text) AS texts')
+    .get() as Record<string, unknown>;
+  if (integer(counts, 'units') === integer(counts, 'texts')) return;
+  db.transaction(() => {
+    db.prepare('DELETE FROM design_unit_text').run();
+    db.prepare("INSERT INTO design_unit_text (streamId, reference, title, text) SELECT streamId, reference, title, json_extract(unit, '$.text') FROM design_units ORDER BY streamId, position")
+      .run();
+  })();
+}
+
+/** One hit of a full-text search: the stream and the reference of a unit, best match first. */
+export interface DesignUnitTextHit {
+  readonly streamId: string;
+  readonly reference: string;
+}
+
+/**
+ * The units whose title or text holds each term of `terms`, best match first by the BM25 rank of SQLite.
+ * Each term is a quoted string of the FTS5 query language, so a term holds no operator.
+ * With `streamId`, only the units of that stream count.
+ */
+export function searchDesignUnitText(db: Database, terms: readonly string[], limit: number, streamId?: string): DesignUnitTextHit[] {
+  if (terms.length === 0) return [];
+  const match = terms.map(term => `"${term.replaceAll('"', '""')}"`).join(' ');
+  const sql = streamId === undefined
+    ? 'SELECT streamId, reference FROM design_unit_text WHERE design_unit_text MATCH ? ORDER BY rank, streamId, reference LIMIT ?'
+    : 'SELECT streamId, reference FROM design_unit_text WHERE design_unit_text MATCH ? AND streamId = ? ORDER BY rank, reference LIMIT ?';
+  const rows = (streamId === undefined ? db.prepare(sql).all(match, limit) : db.prepare(sql).all(match, streamId, limit)) as Record<string, unknown>[];
+  return rows.map(row => ({ streamId: text(row, 'streamId'), reference: text(row, 'reference') }));
+}
+
+/** One link row with the stream that holds it. */
+export interface DesignUnitLinkOfStream extends DesignUnitLinkRow {
+  readonly streamId: string;
+}
+
+/** Reads each link row of one kind whose target is one of `targets`, in every stream, in the stored order. */
+export function readDesignUnitLinksTo(db: Database, kind: string, targets: readonly string[]): DesignUnitLinkOfStream[] {
+  if (targets.length === 0) return [];
+  const marks = targets.map(() => '?').join(', ');
+  const rows = db.prepare(`SELECT streamId, kind, from_ref, to_ref FROM design_unit_links WHERE kind = ? AND to_ref IN (${marks}) ORDER BY streamId, position`)
+    .all(kind, ...targets) as Record<string, unknown>[];
+  return rows.map(row => ({ streamId: text(row, 'streamId'), kind: text(row, 'kind'), from: text(row, 'from_ref'), to: text(row, 'to_ref') }));
 }
 
 /** Reads the fold position of one stream, or `undefined` when the store never folded the stream. */

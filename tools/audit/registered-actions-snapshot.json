@@ -1,10 +1,10 @@
 {
   "note": "Live TOOL_REGISTRY and event-annotation denominator. Regenerate with npx tsx tools/audit/registered-actions-denominator.ts whenever a registration is deliberately added or removed; the counts are a measurement, not a target.",
-  "capturedAt": "2026-12-02",
+  "capturedAt": "2026-12-04",
   "counts": {
     "tools": 1,
     "visibleTools": 1,
-    "actions": 11,
+    "actions": 12,
     "eventTypes": 32
   },
   "tools": [
@@ -13,6 +13,7 @@
       "hidden": false,
       "actions": [
         "describe",
+        "design",
         "doctor",
         "export",
         "feedback",

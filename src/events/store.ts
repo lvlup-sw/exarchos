@@ -3,7 +3,13 @@ import { mkdir } from 'node:fs/promises';
 import { WorkflowEventBase } from './schemas.js';
 import type { WorkflowEvent } from './schemas.js';
 import type { StorageBackend } from '../storage/backend.js';
-import type { DesignUnitFoldPosition, DesignUnitRowSet, DesignUnitStateOfStream } from '../storage/sqlite/design-unit-rows.js';
+import type {
+  DesignUnitFoldPosition,
+  DesignUnitLinkOfStream,
+  DesignUnitRowSet,
+  DesignUnitStateOfStream,
+  DesignUnitTextHit,
+} from '../storage/sqlite/design-unit-rows.js';
 import { validateStreamId } from '../contract/shared/validation.js';
 import { AtomicAppender, type DecideOnceStreamSnapshot } from './atomic-appender.js';
 import { getDispatchContext } from '../dispatch/dispatch-context.js';
@@ -560,6 +566,16 @@ export class EventStore {
   /** Reads each state row of one unit reference in every stream. A later workflow writes the `superseded` state in its own rows. */
   readDesignUnitStatesOf(reference: string): DesignUnitStateOfStream[] {
     return this.getAppender().ensureSqliteBackendSync().readDesignUnitStatesOf(reference);
+  }
+
+  /** Reads each design unit link of one kind whose target is one of `targets`, in every stream. */
+  readDesignUnitLinksTo(kind: string, targets: readonly string[]): DesignUnitLinkOfStream[] {
+    return this.getAppender().ensureSqliteBackendSync().readDesignUnitLinksTo(kind, targets);
+  }
+
+  /** The design units whose title or text holds each term, best match first, from the full-text index of the store. */
+  searchDesignUnits(terms: readonly string[], limit: number, streamId?: string): DesignUnitTextHit[] {
+    return this.getAppender().ensureSqliteBackendSync().searchDesignUnits(terms, limit, streamId);
   }
 
   /** Reads the fold position of one stream, or `undefined` when the store never folded it. */
