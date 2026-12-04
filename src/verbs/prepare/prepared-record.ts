@@ -2,7 +2,8 @@
  * Makes a compiled capsule durable and findable. `commitPreparedCapsule` puts the capsule and its
  * definition in the run-bundle store as one content-addressed document. Then it commits the
  * `workflow.prepared` record that names those bytes. A failed custody write fails the whole
- * preparation, so no record pins bytes that nobody can read back.
+ * preparation, so no record pins bytes that nobody can read back. The same commit writes the
+ * design units of the stored design record, with the state `approved`.
  *
  * `settle` judges the capsule that a record pins, read back from custody. A submitted capsule must
  * match the digest of that record. The contract-layer codec owns the document shape.
@@ -35,6 +36,7 @@ import {
   type WorkflowEvent,
 } from '../../events/schemas.js';
 import { ArtifactIdSchema, type ArtifactId } from '../../workflow/admission/types.js';
+import { preparedUnitFold } from '../../projections/views/design-units/store.js';
 import type { PreparedCapsuleReceipt, PreparedDecisionBinding, PreparedRecompile } from './types.js';
 import type { CapsuleDiffReport } from '../../workflow/capsule/capsule-diff.js';
 
@@ -153,6 +155,7 @@ export async function commitPreparedCapsule(
   };
   validatePreparedBundle(bundle);
   const bytes = encodePreparedBundle(bundle);
+  const designUnits = preparedUnitFold(streamId, bundle);
   const bundles = bundleStore ?? ctx.eventStore.bundleStore;
   const artifactId = preparedBundleArtifactId(capsule.identity.workflowId, capsule.identity.capsuleVersion);
   const outer = outerCorrelation(ctx);
@@ -232,6 +235,7 @@ export async function commitPreparedCapsule(
             streamId,
             events,
             ...(expectedSequence !== undefined ? { expectedSequence } : {}),
+            ...(designUnits === undefined ? {} : { designUnits }),
             result: {
               operationId,
               streamId,

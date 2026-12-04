@@ -32,6 +32,7 @@ import type {
   AtomicDecideOnceOutcome,
 } from './sqlite/wire-types.js';
 import { SCHEMA_VERSION, SCHEMA_DDL } from './sqlite/schema.js';
+import { readDesignUnitRows, replaceDesignUnitRows, type DesignUnitRowSet } from './sqlite/design-unit-rows.js';
 import type { Statements } from './sqlite/statements.js';
 import type { EventChainRow } from './backend.js';
 import {
@@ -1079,6 +1080,10 @@ export class SqliteBackend implements StorageBackend {
       );
 
       this.insertChainedRows(this.stmts.insertEventStrict, decision.streamId, finalized.events.map(toChainRow));
+      if (decision.designUnits !== undefined) {
+        const current = readDesignUnitRows(this.db, decision.streamId);
+        replaceDesignUnitRows(this.db, decision.streamId, decision.designUnits(current, finalized.events));
+      }
 
       outcome = {
         kind: 'committed',
@@ -1364,6 +1369,16 @@ export class SqliteBackend implements StorageBackend {
       hwm,
       new Date().toISOString(),
     );
+  }
+
+  /** Reads the design unit rows of one stream in their stored order. */
+  readDesignUnits(streamId: string): DesignUnitRowSet {
+    return readDesignUnitRows(this.db, streamId);
+  }
+
+  /** Replaces the design unit rows of one stream in one transaction. A rebuild of the fold is its one caller. */
+  replaceDesignUnits(streamId: string, rows: DesignUnitRowSet): void {
+    this.db.transaction(() => replaceDesignUnitRows(this.db, streamId, rows))();
   }
 
   deleteState(featureId: string): void {

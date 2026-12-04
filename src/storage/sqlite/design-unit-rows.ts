@@ -1,0 +1,94 @@
+/**
+ * The rows of the design unit store of one stream: units, links and states.
+ * Storage keeps each list in its given order and returns it in the same order.
+ * The projection layer owns the meaning of the rows. Storage only reads and replaces them.
+ */
+import type { Database } from 'bun:sqlite';
+
+/** One unit row. `unit` is the JSON text of the unit. */
+export interface DesignUnitRow {
+  readonly reference: string;
+  readonly kind: string;
+  readonly unitId: string;
+  readonly designVersion: number;
+  readonly title: string;
+  readonly digest: string;
+  readonly unit: string;
+}
+
+/** One link row from a unit reference to a unit reference or a file path. */
+export interface DesignUnitLinkRow {
+  readonly kind: string;
+  readonly from: string;
+  readonly to: string;
+}
+
+/** One state row, with the ledger row that set the state. */
+export interface DesignUnitStateRow {
+  readonly reference: string;
+  readonly state: string;
+  readonly sequence: number;
+  readonly eventType: string;
+  readonly timestamp: string;
+}
+
+/** The complete design unit rows of one stream. */
+export interface DesignUnitRowSet {
+  readonly units: readonly DesignUnitRow[];
+  readonly links: readonly DesignUnitLinkRow[];
+  readonly states: readonly DesignUnitStateRow[];
+}
+
+/** One ledger row of a commit, as a design unit fold reads it. */
+export interface CommittedRow {
+  readonly sequence: number;
+  readonly type: string;
+  readonly timestamp: string;
+}
+
+/** A fold step that a commit runs in its write transaction: the current rows and the committed rows give the next rows. */
+export type DesignUnitFold = (current: DesignUnitRowSet, committed: readonly CommittedRow[]) => DesignUnitRowSet;
+
+/** The row set of a stream with no unit. */
+export const EMPTY_DESIGN_UNIT_ROWS: DesignUnitRowSet = Object.freeze({ units: [], links: [], states: [] });
+
+/** Reads a text column, or throws on a row that does not have it. */
+function text(row: Record<string, unknown>, key: string): string {
+  const value = row[key];
+  if (typeof value !== 'string') throw new Error(`A design unit row has no text column '${key}'.`);
+  return value;
+}
+
+/** Reads an integer column, or throws on a row that does not have it. */
+function integer(row: Record<string, unknown>, key: string): number {
+  const value = row[key];
+  if (typeof value !== 'number' || !Number.isSafeInteger(value)) throw new Error(`A design unit row has no integer column '${key}'.`);
+  return value;
+}
+
+/** Reads the rows of one stream in their stored order. */
+export function readDesignUnitRows(db: Database, streamId: string): DesignUnitRowSet {
+  const all = (sql: string) => db.prepare(sql).all(streamId) as Record<string, unknown>[];
+  const units = all('SELECT reference, kind, unit_id, design_version, title, digest, unit FROM design_units WHERE streamId = ? ORDER BY position')
+    .map(row => ({ reference: text(row, 'reference'), kind: text(row, 'kind'), unitId: text(row, 'unit_id'),
+      designVersion: integer(row, 'design_version'), title: text(row, 'title'), digest: text(row, 'digest'), unit: text(row, 'unit') }));
+  const links = all('SELECT kind, from_ref, to_ref FROM design_unit_links WHERE streamId = ? ORDER BY position')
+    .map(row => ({ kind: text(row, 'kind'), from: text(row, 'from_ref'), to: text(row, 'to_ref') }));
+  const states = all('SELECT reference, state, sequence, event_type, timestamp FROM design_unit_states WHERE streamId = ? ORDER BY position')
+    .map(row => ({ reference: text(row, 'reference'), state: text(row, 'state'), sequence: integer(row, 'sequence'),
+      eventType: text(row, 'event_type'), timestamp: text(row, 'timestamp') }));
+  return { units, links, states };
+}
+
+/** Replaces the rows of one stream. The caller holds the transaction. */
+export function replaceDesignUnitRows(db: Database, streamId: string, rows: DesignUnitRowSet): void {
+  for (const table of ['design_units', 'design_unit_links', 'design_unit_states']) {
+    db.prepare(`DELETE FROM ${table} WHERE streamId = ?`).run(streamId);
+  }
+  const unit = db.prepare('INSERT INTO design_units (streamId, position, reference, kind, unit_id, design_version, title, digest, unit) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
+  rows.units.forEach((row, index) => unit.run(streamId, index, row.reference, row.kind, row.unitId, row.designVersion, row.title, row.digest, row.unit));
+  const link = db.prepare('INSERT INTO design_unit_links (streamId, position, kind, from_ref, to_ref) VALUES (?, ?, ?, ?, ?)');
+  rows.links.forEach((row, index) => link.run(streamId, index, row.kind, row.from, row.to));
+  const state = db.prepare('INSERT INTO design_unit_states (streamId, position, reference, state, sequence, event_type, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?)');
+  rows.states.forEach((row, index) => state.run(streamId, index, row.reference, row.state, row.sequence, row.eventType, row.timestamp));
+}

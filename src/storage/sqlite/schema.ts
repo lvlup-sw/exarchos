@@ -17,6 +17,8 @@ export const STORE_REMOVAL_MESSAGE =
  * The writer epoch is 7. A fresh insert that omits it fails the trigger.
  * Each row stores `row_hash`, the hash chain over the payload records of its stream.
  * A trigger refuses an update, and the chain shows an update made with the trigger dropped.
+ *
+ * The three design unit tables are a fold of the ledger. Each open runs this text, so a v9 store gets them with no new stamp.
  */
 export const SCHEMA_DDL = `
 CREATE TABLE IF NOT EXISTS events (
@@ -115,4 +117,40 @@ CREATE INDEX IF NOT EXISTS idx_streams_workflow_type
   ON streams(workflow_type);
 CREATE INDEX IF NOT EXISTS idx_streams_workflow_type_status
   ON streams(workflow_type, status);
+
+CREATE TABLE IF NOT EXISTS design_units (
+  streamId       TEXT NOT NULL,
+  position       INTEGER NOT NULL,
+  reference      TEXT NOT NULL,
+  kind           TEXT NOT NULL,
+  unit_id        TEXT NOT NULL,
+  design_version INTEGER NOT NULL,
+  title          TEXT NOT NULL,
+  digest         TEXT NOT NULL,
+  unit           TEXT NOT NULL,
+  PRIMARY KEY (streamId, reference)
+);
+CREATE INDEX IF NOT EXISTS idx_design_units_position ON design_units(streamId, position);
+
+CREATE TABLE IF NOT EXISTS design_unit_links (
+  streamId  TEXT NOT NULL,
+  position  INTEGER NOT NULL,
+  kind      TEXT NOT NULL,
+  from_ref  TEXT NOT NULL,
+  to_ref    TEXT NOT NULL,
+  PRIMARY KEY (streamId, position)
+);
+CREATE INDEX IF NOT EXISTS idx_design_unit_links_to ON design_unit_links(kind, to_ref);
+
+CREATE TABLE IF NOT EXISTS design_unit_states (
+  streamId   TEXT NOT NULL,
+  position   INTEGER NOT NULL,
+  reference  TEXT NOT NULL,
+  state      TEXT NOT NULL,
+  sequence   INTEGER NOT NULL,
+  event_type TEXT NOT NULL,
+  timestamp  TEXT NOT NULL,
+  PRIMARY KEY (streamId, position)
+);
+CREATE INDEX IF NOT EXISTS idx_design_unit_states_reference ON design_unit_states(streamId, reference);
 `;
