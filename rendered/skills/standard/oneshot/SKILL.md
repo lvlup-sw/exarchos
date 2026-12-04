@@ -182,7 +182,12 @@ Each report also lists each delegated point of the plan, with what you chose. Ta
 - D-1: Which data structure? Chose: a hash set holds the seen ids.
 ```
 
-The person can correct a choice in plain words.
+The person can correct a choice in plain words. A unit is never edited. A new decision supersedes it:
+
+- **Before settle**, the correction is a deviation, in the loop that exists. Change the work, put the deviation on the batch, and settle as Step 4 describes.
+- **After settle**, the correction is a new workflow with a new feature ID. Its plan holds a decision with a `supersedes` that names the earlier unit, as `<earlier featureId>#<decision id>`. Prepare of the new workflow marks that unit `superseded`. Do not prepare the settled workflow again: prepare refuses it (`PHASE_NOT_PREPARABLE`). Do not write a design revision for the correction.
+
+`remit design --history <earlier featureId>#<decision id> --json` then shows the state `superseded`, the row that set it and the decision that replaced it.
 
 ## Anti-patterns
 

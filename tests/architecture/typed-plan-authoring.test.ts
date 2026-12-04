@@ -389,6 +389,29 @@ it('FinalReport_ListsEachDelegatedPointWithTheChoice', () => {
   }
 });
 
+/**
+ * A correction never edits a unit. Before settle it is a deviation. After settle it is a new workflow whose decision supersedes the earlier unit.
+ * Neither skill prepares the settled workflow again or writes a design revision, and the history read names only arguments that the design action takes.
+ */
+it('Correction_AfterSettle_IsANewWorkflowThatSupersedesTheEarlierUnit', () => {
+  const delegate = read(path.join(DELEGATE, 'SKILL.md'));
+  const oneshot = read(path.join(CONTENT, 'delivery/skills/oneshot/SKILL.md'));
+  const correction = delegate.split('### A correction from the person\n')[1]?.split('\n---\n')[0] ?? '';
+  const finish = oneshot.split('## Step 5: Finish\n')[1]?.split('\n## Anti-patterns')[0] ?? '';
+  expect(correction).toMatch(/\| Before settle \| A deviation, in the loop that exists\./);
+  expect(correction).toMatch(/\| After settle \| A new workflow with a new feature ID\. Its plan holds a decision with a `supersedes` that names the earlier unit/);
+  expect(finish).toMatch(/\*\*Before settle\*\*, the correction is a deviation, in the loop that exists\./);
+  expect(finish).toMatch(/\*\*After settle\*\*, the correction is a new workflow with a new feature ID\. Its plan holds a decision with a `supersedes` that names the earlier unit/);
+  for (const text of [correction, finish]) {
+    expect(text).toMatch(/A unit is never edited\. A new decision supersedes it/);
+    expect(text).toMatch(/Do not prepare the settled workflow again: prepare refuses/);
+    expect(text).toMatch(/Do not write a design revision for the correction/);
+    expect(text).toContain('remit design --history <earlier featureId>#<decision id> --json');
+    expect(designFlagsOf(text)).toEqual(['history']);
+  }
+  expect(DesignArgumentsSchema.safeParse({ history: 'earlier#D-1' }).success).toBe(true);
+});
+
 const initialBytes = authoredMarkdown();
 const editedBytes = initialBytes.replace('persists them.', 'persists or indexes them.');
 const sha256 = (markdown: string) => createHash('sha256').update(markdown).digest('hex');

@@ -8,7 +8,10 @@ import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { deriveLocalOperatorIdentity, snapshotCallerAuthorization } from '../../src/dispatch/caller-identity.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../src/dispatch/dispatch-context.js';
+import { envelopeWrap } from '../../src/envelope-wrap.js';
 import { EventStore } from '../../src/events/store.js';
+import { handleDesign } from '../../src/projections/views/design-units/read.js';
+import { DesignOutputSchema, type DesignUnitVersion } from '../../src/projections/views/design-units/read-schema.js';
 import {
   readDesignUnit,
   readDesignUnitStore,
@@ -75,7 +78,7 @@ async function fixture() {
         designDigest: createHash('sha256').update(text).digest('hex') },
     } }, stateDir, { stateDir, eventStore: events, enableTelemetry: false }, deps));
   };
-  return { events, prepare };
+  return { events, prepare, ctx: { stateDir, eventStore: events, enableTelemetry: false } };
 }
 
 describe('supersedes at prepare', () => {
@@ -107,6 +110,46 @@ describe('supersedes at prepare', () => {
     s.events.replaceDesignUnits(LATER, EMPTY_DESIGN_UNIT_ROWS);
     s.events.replaceDesignUnits(EARLIER, EMPTY_DESIGN_UNIT_ROWS);
     expect(await rebuildDesignUnits(s.events, LATER)).toEqual(written);
+  });
+
+  /**
+   * A correction after settle is a new workflow. No prepare runs on the settled workflow.
+   * The decision of the new plan supersedes the earlier unit, and the history read names the row and the decision that replaced it.
+   */
+  it('CorrectionAfterSettle_NewWorkflowSupersedesTheEarlierUnit_AndHistoryNamesTheReplacingDecision', async () => {
+    const s = await fixture();
+    const earlierDecision = { id: 'D-1', question: 'Which order?', default: 'Source order.', status: 'delegated', appliesTo: ['DR-1'], round: 1 };
+    const first = await s.prepare(EARLIER, recordOf(['DR-1', 'DR-2'], TASKS, [earlierDecision]));
+    expect(first.success, JSON.stringify(first.error)).toBe(true);
+    await s.events.append(EARLIER, { type: 'workflow.transition', data: { from: 'delegate', to: 'review', trigger: 'settle', featureId: EARLIER } });
+    const earlierRows = (await s.events.query(EARLIER)).length;
+    const again = await s.prepare(EARLIER, recordOf(['DR-1', 'DR-2'], TASKS, [{ ...earlierDecision, status: 'answered', answer: 'Reverse order.' }]));
+    expect(again.success).toBe(false);
+    expect(again.error?.code).toBe('PHASE_NOT_PREPARABLE');
+    expect((await s.events.query(EARLIER)).length).toBe(earlierRows);
+
+    const correction = { id: 'D-1', question: 'Which order?', default: 'Source order.', status: 'answered', answer: 'Reverse order.',
+      appliesTo: ['DR-1'], round: 1, supersedes: [`${EARLIER}#D-1`] };
+    const later = await s.prepare(LATER, recordOf(['DR-1', 'DR-2'], TASKS, [correction]));
+    expect(later.success, JSON.stringify(later.error)).toBe(true);
+    const [prepared] = (await s.events.query(LATER)).filter(row => row.type === 'workflow.prepared');
+
+    const result = await handleDesign({ history: `${EARLIER}#D-1` }, s.ctx);
+    expect(result.success, JSON.stringify(result.error)).toBe(true);
+    expect(DesignOutputSchema.safeParse(envelopeWrap(result, Date.now())).success, JSON.stringify(result)).toBe(true);
+    const versions = (result.data as { versions: DesignUnitVersion[] }).versions;
+    expect(versions.map(version => version.reference)).toEqual([`${EARLIER}#D-1@1`]);
+    const changes = versions[0]?.changes ?? [];
+    expect(changes.map(change => change.state)).toEqual(['approved', 'superseded']);
+    expect(changes[0]?.supersededBy).toBeUndefined();
+    expect(changes[1]).toMatchObject({
+      state: 'superseded',
+      trigger: { streamId: LATER, sequence: prepared?.sequence, eventType: 'workflow.prepared' },
+      supersededBy: [`${LATER}#D-1@1`],
+    });
+    const replacing = await handleDesign({ id: [`${LATER}#D-1@1`] }, s.ctx);
+    expect(replacing.success, JSON.stringify(replacing.error)).toBe(true);
+    expect((replacing.data as { units: { kind: string }[] }).units.map(unit => unit.kind)).toEqual(['decision']);
   });
 
   /** A plan supersedes a unit of a workflow prepared before the store existed. Prepare folds that ledger first, so a rebuild agrees. */

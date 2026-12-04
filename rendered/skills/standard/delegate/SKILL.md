@@ -408,6 +408,21 @@ When the batch settles, report to the person. The report lists each delegated po
 
 The person can correct a choice in plain words.
 
+### A correction from the person
+
+A unit is never edited. A new decision supersedes it. Where the correction goes depends on the settle of the batch:
+
+| When the person corrects | What records it |
+|---|---|
+| Before settle | A deviation, in the loop that exists. Put it on the batch with the tasks that it changes, and settle. The person decides it with `decisions` (`deviation-pending`, above) |
+| After settle | A new workflow with a new feature ID. Its plan holds a decision with a `supersedes` that names the earlier unit, as `<earlier featureId>#<decision id>`. Prepare of the new workflow marks that unit `superseded` |
+
+Do not prepare the settled workflow again: prepare refuses a workflow whose phase moved on (`PHASE_NOT_PREPARABLE`). Do not write a design revision for the correction: only settle records one. After the prepare of the new workflow, this read shows the state `superseded`, the row that set it and the decision that replaced it:
+
+```bash
+remit design --history <earlier featureId>#<decision id> --json
+```
+
 ---
 
 ## Corrections

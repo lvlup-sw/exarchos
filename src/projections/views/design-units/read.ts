@@ -10,8 +10,9 @@
  * A read of units then keeps each unit with no intent part, so the state, the result and the live units stay in the answer.
  *
  * Settle folds each batch into the states and the results. A unit view holds the newest result, or null when no settlement reached the unit.
- * A history read holds each result of each version. Its related rows give the actor and the reason of each decided deviation.
  *
+ * A history read holds each result of each version. Its related rows give the actor and the reason of each decided deviation.
+ * A `superseded` change of a history read names each unit of the later workflow that replaced the unit.
  * A read that touches a stream whose unit store is not complete names the stream, the capsule version and the reason.
  */
 import { createHash } from 'node:crypto';
@@ -129,6 +130,12 @@ class StoreCache {
       reference: state.reference, state: state.state, timestamp: state.timestamp,
       trigger: { streamId: state.streamId, sequence: state.sequence, eventType: state.eventType },
     }));
+  }
+
+  /** The reference of each unit of `streamId` that supersedes the unit `reference`, in the stored order. */
+  supersedingOf(streamId: string, reference: string): string[] {
+    const from = this.of(streamId).links.filter(link => link.kind === 'supersedes' && link.to === reference).map(link => link.from);
+    return [...new Set(from)];
   }
 
   /** The newest state of one unit, or `undefined` when no row set one. */
@@ -443,7 +450,9 @@ async function versionOf(unit: DesignUnitV1, cache: StoreCache, ledger: LedgerRo
   const changes: DesignStateChange[] = [];
   for (const state of cache.statesOf(unit.reference)) {
     const row = await ledger.of(state.trigger.streamId, state.trigger.sequence);
-    changes.push({ state: state.state, timestamp: state.timestamp, trigger: { ...state.trigger, ...row } });
+    const supersededBy = state.state === 'superseded' ? cache.supersedingOf(state.trigger.streamId, unit.reference) : [];
+    changes.push({ state: state.state, timestamp: state.timestamp, trigger: { ...state.trigger, ...row },
+      ...(supersededBy.length === 0 ? {} : { supersededBy }) });
   }
   const related: DesignRelatedChange[] = [];
   for (const entry of cache.relatedOf(unit)) {

@@ -225,6 +225,11 @@ const FEATURE: WorkflowModel = {
       kind: 'alternate-mode',
       why: 'the same one read of the current units, for a directory in place of a list of files',
     },
+    {
+      ref: at('delegate', `${V}.design`, 'remit design --history <earlier featureId>#<decision id> --json'),
+      kind: 'beyond-boundary',
+      why: 'a correction after settle is a new workflow. This read shows the earlier unit superseded after the prepare of that new workflow',
+    },
     { ref: at('delegate', 'native:load-skill:synthesize', 'Load `@skills/synthesize/SKILL.md`'), kind: 'beyond-boundary', why: 'invokes the synthesize skill after the settle that completes the workflow' },
     {
       ref: at('synthesize', `${O}.describe`, 'remit describe -f <featureId> --json'),
@@ -389,6 +394,11 @@ const ONESHOT: WorkflowModel = {
     { ref: at('oneshot', `${O}.settle`, '2. `remit settle` judges the task claim'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
     { ref: at('oneshot', `${O}.prepare`, 'and `remit prepare` returned a capsule'), kind: 'restatement', why: 'a completion criterion' },
     { ref: at('oneshot', `${O}.settle`, '- [ ] `remit settle` moved the phase to `completed`'), kind: 'restatement', why: 'a completion criterion' },
+    {
+      ref: at('oneshot', `${V}.design`, 'remit design --history <earlier featureId>#<decision id> --json'),
+      kind: 'beyond-boundary',
+      why: 'a correction after settle is a new workflow. This read shows the earlier unit superseded after the prepare of that new workflow',
+    },
   ],
 };
 
