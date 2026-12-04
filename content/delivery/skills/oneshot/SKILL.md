@@ -174,6 +174,16 @@ PR: <url>
 Tests: X pass | Build: 0 errors
 ```
 
+Each report also lists each delegated point of the plan, with what you chose. Take the choices from the `rationale` entries of the settled claim. A point with no recorded choice gets its default:
+
+```markdown
+## Delegated choices
+
+- D-1: Which data structure? Chose: a hash set holds the seen ids.
+```
+
+The person can correct a choice in plain words.
+
 ## Anti-patterns
 
 | Do not | Do instead |

@@ -26,6 +26,14 @@ Do not use a different heading set. Do not add a Summary or a Test Plan.
 1. Read the full diff against the base branch.
 2. Read the commit subjects on this branch.
 3. If linked issues or design docs add facts the diff does not show, read them.
+4. If the branch is the work of a Remit workflow, read the decisions of that workflow one time:
+
+```bash
+remit design -f <featureId> --export decisions --json
+```
+
+The `markdown` field holds one `### <id>: <question>` section for each decision. If `empty` is true, the
+workflow has no decisions. This read changes no state.
 
 ## Hard limits
 
@@ -75,7 +83,14 @@ Do not restate the diff.
 
 ### Design Decisions (descriptive)
 
-State only the choices a reviewer cannot infer from the diff.
+When the export holds decisions, write this section from the export, not from memory.
+Write one bullet for each decision of the export, in the order of the export.
+Start the bullet with the decision id, then state the question and the decision in at most 25 words.
+For a delegated point, state the choice that the build recorded in the rationale of its claim.
+If the build recorded no choice, state the default of the export.
+Do not leave out a decision of the export, and do not add a decision that it does not hold.
+
+When there is no export, state only the choices a reviewer cannot infer from the diff.
 Use a short bullet list.
 If you made no such choice, write `None.`
 Do not narrate the design history.
