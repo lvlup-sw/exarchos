@@ -4,7 +4,7 @@
  */
 import { DESIGN_UNIT_LIFECYCLE, type DesignUnitV1 } from '@lvlup-sw/strategos-contracts';
 import { describe, expect, it } from 'vitest';
-import { isTerminalState, nextUnitState } from '../../../../../src/projections/views/design-units/lifecycle.js';
+import { admitsUnitState, isTerminalState, nextUnitState } from '../../../../../src/projections/views/design-units/lifecycle.js';
 import { foldPreparedUnits, resolveUnitReference } from '../../../../../src/projections/views/design-units/store.js';
 import { EMPTY_DESIGN_UNIT_ROWS } from '../../../../../src/storage/sqlite/design-unit-rows.js';
 
@@ -14,6 +14,11 @@ const PREPARED = 'workflow.prepared';
 /** The facts of one unit at a prepared row. */
 function facts(pinned: boolean, textChanged: boolean, namedInSupersedes: boolean) {
   return { 'unit.pinned': pinned, 'unit.textChanged': textChanged, 'unit.namedInSupersedes': namedInSupersedes };
+}
+
+/** The facts of one unit at a settlement row. */
+function settledFacts(reached: number, count: number, unresolved: number, notSettled: number) {
+  return { 'batch.reachedTasks': reached, 'tasks.count': count, 'tasks.unresolved': unresolved, 'tasks.notSettled': notSettled };
 }
 
 /** Each combination of the three facts of a prepared row. */
@@ -76,6 +81,26 @@ describe('the next state of a unit at a prepared row', () => {
   it('OtherTrigger_GivesNoPrepareTransition', () => {
     expect(nextUnitState(undefined, 'execution.settled', facts(true, false, false))).toBeUndefined();
     expect(nextUnitState('approved', 'execution.settled', facts(false, true, true))).toBeUndefined();
+  });
+});
+
+describe('the admission of a state by the table', () => {
+  /** The table admits settled for a reached unit whose tasks are all settled, from any state before. */
+  it('SettledFacts_AdmitSettled_FromAnyStateBefore', () => {
+    expect(admitsUnitState('settled', 'execution.settled', settledFacts(1, 2, 0, 0))).toBe(true);
+    expect(admitsUnitState('settled', 'execution.settled', settledFacts(0, 2, 0, 0))).toBe(false);
+    expect(admitsUnitState('settled', 'execution.settled', settledFacts(1, 0, 0, 0))).toBe(false);
+    expect(admitsUnitState('settled', 'execution.settled', settledFacts(1, 2, 0, 1))).toBe(false);
+    expect(admitsUnitState('settled', 'execution.settled', settledFacts(1, 2, 1, 1))).toBe(false);
+    expect(admitsUnitState('unresolved', 'execution.settled', settledFacts(1, 2, 1, 1))).toBe(true);
+  });
+
+  /** Another trigger, a state that no transition reaches, and absent facts admit nothing. */
+  it('OtherTriggerOrAbsentFacts_AdmitNothing', () => {
+    expect(admitsUnitState('settled', PREPARED, settledFacts(1, 2, 0, 0))).toBe(false);
+    expect(admitsUnitState('settled', 'execution.settled', {})).toBe(false);
+    expect(admitsUnitState('approved', PREPARED, facts(true, false, false))).toBe(true);
+    expect(admitsUnitState('unknown', PREPARED, facts(true, false, false))).toBe(false);
   });
 });
 

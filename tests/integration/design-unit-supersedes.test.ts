@@ -10,6 +10,7 @@ import { deriveLocalOperatorIdentity, snapshotCallerAuthorization } from '../../
 import { mintDispatchContext, runWithDispatchContext } from '../../src/dispatch/dispatch-context.js';
 import { EventStore } from '../../src/events/store.js';
 import {
+  designUnitRowsFromLedger,
   readDesignUnit,
   readDesignUnitStore,
   rebuildDesignUnits,
@@ -123,6 +124,24 @@ describe('supersedes at prepare', () => {
     const written = s.events.readDesignUnits(LATER);
     expect(await rebuildDesignUnits(s.events, LATER)).toEqual(written);
     expect(await rebuildDesignUnits(s.events, EARLIER)).toEqual(earlierRows);
+  });
+
+  /**
+   * A fold of the ledger with no reader of stored states reads no terminal state of a `supersedes` target in its own stream.
+   * The target that the earlier rows show as revised still gets its superseded row, as the earlier fold gave.
+   */
+  it('LedgerFoldWithNoStatesReader_TerminalTargetInItsOwnStream_StillGetsTheSupersededRow', async () => {
+    const s = await fixture();
+    expect((await s.prepare(EARLIER, recordOf(['DR-1', 'DR-2'], TASKS))).success).toBe(true);
+    const earlierRows = s.events.readDesignUnits(EARLIER);
+    expect((await s.prepare(LATER, recordOf([{ id: 'DR-1', supersedes: [`${EARLIER}#DR-1`] }, 'DR-2'], TASKS))).success).toBe(true);
+    const written = s.events.readDesignUnits(LATER);
+    const approved = earlierRows.states.find(state => state.reference === `${EARLIER}#DR-1@1`);
+    if (approved === undefined) throw new Error('No approved row of the target');
+    const revisedEarlier = { ...earlierRows, states: [...earlierRows.states, { ...approved, state: 'revised' }] };
+    const rows = await designUnitRowsFromLedger(LATER, await s.events.query(LATER), s.events.bundleStore, async () => revisedEarlier);
+    expect(rows).toEqual(written);
+    expect(rows.states.filter(state => state.reference === `${EARLIER}#DR-1@1`).map(state => state.state)).toEqual(['superseded']);
   });
 
   /** A value that names no unit of the store, or a unit of the same workflow, refuses with PLAN_UNSOUND and commits nothing. */

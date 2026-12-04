@@ -354,6 +354,7 @@ async function unitsOfRecord(feature: string, record: WorkflowPrepared, bundles:
  * A row whose `supersedes` value names no unit that the fold can read keeps its units without the `supersedes` entries, and gives an issue.
  *
  * `statesOf` gives the stored states of the other streams. The terminal state of a unit in another stream is its state before the row.
+ * With no `statesOf`, the fold reads no terminal state of another stream, also not in the own stream of a `supersedes` target.
  */
 async function foldLedger(
   feature: string, rows: LedgerRows, bundles: Pick<RunBundleStore, 'resolve'>, earlier: EarlierWorkflowRows | undefined,
@@ -398,7 +399,10 @@ async function foldLedger(
       folded = foldPreparedUnits(folded, row, built, undefined, terminal);
       continue;
     }
-    folded = foldPreparedUnits(folded, row, built, resolve, terminal, reference => stateInOwnStream(rowsOf, reference, row.timestamp));
+    folded = foldPreparedUnits(folded, row, built, resolve, terminal, (reference) => {
+      const state = stateInOwnStream(rowsOf, reference, row.timestamp);
+      return statesOf === undefined && isTerminalState(state) ? undefined : state;
+    });
   }
   return { rows: folded, issues };
 }

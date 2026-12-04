@@ -41,6 +41,15 @@ export function nextUnitState(state: string | undefined, eventType: string, fact
     && transition.trigger.eventType === eventType && evaluatePredicate(transition.guard, facts) === 'true')?.to;
 }
 
+/**
+ * True when the table admits `state` for the trigger `eventType` and `facts`, from any state before.
+ * A transition to `state` with that trigger and a guard that holds for `facts` must exist.
+ */
+export function admitsUnitState(state: string, eventType: string, facts: UnitFacts): boolean {
+  return DESIGN_UNIT_LIFECYCLE.transitions.some(transition => transition.to === state
+    && transition.trigger.eventType === eventType && evaluatePredicate(transition.guard, facts) === 'true');
+}
+
 /** The position of `state` in the state list of the table. The fold writes the new state rows of one row in this order. */
 export function stateOrder(state: string): number {
   return DESIGN_UNIT_LIFECYCLE.states.findIndex(entry => entry.state === state);
