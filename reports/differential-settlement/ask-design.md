@@ -80,6 +80,38 @@ flowchart LR
 - **`revised` and `superseded` are terminal.** A plan that supersedes a unit that is not live is refused, with
   the reference of the unit that replaced it. The lifecycle table of the Strategos contract holds these
   rules, and a test of Remit checks the fold against it.
+- **The lifecycle table picks each state.** This rule was added on 2026-12-04. Each transition of the table
+  has a trigger and a guard. The guard is a predicate in the language of the workflow kernel, over the facts
+  of one unit at one ledger row. The fold of Remit derives the facts and asks the table for the next state.
+  It holds no rule of its own for a state. The evaluator of the stage guarantees runs the guards.
+
+| Fact | Type | Meaning |
+|---|---|---|
+| `unit.pinned` | boolean | The prepared row is the first row that pins this unit |
+| `unit.textChanged` | boolean | The prepared row pins a later design version of the same workflow with other text for this unit |
+| `unit.namedInSupersedes` | boolean | A unit of the prepared row names this unit in `supersedes` |
+| `batch.reachedTasks` | integer | The tasks of the unit that the batch accepts or leaves unresolved |
+| `tasks.count` | integer | The tasks of the unit |
+| `tasks.unresolved` | integer | The tasks of the unit that are unresolved after the row |
+| `tasks.notSettled` | integer | The tasks of the unit that are not settled after the row |
+
+The tasks of a task are the task itself. The tasks of a requirement are the tasks that implement it. The
+tasks of a decision are the tasks that it applies to, directly or through a requirement.
+
+| To | From | Trigger | Guard |
+|---|---|---|---|
+| `approved` | no state | `workflow.prepared` | `unit.pinned` is true |
+| `revised` | a live state | `workflow.prepared` | `unit.textChanged` is true and `unit.namedInSupersedes` is false |
+| `superseded` | a live state | `workflow.prepared` | `unit.namedInSupersedes` is true |
+| `settled` | `approved`, `unresolved` | `execution.settled` | `batch.reachedTasks` is 1 or more, `tasks.count` is 1 or more, `tasks.notSettled` is 0 and `tasks.unresolved` is 0 |
+| `unresolved` | `approved`, `settled` | `execution.settled` | `batch.reachedTasks` is 1 or more and `tasks.unresolved` is 1 or more |
+
+- For one state, one trigger and one set of facts, at most one guard holds. A test of the contract proves
+  this for each combination of the facts. A fact that is absent admits no transition.
+- A guard uses only a conjunction and a comparison of one fact with a boolean or an integer. The evaluator
+  of Remit resolves each of these.
+- When one prepared row changes the text of a unit and also names it in `supersedes`, the unit is
+  `superseded`, because the author named it.
 - **The state says what Remit verified at settle.** It makes no claim about commits after that. A measure by
   Git revision is out of date almost each time, so this design has none.
 - **Result of a task:** the status of its claim, its evidence, its verification results, the integration tip
@@ -147,6 +179,8 @@ get an optional `supersedes`.
 
 The package gets four schemas: the unit, the relation, the state and the result. The names of their fields
 follow the descriptors of the ontology library: kind, property, link, lifecycle state and transition.
+The package also holds the lifecycle of a unit as a table. Each transition has the state before, the state
+after, the type of the ledger row that triggers it, and a guard over the declared facts of a unit.
 
 **Acceptance criteria:**
 - Given the new version of the package
@@ -424,6 +458,10 @@ The capsule pins the base commit and the integration tip. Settle runs each check
 - **A test for each answer as the default.** No stage shows that a test makes the build more faithful, so
   the check is an option. It is in the design for the record: it is what makes a result `verified`.
 - **Decisions merged into the prose.** The gate of Y1 failed, with 1 loss in 13.
+- **The state of a unit as a guarantee of the workflow definition.** The definition holds the stages of a
+  workflow type. It is the same for each design, and each capsule pins its digest. A guarantee for each unit
+  makes the definition differ for each design, and a change of the definition changes each capsule. The
+  guards are in the lifecycle table, in the same predicate language.
 
 ### What the evidence does not cover
 

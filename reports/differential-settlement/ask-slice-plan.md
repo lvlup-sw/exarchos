@@ -202,6 +202,11 @@ slice uses two more parts. It was added on 2026-12-04.
   that each transition of its fold is in the table, and that a test reaches each row of the table.
 - **The corpus is shared.** The conformance suite of Remit reads each example of the Strategos corpus, and
   it checks each unit that the integration tests of prepare and settle write with the schemas of the package.
+- **The table picks each state.** This part was added on 2026-12-04, after the stack was built. Each
+  transition of the table has a guard over the facts of a unit, as the design states. The fold of prepare and
+  the fold of settle derive the facts and take the state from the table, with the evaluator of the stage
+  guarantees. The stored rows do not change. The change of the fold of prepare is in the layer of C2, the
+  change of the fold of settle is in the layer of E, and the test is in the layer of H.
 
 **Notes**
 
