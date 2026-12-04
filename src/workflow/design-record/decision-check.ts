@@ -4,6 +4,7 @@
  *
  * The domain grammar is the grammar of the testgen domains. The workflow layer does not import testgen, so this file holds a copy.
  * A test compares the copy with testgen on a corpus of domains and values.
+ * The limits of the input domain that the table does not cover are named, and prepare reports them.
  * The testgen request of a check holds the table only. It holds no generation and no reduction, because these change the expected values.
  */
 import { z } from 'zod';
@@ -172,6 +173,93 @@ export function decisionCheckProblems(check: DecisionCheck): string[] {
     else problems.push(`Case ${index + 1} repeats the input of case ${first}.`);
   });
   return problems;
+}
+
+/**
+ * One limit of the input domain of a check. A value limit holds the value, and a length limit holds the length.
+ * The path names the place in the input: `input`, then `.key` or `["key"]` for a field, and `[]` for each element of an array.
+ */
+export type CheckLimit =
+  | { readonly path: string; readonly value: CheckJsonValue }
+  | { readonly path: string; readonly length: number };
+
+/** The path of a field of a record. A key that is not a plain name is written as a JSON string in brackets. */
+function fieldPath(path: string, key: string): string {
+  return /^[A-Za-z_][A-Za-z0-9_]*$/.test(key) ? `${path}.${key}` : `${path}[${JSON.stringify(key)}]`;
+}
+
+/** The float next to a finite value, in the given direction. */
+function adjacentNumber(value: number, up: boolean): number {
+  if (value === 0) return up ? Number.MIN_VALUE : -Number.MIN_VALUE;
+  const view = new DataView(new ArrayBuffer(8));
+  view.setFloat64(0, value);
+  const bits = view.getBigUint64(0);
+  view.setBigUint64(0, (value > 0) === up ? bits + 1n : bits - 1n);
+  return view.getFloat64(0);
+}
+
+/**
+ * The value limits of a bound, by the rule of testgen for a bound.
+ * They are the lowest value, the next, the value before the highest, and the highest. Each limit occurs once, in that order.
+ */
+function boundLimits(domain: Extract<CheckDomain, { kind: 'integer' | 'number' }>): CheckJsonValue[] {
+  if (domain.kind === 'integer') {
+    const min = BigInt(domain.min);
+    const max = BigInt(domain.max);
+    return [...new Set([min, min + 1n, max - 1n, max].filter((value) => value >= min && value <= max).map(String))];
+  }
+  const candidates = domain.min === domain.max ? [domain.min]
+    : [domain.min, adjacentNumber(domain.min, true), adjacentNumber(domain.max, false), domain.max];
+  return [...new Set(candidates.filter((value) => Number.isFinite(value) && value >= domain.min && value <= domain.max)
+    .map((value) => value || 0))];
+}
+
+/** The value limits that no value at the path holds. */
+function missingValues(limits: readonly CheckJsonValue[], path: string, values: readonly unknown[]): CheckLimit[] {
+  const held = new Set(values.map((value) => JSON.stringify(value)));
+  return limits.filter((limit) => !held.has(JSON.stringify(limit))).map((value) => ({ path, value }));
+}
+
+/** The length limits that no value at the path has. */
+function missingLengths(minLength: number, maxLength: number, path: string, lengths: readonly number[]): CheckLimit[] {
+  return [...new Set([minLength, maxLength])].filter((length) => !lengths.includes(length)).map((length) => ({ path, length }));
+}
+
+/**
+ * The limits of a domain that no value at the path covers. An integer or a number bound has four value limits.
+ * An enum, a boolean and the null of a nullable domain have a value limit for each member. A string or an array has its shortest and its longest length.
+ */
+function uncoveredLimits(domain: CheckDomain, path: string, values: readonly unknown[]): CheckLimit[] {
+  switch (domain.kind) {
+    case 'boolean': return missingValues([false, true], path, values);
+    case 'integer':
+    case 'number': return missingValues(boundLimits(domain), path, values);
+    case 'enum': return missingValues(domain.values, path, values);
+    case 'string': return missingLengths(domain.minLength, domain.maxLength, path,
+      values.filter((value) => typeof value === 'string').map((value) => [...value].length));
+    case 'nullable': return [
+      ...missingValues([null], path, values),
+      ...uncoveredLimits(domain.value, path, values),
+    ].filter((limit, index, all) => all.findIndex((other) => JSON.stringify(other) === JSON.stringify(limit)) === index);
+    case 'array': {
+      const arrays: unknown[][] = values.filter((value): value is unknown[] => Array.isArray(value));
+      const lengths = missingLengths(domain.minLength, domain.maxLength, path, arrays.map((value) => value.length));
+      return domain.maxLength === 0 ? lengths : [...lengths, ...uncoveredLimits(domain.element, `${path}[]`, arrays.flat(1))];
+    }
+    case 'record': {
+      const records = values.filter((value): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value));
+      return Object.entries(domain.fields).flatMap(([key, field]) => uncoveredLimits(field, fieldPath(path, key),
+        records.filter((value) => Object.hasOwn(value, key)).map((value) => value[key])));
+    }
+  }
+}
+
+/**
+ * Each limit of the input domain of a `testgen` check that no case of the table covers, in the order of the domain.
+ * Prepare names these limits in its receipt. It does not refuse a table for them.
+ */
+export function uncoveredCheckLimits(check: TestgenDecisionCheck): CheckLimit[] {
+  return uncoveredLimits(check.domain.input, 'input', check.cases.map((row) => row.input));
 }
 
 /**

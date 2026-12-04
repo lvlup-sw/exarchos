@@ -375,4 +375,36 @@ describe('the capped prepare receipt', () => {
     expect(summary.summary).toContain(`600 approved, 2 answered, 3 delegated, ${unbound.length} did not fit`);
     expect('decisions' in summarizePreparedCapsuleReceipt(receiptOf())).toBe(false);
   });
+
+  /**
+   * The limits of a check domain that no case covers are over the budget alone.
+   * The summary keeps the first page of the list and its count, and it stays within the budget.
+   */
+  it('PrepareEconomy_UncoveredLimitsOverTheBudget_KeepTheCountAndTheFirstPage', () => {
+    const uncovered = Array.from({ length: 512 }, (_, index) => ({ decisionId: longTaskIdOf(index), path: 'input.count', value: String(index) }));
+    expect(estimateOutputTokens(uncovered)).toBeGreaterThan(PREPARE_ECONOMY_BUDGET_TOKENS);
+
+    const summary = dispatchedSummaryOf({ ...receiptOf(), decisions: { approved: 1, answered: 0, delegated: 0, unbound: [], uncovered } });
+
+    expect(summary.decisions).toStrictEqual({
+      approved: 1, answered: 0, delegated: 0, unbound: [], uncovered: uncovered.slice(0, SUMMARY_FIRST_PAGE_ITEMS),
+    });
+    expect(summary.counts.uncoveredLimits).toBe(uncovered.length);
+    expect(summary.summary).toContain(`${uncovered.length} limit(s) of a check domain that no case covers (the first ${SUMMARY_FIRST_PAGE_ITEMS} shown)`);
+  });
+
+  /** A first page of limits with the longest paths and values is over the budget, so the summary empties the list and keeps its count. */
+  it('PrepareEconomy_UncoveredLimitsWithLongEntries_EmptyTheListAndKeepTheCount', () => {
+    const key = '\u0001'.repeat(100);
+    const path = `input${`[${JSON.stringify(key)}]`.repeat(7)}`;
+    const uncovered = Array.from({ length: 64 }, (_, index) => ({ decisionId: longTaskIdOf(index), path, value: `${'\u0002'.repeat(255)}${index}` }));
+    expect(estimateOutputTokens(uncovered.slice(0, SUMMARY_FIRST_PAGE_ITEMS))).toBeGreaterThan(PREPARE_ECONOMY_BUDGET_TOKENS);
+
+    const summary = dispatchedSummaryOf({ ...receiptOf(), decisions: { approved: 1, answered: 0, delegated: 0, unbound: [], uncovered } });
+
+    expect(summary.decisions?.uncovered).toStrictEqual([]);
+    expect(summary.counts.uncoveredLimits).toBe(uncovered.length);
+    expect(summary.summary).toContain(`${uncovered.length} limit(s) of a check domain that no case covers (the first 0 shown)`);
+    expect('uncovered' in (dispatchedSummaryOf({ ...receiptOf(), decisions: { approved: 1, answered: 0, delegated: 0, unbound: [] } }).decisions ?? {})).toBe(false);
+  });
 });

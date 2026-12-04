@@ -50,12 +50,14 @@ interface SummaryRecompile {
 /**
  * The decision binding, as the capped receipt carries it. No trim removes the three counts.
  * A trim can cut `unbound` to its first page, and `counts.unboundDecisions` holds its full size.
+ * A trim can cut `uncovered` to its first page or empty it, and `counts.uncoveredLimits` holds its full size.
  */
 interface SummaryDecisions {
   readonly approved: unknown;
   readonly answered: unknown;
   readonly delegated: unknown;
   readonly unbound: ReadonlyArray<unknown>;
+  readonly uncovered?: ReadonlyArray<unknown>;
 }
 
 /** The capped receipt's shape, declared so a field the caller needs cannot be dropped silently. */
@@ -65,6 +67,7 @@ export interface PreparedCapsuleReceiptSummary {
    * `shown` counts the tasks on the first page. `declaredTasks` and `invalidatedTasks` count the
    * two lists of the recompile in the receipt, and they are present with `recompile`.
    * `unboundDecisions` counts the decisions that did not fit, and it is present with `decisions`.
+   * `uncoveredLimits` counts the limits of a check domain that no case covers, and it is present with `decisions.uncovered`.
    */
   readonly counts: {
     readonly tasks: number;
@@ -72,6 +75,7 @@ export interface PreparedCapsuleReceiptSummary {
     readonly declaredTasks?: number;
     readonly invalidatedTasks?: number;
     readonly unboundDecisions?: number;
+    readonly uncoveredLimits?: number;
   };
   /** The first page of compiled tasks. A trim empties it, and it stays an array as the capped shape requires. */
   readonly firstPage: ReadonlyArray<SummaryTask>;
@@ -120,6 +124,7 @@ interface CappableReceipt {
     readonly answered?: unknown;
     readonly delegated?: unknown;
     readonly unbound?: ReadonlyArray<unknown>;
+    readonly uncovered?: ReadonlyArray<unknown>;
   };
 }
 
@@ -133,8 +138,8 @@ function listOf<T>(value: ReadonlyArray<T> | undefined): ReadonlyArray<T> {
  *
  * The summary holds the identity of the capsule, the first page of its tasks, and the recompile
  * of a continuation. A summary over the budget first loses its task page. Then each task list
- * of the recompile and the list of unbound decisions is cut to its first page.
- * No trim removes the versions of the recompile or the counts of the decisions.
+ * of the recompile, the list of unbound decisions and the list of uncovered limits is cut to its first page.
+ * Last, the list of uncovered limits is emptied. No trim removes the versions of the recompile or the counts of the decisions.
  *
  * The fields after `firstPage` pass through `CappedDataSchema`, which is `.passthrough()`.
  */
@@ -149,13 +154,16 @@ export function summarizePreparedCapsuleReceipt(data: unknown): PreparedCapsuleR
   const invalidated = listOf(recorded?.invalidatedTasks);
   const binding = receipt.decisions ?? undefined;
   const unbound = listOf(binding?.unbound);
+  const uncovered = binding?.uncovered === undefined ? undefined : listOf(binding.uncovered);
 
   const assemble = (
     firstPage: ReadonlyArray<SummaryTask>,
     listLimit: number,
+    uncoveredLimit: number,
   ): PreparedCapsuleReceiptSummary => {
     const cut = declared.length > listLimit || invalidated.length > listLimit;
     const unboundCut = unbound.length > listLimit;
+    const uncoveredCut = uncovered !== undefined && uncovered.length > uncoveredLimit;
     return {
       summary:
         `capsule v${String(receipt.capsuleVersion)} of '${String(receipt.workflowId)}' compiled over ` +
@@ -170,7 +178,11 @@ export function summarizePreparedCapsuleReceipt(data: unknown): PreparedCapsuleR
         (binding !== undefined
           ? `; decisions ${String(binding.approved)} approved, ${String(binding.answered)} answered, ` +
             `${String(binding.delegated)} delegated, ${unbound.length} did not fit` +
-            (unboundCut ? ` (the first ${listLimit} shown)` : '')
+            (unboundCut ? ` (the first ${listLimit} shown)` : '') +
+            (uncovered !== undefined
+              ? `; ${uncovered.length} limit(s) of a check domain that no case covers` +
+                (uncoveredCut ? ` (the first ${uncoveredLimit} shown)` : '')
+              : '')
           : ''),
       counts: {
         tasks: tasks.length,
@@ -179,6 +191,7 @@ export function summarizePreparedCapsuleReceipt(data: unknown): PreparedCapsuleR
           ? { declaredTasks: declared.length, invalidatedTasks: invalidated.length }
           : {}),
         ...(binding !== undefined ? { unboundDecisions: unbound.length } : {}),
+        ...(binding !== undefined && uncovered !== undefined ? { uncoveredLimits: uncovered.length } : {}),
       },
       firstPage,
       operationId: receipt.operationId,
@@ -209,6 +222,7 @@ export function summarizePreparedCapsuleReceipt(data: unknown): PreparedCapsuleR
               answered: binding.answered,
               delegated: binding.delegated,
               unbound: unbound.slice(0, listLimit),
+              ...(uncovered === undefined ? {} : { uncovered: uncovered.slice(0, uncoveredLimit) }),
             },
           }
         : {}),
@@ -217,11 +231,13 @@ export function summarizePreparedCapsuleReceipt(data: unknown): PreparedCapsuleR
   const fits = (candidate: PreparedCapsuleReceiptSummary): boolean =>
     estimateOutputTokens(candidate) <= PREPARE_ECONOMY_BUDGET_TOKENS;
 
-  const whole = assemble(page, WHOLE_LIST);
+  const whole = assemble(page, WHOLE_LIST, WHOLE_LIST);
   if (fits(whole)) return whole;
-  const withoutTaskPage = assemble([], WHOLE_LIST);
+  const withoutTaskPage = assemble([], WHOLE_LIST, WHOLE_LIST);
   if (fits(withoutTaskPage)) return withoutTaskPage;
-  return assemble([], SUMMARY_FIRST_PAGE_ITEMS);
+  const firstPages = assemble([], SUMMARY_FIRST_PAGE_ITEMS, SUMMARY_FIRST_PAGE_ITEMS);
+  if (fits(firstPages) || uncovered === undefined) return firstPages;
+  return assemble([], SUMMARY_FIRST_PAGE_ITEMS, 0);
 }
 
 /** The exact read invocation carries no mutable checkout input. */

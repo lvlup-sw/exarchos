@@ -309,6 +309,31 @@ describe('complete approved graph compilation', () => {
     expect(await s.prepare()).toEqual(receipt);
   });
 
+  /**
+   * The receipt names each limit of the input domain of a testgen check that the approved table does not cover.
+   * Prepare does not refuse for it, a decision with a covered domain adds no limit, and the summary keeps the limits.
+   */
+  it('Decisions_WithATestgenCheck_NameTheLimitsThatTheTableDoesNotCover', async () => {
+    const expected = { kind: 'string', alphabet: '0123456789+', minLength: 1, maxLength: 4 };
+    const badge = { kind: 'testgen', domain: { input: { kind: 'integer', min: '0', max: '1000' }, expected },
+      cases: [{ input: '0', expected: '0' }, { input: '99', expected: '99' }, { input: '100', expected: '99+' }] };
+    const mode = { kind: 'testgen', domain: { input: { kind: 'enum', values: ['a', 'b'] }, expected: { kind: 'boolean' } },
+      cases: [{ input: 'a', expected: true }, { input: 'b', expected: false }] };
+    const text = planOf([task('root'), task('other', { implements: ['DR-2'] })], [
+      decision('D-1', { check: badge }), decision('D-2', { check: mode }), decision('D-3', { check: { kind: 'test', path: 'tests/unit/badge.test.ts' } }),
+    ]);
+    const s = await fixture(text);
+    const receipt = await s.prepare();
+    const uncovered = [
+      { decisionId: 'D-1', path: 'input', value: '1' }, { decisionId: 'D-1', path: 'input', value: '999' },
+      { decisionId: 'D-1', path: 'input', value: '1000' },
+    ];
+    expect(receipt.decisions).toEqual({ approved: 3, answered: 0, delegated: 0, unbound: [], uncovered });
+    expect(PreparedCapsuleReceiptData.safeParse(receipt).success).toBe(true);
+    expect(summarizePreparedCapsuleReceipt(receipt)).toMatchObject({ counts: { uncoveredLimits: 3 }, decisions: { uncovered } });
+    expect(await s.prepare()).toEqual(receipt);
+  });
+
   /** Knowledge files and plan decisions share the sixteen entries of a task. Each decision that does not fit is named, and no limit is raised. */
   it('Decisions_OverTheSixteenEntryLimit_AreNamedInTheReceipt', async () => {
     const knowledgeSlice = { invariantIds: [], adrRefs: ['ADR-1'], symbols: [], files: [] };

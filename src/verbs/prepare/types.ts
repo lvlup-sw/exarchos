@@ -6,6 +6,7 @@
 
 import type { RemitCapsuleV1 } from '../../contract/capsule/remit-capsule.js';
 import type { BundleRefV1 } from '../../events/bundle/digest-references.js';
+import type { CheckLimit } from '../../workflow/design-record/decision-check.js';
 import type { PlanFinding } from '../../workflow/design-record/validate.js';
 
 import type { PrepareRefusalCode } from '../../contract/error-families.js';
@@ -45,16 +46,21 @@ export interface UnboundDecision {
   readonly decisionId: string;
 }
 
+/** One limit of the input domain of a `testgen` check that no case of the approved table covers. */
+export type UncoveredCheckLimit = { readonly decisionId: string } & CheckLimit;
+
 /**
  * The binding of the decisions of a typed plan, as the receipt names it.
  * The counts are the decisions of the approved plan by status. `unbound` names each decision that
  * reached a task and did not fit in its list, in plan order.
+ * `uncovered` names each limit of a check domain that the table does not cover. It is present only when one limit is not covered.
  */
 export interface PreparedDecisionBinding {
   readonly approved: number;
   readonly answered: number;
   readonly delegated: number;
   readonly unbound: readonly UnboundDecision[];
+  readonly uncovered?: readonly UncoveredCheckLimit[] | undefined;
 }
 
 /** What one `prepare` call returns: the capsule, and how to find it again. */

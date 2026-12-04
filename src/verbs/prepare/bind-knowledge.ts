@@ -10,9 +10,10 @@ import type { WorkflowAuthorityV1 } from '@lvlup-sw/strategos-contracts';
 import { appliesToIntersects } from '../../workflow/policy/project-catalog.js';
 import { contentDigest } from '../../contract/capsule/capsule-digest.js';
 import { boundDecisionText, delegatedDecisionStatement, type DesignRecordSnapshot } from '../../workflow/design-record/schema.js';
+import { uncoveredCheckLimits } from '../../workflow/design-record/decision-check.js';
 import type { CatalogInvariant } from './bind-authority.js';
 import type { DelegationBatch } from './partition-tasks.js';
-import type { PreparedDecisionBinding, PrepareRefusal, UnboundDecision } from './types.js';
+import type { PreparedDecisionBinding, PrepareRefusal, UnboundDecision, UncoveredCheckLimit } from './types.js';
 
 const MAX_RECORD_BYTES = 4096;
 /** The most bound decisions of one task. Knowledge files and plan decisions share this list. */
@@ -75,6 +76,19 @@ function decisionText(decision: PlanDecision): string {
 function decisionCounts(decisions: readonly PlanDecision[]): Omit<PreparedDecisionBinding, 'unbound'> {
   const count = (status: PlanDecision['status']) => decisions.filter(decision => decision.status === status).length;
   return { approved: count('approved'), answered: count('answered'), delegated: count('delegated') };
+}
+
+/** Each limit of a check domain that the approved table of its decision does not cover, in plan order. */
+function uncoveredLimitsOf(decisions: readonly PlanDecision[]): UncoveredCheckLimit[] {
+  return decisions.flatMap(decision => decision.check?.kind === 'testgen'
+    ? uncoveredCheckLimits(decision.check).map(limit => ({ decisionId: decision.id, ...limit }))
+    : []);
+}
+
+/** The binding of the plan decisions: the counts, the decisions that did not fit, and the limits that no case covers. */
+function decisionBinding(decisions: readonly PlanDecision[], unbound: readonly UnboundDecision[]): PreparedDecisionBinding {
+  const uncovered = uncoveredLimitsOf(decisions);
+  return { ...decisionCounts(decisions), unbound, ...(uncovered.length === 0 ? {} : { uncovered }) };
 }
 
 /** Resolve each reference from approved plan bytes, the effective invariant catalog and the pinned workflow definition. */
@@ -154,5 +168,5 @@ export async function bindTaskKnowledge(
     }
   }
   return { ok: true, batch: { ...batch, tasks },
-    ...(snapshot.decisions === undefined ? {} : { decisions: { ...decisionCounts(snapshot.decisions), unbound } }) };
+    ...(snapshot.decisions === undefined ? {} : { decisions: decisionBinding(snapshot.decisions, unbound) }) };
 }

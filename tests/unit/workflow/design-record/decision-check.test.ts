@@ -7,8 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { dispatch } from '../../../../src/testgen/contract/operations.js';
 import { canonicalJson, domainProblem, domainSchema, inDomain, type Domain, type JsonValue } from '../../../../src/testgen/domains/schema.js';
 import {
-  canonicalCheckJson, checkDomainProblem, CheckDomainSchema, checkTestgenRequest, inCheckDomain,
-  type CheckDomain, type TestgenDecisionCheck,
+  canonicalCheckJson, checkDomainProblem, CheckDomainSchema, checkTestgenRequest, inCheckDomain, uncoveredCheckLimits,
+  type CheckDomain, type CheckJsonValue, type TestgenDecisionCheck,
 } from '../../../../src/workflow/design-record/decision-check.js';
 import { readDesignRecord } from '../../../../src/workflow/design-record/read.js';
 import type { DesignRecordSnapshot } from '../../../../src/workflow/design-record/schema.js';
@@ -159,6 +159,72 @@ describe('the check of a decision', () => {
       expect(result.patch).toContain(JSON.stringify(canonicalJson(row)));
     });
     expect(result.patch.match(/it\('Case_\d+'/g)).toHaveLength(table.length);
+  });
+});
+
+/** A `testgen` check over an input domain, with the given inputs and a boolean expected value. */
+function limitCheck(input: CheckDomain, inputs: readonly CheckJsonValue[]): TestgenDecisionCheck {
+  return { kind: 'testgen', domain: { input, expected: { kind: 'boolean' } }, cases: inputs.map((value) => ({ input: value, expected: true })) };
+}
+
+describe('the limits of a check domain that the table does not cover', () => {
+  it('Limits_IntegerBound_NameTheLowestTheNextTheValueBeforeTheHighestAndTheHighest', () => {
+    const domain: CheckDomain = { kind: 'integer', min: '0', max: '1000' };
+    expect(uncoveredCheckLimits(limitCheck(domain, ['0', '99', '100']))).toEqual([
+      { path: 'input', value: '1' }, { path: 'input', value: '999' }, { path: 'input', value: '1000' },
+    ]);
+    expect(uncoveredCheckLimits(limitCheck(domain, ['0', '1', '500', '999', '1000']))).toEqual([]);
+    expect(uncoveredCheckLimits(limitCheck({ kind: 'integer', min: '5', max: '6' }, ['5', '9']))).toEqual([{ path: 'input', value: '6' }]);
+    expect(uncoveredCheckLimits(limitCheck({ kind: 'integer', min: '-3', max: '-3' }, []))).toEqual([{ path: 'input', value: '-3' }]);
+  });
+
+  it('Limits_NumberBound_NameTheAdjacentFloats', () => {
+    expect(uncoveredCheckLimits(limitCheck({ kind: 'number', min: 0, max: 1 }, [0.5]))).toEqual([
+      { path: 'input', value: 0 }, { path: 'input', value: Number.MIN_VALUE },
+      { path: 'input', value: 1 - Number.EPSILON / 2 }, { path: 'input', value: 1 },
+    ]);
+    expect(uncoveredCheckLimits(limitCheck({ kind: 'number', min: -2, max: 2 }, [-2, 2]))).toEqual([
+      { path: 'input', value: -2 + Number.EPSILON }, { path: 'input', value: 2 - Number.EPSILON },
+    ]);
+    expect(uncoveredCheckLimits(limitCheck({ kind: 'number', min: 1.5, max: 1.5 }, [1.5]))).toEqual([]);
+  });
+
+  it('Limits_EnumAndBoolean_NameEachMemberThatNoCaseHolds', () => {
+    expect(uncoveredCheckLimits(limitCheck({ kind: 'enum', values: ['low', 'mid', 'high'] }, ['mid']))).toEqual([
+      { path: 'input', value: 'low' }, { path: 'input', value: 'high' },
+    ]);
+    expect(uncoveredCheckLimits(limitCheck({ kind: 'boolean' }, [true]))).toEqual([{ path: 'input', value: false }]);
+  });
+
+  it('Limits_LengthBound_NameTheShortestAndTheLongest', () => {
+    const name: CheckDomain = { kind: 'string', alphabet: 'ab', minLength: 1, maxLength: 3 };
+    expect(uncoveredCheckLimits(limitCheck(name, ['ab', 'ba']))).toEqual([{ path: 'input', length: 1 }, { path: 'input', length: 3 }]);
+    expect(uncoveredCheckLimits(limitCheck(name, ['a', 'bab']))).toEqual([]);
+    expect(uncoveredCheckLimits(limitCheck({ kind: 'array', element: { kind: 'boolean' }, minLength: 0, maxLength: 2 }, [[true], []]))).toEqual([
+      { path: 'input', length: 2 }, { path: 'input[]', value: false },
+    ]);
+  });
+
+  it('Limits_NestedDomains_NameThePathOfEachLimit', () => {
+    const input: CheckDomain = { kind: 'record', fields: {
+      count: { kind: 'integer', min: '0', max: '3' },
+      'the mode': { kind: 'nullable', value: { kind: 'enum', values: ['a', 'b'] } },
+    } };
+    expect(uncoveredCheckLimits(limitCheck(input, [{ count: '0', 'the mode': 'a' }, { count: '1', 'the mode': 'b' }]))).toEqual([
+      { path: 'input.count', value: '2' }, { path: 'input.count', value: '3' }, { path: 'input["the mode"]', value: null },
+    ]);
+  });
+
+  it('Limits_NestedNullable_CountANullCaseForEachLevel', () => {
+    const domain: CheckDomain = { kind: 'nullable', value: { kind: 'nullable', value: { kind: 'boolean' } } };
+    expect(uncoveredCheckLimits(limitCheck(domain, [null, true]))).toEqual([{ path: 'input', value: false }]);
+    expect(uncoveredCheckLimits(limitCheck(domain, [true]))).toEqual([{ path: 'input', value: null }, { path: 'input', value: false }]);
+  });
+
+  it('Limits_BadgeTable_NameTheUncoveredLimitsOfTheBound', () => {
+    expect(uncoveredCheckLimits(testgenCheck() as unknown as TestgenDecisionCheck)).toEqual([
+      { path: 'input', value: '1' }, { path: 'input', value: '999' },
+    ]);
   });
 });
 
