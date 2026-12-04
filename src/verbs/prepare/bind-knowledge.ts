@@ -9,7 +9,7 @@ import { TextDecoder } from 'node:util';
 import type { WorkflowAuthorityV1 } from '@lvlup-sw/strategos-contracts';
 import { appliesToIntersects } from '../../workflow/policy/project-catalog.js';
 import { contentDigest } from '../../contract/capsule/capsule-digest.js';
-import type { DesignRecordSnapshot } from '../../workflow/design-record/schema.js';
+import { boundDecisionText, delegatedDecisionStatement, type DesignRecordSnapshot } from '../../workflow/design-record/schema.js';
 import type { CatalogInvariant } from './bind-authority.js';
 import type { DelegationBatch } from './partition-tasks.js';
 import type { PreparedDecisionBinding, PrepareRefusal, UnboundDecision } from './types.js';
@@ -60,10 +60,13 @@ function reaches(decision: PlanDecision, task: PlanTask): boolean {
   return decision.appliesTo.some(id => id === task.id || task.implements.includes(id));
 }
 
-/** The bound text of an approved or answered decision: the id, the question, and the answer or the approved default. */
+/**
+ * The bound text of an approved or answered decision. The plan check refuses a bound text over the limit.
+ * This throw guards a snapshot that skipped the plan check.
+ */
 function decisionText(decision: PlanDecision): string {
   if (decision.status === 'answered' && decision.answer === undefined) throw new Error(`Decision '${decision.id}' has no answer.`);
-  const text = `${decision.id}: ${decision.question}\n${decision.status === 'answered' ? decision.answer : decision.default}`;
+  const text = boundDecisionText(decision);
   if (Buffer.byteLength(text, 'utf8') > MAX_RECORD_BYTES) throw new Error(`Decision '${decision.id}' exceeds ${MAX_RECORD_BYTES} bytes.`);
   return text;
 }
@@ -133,7 +136,7 @@ export async function bindTaskKnowledge(
         if (!reaches(decision, source)) continue;
         if (decision.status === 'delegated') {
           if (delegatedChoices.length < MAX_DELEGATED_CHOICES) {
-            delegatedChoices.push({ id: decision.id, statement: `${decision.question}\nDefault: ${decision.default}` });
+            delegatedChoices.push({ id: decision.id, statement: delegatedDecisionStatement(decision) });
           } else unbound.push({ taskId: task.taskId, decisionId: decision.id });
         } else if (decision.status === 'approved' || decision.status === 'answered') {
           const text = decisionText(decision);

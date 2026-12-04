@@ -109,7 +109,31 @@ describe('typed plan decisions', () => {
       expect(validateDesignRecord(record).findings[0]!.message).toContain(`${key}: Decision text exceeds 4096 UTF-8 bytes`);
     }
     const limit = 'é'.repeat(2048);
-    expect(validateDesignRecord(read([decision('D-5', { question: limit })])).passed).toBe(true);
+    expect(validateDesignRecord(read([decision('D-5', { question: limit, status: 'delegated', default: 'x' })])).passed).toBe(false);
+    expect(validateDesignRecord(read([decision('D-5', { question: 'q', default: limit, status: 'delegated' })])).passed).toBe(false);
+    expect(validateDesignRecord(read([decision('D-5', { question: 'q', answer: limit, status: 'answered' })])).passed).toBe(false);
+  });
+
+  it('Decision_BoundTextOver4096Bytes_RefusesAndNamesTheEntry', () => {
+    const fill = (other: string) => 'a'.repeat(4096 - Buffer.byteLength(other, 'utf8'));
+    const approvedAt = fill('D-5: \nCompare with case.');
+    const answeredAt = fill('D-5: \nYes.');
+    const delegatedAt = fill('\nDefault: Compare with case.');
+    const cases = [
+      [{ question: approvedAt }, 'Bound decision text exceeds 4096 UTF-8 bytes'],
+      [{ question: answeredAt, status: 'answered', answer: 'Yes.' }, 'Bound decision text exceeds 4096 UTF-8 bytes'],
+      [{ question: delegatedAt, status: 'delegated' }, 'Delegated decision statement exceeds 4096 UTF-8 bytes'],
+    ] as const;
+    for (const [patch, message] of cases) {
+      expect(validateDesignRecord(read([decision('D-5', patch)]))).toEqual({ passed: true, findings: [] });
+      const over = { ...patch, question: `${patch.question}a` };
+      expect(Buffer.byteLength(over.question, 'utf8')).toBeLessThanOrEqual(4096);
+      const record = read([decision('D-1'), decision('D-5', over)]);
+      expect(validateDesignRecord(record)).toMatchObject({ passed: false, findings: [
+        { code: 'INVALID_DECISION_STRUCTURE', decisionIds: ['D-5'], span: record.decisions![1]!.span },
+      ] });
+      expect(validateDesignRecord(record).findings[0]!.message).toContain(message);
+    }
   });
 
   it('Decision_PlanChecks_CarryTheRefusal', () => {

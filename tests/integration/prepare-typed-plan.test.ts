@@ -378,6 +378,12 @@ describe('typed prepare', () => {
     expect(result.error?.planFindings?.map(({ code, decisionIds }) => [code, decisionIds])).toEqual([
       ['INVALID_DECISION_STRUCTURE', ['D-2']], ['UNKNOWN_APPLIES_TO', ['D-3']],
     ]);
+    const wide = withDecisions([entry, { ...entry, id: 'D-4', question: 'q'.repeat(4000), status: 'answered', answer: 'a'.repeat(4000) }]);
+    await s.write(wide);
+    const bound = await refuse(s, compile(wide), 'PLAN_UNSOUND');
+    expect(bound.error?.planFindings?.map(({ code, decisionIds }) => [code, decisionIds])).toEqual([
+      ['INVALID_DECISION_STRUCTURE', ['D-4']],
+    ]);
     const sound = withDecisions([entry]);
     await s.write(sound);
     const edited = withDecisions([{ ...entry, default: 'Compare without case.' }]);

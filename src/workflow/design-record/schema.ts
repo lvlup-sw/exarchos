@@ -89,9 +89,23 @@ export const DesignDecisionShapeSchema = z.object({
   supersedes: unique(UnitReferenceSchema).optional(),
 }).strict();
 
+/** The decision fields that the bound text and the delegated statement read. */
+type DecisionText = Pick<z.infer<typeof DesignDecisionShapeSchema>, 'id' | 'question' | 'default' | 'status' | 'answer'>;
+
+/** The bound text of an approved or answered decision: the id, the question, and the answer or the approved default. */
+export function boundDecisionText(decision: DecisionText): string {
+  return `${decision.id}: ${decision.question}\n${decision.status === 'answered' ? decision.answer ?? '' : decision.default}`;
+}
+
+/** The statement of a delegated decision: the question and the default. */
+export function delegatedDecisionStatement(decision: DecisionText): string {
+  return `${decision.question}\nDefault: ${decision.default}`;
+}
+
 /**
  * One complete decision. It has a status, an `answered` decision has an answer,
  * and each text is at most {@link DECISION_TEXT_MAX_BYTES} UTF-8 bytes.
+ * The text that prepare binds from the decision is also at most {@link DECISION_TEXT_MAX_BYTES} UTF-8 bytes.
  */
 export const DesignDecisionSchema = DesignDecisionShapeSchema.superRefine((decision, ctx) => {
   if (decision.status === undefined) {
@@ -105,6 +119,14 @@ export const DesignDecisionSchema = DesignDecisionShapeSchema.superRefine((decis
     if (text !== undefined && Buffer.byteLength(text, 'utf8') > DECISION_TEXT_MAX_BYTES) {
       ctx.addIssue({ code: 'custom', path: [key], message: `Decision text exceeds ${DECISION_TEXT_MAX_BYTES} UTF-8 bytes` });
     }
+  }
+  if (decision.status === 'approved' || (decision.status === 'answered' && decision.answer !== undefined)) {
+    if (Buffer.byteLength(boundDecisionText(decision), 'utf8') > DECISION_TEXT_MAX_BYTES) {
+      ctx.addIssue({ code: 'custom', path: [], message: `Bound decision text exceeds ${DECISION_TEXT_MAX_BYTES} UTF-8 bytes` });
+    }
+  }
+  if (decision.status === 'delegated' && Buffer.byteLength(delegatedDecisionStatement(decision), 'utf8') > DECISION_TEXT_MAX_BYTES) {
+    ctx.addIssue({ code: 'custom', path: [], message: `Delegated decision statement exceeds ${DECISION_TEXT_MAX_BYTES} UTF-8 bytes` });
   }
 });
 
