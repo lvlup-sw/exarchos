@@ -19,6 +19,7 @@ export const STORE_REMOVAL_MESSAGE =
  * A trigger refuses an update, and the chain shows an update made with the trigger dropped.
  *
  * The three design unit tables are a fold of the ledger. Each open runs this text, so a v9 store gets them with no new stamp.
+ * The full-text table `design_unit_text` indexes the title and the text of each unit row. It is a copy of `design_units`.
  */
 export const SCHEMA_DDL = `
 CREATE TABLE IF NOT EXISTS events (
@@ -161,5 +162,12 @@ CREATE TABLE IF NOT EXISTS design_unit_folds (
   complete        INTEGER NOT NULL,
   reason          TEXT,
   capsule_version INTEGER
+);
+
+CREATE VIRTUAL TABLE IF NOT EXISTS design_unit_text USING fts5(
+  streamId UNINDEXED,
+  reference UNINDEXED,
+  title,
+  text
 );
 `;

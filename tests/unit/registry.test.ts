@@ -573,6 +573,7 @@ describe('TOOL_REGISTRY', () => {
       'export',
       'receipt',
       'find',
+      'design',
       'describe',
     ]);
   });
@@ -639,6 +640,7 @@ describe('TOOL_REGISTRY', () => {
         'export',
         'receipt',
         'find',
+        'design',
         'describe',
       ]);
     });
@@ -1920,6 +1922,7 @@ const EXPECTED_EFFECTIVE_BUDGETS: Readonly<Record<string, number>> = {
   'remit.export': 2000,
   'remit.receipt': 2000,
   'remit.find': 2000,
+  'remit.design': 16000,
   'remit.describe': 16000,
 };
 
@@ -1989,6 +1992,7 @@ describe('registry economy budgets', () => {
     expect(declared).toEqual(
       [
         'remit.describe',
+        'remit.design',
         'remit.prepare',
         'remit.read_prepared_capsule',
         'remit.settle',
@@ -2117,6 +2121,10 @@ const BASELINE_DATA_BY_ACTION: Readonly<Record<string, Record<string, unknown>>>
   'remit.export': { featureId: 'f', workflowExists: false, exported: false },
   'remit.receipt': { featureId: 'f', workflowExists: false, written: false },
   'remit.find': { query: 'f', scope: 'all', total: 0, hits: [] },
+  'remit.design': {
+    read: 'outline', digest: `sha256:${'a'.repeat(64)}`, empty: true, message: 'The workflow holds no design unit.',
+    heads: [], omitted: [], budget: { tokens: 6000, used: 0 },
+  },
   'remit.settle': SETTLE_RECEIPT,
   'remit.read_prepared_capsule': {
     operationId: 'prepare:detail-fixture',
@@ -2193,8 +2201,8 @@ describe('typed output schemas admit the baseline data and the capped data', () 
    * Pins the count of typed-output actions, so a new typed action or a lost one fails here.
    * The count grows when a new action declares its `data`. Each typed action needs a baseline fixture, and each fixture names a typed action.
    */
-  it('eleven actions declare a typed data schema, and each one has a baseline fixture', () => {
-    expect(TYPED_OUTPUT_ACTIONS).toHaveLength(11);
+  it('twelve actions declare a typed data schema, and each one has a baseline fixture', () => {
+    expect(TYPED_OUTPUT_ACTIONS).toHaveLength(12);
     expect(TYPED_OUTPUT_ACTIONS.map(([key]) => key).sort()).toEqual(Object.keys(BASELINE_DATA_BY_ACTION).sort());
   });
 

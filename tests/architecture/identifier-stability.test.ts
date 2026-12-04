@@ -749,6 +749,7 @@ describe('identifier stability across decomposition', () => {
         'export',
         'receipt',
         'find',
+        'design',
         'describe',
       ],
     });

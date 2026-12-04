@@ -34,15 +34,20 @@ import type {
 import { SCHEMA_VERSION, SCHEMA_DDL } from './sqlite/schema.js';
 import {
   readDesignUnitFoldPosition,
+  readDesignUnitLinksTo,
   readDesignUnitRows,
   readDesignUnitStatesOfReference,
   replaceDesignUnitRows,
+  searchDesignUnitText,
+  syncDesignUnitText,
   writeDesignUnitFoldPosition,
   type CommittedRow,
   type DesignUnitFold,
   type DesignUnitFoldPosition,
+  type DesignUnitLinkOfStream,
   type DesignUnitRowSet,
   type DesignUnitStateOfStream,
+  type DesignUnitTextHit,
 } from './sqlite/design-unit-rows.js';
 import type { Statements } from './sqlite/statements.js';
 import type { EventChainRow } from './backend.js';
@@ -1404,6 +1409,17 @@ export class SqliteBackend implements StorageBackend {
   /** Reads each state row of one unit reference in every stream, in the order of time. */
   readDesignUnitStatesOf(reference: string): DesignUnitStateOfStream[] {
     return readDesignUnitStatesOfReference(this.db, reference);
+  }
+
+  /** Reads each link row of one kind whose target is one of `targets`, in every stream. */
+  readDesignUnitLinksTo(kind: string, targets: readonly string[]): DesignUnitLinkOfStream[] {
+    return readDesignUnitLinksTo(this.db, kind, targets);
+  }
+
+  /** The units whose title or text holds each term, best match first. The search first fills the full-text rows that a store lacks. */
+  searchDesignUnits(terms: readonly string[], limit: number, streamId?: string): DesignUnitTextHit[] {
+    syncDesignUnitText(this.db);
+    return searchDesignUnitText(this.db, terms, limit, streamId);
   }
 
   /** Reads the fold position of one stream, or `undefined` when the store never folded it. */
