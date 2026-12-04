@@ -21,6 +21,7 @@ import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver
 import type { DesignTask } from '../../src/workflow/design-record/schema.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { approvedProfileDigest, task } from '../helpers/capsule/prepared-authority.js';
+import { contractRowsOf } from '../helpers/design-units/contract-rows.js';
 
 const EARLIER = 'earlier-flow';
 const LATER = 'later-flow';
@@ -28,9 +29,16 @@ const BASE = 'codex/integration';
 const HEAD = 'a'.repeat(40);
 const cleanup: (() => Promise<void> | void)[] = [];
 
+/** Each store that a test opened. After each test, each row of each store must parse with the schemas of the package. */
+const opened: EventStore[] = [];
+
 afterEach(async () => {
   vi.restoreAllMocks();
-  for (const close of cleanup.splice(0).reverse()) await close();
+  try {
+    for (const events of opened.splice(0)) contractRowsOf(events);
+  } finally {
+    for (const close of cleanup.splice(0).reverse()) await close();
+  }
 });
 
 /** A record with two requirements and the plan. */
@@ -50,6 +58,7 @@ async function fixture() {
   const events = new EventStore(stateDir);
   await events.initialize();
   cleanup.push(() => events.close());
+  opened.push(events);
   const prepare = async (stream: string, text: string, now = '2026-12-03T00:00:00.000Z') => {
     const checkout = path.join(root, stream);
     await mkdir(checkout, { recursive: true });
@@ -103,6 +112,9 @@ describe('supersedes at prepare', () => {
       { kind: 'supersedes', from: `${LATER}#D-2@1`, to: `${EARLIER}#D-1@1` },
     ]);
     expect(store.units.find(unit => unit.id === 'DR-1')).toMatchObject({ supersedes: [`${EARLIER}#DR-1@1`] });
+    const superseded = s.events.readDesignUnits(LATER).states.filter(state => state.state === 'superseded');
+    expect(superseded).toHaveLength(3);
+    expect(contractRowsOf(s.events).states).toBe(s.events.readDesignUnits(EARLIER).states.length + s.events.readDesignUnits(LATER).states.length);
 
     const written = s.events.readDesignUnits(LATER);
     s.events.replaceDesignUnits(LATER, EMPTY_DESIGN_UNIT_ROWS);

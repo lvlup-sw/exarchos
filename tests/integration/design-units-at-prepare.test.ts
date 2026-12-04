@@ -30,14 +30,22 @@ import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver
 import type { DesignTask } from '../../src/workflow/design-record/schema.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { approvedProfileDigest, task } from '../helpers/capsule/prepared-authority.js';
+import { contractRowsOf } from '../helpers/design-units/contract-rows.js';
 
 const STREAM = 'unit-store';
 const BASE = 'codex/integration';
 const HEAD = 'a'.repeat(40);
 const cleanup: (() => Promise<void> | void)[] = [];
 
+/** Each store that a test opened. After each test, each row of each store must parse with the schemas of the package. */
+const opened: EventStore[] = [];
+
 afterEach(async () => {
-  for (const close of cleanup.splice(0).reverse()) await close();
+  try {
+    for (const events of opened.splice(0)) contractRowsOf(events);
+  } finally {
+    for (const close of cleanup.splice(0).reverse()) await close();
+  }
 });
 
 /** A record with a title, two requirements, a prose section, the plan and its decisions. */
@@ -70,6 +78,7 @@ async function fixture(first: string) {
   const events = new EventStore(stateDir);
   await events.initialize();
   cleanup.push(() => events.close());
+  opened.push(events);
   await events.append(STREAM, { type: 'workflow.started', schemaVersion: '1.1', data: {
     featureId: STREAM, workflowType: 'feature', initialPhase: 'delegate',
   } });
@@ -190,6 +199,24 @@ describe('design units at prepare', () => {
     const before = s.events.readDesignUnits(STREAM);
     await s.prepare();
     expect(s.events.readDesignUnits(STREAM)).toEqual(before);
+  });
+
+  /**
+   * Each unit, link and state row that prepare writes parses with the schemas of the package, and the check counts each row.
+   * A unit row that the package refuses makes the check throw, so the check after each test can fail.
+   */
+  it('EachRowThatPrepareWrites_ParsesWithTheSchemasOfThePackage', async () => {
+    const s = await fixture(recordOf(TASKS, DECISIONS));
+    await s.prepare();
+    expect(contractRowsOf(s.events)).toEqual({ units: 11, links: 9, states: 11, results: 0 });
+    const rows = s.events.readDesignUnits(STREAM);
+    const [first, ...rest] = rows.units;
+    if (first === undefined) throw new Error('No unit row');
+    s.events.replaceDesignUnits(STREAM, { ...rows, units: [{ ...first, unit: JSON.stringify({ ...JSON.parse(first.unit), kind: 'note' }) }, ...rest] });
+    expect(() => contractRowsOf(s.events)).toThrow(`${STREAM}/units/0`);
+    s.events.replaceDesignUnits(STREAM, { ...rows, units: [{ ...first, title: 'Another title' }, ...rest] });
+    expect(() => contractRowsOf(s.events)).toThrow('columns that differ');
+    s.events.replaceDesignUnits(STREAM, rows);
   });
 
   /** The store is a fold: after the rows are deleted, a rebuild from the ledger and the bundle store gives the same rows. */

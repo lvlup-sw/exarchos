@@ -42,6 +42,7 @@ import {
   withBuiltInDelegatedDecisions,
   worktreeOf,
 } from '../helpers/capsule/settle-handler-fixture.js';
+import { contractRowsOf } from '../helpers/design-units/contract-rows.js';
 
 const VERSION = 90;
 const SECOND_TASK = 'task-second';
@@ -153,7 +154,14 @@ beforeEach(async () => {
   await seedPassingStaticAnalysis(SECOND_TASK);
 });
 
-afterEach(closeStore);
+/** After each test, each unit, link, state and result row of the store must parse with the schemas of the package. */
+afterEach(async () => {
+  try {
+    contractRowsOf(store);
+  } finally {
+    await closeStore();
+  }
+});
 
 describe('design units at settle', () => {
   /**
@@ -182,6 +190,9 @@ describe('design units at settle', () => {
       choices: [{ decision: ref('D-parser'), statement: CHOICE.statement }] });
     expect(results.get(ref('D-store'))).toEqual({ kind: 'decision', reference: ref('D-store'), batchId: 'batch-units', level: 'settled-under' });
     expect(results.has(ref('DR-1'))).toBe(false);
+    expect(contractRowsOf(store)).toEqual({ units: written.units.length, links: written.links.length,
+      states: written.states.length, results: written.results.length });
+    expect(written.results.length).toBeGreaterThanOrEqual(4);
     expect(await rebuildDesignUnits(store, STREAM)).toEqual(written);
   });
 
