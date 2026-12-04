@@ -154,11 +154,13 @@ function resolvedSupersedes(built: PreparedDesignUnits, resolve: ((reference: st
  * `terminal` is true for a unit that another stream holds as terminal. The step writes no state row for such a unit.
  * A unit that the row pins first has no state in another stream before the row, so the step does not ask `terminal` for it.
  * The lifecycle table picks each new state from the facts of the unit at the row and its state before the row.
- * A resolved unit of another stream has the initial state before the row, because the resolution gives only an approved unit.
+ * `ownState` gives the state of a resolved unit of another stream in its own stream before the row.
+ * With no `ownState`, such a unit has the initial state before the row, because the resolution gives only an approved unit.
  */
 export function foldPreparedUnits(
   current: DesignUnitRowSet, trigger: CommittedRow, built: PreparedDesignUnits,
   resolve?: (reference: string) => string | undefined, terminal: (reference: string) => boolean = () => false,
+  ownState?: (reference: string) => string | undefined,
 ): DesignUnitRowSet {
   const superseding = resolvedSupersedes(built, resolve);
   const rows = built.units.map((unit) => {
@@ -171,7 +173,7 @@ export function foldPreparedUnits(
   const supersedesLinks = [...superseding].flatMap(([from, targets]) => targets.map(to => ({ kind: 'supersedes', from, to })));
   const stateRows = touchedUnits(current, added, superseding).flatMap(({ reference, facts, fromOtherStream }) => {
     if (facts['unit.pinned'] !== true && terminal(reference)) return [];
-    const before = stateInStream(current, reference) ?? (fromOtherStream ? initialUnitState() : undefined);
+    const before = stateInStream(current, reference) ?? (fromOtherStream ? ownState?.(reference) ?? initialUnitState() : undefined);
     const state = nextUnitState(before, trigger.type, facts);
     return state === undefined ? [] : [{ reference, state, sequence: trigger.sequence, eventType: trigger.type, timestamp: trigger.timestamp }];
   });
@@ -215,6 +217,17 @@ function touchedUnits(current: DesignUnitRowSet, added: readonly DesignUnitRow[]
   }));
 }
 
+/**
+ * The state of a unit in the rows of its own stream as of the time `asOf`, or `undefined`.
+ * It is the terminal state when the unit has one, or else its newest state.
+ */
+export function stateInOwnStream(rowsOf: DesignUnitRowsOf, reference: string, asOf: string): string | undefined {
+  const feature = parseUnitReference(reference)?.feature;
+  if (feature === undefined) return undefined;
+  const rows = rowsOf(feature);
+  return stateInStream({ ...rows, states: rows.states.filter(state => state.timestamp <= asOf) }, reference);
+}
+
 /** The state of a unit in the rows of this stream: its terminal state when it has one, or else its newest state. */
 function stateInStream(current: DesignUnitRowSet, reference: string): string | undefined {
   let state: string | undefined;
@@ -238,7 +251,7 @@ export function preparedUnitFold(
     const trigger = [...committed].reverse().find(row => row.type === PREPARED_TYPE);
     if (trigger === undefined) throw new Error('A design unit fold needs the prepared row of its commit.');
     return foldPreparedUnits(current, trigger, built, reference => resolveUnitReference(rowsOf, reference, trigger.timestamp),
-      terminalInOtherStreams(statesOf, feature, trigger.timestamp));
+      terminalInOtherStreams(statesOf, feature, trigger.timestamp), reference => stateInOwnStream(rowsOf, reference, trigger.timestamp));
   };
 }
 
@@ -383,7 +396,7 @@ async function foldLedger(
       folded = foldPreparedUnits(folded, row, built, undefined, terminal);
       continue;
     }
-    folded = foldPreparedUnits(folded, row, built, resolve, terminal);
+    folded = foldPreparedUnits(folded, row, built, resolve, terminal, reference => stateInOwnStream(rowsOf, reference, row.timestamp));
   }
   return { rows: folded, issues };
 }
