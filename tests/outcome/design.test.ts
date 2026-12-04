@@ -1,15 +1,21 @@
 /**
  * Outcome test for `remit design`, run through the compiled binary.
- * The context of a task, a find with the full-text index and a unit read return units.
+ * A record under 4 KB on disk makes a text read point to the file of the record.
+ * With no record file, the context of a task, a find with the full-text index and a unit read return units.
  * The flags of a current read, a history read and an export reach the handler.
  * No read writes an event.
  */
 
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { prepareApprovedFeature, runCli, withOutcomeWorkspace } from './_helpers/cli-workflow.js';
 
 describe('design outcome', () => {
-  /** A prepared feature gives a context, a find hit, a unit, its current units, a history and an export. The reads append no event. */
+  /**
+   * A prepared feature with its small record on disk gives a pointer to the file. With the file removed, it gives a context,
+   * a find hit, a unit, its current units, a history and an export from the bundle store. The reads append no event.
+   */
   it('Design_EachReadThroughTheBinary_ReturnsUnitsAndWritesNothing', async () => {
     await withOutcomeWorkspace(async (ws) => {
       const featureId = 'outcome-design';
@@ -17,6 +23,14 @@ describe('design outcome', () => {
       expect(prepared.result.status, `${prepared.result.stdout}\n${prepared.result.stderr}`).toBe(0);
       const before = await runCli(ws, ['inspect', '-f', featureId, '--json']);
       const eventCount = (before.json?.data as { eventCount: number }).eventCount;
+
+      const pointer = await runCli(ws, ['design', '-f', featureId, '-t', 'alpha', '--json']);
+      expect(pointer.status, `${pointer.stdout}\n${pointer.stderr}`).toBe(0);
+      expect(pointer.json).toMatchObject({ success: true, data: { read: 'context', empty: false,
+        fileRead: { path: 'design.md', digest: `sha256:${ws.planDigest}`, reason: 'small-record' } } });
+      expect(pointer.json?.data).not.toHaveProperty('units');
+
+      fs.rmSync(path.join(ws.repo, 'design.md'));
 
       const context = await runCli(ws, ['design', '-f', featureId, '-t', 'alpha', '--json']);
       expect(context.status, `${context.stdout}\n${context.stderr}`).toBe(0);

@@ -363,7 +363,7 @@ describe('outputSchema vacuity census', () => {
   /**
    * The live counts are measured, and they reconcile against the source-text authority. Every site
    * is a `withCappedShape`. Three source sites name `describe`. The registry keeps the unified verb
-   * and leaves the other two factories unused. All eleven verbs are substantive.
+   * and leaves the other two factories unused. All twelve verbs are substantive.
    *
    * A new action moves the denominator, and it can only arrive capped. The paid-down ids are
    * named, because the sums also balance if a different declaration moves. The rendered report
@@ -377,20 +377,21 @@ describe('outputSchema vacuity census', () => {
 
     expect(sites).toHaveLength(cappedSites);
     expect(literalVacuousSites).toBe(0);
-    expect(cappedSites).toBe(13);
+    expect(cappedSites).toBe(14);
 
-    expect(report.total).toBe(11);
+    expect(report.total).toBe(12);
     expect(report.vacuousCount).toBe(0);
-    expect(report.substantiveCount).toBe(11);
+    expect(report.substantiveCount).toBe(12);
     expect(countByReason(report)).toEqual({
       'unknown-data': 0,
       'wrapped-unknown-data': 0,
-      'typed-data': 11,
+      'typed-data': 12,
       'unreadable-envelope': 0,
     });
 
     for (const id of [
       'remit.describe',
+      'remit.design',
       'remit.doctor',
       'remit.feedback',
       'remit.onboard',

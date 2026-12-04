@@ -69,6 +69,17 @@ export interface DesignUnitFoldPosition {
 /** The row set of a stream with no unit. */
 export const EMPTY_DESIGN_UNIT_ROWS: DesignUnitRowSet = Object.freeze({ units: [], links: [], states: [] });
 
+/** Reads one result row as an object of columns, or throws on a value that is not one. */
+function columns(value: unknown): Record<string, unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error('A design unit query returned a row that is not an object.');
+  return Object.fromEntries(Object.entries(value));
+}
+
+/** Reads each result row as an object of columns. */
+function rowsOf(values: readonly unknown[]): Record<string, unknown>[] {
+  return values.map(columns);
+}
+
 /** Reads a text column, or throws on a row that does not have it. */
 function text(row: Record<string, unknown>, key: string): string {
   const value = row[key];
@@ -85,7 +96,7 @@ function integer(row: Record<string, unknown>, key: string): number {
 
 /** Reads the rows of one stream in their stored order. */
 export function readDesignUnitRows(db: Database, streamId: string): DesignUnitRowSet {
-  const all = (sql: string) => db.prepare(sql).all(streamId) as Record<string, unknown>[];
+  const all = (sql: string) => rowsOf(db.prepare(sql).all(streamId));
   const units = all('SELECT reference, kind, unit_id, design_version, title, digest, unit FROM design_units WHERE streamId = ? ORDER BY position')
     .map(row => ({ reference: text(row, 'reference'), kind: text(row, 'kind'), unitId: text(row, 'unit_id'),
       designVersion: integer(row, 'design_version'), title: text(row, 'title'), digest: text(row, 'digest'), unit: text(row, 'unit') }));
@@ -102,8 +113,8 @@ export function readDesignUnitRows(db: Database, streamId: string): DesignUnitRo
  * A later workflow writes the `superseded` state of an earlier unit in its own rows, so one stream does not hold each state.
  */
 export function readDesignUnitStatesOfReference(db: Database, reference: string): DesignUnitStateOfStream[] {
-  const rows = db.prepare('SELECT streamId, reference, state, sequence, event_type, timestamp FROM design_unit_states WHERE reference = ? ORDER BY timestamp, streamId, position')
-    .all(reference) as Record<string, unknown>[];
+  const rows = rowsOf(db.prepare('SELECT streamId, reference, state, sequence, event_type, timestamp FROM design_unit_states WHERE reference = ? ORDER BY timestamp, streamId, position')
+    .all(reference));
   return rows.map(row => ({ streamId: text(row, 'streamId'), reference: text(row, 'reference'), state: text(row, 'state'),
     sequence: integer(row, 'sequence'), eventType: text(row, 'event_type'), timestamp: text(row, 'timestamp') }));
 }
@@ -134,8 +145,8 @@ function indexDesignUnitText(db: Database, streamId: string): void {
  * A store that got unit rows before the full-text table existed has no text rows. This fill makes the search see them.
  */
 export function syncDesignUnitText(db: Database): void {
-  const counts = db.prepare('SELECT (SELECT count(*) FROM design_units) AS units, (SELECT count(*) FROM design_unit_text) AS texts')
-    .get() as Record<string, unknown>;
+  const counts = columns(db.prepare('SELECT (SELECT count(*) FROM design_units) AS units, (SELECT count(*) FROM design_unit_text) AS texts')
+    .get());
   if (integer(counts, 'units') === integer(counts, 'texts')) return;
   db.transaction(() => {
     db.prepare('DELETE FROM design_unit_text').run();
@@ -161,7 +172,7 @@ export function searchDesignUnitText(db: Database, terms: readonly string[], lim
   const sql = streamId === undefined
     ? 'SELECT streamId, reference FROM design_unit_text WHERE design_unit_text MATCH ? ORDER BY rank, streamId, reference LIMIT ?'
     : 'SELECT streamId, reference FROM design_unit_text WHERE design_unit_text MATCH ? AND streamId = ? ORDER BY rank, reference LIMIT ?';
-  const rows = (streamId === undefined ? db.prepare(sql).all(match, limit) : db.prepare(sql).all(match, streamId, limit)) as Record<string, unknown>[];
+  const rows = rowsOf(streamId === undefined ? db.prepare(sql).all(match, limit) : db.prepare(sql).all(match, streamId, limit));
   return rows.map(row => ({ streamId: text(row, 'streamId'), reference: text(row, 'reference') }));
 }
 
@@ -174,8 +185,8 @@ export interface DesignUnitLinkOfStream extends DesignUnitLinkRow {
 export function readDesignUnitLinksTo(db: Database, kind: string, targets: readonly string[]): DesignUnitLinkOfStream[] {
   if (targets.length === 0) return [];
   const marks = targets.map(() => '?').join(', ');
-  const rows = db.prepare(`SELECT streamId, kind, from_ref, to_ref FROM design_unit_links WHERE kind = ? AND to_ref IN (${marks}) ORDER BY streamId, position`)
-    .all(kind, ...targets) as Record<string, unknown>[];
+  const rows = rowsOf(db.prepare(`SELECT streamId, kind, from_ref, to_ref FROM design_unit_links WHERE kind = ? AND to_ref IN (${marks}) ORDER BY streamId, position`)
+    .all(kind, ...targets));
   return rows.map(row => ({ streamId: text(row, 'streamId'), kind: text(row, 'kind'), from: text(row, 'from_ref'), to: text(row, 'to_ref') }));
 }
 
@@ -210,7 +221,7 @@ export function writeDesignUnitFoldPosition(db: Database, streamId: string, posi
  */
 export function readDesignUnitLinksUnder(db: Database, kind: string, prefix: string): DesignUnitLinkOfStream[] {
   const directory = prefix.endsWith('/') ? prefix : `${prefix}/`;
-  const rows = db.prepare('SELECT streamId, kind, from_ref, to_ref FROM design_unit_links WHERE kind = ? AND (to_ref = ? OR substr(to_ref, 1, ?) = ?) ORDER BY streamId, position')
-    .all(kind, prefix, directory.length, directory) as Record<string, unknown>[];
+  const rows = rowsOf(db.prepare('SELECT streamId, kind, from_ref, to_ref FROM design_unit_links WHERE kind = ? AND (to_ref = ? OR substr(to_ref, 1, ?) = ?) ORDER BY streamId, position')
+    .all(kind, prefix, directory.length, directory));
   return rows.map(row => ({ streamId: text(row, 'streamId'), kind: text(row, 'kind'), from: text(row, 'from_ref'), to: text(row, 'to_ref') }));
 }
