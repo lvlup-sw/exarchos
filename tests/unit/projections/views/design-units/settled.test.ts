@@ -161,21 +161,24 @@ describe('settlement fold', () => {
   });
 
   /**
-   * The rows of a decision round come first, in ledger order. A rejected deviation makes its tasks unresolved.
-   * An accepted deviation writes the current state of its tasks.
-   * A revision marks the tasks that it names revised. A row of another settle call adds nothing.
+   * The rows of a decision round feed the history of their tasks as related rows, in ledger order. They write no state row.
+   * An accepted deviation, a rejected deviation and a revision each add one related row for each task that they name.
+   * A row of another settle call adds nothing.
    */
-  it('DecisionRows_FeedTheHistory_AndARevisionMarksTheTasksRevised', () => {
+  it('DecisionRows_FeedTheHistoryAsRelatedRows_AndWriteNoState', () => {
     const data = record('op-7');
     const related = [
+      { sequence: 7, type: 'design.revised', timestamp: 't7', data: { operationId: 'op-7', affectedTasks: ['index'] } },
       { sequence: 5, type: 'deviation.decided', timestamp: 't5', data: { operationId: 'op-7', deviationId: 'dev:a', decision: 'accepted', actor: 'human:r', rationale: 'Fine.' } },
       { sequence: 6, type: 'deviation.decided', timestamp: 't6', data: { operationId: 'op-7', deviationId: 'dev:b', decision: 'rejected', actor: 'human:r', rationale: 'No.' } },
-      { sequence: 7, type: 'design.revised', timestamp: 't7', data: { operationId: 'op-7', affectedTasks: ['index'] } },
     ];
     const proposals = new Map([['dev:a', ['index']], ['dev:b', ['emit']]]);
     const rows = foldSettledUnits(prepared(), settledBatchOf(data, bundle('batch-7', [], [])), settledRow(8, data), related, proposals);
-    expect(addedStates(rows)).toEqual([
-      ['f#index@1', 'approved', 'deviation.decided'], ['f#emit@1', 'unresolved', 'deviation.decided'], ['f#index@1', 'revised', 'design.revised'],
+    expect(addedStates(rows)).toEqual([]);
+    expect(rows.related).toEqual([
+      { reference: 'f#index@1', sequence: 5, eventType: 'deviation.decided', timestamp: 't5' },
+      { reference: 'f#emit@1', sequence: 6, eventType: 'deviation.decided', timestamp: 't6' },
+      { reference: 'f#index@1', sequence: 7, eventType: 'design.revised', timestamp: 't7' },
     ]);
     const fold = settledUnitFold(bundle('batch-7', [], []), [
       { sequence: 3, type: 'deviation.proposed', timestamp: 't3', data: { deviationId: 'dev:b', affectedTasks: ['emit'] } },
@@ -185,7 +188,33 @@ describe('settlement fold', () => {
       { sequence: 6, type: 'deviation.decided', timestamp: 't6', data: { operationId: 'op-7', deviationId: 'dev:b', decision: 'rejected' } },
       settledRow(8, data),
     ];
-    expect(addedStates(fold(prepared(), committed))).toEqual([['f#emit@1', 'unresolved', 'deviation.decided']]);
+    const folded = fold(prepared(), committed);
+    expect(addedStates(folded)).toEqual([]);
+    expect(folded.related).toEqual([{ reference: 'f#emit@1', sequence: 6, eventType: 'deviation.decided', timestamp: 't6' }]);
+  });
+
+  /**
+   * A rejected deviation leaves the state that the last settlement row set. The task `parse` stays settled after the rejection.
+   * An accepted deviation in the same settle call as a settlement adds a related row, and the settlement row sets the state.
+   */
+  it('RejectedDeviation_LeavesTheStateOfTheLastSettlement', () => {
+    const first = record('op-15');
+    const settled = foldSettledUnits(prepared(), settledBatchOf(first, bundle('batch-15', ['parse'], [claim('parse')])), settledRow(9, first), [], new Map());
+    const data = record('op-16');
+    const related = [
+      { sequence: 10, type: 'deviation.decided', timestamp: 't10', data: { operationId: 'op-16', deviationId: 'dev:c', decision: 'rejected', actor: 'human:r' } },
+      { sequence: 11, type: 'deviation.decided', timestamp: 't11', data: { operationId: 'op-16', deviationId: 'dev:d', decision: 'accepted', actor: 'human:r' } },
+    ];
+    const rows = foldSettledUnits(settled, settledBatchOf(data, bundle('batch-16', ['emit'], [claim('emit')])), settledRow(12, data), related,
+      new Map([['dev:c', ['parse']], ['dev:d', ['emit']]]));
+    expect(addedStates(rows).filter(([reference]) => reference === 'f#parse@1')).toEqual([['f#parse@1', 'settled', 'execution.settled']]);
+    expect(addedStates(rows).slice(2)).toEqual([
+      ['f#emit@1', 'settled', 'execution.settled'], ['f#keep@1', 'settled', 'execution.settled'], ['f#store-choice@1', 'settled', 'execution.settled'],
+    ]);
+    expect(rows.states.every(state => state.eventType === 'workflow.prepared' || state.eventType === 'execution.settled')).toBe(true);
+    expect(rows.related.map(row => [row.reference, row.eventType, row.sequence])).toEqual([
+      ['f#parse@1', 'deviation.decided', 10], ['f#emit@1', 'deviation.decided', 11],
+    ]);
   });
 
   /**
@@ -231,13 +260,16 @@ describe('settlement fold', () => {
   });
 
   /**
-   * A stale batch verifies nothing. Its claim of the revised task `index` gets the finding `claim-superseded-by-revision`.
-   * The task stays revised, and the fold writes no result for the claim that settle did not judge.
+   * A revision of a settle call adds a related row to the task `index` and leaves it approved. Only a later prepare marks it revised.
+   * A stale batch then verifies nothing. Its claim of `index` gets the finding `claim-superseded-by-revision`.
+   * The rows stay as they are, and the fold writes no result for the claim that settle did not judge.
    */
-  it('RecompileRequiredBatch_KeepsTheRevisedState_AndWritesNoResult', () => {
+  it('RecompileRequiredBatch_KeepsTheStateAfterARevision_AndWritesNoResult', () => {
     const revised = foldSettledUnits(prepared(), settledBatchOf(record('op-11'), bundle('batch-11', [], [])), settledRow(8, record('op-11')),
       [{ sequence: 7, type: 'design.revised', timestamp: 't7', data: { operationId: 'op-11', affectedTasks: ['index'] } }], new Map());
-    expect(addedStates(revised)).toEqual([['f#index@1', 'revised', 'design.revised']]);
+    expect(addedStates(revised)).toEqual([]);
+    expect(revised.states.filter(state => state.reference === 'f#index@1').map(state => state.state)).toEqual(['approved']);
+    expect(revised.related).toEqual([{ reference: 'f#index@1', sequence: 7, eventType: 'design.revised', timestamp: 't7' }]);
     const data = record('op-12');
     const document = {
       ...bundle('batch-12', [], [claim('index')]), outcome: 'recompile-required',

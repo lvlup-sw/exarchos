@@ -435,7 +435,7 @@ describe('remit design', () => {
     const task = await s.read({ history: 'old#T-1', parts: ['state'] });
     const taskVersions = task.versions as Record<string, unknown>[];
     expect(taskVersions.map(version => version.actor)).toEqual([undefined, undefined]);
-    expect(Object.keys(taskVersions[0] ?? {}).sort()).toEqual(['changes', 'designVersion', 'digest', 'kind', 'reference', 'size', 'state', 'title']);
+    expect(Object.keys(taskVersions[0] ?? {}).sort()).toEqual(['changes', 'designVersion', 'digest', 'kind', 'reference', 'related', 'size', 'state', 'title']);
   });
 
   /** A history read of prepared units holds the delegated actor, and the superseded state that a later workflow wrote. */
@@ -459,7 +459,7 @@ describe('remit design', () => {
 
   /**
    * After a settlement, a current read gives the state and the newest result of each unit, and a history read gives each result.
-   * The history row of a decided deviation names the actor that decided it.
+   * The decided deviation changes no state. Its related row names the actor, the decision and the reason of the decider.
    */
   it('CurrentAndHistory_AfterASettlement_ReturnTheStateTheResultAndTheDecider', async () => {
     const s = await fixture();
@@ -483,10 +483,13 @@ describe('remit design', () => {
       evidence: [{ kind: 'test', ref: 'run-1' }], verification: [{ outcome: 'verified' }], choices: [] });
     const history = await s.read({ history: 'feat#left' });
     const [version] = history.versions as { changes: { state: string; trigger: Record<string, unknown> }[];
+      related: { timestamp: string; trigger: Record<string, unknown> }[];
       results: { result: Record<string, unknown>; trigger: Record<string, unknown> }[] }[];
     expect(version?.changes.map(change => [change.state, change.trigger.eventType, change.trigger.actor])).toEqual([
-      ['approved', 'workflow.prepared', undefined], ['approved', 'deviation.decided', 'human:reviewer'], ['settled', 'execution.settled', undefined],
+      ['approved', 'workflow.prepared', undefined], ['settled', 'execution.settled', undefined],
     ]);
+    expect(version?.related).toEqual([{ timestamp: decided.timestamp, trigger: { streamId: 'feat', sequence: decided.sequence,
+      eventType: 'deviation.decided', actor: 'human:reviewer', decision: 'accepted', reason: 'It is sound.' } }]);
     expect(version?.results.map(entry => [entry.result.batchId, entry.trigger.eventType])).toEqual([['batch-1', 'execution.settled']]);
   });
 

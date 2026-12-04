@@ -1,5 +1,5 @@
 /**
- * The rows of the design unit store of one stream: units, links, states and results.
+ * The rows of the design unit store of one stream: units, links, states, results and related rows.
  * Storage keeps each list in its given order and returns it in the same order.
  * The projection layer owns the meaning of the rows. Storage only reads and replaces them.
  */
@@ -46,12 +46,24 @@ export interface DesignUnitResultRow {
   readonly result: string;
 }
 
+/**
+ * One related row: a ledger row that is part of the history of a unit and does not change its state.
+ * A `deviation.decided` row and a `design.revised` row of a settle call give one for each task that they name.
+ */
+export interface DesignUnitRelatedRow {
+  readonly reference: string;
+  readonly sequence: number;
+  readonly eventType: string;
+  readonly timestamp: string;
+}
+
 /** The complete design unit rows of one stream. */
 export interface DesignUnitRowSet {
   readonly units: readonly DesignUnitRow[];
   readonly links: readonly DesignUnitLinkRow[];
   readonly states: readonly DesignUnitStateRow[];
   readonly results: readonly DesignUnitResultRow[];
+  readonly related: readonly DesignUnitRelatedRow[];
 }
 
 /** One ledger row of a commit, as a design unit fold reads it. `data` is the payload of the row. */
@@ -78,7 +90,7 @@ export interface DesignUnitFoldPosition {
 }
 
 /** The row set of a stream with no unit. */
-export const EMPTY_DESIGN_UNIT_ROWS: DesignUnitRowSet = Object.freeze({ units: [], links: [], states: [], results: [] });
+export const EMPTY_DESIGN_UNIT_ROWS: DesignUnitRowSet = Object.freeze({ units: [], links: [], states: [], results: [], related: [] });
 
 /** Reads one result row as an object of columns, or throws on a value that is not one. */
 function columns(value: unknown): Record<string, unknown> {
@@ -119,7 +131,10 @@ export function readDesignUnitRows(db: Database, streamId: string): DesignUnitRo
   const results = all('SELECT reference, sequence, event_type, timestamp, result FROM design_unit_results WHERE streamId = ? ORDER BY position')
     .map(row => ({ reference: text(row, 'reference'), sequence: integer(row, 'sequence'), eventType: text(row, 'event_type'),
       timestamp: text(row, 'timestamp'), result: text(row, 'result') }));
-  return { units, links, states, results };
+  const related = all('SELECT reference, sequence, event_type, timestamp FROM design_unit_related WHERE streamId = ? ORDER BY position')
+    .map(row => ({ reference: text(row, 'reference'), sequence: integer(row, 'sequence'), eventType: text(row, 'event_type'),
+      timestamp: text(row, 'timestamp') }));
+  return { units, links, states, results, related };
 }
 
 /**
@@ -135,7 +150,7 @@ export function readDesignUnitStatesOfReference(db: Database, reference: string)
 
 /** Replaces the rows of one stream. The caller holds the transaction. */
 export function replaceDesignUnitRows(db: Database, streamId: string, rows: DesignUnitRowSet): void {
-  for (const table of ['design_units', 'design_unit_links', 'design_unit_states', 'design_unit_results']) {
+  for (const table of ['design_units', 'design_unit_links', 'design_unit_states', 'design_unit_results', 'design_unit_related']) {
     db.prepare(`DELETE FROM ${table} WHERE streamId = ?`).run(streamId);
   }
   const unit = db.prepare('INSERT INTO design_units (streamId, position, reference, kind, unit_id, design_version, title, digest, unit) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
@@ -146,6 +161,8 @@ export function replaceDesignUnitRows(db: Database, streamId: string, rows: Desi
   rows.states.forEach((row, index) => state.run(streamId, index, row.reference, row.state, row.sequence, row.eventType, row.timestamp));
   const result = db.prepare('INSERT INTO design_unit_results (streamId, position, reference, sequence, event_type, timestamp, result) VALUES (?, ?, ?, ?, ?, ?, ?)');
   rows.results.forEach((row, index) => result.run(streamId, index, row.reference, row.sequence, row.eventType, row.timestamp, row.result));
+  const related = db.prepare('INSERT INTO design_unit_related (streamId, position, reference, sequence, event_type, timestamp) VALUES (?, ?, ?, ?, ?, ?)');
+  rows.related.forEach((row, index) => related.run(streamId, index, row.reference, row.sequence, row.eventType, row.timestamp));
   indexDesignUnitText(db, streamId);
 }
 

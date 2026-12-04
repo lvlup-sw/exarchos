@@ -15,6 +15,7 @@
  * A read of the store gives the fold position with the rows, so a caller can see that a stream lacks units.
  *
  * Each `execution.settled` row folds its settlement bundle into the states and the results of its design version.
+ * The decision rows and the revision row of its settle call add related rows to the history of their tasks, and no state row.
  * Settle runs that fold step in its commit, and a rebuild runs it on the same row and bundle.
  */
 import {
@@ -675,12 +676,20 @@ export interface DesignUnitResultEntry {
   readonly timestamp: string;
   readonly trigger: { readonly streamId: string; readonly sequence: number; readonly eventType: string };
 }
-/** The units, links, states and results of one stream, each parsed with its contract schema. */
+/** One related row of a unit: a ledger row in its history that did not change its state. */
+export interface DesignUnitRelatedEntry {
+  readonly reference: string;
+  readonly timestamp: string;
+  readonly trigger: { readonly streamId: string; readonly sequence: number; readonly eventType: string };
+}
+
+/** The units, links, states, results and related rows of one stream, each parsed with its contract schema. */
 export interface DesignUnitStore {
   readonly units: readonly DesignUnitV1[];
   readonly links: readonly DesignUnitLinkV1[];
   readonly states: readonly DesignUnitStateV1[];
   readonly results: readonly DesignUnitResultEntry[];
+  readonly related: readonly DesignUnitRelatedEntry[];
 }
 
 /** Parses stored rows into the contract shapes. A row that the contract refuses throws. */
@@ -696,6 +705,8 @@ export function decodeDesignUnitRows(streamId: string, rows: DesignUnitRowSet): 
       result: DesignUnitResultV1Schema.parse(JSON.parse(row.result)), timestamp: row.timestamp,
       trigger: { streamId, sequence: row.sequence, eventType: row.eventType },
     })),
+    related: rows.related.map(row => ({ reference: row.reference, timestamp: row.timestamp,
+      trigger: { streamId, sequence: row.sequence, eventType: row.eventType } })),
   };
 }
 
