@@ -10,7 +10,7 @@
 import { contentDigest } from '../../contract/capsule/capsule-digest.js';
 import type { CapsuleScope, RemitCapsuleV1 } from '../../contract/capsule/remit-capsule.js';
 import { createGitObserver } from '../../utils/git-observer.js';
-import { canonicalCheckJson, type CheckJsonValue } from '../../workflow/design-record/decision-check.js';
+import { canonicalCheckJson, CheckJsonValueSchema } from '../../workflow/design-record/decision-check.js';
 import type { CheckTableMismatch, SettlementClaim } from './adjudicate.js';
 import type { ClaimedTree } from './settle-scope.js';
 
@@ -36,7 +36,7 @@ export function emittedCheckCases(source: string): string[] | undefined {
     try {
       const text: unknown = JSON.parse(match[1] ?? '');
       if (typeof text !== 'string') return undefined;
-      cases.push(canonicalCheckJson(JSON.parse(text) as CheckJsonValue));
+      cases.push(canonicalCheckJson(CheckJsonValueSchema.parse(JSON.parse(text))));
     } catch {
       return undefined;
     }

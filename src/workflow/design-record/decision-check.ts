@@ -114,6 +114,11 @@ export function checkDomainProblem(domain: CheckDomain, depth = 0): string | und
   }
 }
 
+/** True when the value is an object that is not null and not an array. */
+function isJsonRecord(value: unknown): value is Readonly<Record<string, unknown>> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
 /** True when the value is in the domain, by the rule of testgen. */
 export function inCheckDomain(domain: CheckDomain, value: unknown): boolean {
   switch (domain.kind) {
@@ -128,10 +133,10 @@ export function inCheckDomain(domain: CheckDomain, value: unknown): boolean {
     case 'nullable': return value === null || inCheckDomain(domain.value, value);
     case 'array': return Array.isArray(value) && value.length >= domain.minLength && value.length <= domain.maxLength
       && Array.from(value).every((element) => inCheckDomain(domain.element, element));
-    case 'record': return value !== null && typeof value === 'object' && !Array.isArray(value)
+    case 'record': return isJsonRecord(value)
       && Object.keys(value).length === Object.keys(domain.fields).length
       && Object.entries(domain.fields).every(([key, field]) => Object.hasOwn(value, key)
-        && inCheckDomain(field, (value as Record<string, unknown>)[key]));
+        && inCheckDomain(field, value[key]));
   }
 }
 
@@ -247,7 +252,7 @@ function uncoveredLimits(domain: CheckDomain, path: string, values: readonly unk
       return domain.maxLength === 0 ? lengths : [...lengths, ...uncoveredLimits(domain.element, `${path}[]`, arrays.flat(1))];
     }
     case 'record': {
-      const records = values.filter((value): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value));
+      const records = values.filter(isJsonRecord);
       return Object.entries(domain.fields).flatMap(([key, field]) => uncoveredLimits(field, fieldPath(path, key),
         records.filter((value) => Object.hasOwn(value, key)).map((value) => value[key])));
     }
@@ -267,10 +272,11 @@ export function uncoveredCheckLimits(check: TestgenDecisionCheck): CheckLimit[] 
  * The `propertyRef` is the reference of the decision. The worker adds the framework and the target.
  */
 export function checkTestgenRequest(reference: string, check: TestgenDecisionCheck) {
+  const assumptions: string[] = [];
   return {
     contractVersion: 2 as const,
     propertyRef: reference,
-    assumptions: [] as string[],
+    assumptions,
     domain: checkRecordDomain(check),
     cases: check.cases.map((row): CheckJsonValue => ({ input: row.input, expected: row.expected })),
   };
