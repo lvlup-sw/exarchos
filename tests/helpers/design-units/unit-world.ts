@@ -73,7 +73,7 @@ export function pin(world: UnitWorld): UnitWorld {
     { kind: 'appliesTo' as const, from: oldRef('C', version), to: oldRef('R', version) },
   ];
   const old = foldPreparedUnits(world.old, rowAt(sequence, 'workflow.prepared'), { designVersion: version, units, links },
-    undefined, reference => terminalIn(world.later, reference) !== undefined);
+    undefined, reference => terminalIn(world.later, reference));
   return { ...world, old, sequence, version };
 }
 
@@ -94,7 +94,7 @@ export function supersede(world: UnitWorld): UnitWorld {
   const units: DesignUnitV1[] = [{ kind: 'decision', ...base(LATER, 'D', 1), status: 'approved', question: 'D?', default: 'The new rule.', appliesTo: [], round: 1 }];
   const later = foldPreparedUnits(world.later, trigger,
     { designVersion: 1, units, links: [], supersedes: [{ from: `${LATER}#D@1`, references: ['R', 'T1', 'T2', 'C'].map(id => `${OLD}#${id}`) }] },
-    reference => resolveUnitReference(() => world.old, reference, trigger.timestamp), reference => terminalIn(world.old, reference) !== undefined,
+    reference => resolveUnitReference(() => world.old, reference, trigger.timestamp), reference => terminalIn(world.old, reference),
     reference => stateInOwnStream(() => world.old, reference, trigger.timestamp));
   return { ...world, later, sequence };
 }

@@ -55,12 +55,7 @@ function statesIn(world: World, reference: string): DesignUnitStateOfStream[] {
     .sort((a, b) => (a.timestamp < b.timestamp ? -1 : a.timestamp > b.timestamp ? 1 : 0));
 }
 
-/** The terminal test of a fold step of `feature` at `asOf`, from the rows of the other workflow. */
-function terminalOf(world: World, feature: string, asOf: string): (reference: string) => boolean {
-  return reference => terminalStateOf(ref => statesIn(world, ref), reference, { asOf, except: feature }) !== undefined;
-}
-
-/** The terminal state of a unit in the other workflow at `asOf`, for a settle fold step of `feature`. */
+/** The terminal state of a unit in the other workflow at `asOf`, for a fold step of `feature`. */
 function terminalStateIn(world: World, feature: string, asOf: string): (reference: string) => string | undefined {
   return reference => terminalStateOf(ref => statesIn(world, ref), reference, { asOf, except: feature })?.state;
 }
@@ -90,7 +85,7 @@ const prepareOld: Step = (world) => {
   ];
   const trigger = triggerOf(world, OLD, 'workflow.prepared');
   const rows = foldPreparedUnits(world.rows[OLD] ?? EMPTY_DESIGN_UNIT_ROWS, trigger, { designVersion: version, units, links },
-    undefined, terminalOf(world, OLD, trigger.timestamp));
+    undefined, terminalStateIn(world, OLD, trigger.timestamp));
   return advance(world, OLD, rows, { version });
 };
 
@@ -116,7 +111,7 @@ const supersedeOld: Step = (world) => {
   const units: DesignUnitV1[] = [{ kind: 'decision', ...base(LATER, 'D', 1), status: 'approved', question: 'D?', default: 'The new rule.', appliesTo: [], round: 1 }];
   const rows = foldPreparedUnits(world.rows[LATER] ?? EMPTY_DESIGN_UNIT_ROWS, trigger,
     { designVersion: 1, units, links: [], supersedes: [{ from: `${LATER}#D@1`, references: [`${OLD}#R`, `${OLD}#T`, `${OLD}#C`] }] },
-    reference => resolveUnitReference(() => earlier, reference, trigger.timestamp), terminalOf(world, LATER, trigger.timestamp));
+    reference => resolveUnitReference(() => earlier, reference, trigger.timestamp), terminalStateIn(world, LATER, trigger.timestamp));
   return advance(world, LATER, rows, { superseding: true });
 };
 
