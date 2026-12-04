@@ -9,6 +9,7 @@
  * When the file read is cheaper and the file holds the record bytes, the answer gives the path and digest of the file.
  * A read of units then keeps each unit with no intent part, so the state, the result and the live units stay in the answer.
  * Settle writes no state and no result yet, so each read returns the states that the store holds and a null result.
+ * A read that touches a stream whose unit store is not complete names the stream, the capsule version and the reason.
  */
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -27,6 +28,7 @@ import {
   type DesignArguments,
   type DesignExport,
   type DesignFileRead,
+  type DesignIncompleteStream,
   type DesignPart,
   type DesignRead,
   type DesignStateChange,
@@ -96,9 +98,13 @@ function tokensOf(value: unknown): number {
 class StoreCache {
   private readonly stores = new Map<string, DesignUnitStore>();
 
+  /** Each stream whose rows the read used: a store that it opened, or a stream that set a state that it read. */
+  readonly touched = new Set<string>();
+
   constructor(private readonly eventStore: EventStore) {}
 
   of(feature: string): DesignUnitStore {
+    this.touched.add(feature);
     let store = this.stores.get(feature);
     if (store === undefined) {
       store = readDesignUnitStore(this.eventStore, feature);
@@ -109,7 +115,9 @@ class StoreCache {
 
   /** Each state of one unit in every stream, in the order of time. A later workflow writes `superseded` in its own rows. */
   statesOf(reference: string): DesignUnitStateV1[] {
-    return this.eventStore.readDesignUnitStatesOf(reference).map(state => DesignUnitStateV1Schema.parse({
+    const rows = this.eventStore.readDesignUnitStatesOf(reference);
+    for (const row of rows) this.touched.add(row.streamId);
+    return rows.map(state => DesignUnitStateV1Schema.parse({
       reference: state.reference, state: state.state, timestamp: state.timestamp,
       trigger: { streamId: state.streamId, sequence: state.sequence, eventType: state.eventType },
     }));
@@ -449,6 +457,37 @@ function namedFeatures(args: DesignArguments): string[] {
   return [...features];
 }
 
+/** The longest reason of an incomplete stream in an answer, so that the list stays small against the response ceiling. */
+const MAX_REASON_CHARS = 500;
+
+/**
+ * True when a read can hold units of any stream: a find, a current read or a context of files with no `featureId`.
+ * A stream whose store is not complete can then lack a unit or a link, so the read touches each such stream.
+ */
+function readsEveryStream(read: DesignRead, args: DesignArguments): boolean {
+  if (args.featureId !== undefined) return false;
+  return read === 'find' || read === 'current' || (read === 'context' && args.taskId === undefined);
+}
+
+/**
+ * Each stream that the read touches whose unit store is not complete, with the capsule version and the reason.
+ * A read never gives an answer from an incomplete store as a complete answer. A complete store adds nothing.
+ */
+function incompleteOf(read: DesignRead, args: DesignArguments, cache: StoreCache, eventStore: EventStore): DesignIncompleteStream[] {
+  const touched = new Set([...namedFeatures(args), ...cache.touched]);
+  const every = readsEveryStream(read, args);
+  return eventStore.readIncompleteDesignUnitFolds()
+    .filter(fold => every || touched.has(fold.streamId))
+    .map(fold => ({ streamId: fold.streamId, capsuleVersion: fold.capsuleVersion ?? null,
+      reason: (fold.reason ?? 'The fold of the stream did not read each prepared record.').slice(0, MAX_REASON_CHARS) }));
+}
+
+/** The message of an answer that touches a stream whose unit store is not complete. */
+function incompleteMessage(incomplete: readonly DesignIncompleteStream[]): string {
+  const list = incomplete.map(entry => `'${entry.streamId}'${entry.capsuleVersion === null ? '' : ` (capsule v${entry.capsuleVersion})`}`).join(', ');
+  return `The answer is not complete: the unit store of ${list} lacks units of a prepared record that the fold cannot read.`;
+}
+
 /** True when a value names a read, not a message that refuses the arguments. */
 function isDesignRead(value: string): value is DesignRead {
   return DESIGN_READS.some(read => read === value);
@@ -541,25 +580,33 @@ export async function handleDesign(raw: Record<string, unknown>, ctx: DispatchCo
     const kept = new Set(references.map(item => item.reference));
     return selection.units.filter(unit => kept.has(unit.reference));
   };
+  const blocks = selection.as === 'export' ? selection.units.map(unit => blockOf(unit, cache)) : [];
+  const versions: DesignUnitVersion[] = [];
+  if (selection.as === 'versions') {
+    const ledger = new LedgerRowCache(eventStore);
+    for (const unit of selection.units) versions.push(await versionOf(unit, cache, ledger, parts));
+  }
+  const heads = selection.as === 'heads' ? selection.units.map(unit => headOf(unit, cache)) : [];
+  const views = selection.as === 'units' ? selection.units.map(unit => viewOf(unit, cache, parts)) : [];
+  const incomplete = incompleteOf(named, args, cache, eventStore);
+  const flagged = incomplete.length > 0 ? { incomplete } : {};
+  const fixed = { ...missing, ...flagged, ...(incomplete.length > 0 ? { message: incompleteMessage(incomplete) } : {}) };
   if (selection.as === 'export') {
-    const fitted = fit(selection.units.map(unit => blockOf(unit, cache)), budget, ceilingOf({ title: selection.title, ...missing }));
+    const fitted = fit(blocks, budget, ceilingOf({ title: selection.title, ...fixed }));
     ({ used, omitted } = fitted);
     keptUnits = keptOf(fitted.kept);
     const markdown = [selection.title ?? '', ...fitted.kept.map(block => block.markdown)].join('\n\n') + '\n';
     body = { export: selection.exportKind, markdown, exported: fitted.kept.map(({ reference, digest }) => ({ reference, digest })) };
   } else if (selection.as === 'versions') {
-    const ledger = new LedgerRowCache(eventStore);
-    const versions: DesignUnitVersion[] = [];
-    for (const unit of selection.units) versions.push(await versionOf(unit, cache, ledger, parts));
-    const fitted = fit(versions, budget, ceilingOf(missing));
+    const fitted = fit(versions, budget, ceilingOf(fixed));
     ({ used, omitted } = fitted);
     body = { versions: fitted.kept };
   } else if (selection.as === 'heads') {
-    const fitted = fit(selection.units.map(unit => headOf(unit, cache)), budget, ceilingOf(missing));
+    const fitted = fit(heads, budget, ceilingOf(fixed));
     ({ used, omitted } = fitted);
     body = { heads: fitted.kept };
   } else {
-    const fitted = fit(selection.units.map(unit => viewOf(unit, cache, parts)), budget, ceilingOf(missing));
+    const fitted = fit(views, budget, ceilingOf(fixed));
     ({ used, omitted } = fitted);
     keptViews = fitted.kept;
     if (parts.has('intent')) keptUnits = keptOf(fitted.kept);
@@ -575,17 +622,19 @@ export async function handleDesign(raw: Record<string, unknown>, ctx: DispatchCo
   if (fileRead !== undefined) {
     const units = keptViews?.map(withoutIntent);
     const pointed = units === undefined ? {} : { units };
-    const digest = `sha256:${contentDigest({ read: named, fileRead, ...pointed, omitted, ...missing })}`;
-    if (args.ifDigest === digest) return { success: true, data: { read: named, digest, unchanged: true } };
+    const digest = `sha256:${contentDigest({ read: named, fileRead, ...pointed, omitted, ...missing, ...flagged })}`;
+    if (args.ifDigest === digest) return { success: true, data: { read: named, digest, unchanged: true, ...flagged } };
+    const message = incomplete.length > 0 ? `${incompleteMessage(incomplete)} ${fileReadMessage(fileRead)}` : fileReadMessage(fileRead);
     return { success: true, data: {
-      read: named, digest, empty: false, message: fileReadMessage(fileRead), fileRead, ...pointed, omitted, ...missing,
+      read: named, digest, empty: false, message, fileRead, ...pointed, omitted, ...missing, ...flagged,
       budget: { tokens: budget, used: units === undefined ? 0 : units.reduce((sum, unit) => sum + tokensOf(unit), 0) },
     } };
   }
-  const digest = `sha256:${contentDigest({ read: named, ...body, omitted, ...missing })}`;
-  if (args.ifDigest === digest) return { success: true, data: { read: named, digest, unchanged: true } };
+  const digest = `sha256:${contentDigest({ read: named, ...body, omitted, ...missing, ...flagged })}`;
+  if (args.ifDigest === digest) return { success: true, data: { read: named, digest, unchanged: true, ...flagged } };
+  const messages = [...(incomplete.length > 0 ? [incompleteMessage(incomplete)] : []), ...(empty ? [selection.emptyMessage] : [])];
   return { success: true, data: {
-    read: named, digest, empty, ...(empty ? { message: selection.emptyMessage } : {}),
-    ...body, omitted, ...missing, budget: { tokens: budget, used },
+    read: named, digest, empty, ...(messages.length > 0 ? { message: messages.join(' ') } : {}),
+    ...body, omitted, ...missing, ...flagged, budget: { tokens: budget, used },
   } };
 }

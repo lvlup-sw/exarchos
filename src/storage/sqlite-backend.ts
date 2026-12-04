@@ -34,6 +34,7 @@ import type {
 import { SCHEMA_VERSION, SCHEMA_DDL } from './sqlite/schema.js';
 import {
   readDesignUnitFoldPosition,
+  readIncompleteDesignUnitFolds,
   readDesignUnitLinksTo,
   readDesignUnitLinksUnder,
   readDesignUnitRows,
@@ -44,6 +45,7 @@ import {
   writeDesignUnitFoldPosition,
   type CommittedRow,
   type DesignUnitFold,
+  type DesignUnitFoldOfStream,
   type DesignUnitFoldPosition,
   type DesignUnitLinkOfStream,
   type DesignUnitRowSet,
@@ -1431,6 +1433,11 @@ export class SqliteBackend implements StorageBackend {
   /** Reads the fold position of one stream, or `undefined` when the store never folded it. */
   readDesignUnitFoldPosition(streamId: string): DesignUnitFoldPosition | undefined {
     return readDesignUnitFoldPosition(this.db, streamId);
+  }
+
+  /** Reads the fold position of each stream whose fold is not complete. */
+  readIncompleteDesignUnitFolds(): DesignUnitFoldOfStream[] {
+    return readIncompleteDesignUnitFolds(this.db);
   }
 
   /**

@@ -205,6 +205,27 @@ export function readDesignUnitFoldPosition(db: Database, streamId: string): Desi
   };
 }
 
+/** One fold position with the stream that holds it. */
+export interface DesignUnitFoldOfStream extends DesignUnitFoldPosition {
+  readonly streamId: string;
+}
+
+/** Reads the fold position of each stream whose fold is not complete, in the order of the stream id. */
+export function readIncompleteDesignUnitFolds(db: Database): DesignUnitFoldOfStream[] {
+  const rows = rowsOf(db.prepare('SELECT streamId, sequence, reason, capsule_version FROM design_unit_folds WHERE complete = 0 ORDER BY streamId').all());
+  return rows.map(row => {
+    const reason = row['reason'];
+    const capsuleVersion = row['capsule_version'];
+    return {
+      streamId: text(row, 'streamId'),
+      sequence: integer(row, 'sequence'),
+      complete: false,
+      ...(typeof reason === 'string' ? { reason } : {}),
+      ...(typeof capsuleVersion === 'number' ? { capsuleVersion } : {}),
+    };
+  });
+}
+
 /** Writes the fold position of one stream, or removes it when `position` is `undefined`. The caller holds the transaction. */
 export function writeDesignUnitFoldPosition(db: Database, streamId: string, position: DesignUnitFoldPosition | undefined): void {
   if (position === undefined) {
