@@ -1410,6 +1410,12 @@ decisions:
     status: "Built on design-units/f-skills-read. The maintainer reviews this dated change at the review of the slice."
 
   - date: "2026-12-04"
+    source: "Slice F of reports/differential-settlement/ask-slice-plan.md, the new text of DR-9 of ask-design.md that the maintainer decided on 2026-12-04"
+    decision: >-
+      A unit is never edited. A new decision supersedes it. A correction before settle is a deviation in the loop that exists, and the person decides it with the decisions of a held batch. A correction after settle is a new workflow with a new feature id. Its plan holds a decision with a supersedes that names the earlier unit, and the prepare of the new workflow marks that unit superseded in its own rows. No prepare runs on a settled workflow: prepare refuses a phase that moved on with PHASE_NOT_PREPARABLE. No second writer of a design revision is added: only settle records design.revised. The first text of DR-9 named a compile path after the build, and the plane has none. The history read of remit design gives a superseded change the row that set it (the workflow.prepared row of the later workflow) and supersededBy, the reference of each unit of the later workflow whose supersedes link names the unit. supersededBy is an optional field of a state change, so an older answer keeps its shape. The delegate and oneshot skills state the rule after the final report, and the history read is a beyond-boundary read in the call-shape census.
+    status: "Built on design-units/f-skills-read."
+
+  - date: "2026-12-04"
     source: "Slice H of reports/differential-settlement/ask-slice-plan.md (the lifecycle is a table of the contract)"
     decision: >-
       The fold of design unit states obeys DESIGN_UNIT_LIFECYCLE of @lvlup-sw/strategos-contracts 0.19.0. Remit keeps no copy of the table: the prepare and settle folds ask it for each next state. tests/unit/projections/views/design-units/lifecycle.test.ts runs each sequence of up to five prepare, settle, revision and supersedes steps over two workflows, and proves that each state change is a row of the table and that the steps reach each row. Because the table has no transition out of revised or superseded, the settle fold writes no state row for a unit that is terminal in its own stream or, as of the settlement row, in another stream, at the settle commit and in a rebuild. That rule is the table, read on design-units/e-settle-record. This layer adds no second rule.

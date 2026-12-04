@@ -114,8 +114,16 @@ const StateTriggerSchema = z.object({
   reason: z.string().optional(),
 }).strict();
 
-/** One change of the state of a unit and the ledger row that made it. */
-const StateChangeSchema = z.object({ state: z.string(), timestamp: z.string(), trigger: StateTriggerSchema }).strict();
+/**
+ * One change of the state of a unit and the ledger row that made it.
+ * A `superseded` change also holds `supersededBy`: the reference of each unit of the later workflow that replaced the unit.
+ */
+const StateChangeSchema = z.object({
+  state: z.string(),
+  timestamp: z.string(),
+  trigger: StateTriggerSchema,
+  supersededBy: z.array(z.string()).optional(),
+}).strict();
 
 /** Who made a decision: the person, who approved its default or answered it, or the agent, to whom the person delegated it. */
 const DecisionActorSchema = z.object({ kind: z.enum(['person', 'agent']), status: z.string() }).strict();
