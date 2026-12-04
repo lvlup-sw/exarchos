@@ -6,7 +6,7 @@
  * A new design version marks each earlier version of a unit with a changed text as `revised`.
  * A unit that the plan of a later workflow supersedes gets the state `superseded` in the rows of that later workflow.
  * The lifecycle table of the contract picks each state. A unit that the row also supersedes is `superseded`, not `revised`.
- * The states `revised` and `superseded` are terminal. The terminal state of a unit in another stream is its state before the row.
+ * The states `revised` and `superseded` are terminal. The terminal state of a unit in another stream is its state before the row, at prepare or at settle.
  *
  * Prepare runs the same fold step in the commit that pins the capsule, so a rebuild gives the same rows.
  * The store keeps a fold position for each stream, and a backfill folds only the ledger rows after it.
