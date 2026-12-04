@@ -84,7 +84,7 @@ export const settleActions: readonly BuiltinToolAction[] = [
       'Failed gates or incomplete claims return corrective-capsule. ' +
       'Passing tasks stay complete. A revision that names a claimed or unfinished required task gives recompile-required (prepare again). ' +
       'Settle a held batch with the same batchId and its deviation decisions. Use a new batchId if a critic holds it with no deviations. ' +
-      'Every verdict is a successful call. A retry of the same capsuleVersion and batchId returns its recorded verdict.',
+      'Every verdict is a successful call.',
     schema: z
       .object({
         capsuleVersion: z
@@ -92,7 +92,7 @@ export const settleActions: readonly BuiltinToolAction[] = [
           .int()
           .min(1)
           .optional()
-          .describe('The capsule version prepare returned. Required unless the capsule itself is submitted'),
+          .describe('The capsule version prepare returned. Required unless `capsule` is given'),
         capsule: z
           .record(z.string(), z.unknown())
           .optional()
@@ -102,7 +102,7 @@ export const settleActions: readonly BuiltinToolAction[] = [
           .min(1)
           .describe(
             'Names this batch. With the capsule version it is the settlement key: a retry reuses ' +
-              'it, and a correction takes a new one',
+              'it and gets the recorded verdict, and a correction takes a new one',
           ),
         claims: z
           .array(
@@ -139,22 +139,21 @@ export const settleActions: readonly BuiltinToolAction[] = [
                           .string()
                           .min(1)
                           .max(MAX_PLAN_DECISION_ID_LENGTH)
-                          .optional()
-                          .describe('The id of the plan decision that the choice answers'),
+                          .optional(),
                       })
                       .strict(),
                   )
                   .max(MAX_RATIONALE_ENTRIES_PER_CLAIM)
                   .optional()
                   .describe(
-                    'Completed claims only: choices under a capsule `delegatedDecisions` id',
+                    'Completed claims only: choices under a capsule `delegatedDecisions` id. `decision` is the plan decision it answers',
                   ),
               })
               .strict(),
           )
           .optional()
           .describe(
-            'The batch: one entry per task that it reports, and at least one. A required task ' +
+            'The batch: at least one entry, one per reported task. A required task ' +
               'that the stream shows complete needs no claim',
           ),
         critic: z
@@ -174,7 +173,7 @@ export const settleActions: readonly BuiltinToolAction[] = [
           .strict()
           .optional()
           .describe(
-            `Compiler 9 and 10: the critic stage verdict at the integration tip it reviewed (at most ${MAX_CRITIC_DIMENSIONS} dimensions)`,
+            `Compiler 9 and 10: the critic stage verdict at the reviewed integration tip (at most ${MAX_CRITIC_DIMENSIONS} dimensions)`,
           ),
         documents: z
           .array(
@@ -200,7 +199,7 @@ export const settleActions: readonly BuiltinToolAction[] = [
                   .array(z.string().min(1))
                   .max(MAX_AFFECTED_TASKS_PER_DEVIATION)
                   .optional()
-                  .describe('Unfinished current-plan tasks that the deviation changes, none claimed as completed'),
+                  .describe('Unfinished current-plan tasks that the deviation changes, none claimed completed'),
                 proposedChange: z.string().min(1).optional(),
               })
               .strict(),
