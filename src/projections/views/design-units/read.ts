@@ -36,6 +36,7 @@ import {
   type DesignUnitVersion,
   type DesignUnitView,
 } from './read-schema.js';
+import { isLiveState, isTerminalState } from './lifecycle.js';
 import {
   backfillDesignUnits,
   parseUnitReference,
@@ -47,12 +48,6 @@ import {
 
 /** The number of hits of a find that names no limit. */
 const DEFAULT_FIND_LIMIT = 20;
-
-/** The states of a unit that is no longer live. */
-const NOT_LIVE: ReadonlySet<string> = new Set(['revised', 'superseded']);
-
-/** The states of a unit that is live: a current read returns only units in one of them. */
-const LIVE: ReadonlySet<string> = new Set(['approved', 'settled', 'unresolved']);
 
 /** One block of an export: the markdown of one unit, with its reference and its digest. */
 interface ExportBlock {
@@ -304,7 +299,7 @@ function selectFiles(files: readonly string[], feature: string | undefined, even
     const store = cache.of(streamId);
     const from = new Set(links.filter(link => link.streamId === streamId).map(link => link.from));
     const live = newestUnits(store).filter(unit => unit.kind === 'task' && from.has(unit.reference)
-      && !NOT_LIVE.has(cache.stateOf(unit.reference)?.state ?? ''));
+      && !isTerminalState(cache.stateOf(unit.reference)?.state));
     tasks.push(...live);
     context.push(...contextOfTasks(store, live).filter(unit => unit.kind !== 'task'));
   }
@@ -339,7 +334,7 @@ function newestTimestamp(store: DesignUnitStore): string {
  */
 function selectCurrent(prefix: string, feature: string | undefined, eventStore: EventStore, cache: StoreCache): Selection {
   const links = eventStore.readDesignUnitLinksUnder('touches', prefix).filter(link => feature === undefined || link.streamId === feature);
-  const live = (unit: DesignUnitV1) => LIVE.has(cache.stateOf(unit.reference)?.state ?? '');
+  const live = (unit: DesignUnitV1) => isLiveState(cache.stateOf(unit.reference)?.state);
   const groups: { streamId: string; newest: string; units: DesignUnitV1[] }[] = [];
   for (const streamId of [...new Set(links.map(link => link.streamId))]) {
     const store = cache.of(streamId);

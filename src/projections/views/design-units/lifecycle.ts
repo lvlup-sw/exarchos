@@ -31,6 +31,14 @@ export function isTerminalState(state: string | undefined): boolean {
   return state !== undefined && TERMINAL_STATES.has(state);
 }
 
+/** The states that the lifecycle table lists and does not mark as terminal. */
+const LIVE_STATES: ReadonlySet<string> = new Set(DESIGN_UNIT_LIFECYCLE.states.filter(entry => !entry.terminal).map(entry => entry.state));
+
+/** True when `state` is a live state of the unit lifecycle: a state of the table that is not terminal. */
+export function isLiveState(state: string | undefined): boolean {
+  return state !== undefined && LIVE_STATES.has(state);
+}
+
 /**
  * The next state of a unit, or `undefined` when the table gives no transition.
  * `state` is the state of the unit before the row, or `undefined` when the unit has no state.
