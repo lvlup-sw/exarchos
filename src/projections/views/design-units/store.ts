@@ -5,7 +5,9 @@
  *
  * A new design version marks each earlier version of a unit with a changed text as `revised`.
  * A unit that the plan of a later workflow supersedes gets the state `superseded` in the rows of that later workflow.
+ * The lifecycle table of the contract picks each state. A unit that the row also supersedes is `superseded`, not `revised`.
  * The states `revised` and `superseded` are terminal. The fold writes no state row for a unit that is terminal in any stream.
+ *
  * Prepare runs the same fold step in the commit that pins the capsule, so a rebuild gives the same rows.
  * The store keeps a fold position for each stream, and a backfill folds only the ledger rows after it.
  *
@@ -36,30 +38,14 @@ import {
   type DesignUnitStateOfStream,
 } from '../../../storage/sqlite/design-unit-rows.js';
 import { capsuleOfRecord, CustodyCorruptError } from '../../../workflow/capsule/prepared-custody.js';
+import { initialUnitState, isInitialState, isTerminalState, nextUnitState, stateOrder, type UnitFacts } from './lifecycle.js';
 import { designUnitsOfBundle, type PreparedDesignUnits } from './units.js';
 
 /** The ledger row that pins a capsule. It is the one row that this fold reads. */
 const PREPARED_TYPE = 'workflow.prepared';
 
-/** The state of a unit that a pinned capsule holds. */
-const APPROVED = 'approved';
-
-/** The state of an earlier version of a unit whose text a later design version of the same workflow changes. */
-const REVISED = 'revised';
-
-/** The state of a unit that a unit of a later workflow supersedes. */
-const SUPERSEDED = 'superseded';
-
-/** The terminal states of the unit lifecycle. A unit in one of them takes no other state. */
-const TERMINAL_STATES: ReadonlySet<string> = new Set([REVISED, SUPERSEDED]);
-
 /** Each state row of one unit reference in every stream, in the order of time. */
 export type DesignUnitStatesOf = (reference: string) => readonly DesignUnitStateOfStream[];
-
-/** True when `state` is a terminal state of the unit lifecycle. */
-export function isTerminalState(state: string): boolean {
-  return TERMINAL_STATES.has(state);
-}
 
 /**
  * The first terminal state row of a unit, or `undefined` when the unit is live.
@@ -109,7 +95,7 @@ export function resolveUnitReference(rowsOf: DesignUnitRowsOf, reference: string
   const rows = rowsOf(parts.feature);
   const approvedAt = new Map<string, string>();
   for (const state of rows.states) {
-    if (state.state === APPROVED && !approvedAt.has(state.reference)) approvedAt.set(state.reference, state.timestamp);
+    if (isInitialState(state.state) && !approvedAt.has(state.reference)) approvedAt.set(state.reference, state.timestamp);
   }
   let best: DesignUnitRow | undefined;
   for (const unit of rows.units) {
@@ -164,7 +150,11 @@ function resolvedSupersedes(built: PreparedDesignUnits, resolve: ((reference: st
  * One fold step: the rows after the prepared row `trigger` pinned the units `built`.
  * `resolve` gives the exact reference of each `supersedes` value. With no `resolve`, the step leaves the `supersedes` entries out.
  * Only the read of an earlier workflow during a rebuild leaves them out, because that read needs only its units and approvals.
- * `terminal` is true for a unit that another stream holds as `revised` or `superseded`. The step writes no state row for such a unit.
+ *
+ * `terminal` is true for a unit that another stream holds as terminal. The step writes no state row for such a unit.
+ * A unit that the row pins first has no state in another stream before the row, so the step does not ask `terminal` for it.
+ * The lifecycle table picks each new state from the facts of the unit at the row and its state before the row.
+ * A resolved unit of another stream has the initial state before the row, because the resolution gives only an approved unit.
  */
 export function foldPreparedUnits(
   current: DesignUnitRowSet, trigger: CommittedRow, built: PreparedDesignUnits,
@@ -178,22 +168,60 @@ export function foldPreparedUnits(
   const pinned = new Map(rows.map(row => [row.reference, row]));
   const known = new Set(current.units.map(row => row.reference));
   const added = rows.filter(row => !known.has(row.reference));
-  const stateOf = (reference: string, state: string) => ({
-    reference, state, sequence: trigger.sequence, eventType: trigger.type, timestamp: trigger.timestamp,
-  });
-  const terminalBefore = new Set(current.states.filter(row => isTerminalState(row.state)).map(row => row.reference));
-  const live = (reference: string) => !terminalBefore.has(reference) && !terminal(reference);
-  const revised = current.units.filter(old => live(old.reference) && added.some(row =>
-    row.unitId === old.unitId && old.designVersion < row.designVersion && row.digest !== old.digest)).map(old => old.reference);
-  const superseded = [...new Set([...superseding.values()].flat())].filter(live);
   const supersedesLinks = [...superseding].flatMap(([from, targets]) => targets.map(to => ({ kind: 'supersedes', from, to })));
+  const stateRows = touchedUnits(current, added, superseding).flatMap(({ reference, facts, fromOtherStream }) => {
+    if (facts['unit.pinned'] !== true && terminal(reference)) return [];
+    const before = stateInStream(current, reference) ?? (fromOtherStream ? initialUnitState() : undefined);
+    const state = nextUnitState(before, trigger.type, facts);
+    return state === undefined ? [] : [{ reference, state, sequence: trigger.sequence, eventType: trigger.type, timestamp: trigger.timestamp }];
+  });
   return {
     units: [...current.units.map(row => pinned.get(row.reference) ?? row), ...added],
     links: [...current.links.filter(link => !pinned.has(link.from)), ...built.links.map(({ kind, from, to }) => ({ kind, from, to })),
       ...supersedesLinks],
-    states: [...current.states, ...added.map(row => stateOf(row.reference, APPROVED)),
-      ...revised.map(reference => stateOf(reference, REVISED)), ...superseded.map(reference => stateOf(reference, SUPERSEDED))],
+    states: [...current.states, ...stateRows.sort((a, b) => stateOrder(a.state) - stateOrder(b.state))],
   };
+}
+
+/** One unit that a prepared row touches: its reference, its facts, and whether it is a unit of another stream. */
+interface TouchedUnit {
+  readonly reference: string;
+  readonly facts: UnitFacts;
+  readonly fromOtherStream: boolean;
+}
+
+/**
+ * Each unit that a prepared row touches, with its facts at that row.
+ * These are the units that the row pins first, the earlier versions whose text a pinned unit changes, and the units that `supersedes` names.
+ * A unit that `supersedes` names takes the position of its `supersedes` value, so the state rows keep the order of the values.
+ */
+function touchedUnits(current: DesignUnitRowSet, added: readonly DesignUnitRow[], superseding: ReadonlyMap<string, readonly string[]>): TouchedUnit[] {
+  const named = new Set([...superseding.values()].flat());
+  const own = new Set(current.units.map(row => row.reference));
+  const touched = new Map<string, { readonly pinned: boolean; readonly textChanged: boolean }>();
+  const touch = (reference: string, pinned: boolean, textChanged: boolean) => {
+    touched.delete(reference);
+    touched.set(reference, { pinned, textChanged });
+  };
+  for (const row of added) touch(row.reference, true, false);
+  for (const old of current.units) {
+    if (added.some(row => row.unitId === old.unitId && old.designVersion < row.designVersion && row.digest !== old.digest)) touch(old.reference, false, true);
+  }
+  for (const reference of named) touch(reference, touched.get(reference)?.pinned ?? false, touched.get(reference)?.textChanged ?? false);
+  return [...touched].map(([reference, { pinned, textChanged }]) => ({
+    reference,
+    facts: { 'unit.pinned': pinned, 'unit.textChanged': textChanged, 'unit.namedInSupersedes': named.has(reference) },
+    fromOtherStream: !own.has(reference) && !added.some(row => row.reference === reference),
+  }));
+}
+
+/** The state of a unit in the rows of this stream: its terminal state when it has one, or else its newest state. */
+function stateInStream(current: DesignUnitRowSet, reference: string): string | undefined {
+  let state: string | undefined;
+  for (const row of current.states) {
+    if (row.reference === reference && !isTerminalState(state)) state = row.state;
+  }
+  return state;
 }
 
 /**
