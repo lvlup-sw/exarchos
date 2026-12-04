@@ -227,16 +227,16 @@ DR-11.
   base commit, or the worker supplies that outcome as evidence.
 - The guard that slice G found: a binding that ignores the expected value does not read `verified`.
 
-## Three pull requests
+## One pull request
 
-The maintainer asked on 2026-12-04 for three pull requests in place of one for each slice. Slice H moved
-below slice F, with no change of the final tree. The five other pull requests are closed without a merge.
+The maintainer asked on 2026-12-04 for three pull requests in place of one for each slice, and later on the
+same day for one. Slice H moved below slice F, with no change of the final tree.
 
-| Pull request | Slices | Branch | Waits for |
-|---|---|---|---|
-| lvlup-sw/remit#2385, the ask and the typed decisions | A, C1 | `design-units/c1-typed-decisions` | Nothing |
-| lvlup-sw/remit#2393, the unit record | C2, D, E, H | `design-units/h-strategos` | The release of the contract |
-| lvlup-sw/remit#2392, the skills and the checks | F, G | `design-units/g-checks` | The unit record |
+- The one pull request is lvlup-sw/remit#2392, from `design-units/g-checks` to `main`. It holds each slice
+  from A to H.
+- lvlup-sw/remit #2384, #2385, #2387, #2388, #2390, #2391 and #2393 are closed without a merge.
+- It is a draft until the release of the Strategos contract and the new pin.
+- `pr-2392-body.md` in this folder holds its description.
 
 ## What needs the maintainer
 
