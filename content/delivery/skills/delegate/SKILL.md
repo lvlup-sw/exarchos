@@ -161,6 +161,8 @@ A root task starts its own branch at `<baseCommit>` with `git switch -c <own bra
 
 The capsule pins the terms **and** the context of each task. Copy `graph.tasks[].taskContext` and the referenced result contract into each packet. Do not parse the current plan text again, and do not shorten the acceptance obligations. Use `taskContext.source` as provenance only.
 
+The capsule does not hold the Decisions section of the design, so that section is the one exception. From the approved design file, copy into each packet the rows whose "Applies to" names the task or a requirement that the task implements. The worker states each `delegated` point that it chose as a rationale under `implementation-approach`, with a statement that starts with the point id, for example `D-3: a hash set holds the seen ids`.
+
 File paths in a packet are **relative to the worktree** (for example `src/foo.ts`). Never give an absolute path into the parent repository, and never give a `..` path that escapes the worktree root. Either one writes into the main worktree.
 
 For a worked example of the whole flow, see `references/worked-example.md`.

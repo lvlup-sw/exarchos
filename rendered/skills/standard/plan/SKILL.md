@@ -25,7 +25,17 @@ Dispatch fresh-context refuters with the harness subagent tool. Give them the lo
 
 Read the refuters' findings, revise the file locally, and repeat critique where the revisions affect a finding. When invoked with `--revise`, use the findings supplied by the caller. After three unsuccessful revision rounds, give the user the unresolved findings and ask for a design decision.
 
-Read the completed file as raw bytes and retain its bare lowercase SHA-256 hex digest. Present that snapshot for approval, including prose, line endings and trailing whitespace in the digest. Before handing off, verify that the current file still has that digest. If its bytes change, present the new snapshot for approval.
+After the critique, ask the user about the points that the design leaves open. Read the design and the code that the change touches. Find each point that the design does not decide and that changes what gets built. Send at most 12 of these points in one message, the most important first. Each question stands alone. It names the part of the product, states the options and states the default that you build when the user gives no answer.
+
+The user replies one time in plain words. Give each point one status:
+
+- `approved`: the default is the decision.
+- `answered`: the user wrote another decision, and it is the answer.
+- `delegated`: you decide and state the choice at settle. A point with no answer is delegated.
+
+Write each question, default, status and answer into the Decisions section of the file (`references/spec-template.md`) before you take the digest, so that the approval covers them. The user never edits this structured text. If the design has no open point, ask nothing. Tell the user so in one line, and write the same line under the Decisions heading.
+
+Read the completed file as raw bytes and retain its bare lowercase SHA-256 hex digest. Present that snapshot for approval, including prose, line endings and trailing whitespace in the digest. The one exception is the reply "approve" alone to the questions. It takes each default and approves the design in the same turn: record each point as `approved`, take the digest of those bytes, and use that reply as the approval of that snapshot. Do not ask for a second approval. Before handing off, verify that the current file still has that digest. If its bytes change, present the new snapshot for approval.
 
 ## Approved handoff to delegate
 

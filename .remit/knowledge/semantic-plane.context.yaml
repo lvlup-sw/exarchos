@@ -17,7 +17,7 @@
 packet:
   id: remit-semantic-plane
   version: 2
-  as_of: 2026-12-02
+  as_of: 2026-12-03
   main_at: 5dd72881
   owner_issue: 1875            # the decision record and build-order log
   roadmap_issue: 1599
@@ -1366,6 +1366,12 @@ decisions:
     decision: >-
       The eval harness and the ICPC benchmark are deleted: tools/evals, tools/evals-pkg, tests/evals, tests/benchmarks/icpc-2025 and .github/workflows/eval-gate.yml. The four eval event types (eval.run.started, eval.case.completed, eval.run.completed and eval.judge.calibrated) leave the catalog, which now holds 32 types. The harness registration tier and its weld audit go with them, so five coupling tiers remain. The cold-start budget moves to tests/benchmarks/cli-startup.bench.ts in the unit project, and the startup-budget job runs it there. This supersedes the eval writer and the count of 36 in the dated decisions of lean v3 slice 4 and workstream I.
     status: "Built on lean-v3/t3-dead-code."
+
+  - date: "2026-12-03"
+    source: "Reed's approval of reports/differential-settlement/ask-design.md on #2340"
+    decision: >-
+      The plan and oneshot skills ask about the open points of a design before the approval digest. One message holds at most 12 questions, each with its options and its default. The answers are a plain Markdown Decisions section of the design file, written before the digest, with the statuses approved, answered and delegated. The reply approve alone takes each default and is the approval. The remit-plan-v1 block does not change. A worker states a delegated point that it chose as a rationale under implementation-approach, with a statement that starts with the point id. Planning still makes no Remit call, so D2 of 2026-11-05 stands.
+    status: "Skill text built on design-units/a-ask-skill."
 
 build_order:
   original: "kernel -> capsule contract -> prepare/settle -> one runtime adapter -> divergence loop -> #1249 laws -> second adapter"

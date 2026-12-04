@@ -310,6 +310,8 @@ Your packet lists the **delegated decisions** of the capsule, each with an `id`.
 
 Use the `id` of a delegated decision from your packet, with no change. Write each statement in at most 280 characters, and record at most four choices. Add a rationale only to a completed task, with the result fields.
 
+For each `delegated` row of the design decisions in your packet, record your choice under `implementation-approach`, and start the statement with the row id, for example `D-3: a hash set holds the seen ids`. With more than four such rows, put several rows in one statement.
+
 A rationale changes no gate: settlement verifies your work in the same way with it and without it. Do not name an `id` that your packet does not list, because settlement rejects the batch for it. A choice outside the delegated decisions is a deviation, so report it as a deviation.
 
 ### If Your Own Task Rests on a Wrong Assumption

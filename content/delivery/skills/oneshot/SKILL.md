@@ -72,7 +72,9 @@ Write a short design record at `docs/specs/YYYY-MM-DD-<feature>.md`, in the form
 }
 ```
 
-Show the file to the user and ask for approval. Read the approved file as raw bytes and keep its bare lowercase SHA-256 hex digest.
+Before the approval, read the code that the change touches. Find the points that the plan does not decide and that change what gets built. Ask about at most 12 of them in one message, the most important first. Each question stands alone, names the part, states the options and states your default. The user replies one time. Give each point the status `approved`, `answered` or `delegated`, as the spec template shows. A point with no answer is `delegated`. If no point is open, ask nothing, say so to the user in one line, and write that line under the Decisions heading.
+
+Write each question, default, status and answer into the Decisions section of the file before you take the digest. If the reply is "approve" alone, record each point as `approved`. That reply is the approval of the file, so do not ask again. After any other reply, or when no point is open, show the file to the user and ask for approval. Read the approved file as raw bytes and keep its bare lowercase SHA-256 hex digest.
 
 ## Step 2: Prepare
 
@@ -134,6 +136,8 @@ Then write one claim for the task and settle it:
 ```bash
 remit settle --input settle-request.json --json
 ```
+
+For each `delegated` point of the Decisions section, add to the claim a `rationale` entry with the `delegatedDecision` `implementation-approach` and a statement that starts with the point id, for example `D-1: a hash set holds the seen ids`.
 
 Settlement runs the gates of the task in its worktree and the integration suite at the integration tip. It then walks the stage path in one commit:
 
