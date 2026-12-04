@@ -3,23 +3,34 @@
  * The current and history reads of `remit design` then return the state and the result of each unit.
  * @oracle-sources: ../../src/projections/views/design-units/settled.ts, a real settle commit over a prepared capsule with a typed plan
  */
+import { readdir, unlink } from 'node:fs/promises';
+import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { RemitCapsuleV1 } from '../../src/contract/capsule/remit-capsule.js';
+import { runWithDispatchContext } from '../../src/dispatch/dispatch-context.js';
+import type { RunBundleStore } from '../../src/events/bundle/run-bundle-store.js';
+import { WorkflowPreparedData } from '../../src/events/schemas.js';
 import type { ToolResult } from '../../src/format.js';
 import { handleDesign } from '../../src/projections/views/design-units/read.js';
-import { rebuildDesignUnits } from '../../src/projections/views/design-units/store.js';
+import { readDesignUnitFold, rebuildDesignUnits } from '../../src/projections/views/design-units/store.js';
+import { ContentAddressedStoreError } from '../../src/storage/artifacts/content-addressed-store.js';
+import { EMPTY_DESIGN_UNIT_ROWS } from '../../src/storage/sqlite/design-unit-rows.js';
+import { handleSettle } from '../../src/verbs/settle/handler.js';
 import type { DesignDecision } from '../../src/workflow/design-record/schema.js';
 import {
   STREAM,
   bundleOf,
   capsuleWithTask,
   closeStore,
+  correlation,
+  executeDeps,
   openSeededStore,
   passingClaim,
   receiptOf,
   seedPassingStaticAnalysis,
   seedPrepared,
   settle,
+  stateDir,
   store,
   wiring,
   withBuiltInDelegatedDecisions,
@@ -58,6 +69,51 @@ async function read(args: Record<string, unknown>): Promise<Record<string, unkno
 }
 
 const ref = (id: string) => `${STREAM}#${id}@1`;
+
+/** The settle call of the batch `batchId` that accepts both tasks. */
+function acceptedBatch(batchId: string): Record<string, unknown> {
+  return { featureId: STREAM, capsuleVersion: VERSION, batchId, claims: [passingClaim(), secondClaim()] };
+}
+
+/** The bundle digest value of the first prepared row: the base capsule, older than the capsule of the units. */
+async function olderPreparedDigest(): Promise<string> {
+  const [row] = await store.query(STREAM, { type: 'workflow.prepared' });
+  const value = WorkflowPreparedData.parse(row?.data).bundleRefs[0]?.digest.value;
+  if (value === undefined) throw new Error('the older prepared row references no bundle');
+  return value;
+}
+
+/** The bundle digest value of a settlement receipt. */
+function digestOf(receipt: { readonly bundleRefs?: readonly { readonly digest: { readonly value: string } }[] }): string {
+  const value = receipt.bundleRefs?.[0]?.digest.value;
+  if (value === undefined) throw new Error('the receipt references no bundle');
+  return value;
+}
+
+/** Deletes the blob of one digest from the bundle store, so custody no longer holds it. */
+async function deleteBlob(value: string): Promise<void> {
+  const files = await readdir(store.bundleStore.root, { recursive: true });
+  const blob = files.find(file => path.basename(file) === value.slice(2));
+  if (blob === undefined) throw new Error(`custody holds no blob of ${value}`);
+  await unlink(path.join(store.bundleStore.root, blob));
+}
+
+/** The bundle store with a `resolve` that throws `error` for the digest `value`. */
+function failingFor(value: string, error: Error): RunBundleStore {
+  const real = store.bundleStore;
+  return new Proxy(real, {
+    get(target, key) {
+      if (key === 'resolve') {
+        return async (...args: Parameters<RunBundleStore['resolve']>) => {
+          if (args[0].value === value) throw error;
+          return target.resolve(...args);
+        };
+      }
+      const member: unknown = Reflect.get(target, key, target);
+      return typeof member === 'function' ? member.bind(target) : member;
+    },
+  });
+}
 
 beforeEach(async () => {
   await openSeededStore();
@@ -110,6 +166,72 @@ describe('design units at settle', () => {
     const second = rows.results.map(row => JSON.parse(row.result) as Record<string, unknown>).find(result => result.reference === ref(SECOND_TASK));
     expect(second?.status).toBe('failed');
     expect(await rebuildDesignUnits(store, STREAM)).toEqual(rows);
+  });
+
+  /**
+   * A typed plan with a choice whose statement is white space only is refused as invalid input before any effect.
+   * The same batch with a real statement then settles, and its fold writes the result.
+   */
+  it('Settle_TypedPlanWithABlankStatement_IsRefused_AndTheSameBatchThenSettles', async () => {
+    const tail = (await store.query(STREAM)).length;
+    const blank = await settle({ featureId: STREAM, capsuleVersion: VERSION, batchId: 'batch-blank',
+      claims: [{ ...passingClaim(), rationale: [{ ...CHOICE, statement: ' ' }] }, secondClaim()] });
+    expect(blank.success).toBe(false);
+    expect(blank.error?.code).toBe('INVALID_INPUT');
+    expect(blank.error?.message).toContain('statement must be text of 1 to 280 characters, not only white space');
+    expect(await store.query(STREAM)).toHaveLength(tail);
+    const receipt = receiptOf(await settle({ featureId: STREAM, capsuleVersion: VERSION, batchId: 'batch-blank',
+      claims: [{ ...passingClaim(), rationale: [CHOICE] }, secondClaim()] }));
+    expect(receipt.outcome).toBe('accepted-with-rationale');
+    expect(store.readDesignUnits(STREAM).results.some(row => row.reference === ref('D-parser'))).toBe(true);
+  });
+
+  /**
+   * An older prepared row whose bundle custody no longer holds does not stop the backfill of a stream with no fold position.
+   * The settlement still commits its receipt. The store keeps each unit that the backfill can read and marks the stream incomplete.
+   */
+  it('Settle_OlderPreparedRowWithMissingCustody_Commits_AndMarksTheStreamIncomplete', async () => {
+    const [older] = await store.query(STREAM, { type: 'workflow.prepared' });
+    await deleteBlob(await olderPreparedDigest());
+    store.replaceDesignUnits(STREAM, EMPTY_DESIGN_UNIT_ROWS);
+    const receipt = receiptOf(await settle(acceptedBatch('batch-units')));
+    expect(receipt.outcome).toBe('settled');
+    expect(await store.query(STREAM, { type: 'execution.settled' })).toHaveLength(1);
+    const fold = readDesignUnitFold(store, STREAM);
+    expect(fold).toMatchObject({ complete: false, capsuleVersion: WorkflowPreparedData.parse(older?.data).capsuleVersion });
+    expect(fold?.reason).toContain('content not found');
+    const rows = store.readDesignUnits(STREAM);
+    expect(rows.units.length).toBeGreaterThan(0);
+    expect(rows.states.some(state => state.sequence === older?.sequence)).toBe(false);
+  });
+
+  /**
+   * The backfill alone reads the bundle of an older settlement from the store of the call.
+   * A custody error there marks the stream incomplete, and the new settlement commits.
+   */
+  it('Settle_OlderSettlementWithMissingCustody_Commits_AndMarksTheStreamIncomplete', async () => {
+    const older = receiptOf(await settle(acceptedBatch('batch-older')));
+    store.replaceDesignUnits(STREAM, EMPTY_DESIGN_UNIT_ROWS);
+    const bundles = failingFor(digestOf(older), new ContentAddressedStoreError('CONTENT_NOT_FOUND', 'the blob is gone'));
+    const receipt = receiptOf(await runWithDispatchContext(correlation(), () =>
+      handleSettle(acceptedBatch('batch-newer'), stateDir, wiring(), { execute: executeDeps(), bundleStore: bundles })));
+    expect(receipt.capsule.batchId).toBe('batch-newer');
+    expect(await store.query(STREAM, { type: 'execution.settled' })).toHaveLength(2);
+    const fold = readDesignUnitFold(store, STREAM);
+    expect(fold).toMatchObject({ complete: false, capsuleVersion: VERSION });
+    expect(fold?.reason).toContain('the blob is gone');
+    expect(store.readDesignUnits(STREAM).units.length).toBeGreaterThan(0);
+  });
+
+  /** An error of the backfill that is not an error of custody is not caught, so the settlement does not commit. */
+  it('Settle_BackfillErrorThatIsNotACustodyError_IsRethrown', async () => {
+    const older = receiptOf(await settle(acceptedBatch('batch-older')));
+    store.replaceDesignUnits(STREAM, EMPTY_DESIGN_UNIT_ROWS);
+    const bundles = failingFor(digestOf(older), new Error('the disk failed'));
+    await expect(runWithDispatchContext(correlation(), () =>
+      handleSettle(acceptedBatch('batch-newer'), stateDir, wiring(), { execute: executeDeps(), bundleStore: bundles }))).rejects.toThrow('the disk failed');
+    expect(await store.query(STREAM, { type: 'execution.settled' })).toHaveLength(1);
+    expect(store.readDesignUnits(STREAM)).toEqual(EMPTY_DESIGN_UNIT_ROWS);
   });
 
   /** The current read of the files of a task and the history read of a decision return the state and the result that settle wrote. */

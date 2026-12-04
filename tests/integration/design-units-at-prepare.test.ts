@@ -18,6 +18,7 @@ import { mintDispatchContext, runWithDispatchContext } from '../../src/dispatch/
 import { EventStore } from '../../src/events/store.js';
 import {
   designUnitRowsFromLedger,
+  readDesignUnitFold,
   readDesignUnitStore,
   rebuildDesignUnits,
 } from '../../src/projections/views/design-units/store.js';
@@ -98,6 +99,14 @@ async function fixture(first: string) {
 }
 
 const ref = (id: string) => `${STREAM}#${id}@1`;
+
+/** Appends a settlement row of `capsuleVersion` whose bundle digest custody does not hold. */
+async function appendSettlementWithoutCustody(events: EventStore, capsuleVersion: number): Promise<void> {
+  await events.append(STREAM, { type: 'execution.settled', data: {
+    operationId: `settle-gone:${capsuleVersion}`, capsuleVersion, batchId: 'batch-gone', acceptedTasks: [],
+    bundleRefs: [{ artifactId: `run-bundle:settlement:batch-gone:${capsuleVersion}`, digest: { algorithm: 'sha256', value: 'f'.repeat(64) } }],
+  } });
+}
 const digestOf = (text: string) => `sha256:${contentDigest(text)}`;
 
 describe('design units at prepare', () => {
@@ -212,6 +221,42 @@ describe('design units at prepare', () => {
     expect(stored.states.map(state => [state.state, state.sequence])).toEqual(stored.units.map(() => ['approved', prepared[0]?.sequence]));
     expect(readDesignUnitStore(s.events, STREAM).units.find(unit => unit.id === 'DR-1')?.text).toBe('Keep all the work.');
     expect(await rebuildDesignUnits(s.events, STREAM)).toEqual(stored);
+  });
+
+  /**
+   * A settlement row from before the units of the stream cannot change a unit, so the backfill does not read its custody.
+   * A later prepare of a stream with an empty store then fills the rows from the ledger, and a rebuild agrees.
+   */
+  it('OlderSettlementWithMissingCustody_ThatCannotChangeAUnit_DoesNotStopAPrepare', async () => {
+    const s = await fixture(recordOf(TASKS, DECISIONS));
+    await appendSettlementWithoutCustody(s.events, 1);
+    await s.prepare();
+    s.events.replaceDesignUnits(STREAM, EMPTY_DESIGN_UNIT_ROWS);
+    await s.prepare(recordOf(TASKS, DECISIONS).replace('Keep all work.', 'Keep all the work.'));
+    const prepared = (await s.events.query(STREAM)).filter(row => row.type === 'workflow.prepared');
+    const stored = s.events.readDesignUnits(STREAM);
+    expect(stored.units).toHaveLength(11);
+    expect(stored.states.map(state => state.sequence)).toEqual(stored.units.map(() => prepared[0]?.sequence));
+    expect(await rebuildDesignUnits(s.events, STREAM)).toEqual(stored);
+  });
+
+  /**
+   * A settlement of a capsule with units whose bundle custody does not hold does not stop the backfill, and the prepare still commits.
+   * The backfill keeps the units of the first prepared row and marks the stream incomplete.
+   */
+  it('OlderSettlementWithMissingCustody_OfACapsuleWithUnits_DoesNotStopAPrepare', async () => {
+    const s = await fixture(recordOf(TASKS, DECISIONS));
+    const first = await s.prepare();
+    await appendSettlementWithoutCustody(s.events, first.capsuleVersion);
+    s.events.replaceDesignUnits(STREAM, EMPTY_DESIGN_UNIT_ROWS);
+    await s.prepare(recordOf(TASKS, DECISIONS).replace('Keep all work.', 'Keep all the work.'));
+    const prepared = (await s.events.query(STREAM)).filter(row => row.type === 'workflow.prepared');
+    expect(prepared).toHaveLength(2);
+    const stored = s.events.readDesignUnits(STREAM);
+    expect(stored.units).toHaveLength(11);
+    expect(stored.states.map(state => state.sequence)).toEqual(stored.units.map(() => prepared[0]?.sequence));
+    expect(stored.results).toEqual([]);
+    expect(readDesignUnitFold(s.events, STREAM)).toMatchObject({ complete: false, capsuleVersion: first.capsuleVersion });
   });
 
   /** The prepared bundle keeps the exact text of the design record of each typed plan. */

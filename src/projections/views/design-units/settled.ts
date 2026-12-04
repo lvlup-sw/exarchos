@@ -4,6 +4,8 @@
  * Each requirement then takes the fold of its tasks, and each decision that the batch reaches gets a result at a level.
  * A `deviation.decided` row and a `design.revised` row of the same settle call add their state rows first.
  * The settle commit and a rebuild read the same ledger row and the same settlement bundle, so the two give the same rows.
+ *
+ * A stored settlement can hold blank text that the result contract refuses. The fold drops that text, so an old row never throws.
  */
 import {
   DesignTaskClaimStatusV1Schema,
@@ -39,8 +41,13 @@ const DESIGN_REVISED_TYPE = 'design.revised';
 /** The row of a held round that proposes one deviation, with the tasks that it affects. */
 const DEVIATION_PROPOSED_TYPE = 'deviation.proposed';
 
-/** A non-blank text. */
+/** A text of one character or more. A stored row from before the result contract can hold only white space. */
 const Text = z.string().min(1);
+
+/** True when a text holds a character that is not white space, as the result contract requires. */
+function isNonBlank(text: string): boolean {
+  return /\S/.test(text);
+}
 
 /** The fields of a settlement record that the fold reads. */
 const SettledRecordSchema = z.object({
@@ -94,7 +101,8 @@ export function settledBatchOf(record: unknown, bundle: unknown): SettledBatch {
   const document = SettledBundleSchema.parse(bundle);
   const verification = new Map<string, DesignVerificationV1[]>();
   for (const trace of document.verification ?? []) {
-    const entry: DesignVerificationV1 = { outcome: trace.outcome, ...(trace.failedLeaf === undefined ? {} : { failedLeaf: trace.failedLeaf }) };
+    const leaf = trace.failedLeaf !== undefined && isNonBlank(trace.failedLeaf) ? { failedLeaf: trace.failedLeaf } : {};
+    const entry: DesignVerificationV1 = { outcome: trace.outcome, ...leaf };
     verification.set(trace.taskId, [...(verification.get(trace.taskId) ?? []), entry]);
   }
   return {
@@ -159,6 +167,11 @@ function unitsOfVersion(rows: DesignUnitRowSet, version: number): VersionUnits {
   };
 }
 
+/** The evidence of one claim, with each entry that has a blank kind or a blank reference left out. */
+function evidenceOf(claim: SettledClaim | undefined): DesignEvidenceV1[] {
+  return (claim?.evidence ?? []).filter(entry => isNonBlank(entry.kind) && isNonBlank(entry.ref));
+}
+
 /** The list with each entry one time by its canonical JSON, in the order of its first entry. */
 function distinct<T>(entries: readonly T[]): T[] {
   return [...new Map(entries.map(entry => [canonicalJson(entry), entry])).values()];
@@ -166,10 +179,11 @@ function distinct<T>(entries: readonly T[]): T[] {
 
 /**
  * The choices that one claim states. A choice that names a decision unit of the design version names it by reference.
- * Any other choice keeps the capsule id of its delegated decision.
+ * Any other choice keeps the capsule id of its delegated decision. A choice with a blank statement or a blank id is left out.
  */
 function choicesOf(claim: SettledClaim | undefined, decisionRef: (id: string) => string | undefined): DesignChoiceV1[] {
-  return (claim?.rationale ?? []).map((entry) => {
+  const stated = (claim?.rationale ?? []).filter(entry => isNonBlank(entry.statement) && isNonBlank(entry.delegatedDecision));
+  return stated.map((entry) => {
     const reference = entry.decision === undefined ? undefined : decisionRef(entry.decision);
     return reference === undefined
       ? { delegatedDecision: entry.delegatedDecision, statement: entry.statement }
@@ -205,11 +219,15 @@ class FoldStep {
     this.states.push({ reference, state, sequence: row.sequence, eventType: row.type, timestamp: row.timestamp });
   }
 
-  /** Writes one result row that the settlement row set. The contract schema parses the result first. */
+  /**
+   * Writes one result row that the settlement row set. The contract schema parses the result first.
+   * A result that the contract refuses writes no row. Only a stored row from before the contract can give one, for example with a blank batch id.
+   */
   addResult(result: DesignUnitResultV1): void {
-    const parsed = DesignUnitResultV1Schema.parse(result);
-    this.results.push({ reference: parsed.reference, sequence: this.trigger.sequence, eventType: this.trigger.type,
-      timestamp: this.trigger.timestamp, result: canonicalJson(parsed) });
+    const parsed = DesignUnitResultV1Schema.safeParse(result);
+    if (!parsed.success) return;
+    this.results.push({ reference: parsed.data.reference, sequence: this.trigger.sequence, eventType: this.trigger.type,
+      timestamp: this.trigger.timestamp, result: canonicalJson(parsed.data) });
   }
 }
 
@@ -260,7 +278,7 @@ export function foldSettledUnits(
   const tip = batch.integrationTip === undefined ? {} : { integrationTip: batch.integrationTip };
   const reached = new Set<string>();
   const accepted = new Set<string>();
-  const evidenceOf = new Map<string, readonly DesignEvidenceV1[]>();
+  const evidenceByTask = new Map<string, readonly DesignEvidenceV1[]>();
   const named = new Map<string, DesignChoiceV1[]>();
   for (const [reference, taskId] of version.tasks) {
     const settled = batch.accepted.has(taskId);
@@ -271,9 +289,9 @@ export function foldSettledUnits(
     const claim = batch.claims.get(taskId);
     const verification = batch.verification.get(taskId);
     if (claim === undefined && verification === undefined) continue;
-    const evidence = claim?.evidence ?? [];
+    const evidence = evidenceOf(claim);
     const choices = choicesOf(claim, id => decisionRefs.get(id));
-    evidenceOf.set(reference, evidence);
+    evidenceByTask.set(reference, evidence);
     for (const choice of settled ? choices : []) {
       if ('decision' in choice) named.set(choice.decision, [...(named.get(choice.decision) ?? []), choice]);
     }
@@ -292,7 +310,7 @@ export function foldSettledUnits(
     step.setState(requirement, state);
     if (state === 'settled') {
       step.addResult({ kind: 'requirement', reference: requirement, batchId: batch.batchId,
-        evidence: distinct(tasks.flatMap(task => evidenceOf.get(task) ?? [])), ...tip });
+        evidence: distinct(tasks.flatMap(task => evidenceByTask.get(task) ?? [])), ...tip });
     }
   }
   for (const decision of version.decisions) {

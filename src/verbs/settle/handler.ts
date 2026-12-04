@@ -54,7 +54,7 @@ import {
 import type { ToolResult } from '../../format.js';
 import { rowStatusByTask, foldGuardInput, foldWorkflowState } from '../../projections/guard-input/fold.js';
 import { settledUnitFold } from '../../projections/views/design-units/settled.js';
-import { backfillDesignUnits } from '../../projections/views/design-units/store.js';
+import { backfillDesignUnitsBeforeCommit } from '../../projections/views/design-units/store.js';
 import { designVersionNumber } from '../../projections/views/design-units/units.js';
 import { canonicalPath, processObservationalGitPath } from '../../utils/git-tree.js';
 import { observeConstrainedClaimedTree } from './claimed-tree.js';
@@ -74,8 +74,7 @@ import { DESIGN_REVISED_TYPE, designVersionOf } from '../prepare/design-version.
 import { readPlannedTask } from '../prepare/partition-tasks.js';
 import { checkoutConfigSnapshot, GIT_SCOPE } from '../prepare/prepare-scope.js';
 import { preparedRecordOf } from '../prepare/prepared-record.js';
-import { CustodyCorruptError, currentStandingProofs, loadPreparedCustody, recheckPreparedAuthority, selectPreparedAuthority, type PreparedAuthority } from '../../workflow/capsule/prepared-custody.js';
-import { ContentAddressedStoreError } from '../../storage/artifacts/content-addressed-store.js';
+import { currentStandingProofs, loadPreparedCustody, recheckPreparedAuthority, selectPreparedAuthority, type PreparedAuthority } from '../../workflow/capsule/prepared-custody.js';
 import { SettlementReceiptData } from './schemas.js';
 import { resolveWorkflowState } from '../resolve-state.js';
 import {
@@ -1894,22 +1893,6 @@ function executorAgentId(executor: SettlementExecutor | undefined): string | und
 }
 
 /**
- * Backfills the design units of the stream before the commit folds the batch.
- * Missing or corrupt custody of an older ledger row leaves the store as it is, and the settlement commits without a unit fold.
- * The settle reads already checked the custody of the authority, so the error comes from a row that does not decide this settlement.
- */
-async function backfillBeforeCommit(
-  eventStore: DispatchContext['eventStore'], streamId: string, bundles: Pick<RunBundleStore, 'resolve'>,
-): Promise<void> {
-  try {
-    await backfillDesignUnits(eventStore, streamId, bundles);
-  } catch (error) {
-    if (error instanceof CustodyCorruptError || error instanceof ContentAddressedStoreError) return;
-    throw error;
-  }
-}
-
-/**
  * Puts the bundle of a judgement in custody, then commits its record. The commit folds the rows of its
  * write transaction and judges the batch
  * again. A changed key, a needed segment or a needed evidence check throws `SettlementReadsChanged`.
@@ -1976,7 +1959,7 @@ async function commitJudgement(
   });
 
   const bundles = deps.bundleStore ?? ctx.eventStore.bundleStore;
-  await backfillBeforeCommit(ctx.eventStore, streamId, bundles);
+  await backfillDesignUnitsBeforeCommit(ctx.eventStore, streamId, bundles);
   const unitVersion = designVersionNumber(identity.designVersion);
   const foldsUnits = unitVersion !== undefined
     && ctx.eventStore.readDesignUnits(streamId).units.some(unit => unit.designVersion === unitVersion);
