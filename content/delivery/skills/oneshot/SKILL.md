@@ -61,6 +61,7 @@ Write a short design record at `docs/specs/YYYY-MM-DD-<feature>.md`, in the form
 
 - One `DR-N` requirement with its acceptance criteria.
 - One task in the `remit-plan-v1` block, in the format of `@skills/plan/references/task-template.md`. Give it the files to change, the test files, the risk tier and the acceptance criteria.
+- A Decisions section, in the format of the spec template.
 - The workflow block with the synthesis policy:
 
 ```json
@@ -122,6 +123,8 @@ Land the task branch on the integration ref with git. Settlement checks that the
 git -C <integration checkout> merge --no-edit oneshot/<taskId>
 ```
 
+For the `delegated` points of the Decisions section, add to the claim at most four `rationale` entries with the `delegatedDecision` `implementation-approach`. Each statement starts with the point id, for example `D-1: a hash set holds the seen ids`, and holds at most 280 characters. With more than four points, put several points in one statement.
+
 Then write one claim for the task and settle it:
 
 ```json
@@ -136,8 +139,6 @@ Then write one claim for the task and settle it:
 ```bash
 remit settle --input settle-request.json --json
 ```
-
-For each `delegated` point of the Decisions section, add to the claim a `rationale` entry with the `delegatedDecision` `implementation-approach` and a statement that starts with the point id, for example `D-1: a hash set holds the seen ids`.
 
 Settlement runs the gates of the task in its worktree and the integration suite at the integration tip. It then walks the stage path in one commit:
 

@@ -31,7 +31,7 @@ The user replies one time in plain words. Give each point one status:
 
 - `approved`: the default is the decision.
 - `answered`: the user wrote another decision, and it is the answer.
-- `delegated`: you decide and state the choice at settle. A point with no answer is delegated.
+- `delegated`: the implementer decides and states the choice at settle. A point with no answer is delegated.
 
 Write each question, default, status and answer into the Decisions section of the file (`references/spec-template.md`) before you take the digest, so that the approval covers them. The user never edits this structured text. If the design has no open point, ask nothing. Tell the user so in one line, and write the same line under the Decisions heading.
 
