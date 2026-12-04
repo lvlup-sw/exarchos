@@ -207,7 +207,9 @@ const LIFECYCLE_VIEW_DECLARATIONS: readonly BuiltinActionDraft[] = [
       'decision. Pass featureId with export decisions or record for markdown from the units. ' +
       'budget bounds the tokens of the units, most relevant first, and the answer names each unit that it left out. parts selects ' +
       'intent, decisions, state and result. ifDigest returns unchanged:true when the answer has that digest. The text comes from ' +
-      'the local store, so no docs mount is needed. It appends no event.',
+      'the local store, so no docs mount is needed. For a record under 4 KB, or an answer of more than half of the record, a read of ' +
+      'unit text returns fileRead with the path and the digest of the record in place of the units, when that file is under the ' +
+      'working directory with the same bytes. It appends no event.',
     schema: DesignArgumentsSchema,
     phases: ALL_PHASES,
     roles: ROLE_ANY,

@@ -39,7 +39,7 @@ import {
 } from '../../../storage/sqlite/design-unit-rows.js';
 import { capsuleOfRecord, CustodyCorruptError } from '../../../workflow/capsule/prepared-custody.js';
 import { initialUnitState, isInitialState, isTerminalState, nextUnitState, stateOrder, type UnitFacts } from './lifecycle.js';
-import { designUnitsOfBundle, type PreparedDesignUnits } from './units.js';
+import { designUnitsOfBundle, designVersionNumber, type PreparedDesignUnits } from './units.js';
 
 /** The ledger row that pins a capsule. It is the one row that this fold reads. */
 const PREPARED_TYPE = 'workflow.prepared';
@@ -599,4 +599,32 @@ export function readDesignUnit(eventStore: EventStore, reference: string): Desig
     trigger: { streamId: state.streamId, sequence: state.sequence, eventType: state.eventType },
   }));
   return { unit: DesignUnitV1Schema.parse(JSON.parse(row.unit)), states, fold: eventStore.readDesignUnitFoldPosition(parts.feature) };
+}
+
+/** The approved design record of one design version, as the bundle store holds it: its repository path and its text. */
+interface PreparedDesignRecord {
+  readonly reference: string;
+  readonly text: string;
+}
+
+/**
+ * Reads the design record that the newest prepared row of one design version pinned, or `undefined` when no such row exists.
+ * Missing or corrupt custody throws, as in a rebuild.
+ */
+export async function readPreparedDesignRecord(
+  eventStore: EventStore, feature: string, designVersion: number, bundles?: Pick<RunBundleStore, 'resolve'>,
+): Promise<PreparedDesignRecord | undefined> {
+  const custody = bundles ?? eventStore.bundleStore;
+  const rows = await eventStore.query(feature);
+  for (const row of [...rows].reverse()) {
+    if (row.type !== PREPARED_TYPE) continue;
+    const record = WorkflowPreparedData.safeParse(row.data);
+    if (!record.success || record.data.compilerVersion !== PREPARE_COMPILER_VERSION) continue;
+    if (designVersionNumber(record.data.designVersion) !== designVersion) continue;
+    const bundle = await capsuleOfRecord(record.data, custody);
+    const pinned = bundle?.designRecord;
+    if (pinned === undefined || designVersionNumber(bundle?.capsule.identity.designVersion ?? '') !== designVersion) continue;
+    return { reference: pinned.reference, text: pinned.text };
+  }
+  return undefined;
 }

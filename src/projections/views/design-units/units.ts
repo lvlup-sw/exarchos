@@ -31,7 +31,7 @@ export interface PreparedDesignUnits {
 }
 
 /** The number of a capsule design version id, such as 2 for `design-v2`. */
-function designVersionNumber(id: string): number | undefined {
+export function designVersionNumber(id: string): number | undefined {
   const match = /^design-v([1-9][0-9]{0,8})$/.exec(id);
   return match?.[1] === undefined ? undefined : Number(match[1]);
 }

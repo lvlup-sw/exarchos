@@ -128,6 +128,18 @@ const DesignUnitHeadSchema = z.object({
 /** One unit that the budget left out, with its estimated tokens. */
 const OmittedUnitSchema = z.object({ reference: z.string(), tokens: z.number() }).strict();
 
+/**
+ * The pointer to the file of the record, in place of the units, when the file read is cheaper.
+ * `reason` is `small-record` for a record under 4 KB, or `large-answer` for an answer of more than half of the record.
+ */
+const FileReadSchema = z.object({
+  path: z.string(),
+  digest: z.string(),
+  bytes: z.number(),
+  answerBytes: z.number(),
+  reason: z.enum(['small-record', 'large-answer']),
+}).strict();
+
 /** The answer of a read whose digest is the digest that the caller gave. */
 const UnchangedSchema = z.object({
   read: z.enum(DESIGN_READS),
@@ -138,6 +150,7 @@ const UnchangedSchema = z.object({
 /**
  * The answer of a read. A unit, context and current read return units, a find and an outline return heads.
  * A history read returns versions. An export returns markdown and the units that it holds.
+ * When the file read is cheaper, the answer holds `fileRead` and no unit.
  */
 const AnswerSchema = z.object({
   read: z.enum(DESIGN_READS),
@@ -150,6 +163,7 @@ const AnswerSchema = z.object({
   export: z.enum(DESIGN_EXPORTS).optional(),
   markdown: z.string().optional(),
   exported: z.array(ExportedUnitSchema).optional(),
+  fileRead: FileReadSchema.optional(),
   omitted: z.array(OmittedUnitSchema),
   missing: z.array(z.string()).optional(),
   budget: z.object({ tokens: z.number(), used: z.number() }).strict(),
@@ -166,6 +180,9 @@ export type DesignUnitVersion = z.infer<typeof DesignUnitVersionSchema>;
 
 /** One change of state of a history read. */
 export type DesignStateChange = z.infer<typeof StateChangeSchema>;
+
+/** The pointer to the file of the record. */
+export type DesignFileRead = z.infer<typeof FileReadSchema>;
 
 /** One head of an answer. */
 export type DesignUnitHead = z.infer<typeof DesignUnitHeadSchema>;
