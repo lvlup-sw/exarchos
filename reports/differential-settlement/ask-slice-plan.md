@@ -35,6 +35,7 @@ its `verify-task.py`.
 | F. The skills use the units, and the correction | Remit | E | A merged, D, E |
 | G. Checks, testgen and `verified` | Remit | F | C2, E |
 | H. More use of Strategos | Remit, with one change in Strategos | G | The change of the contract |
+| I. The check run and `verified` | Remit | H | The decision of the maintainer on DR-11 |
 
 A and B started on 2026-12-03. C1 needs no contract of Strategos, so it starts on the branch of A. C2 to G
 are one stack on C1.
@@ -170,7 +171,9 @@ are one stack on C1.
 
 **Acceptance**
 
-- The acceptance criteria of DR-10 and DR-11.
+- The acceptance criteria of DR-10.
+- DR-11 is not in this slice. The design marks it open on 2026-12-04, and it waits on the maintainer. Slice I
+  carries it after the decision.
 - The first step of the slice runs the testgen emitters with a case that holds an expected value, and
   records how the emitted test exposes its cases. The design did not verify this.
 - The first step also reads why the proof that reverted source files was retired, and states how the run at
@@ -205,12 +208,28 @@ slice uses three more parts. It was added on 2026-12-04.
   capsule from before keeps its terms. Say so in the pull request, and change the version that the
   repository changes for a new compiled term.
 
+### I: The check run and `verified` (DR-11)
+
+The slice was added on 2026-12-04, when slice G left DR-11 open. It starts only after the maintainer decides
+DR-11.
+
+- Branch: `design-units/i-check-run`, on H.
+- Files: the settle handler and its check runner, `src/verbs/settle/adjudicate.ts`, the fold of the unit
+  results, and the delegate skill if the worker supplies the outcome on the base commit as evidence.
+
+**Acceptance**
+
+- The acceptance criteria of DR-11, in the form that the maintainer decides: settle runs the check on the
+  base commit, or the worker supplies that outcome as evidence.
+- The guard that slice G found: a binding that ignores the expected value does not read `verified`.
+
 ## What needs the maintainer
 
 - The release of the Strategos package after B.
 - The contract authority lock in D, E and G.
 - The new terms of the built-in authority in H. They change each new capsule.
 - The dated change of the rule of 2026-11-05 in F.
+- The decision on DR-11 before slice I starts.
 - The place of the design of record. It is `reports/differential-settlement/ask-design.md` on the branch of
   pull request #2340 today. The move to the docs repository is the maintainer's step.
 - Each push and each pull request.
