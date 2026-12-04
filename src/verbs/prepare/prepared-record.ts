@@ -167,7 +167,8 @@ export async function commitPreparedCapsule(
   const bytes = encodePreparedBundle(bundle);
   const bundles = bundleStore ?? ctx.eventStore.bundleStore;
   await backfillPreparedStreams(ctx.eventStore, streamId, bundle, bundles, commit.ledger);
-  const designUnits = preparedUnitFold(streamId, bundle, feature => ctx.eventStore.readDesignUnits(feature));
+  const designUnits = preparedUnitFold(streamId, bundle, feature => ctx.eventStore.readDesignUnits(feature),
+    reference => ctx.eventStore.readDesignUnitStatesOf(reference));
   const incompleteUnits = designUnits === undefined ? []
     : incompleteDesignUnitStreams(ctx.eventStore, [streamId, ...supersededFeaturesOfBundle(streamId, bundle)]);
   const artifactId = preparedBundleArtifactId(capsule.identity.workflowId, capsule.identity.capsuleVersion);

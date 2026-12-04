@@ -891,12 +891,16 @@ async function prepareFromSnapshot(
     const findings = supersedesFindings(snapshot, streamId, feature => ctx.eventStore.readDesignUnits(feature), {
       asOf: (deps.now ?? (() => new Date().toISOString()))(),
       foldOf: feature => ctx.eventStore.readDesignUnitFoldPosition(feature),
+      statesOf: reference => ctx.eventStore.readDesignUnitStatesOf(reference),
     });
     if (findings.length > 0) {
       const incomplete = findings.some(finding => finding.code === 'SUPERSEDES_STORE_INCOMPLETE');
+      const notLive = findings.some(finding => finding.code === 'SUPERSEDES_NOT_LIVE');
       return refused({ code: 'PLAN_UNSOUND', planFindings: findings, message: incomplete
         ? 'A supersedes value of the plan names a workflow whose unit store is not complete. Each finding names the capsule and the reason.'
-        : 'A supersedes value of the plan names no unit of an earlier workflow.' });
+        : notLive
+          ? 'A supersedes value of the plan names a unit that is revised or superseded. Each finding names the unit, its state and the unit that replaced it.'
+          : 'A supersedes value of the plan names no unit of an earlier workflow.' });
     }
   }
   const compilerVersion = PREPARE_COMPILER_VERSION;

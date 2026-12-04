@@ -10,6 +10,7 @@ import {
   foldPreparedUnits,
   readDesignUnit,
   resolveUnitReference,
+  terminalStateOf,
 } from '../../../../../src/projections/views/design-units/store.js';
 import { supersedesFindings } from '../../../../../src/projections/views/design-units/supersedes.js';
 import { EMPTY_DESIGN_UNIT_ROWS, type DesignUnitRowSet } from '../../../../../src/storage/sqlite/design-unit-rows.js';
@@ -140,5 +141,87 @@ describe('the supersedes check of a plan', () => {
       ['SUPERSEDES_OWN_WORKFLOW', [], ['T-01']],
     ]);
     expect(findings[0]?.message).toContain('old#DR-8');
+  });
+});
+
+/** A test of the fold that reads the terminal states of the other streams from the store, as prepare does. */
+function terminalIn(events: EventStore, feature: string, asOf: string): (reference: string) => boolean {
+  return reference => terminalStateOf(ref => events.readDesignUnitStatesOf(ref), reference, { asOf, except: feature }) !== undefined;
+}
+
+/** The fold of `stream` at a later time that supersedes the given references of the rows of `old`. */
+function supersede(events: EventStore, stream: string, sequence: number, timestamp: string, references: readonly string[]): DesignUnitRowSet {
+  const old = events.readDesignUnits('old');
+  return foldPreparedUnits(EMPTY_DESIGN_UNIT_ROWS, trigger(sequence, timestamp),
+    { designVersion: 1, units: [requirement(stream, 'DR-1', 1, 'D')], links: [], supersedes: [{ from: `${stream}#DR-1@1`, references }] },
+    reference => resolveUnitReference(() => old, reference, timestamp), terminalIn(events, stream, timestamp));
+}
+
+describe('terminal states', () => {
+  /** A later workflow names an earlier version that is already revised. The fold writes no superseded row for it. */
+  it('RevisedUnit_NamedByALaterWorkflow_GetsNoSupersededRow', async () => {
+    const events = await store();
+    events.replaceDesignUnits('old', twoVersions());
+    const rows = supersede(events, 'new', 2, '2026-12-03T00:00:00.000Z', ['old#DR-1@1']);
+    expect(rows.states.map(state => [state.reference, state.state])).toEqual([['new#DR-1@1', 'approved']]);
+    events.replaceDesignUnits('new', rows);
+    expect(readDesignUnit(events, 'old#DR-1@1')?.states.map(state => state.state)).toEqual(['approved', 'revised']);
+  });
+
+  /**
+   * A new design version of a workflow whose unit a later workflow superseded writes no revised row for that unit.
+   * The new version of the unit is approved, and the earlier version stays superseded.
+   */
+  it('SupersededUnit_NewDesignVersionOfItsWorkflow_GetsNoRevisedRow', async () => {
+    const events = await store();
+    const first = foldPreparedUnits(EMPTY_DESIGN_UNIT_ROWS, trigger(3, '2026-12-01T00:00:00.000Z'),
+      { designVersion: 1, units: [requirement('old', 'DR-1', 1, 'A')], links: [] });
+    events.replaceDesignUnits('old', first);
+    events.replaceDesignUnits('new', supersede(events, 'new', 2, '2026-12-02T00:00:00.000Z', ['old#DR-1@1']));
+    const second = foldPreparedUnits(first, trigger(8, '2026-12-03T00:00:00.000Z'),
+      { designVersion: 2, units: [requirement('old', 'DR-1', 2, 'C')], links: [] }, undefined, terminalIn(events, 'old', '2026-12-03T00:00:00.000Z'));
+    expect(second.states.map(state => [state.reference, state.state])).toEqual([['old#DR-1@1', 'approved'], ['old#DR-1@2', 'approved']]);
+    events.replaceDesignUnits('old', second);
+    expect(readDesignUnit(events, 'old#DR-1@1')?.states.map(state => [state.state, state.trigger.streamId]))
+      .toEqual([['approved', 'old'], ['superseded', 'new']]);
+  });
+
+  /** Two later workflows name the same unit. Only the first writes the superseded row. */
+  it('SupersededUnit_NamedByASecondLaterWorkflow_GetsNoSecondSupersededRow', async () => {
+    const events = await store();
+    events.replaceDesignUnits('old', twoVersions());
+    events.replaceDesignUnits('new', supersede(events, 'new', 2, '2026-12-03T00:00:00.000Z', ['old#DR-1']));
+    const rows = supersede(events, 'newer', 2, '2026-12-04T00:00:00.000Z', ['old#DR-1@2']);
+    expect(rows.states.map(state => [state.reference, state.state])).toEqual([['newer#DR-1@1', 'approved']]);
+    events.replaceDesignUnits('newer', rows);
+    expect(readDesignUnit(events, 'old#DR-1')?.states.map(state => [state.state, state.trigger.streamId]))
+      .toEqual([['approved', 'old'], ['superseded', 'new']]);
+  });
+
+  /**
+   * The check refuses a value that names a revised or superseded unit. The message names the unit, its state and the unit that replaced it.
+   * A unit that the same workflow superseded in an earlier capsule stays live for its next plan.
+   */
+  it('Check_ValueThatNamesATerminalUnit_IsAFinding_ThatNamesTheReplacement', async () => {
+    const events = await store();
+    events.replaceDesignUnits('old', twoVersions());
+    events.replaceDesignUnits('new', supersede(events, 'new', 2, '2026-12-03T00:00:00.000Z', ['old#DR-2']));
+    const plan = { version: 1, requirements: [{ id: 'DR-1', supersedes: ['old#DR-1@1', 'old#DR-2'] }], tasks: [{
+      id: 'T-01', title: 'Build', implements: ['DR-1'], blockedBy: [], files: ['a.ts'], testFiles: [], riskTier: 'low',
+      boundaryTouching: false, testLayer: 'unit', acceptance: ['Works.'], instructions: 'Build.', parallelizable: false }] };
+    const read = readDesignRecord(Buffer.from(`## Design & Rationale\n### DR-1: One\n\`\`\`remit-plan-v1\n${JSON.stringify(plan)}\n\`\`\`\n`), 'plan.md');
+    if (read.kind !== 'typed') throw new Error(JSON.stringify(read));
+    const options = { statesOf: (reference: string) => events.readDesignUnitStatesOf(reference) };
+    const rowsOf = (feature: string) => events.readDesignUnits(feature);
+    const findings = supersedesFindings(read.snapshot, 'newer', rowsOf, options);
+    expect(findings.map(finding => [finding.code, finding.requirementIds])).toEqual([
+      ['SUPERSEDES_NOT_LIVE', ['DR-1']], ['SUPERSEDES_NOT_LIVE', ['DR-1']],
+    ]);
+    expect(findings[0]?.message).toContain('old#DR-1@1 is revised');
+    expect(findings[0]?.message).toContain('old#DR-1@2 replaced it');
+    expect(findings[1]?.message).toContain('old#DR-2@2 is superseded');
+    expect(findings[1]?.message).toContain('new#DR-1@1 replaced it');
+    expect(supersedesFindings(read.snapshot, 'new', rowsOf, options).map(finding => finding.message))
+      .toEqual([expect.stringContaining('old#DR-1@1 is revised')]);
   });
 });
