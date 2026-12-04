@@ -2,7 +2,8 @@
  * Response-economy declaration for `prepare`. The capsule is the response, and the harness runs
  * the batch from it with no other governance calls. The budget carries a realistic batch in full.
  * For a larger batch, the reducer keeps the identity, the digest, the task ids and the custody
- * reference that `settle` needs. It also keeps the recompile that a continuation recorded.
+ * reference that `settle` needs. It also keeps the recompile that a continuation recorded, and the
+ * counts of the plan decisions.
  *
  * The dispatcher does not measure a summary. Thus the summary measures itself with the estimator
  * of the dispatcher, and it trims itself until it is within the budget.
@@ -46,18 +47,31 @@ interface SummaryRecompile {
   readonly invalidatedTasks: ReadonlyArray<unknown>;
 }
 
+/**
+ * The decision binding, as the capped receipt carries it. No trim removes the three counts.
+ * A trim can cut `unbound` to its first page, and `counts.unboundDecisions` holds its full size.
+ */
+interface SummaryDecisions {
+  readonly approved: unknown;
+  readonly answered: unknown;
+  readonly delegated: unknown;
+  readonly unbound: ReadonlyArray<unknown>;
+}
+
 /** The capped receipt's shape, declared so a field the caller needs cannot be dropped silently. */
 export interface PreparedCapsuleReceiptSummary {
   readonly summary: string;
   /**
    * `shown` counts the tasks on the first page. `declaredTasks` and `invalidatedTasks` count the
    * two lists of the recompile in the receipt, and they are present with `recompile`.
+   * `unboundDecisions` counts the decisions that did not fit, and it is present with `decisions`.
    */
   readonly counts: {
     readonly tasks: number;
     readonly shown: number;
     readonly declaredTasks?: number;
     readonly invalidatedTasks?: number;
+    readonly unboundDecisions?: number;
   };
   /** The first page of compiled tasks. A trim empties it, and it stays an array as the capped shape requires. */
   readonly firstPage: ReadonlyArray<SummaryTask>;
@@ -71,6 +85,8 @@ export interface PreparedCapsuleReceiptSummary {
   readonly bundleRefs: unknown;
   /** The recompile that the prepare recorded. It is present exactly when the receipt carries one. */
   readonly recompile?: SummaryRecompile;
+  /** The decision binding that the prepare returned. It is present exactly when the receipt carries one. */
+  readonly decisions?: SummaryDecisions;
   readonly detailRead?: PreparedDetailInvocation;
 }
 
@@ -99,6 +115,12 @@ interface CappableReceipt {
     readonly declaredTasks?: ReadonlyArray<unknown>;
     readonly invalidatedTasks?: ReadonlyArray<unknown>;
   };
+  readonly decisions?: {
+    readonly approved?: unknown;
+    readonly answered?: unknown;
+    readonly delegated?: unknown;
+    readonly unbound?: ReadonlyArray<unknown>;
+  };
 }
 
 /** The list, or an empty list for a value that is not an array. */
@@ -111,7 +133,8 @@ function listOf<T>(value: ReadonlyArray<T> | undefined): ReadonlyArray<T> {
  *
  * The summary holds the identity of the capsule, the first page of its tasks, and the recompile
  * of a continuation. A summary over the budget first loses its task page. Then each task list
- * of the recompile is cut to its first page. No trim removes the versions of the recompile.
+ * of the recompile and the list of unbound decisions is cut to its first page.
+ * No trim removes the versions of the recompile or the counts of the decisions.
  *
  * The fields after `firstPage` pass through `CappedDataSchema`, which is `.passthrough()`.
  */
@@ -124,12 +147,15 @@ export function summarizePreparedCapsuleReceipt(data: unknown): PreparedCapsuleR
   const recorded = receipt.recompile ?? undefined;
   const declared = listOf(recorded?.declaredTasks);
   const invalidated = listOf(recorded?.invalidatedTasks);
+  const binding = receipt.decisions ?? undefined;
+  const unbound = listOf(binding?.unbound);
 
   const assemble = (
     firstPage: ReadonlyArray<SummaryTask>,
     listLimit: number,
   ): PreparedCapsuleReceiptSummary => {
     const cut = declared.length > listLimit || invalidated.length > listLimit;
+    const unboundCut = unbound.length > listLimit;
     return {
       summary:
         `capsule v${String(receipt.capsuleVersion)} of '${String(receipt.workflowId)}' compiled over ` +
@@ -140,13 +166,19 @@ export function summarizePreparedCapsuleReceipt(data: unknown): PreparedCapsuleR
             `${String(recorded.priorDesignVersion)} to ${String(recorded.nextDesignVersion)}, with ` +
             `${declared.length} task(s) declared and ${invalidated.length} invalidated`
           : '') +
-        (cut ? `; the first ${listLimit} of each recompile list shown` : ''),
+        (cut ? `; the first ${listLimit} of each recompile list shown` : '') +
+        (binding !== undefined
+          ? `; decisions ${String(binding.approved)} approved, ${String(binding.answered)} answered, ` +
+            `${String(binding.delegated)} delegated, ${unbound.length} did not fit` +
+            (unboundCut ? ` (the first ${listLimit} shown)` : '')
+          : ''),
       counts: {
         tasks: tasks.length,
         shown: firstPage.length,
         ...(recorded !== undefined
           ? { declaredTasks: declared.length, invalidatedTasks: invalidated.length }
           : {}),
+        ...(binding !== undefined ? { unboundDecisions: unbound.length } : {}),
       },
       firstPage,
       operationId: receipt.operationId,
@@ -167,6 +199,16 @@ export function summarizePreparedCapsuleReceipt(data: unknown): PreparedCapsuleR
               nextDesignVersion: recorded.nextDesignVersion,
               declaredTasks: declared.slice(0, listLimit),
               invalidatedTasks: invalidated.slice(0, listLimit),
+            },
+          }
+        : {}),
+      ...(binding !== undefined
+        ? {
+            decisions: {
+              approved: binding.approved,
+              answered: binding.answered,
+              delegated: binding.delegated,
+              unbound: unbound.slice(0, listLimit),
             },
           }
         : {}),

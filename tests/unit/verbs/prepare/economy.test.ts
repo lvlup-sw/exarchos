@@ -358,4 +358,21 @@ describe('the capped prepare receipt', () => {
     }
   });
 
+  /**
+   * The list of decisions that did not fit holds ids of the greatest length, and it is over the budget alone.
+   * The summary keeps the three counts and the first page of the list. Its counts give the size of the whole list.
+   */
+  it('PrepareEconomy_UnboundDecisionsOverTheBudget_KeepTheCountsAndTheFirstPage', () => {
+    const unbound = Array.from({ length: 512 }, (_, index) => ({ taskId: longTaskIdOf(index), decisionId: longTaskIdOf(1000 + index) }));
+    expect(estimateOutputTokens(unbound)).toBeGreaterThan(PREPARE_ECONOMY_BUDGET_TOKENS);
+
+    const summary = dispatchedSummaryOf({ ...receiptOf(), decisions: { approved: 600, answered: 2, delegated: 3, unbound } });
+
+    expect(summary.decisions).toStrictEqual({
+      approved: 600, answered: 2, delegated: 3, unbound: unbound.slice(0, SUMMARY_FIRST_PAGE_ITEMS),
+    });
+    expect(summary.counts.unboundDecisions).toBe(unbound.length);
+    expect(summary.summary).toContain(`600 approved, 2 answered, 3 delegated, ${unbound.length} did not fit`);
+    expect('decisions' in summarizePreparedCapsuleReceipt(receiptOf())).toBe(false);
+  });
 });

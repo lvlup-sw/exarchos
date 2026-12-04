@@ -35,7 +35,7 @@ import {
   type WorkflowEvent,
 } from '../../events/schemas.js';
 import { ArtifactIdSchema, type ArtifactId } from '../../workflow/admission/types.js';
-import type { PreparedCapsuleReceipt, PreparedRecompile } from './types.js';
+import type { PreparedCapsuleReceipt, PreparedDecisionBinding, PreparedRecompile } from './types.js';
 import type { CapsuleDiffReport } from '../../workflow/capsule/capsule-diff.js';
 
 export { PREPARED_BUNDLE_KIND, PREPARED_BUNDLE_VERSION, PreparedBundleV1Schema, encodePreparedBundle, decodePreparedBundle, type PreparedBundleV1 } from '../../contract/capsule/prepared-bundle.js';
@@ -103,6 +103,8 @@ export interface PreparedCommit {
    * The receipt then carries the same recompile. An ordinary compilation passes none.
    */
   readonly recompile?: PreparedRecompile;
+  /** The binding of the plan decisions. The receipt carries it. A plan with no decisions list passes none. */
+  readonly decisions?: PreparedDecisionBinding;
 }
 
 /** Keep the planned envelope fields that an atomic append accepts. */
@@ -242,6 +244,7 @@ export async function commitPreparedCapsule(
               bundleRefs: [ref],
               ...(recompile !== undefined ? { recompile } : {}),
               ...(commit.capsuleDiff === undefined ? {} : { capsuleDiff: commit.capsuleDiff }),
+              ...(commit.decisions === undefined ? {} : { decisions: commit.decisions }),
             },
           };
         });

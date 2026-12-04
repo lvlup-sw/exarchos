@@ -95,7 +95,7 @@ import { PreparedCapsuleReceiptData } from './schemas.js';
 import { resolveTaskStanding } from '../settle/task-standing.js';
 import { pendingRevisionOf, recompiledSliceOf } from './recompiled-slice.js';
 import type { StageKind } from '../../workflow/stages/template.js';
-import type { PreparedCapsuleReceipt, PreparedRecompile, PrepareRefusal } from './types.js';
+import type { PreparedCapsuleReceipt, PreparedDecisionBinding, PreparedRecompile, PrepareRefusal } from './types.js';
 import type { StageSelectionFacts } from '../../workflow/stages/template.js';
 import { workflowBlockRefusal, workflowPlanFactsOf } from '../../workflow/design-record/workflow-facts.js';
 import { constrainedBranchRef } from '../../utils/git-tree.js';
@@ -1025,10 +1025,12 @@ async function prepareFromSnapshot(
   const catalog = catalogOf(deps, { checkout, config: loaded.config, phase: stepId, workflowType, ...capturedInput });
   if (!catalog.ok) return refused(catalog.refusal);
   const catalogInvariants = catalogTerms(catalog.invariants);
+  let decisionBinding: PreparedDecisionBinding | undefined;
   if (verificationProfileApproval !== undefined) {
     const knowledge = await bindTaskKnowledge(checkout, snapshot, batch, catalog.invariants, lowered.definition.authority);
     if (!knowledge.ok) return refused(knowledge.refusal);
     batch = knowledge.batch;
+    decisionBinding = knowledge.decisions;
   }
   const criticCatalog = criticStep === undefined ? undefined
     : catalogOf(deps, { checkout, config: loaded.config, phase: criticStep, workflowType, ...capturedInput });
@@ -1287,6 +1289,7 @@ async function prepareFromSnapshot(
             },
           } : {}),
           ...(recompile !== undefined ? { recompile } : {}),
+          ...(decisionBinding === undefined ? {} : { decisions: decisionBinding }),
         },
         deps.bundleStore,
       );

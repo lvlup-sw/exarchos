@@ -14,7 +14,10 @@ import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import fc from 'fast-check';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RemitCapsuleV1Schema } from '../../src/contract/capsule/remit-capsule.js';
+import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
+import { resolvePreparedCapsuleReferences } from '../../src/contract/capsule/capsule-references.js';
+import { RemitCapsuleV1Schema, type RemitCapsuleV1 } from '../../src/contract/capsule/remit-capsule.js';
+import type { DesignTask } from '../../src/workflow/design-record/schema.js';
 import { decodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
 import { deriveLocalOperatorIdentity, snapshotCallerAuthorization } from '../../src/dispatch/caller-identity.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../src/dispatch/dispatch-context.js';
@@ -77,6 +80,27 @@ async function fixture(text: string) {
     return { ...receipt, capsule: RemitCapsuleV1Schema.parse(receipt.capsule) };
   };
   return { checkout, events, call, prepare };
+}
+
+/** A plan with two requirements and an optional decisions list. */
+function planOf(tasks: readonly DesignTask[], decisions?: readonly Record<string, unknown>[]): string {
+  const plan = { version: 1, requirements: ['DR-1', 'DR-2'], ...(decisions === undefined ? {} : { decisions }), tasks };
+  return `## Design & Rationale\n### DR-1: Requirement\nKeep all work.\n### DR-2: Second requirement\nKeep the rest.\n` +
+    `## Tasks\n\`\`\`remit-plan-v1\n${JSON.stringify(plan)}\n\`\`\`\n`;
+}
+
+/** One decision entry. */
+function decision(id: string, patch: Record<string, unknown> = {}): Record<string, unknown> {
+  return { id, question: `Question ${id}?`, default: `Default ${id}.`, status: 'approved', appliesTo: ['DR-1'], round: 1, ...patch };
+}
+
+/** The capsule digest with the per-run checkout paths set to fixed values. Nothing else in the capsule depends on the temporary directory. */
+function fixedPathDigest(capsule: RemitCapsuleV1): string {
+  const { settlementContract } = capsule;
+  const scope = settlementContract.scope;
+  if (scope === undefined) throw new Error('Missing capsule scope');
+  return capsuleDigest({ ...capsule, settlementContract: { ...settlementContract,
+    scope: { ...scope, repository: '/fixed/checkout/.git', checkout: '/fixed/checkout' } } });
 }
 
 function threeWaves() {
@@ -260,6 +284,85 @@ describe('complete approved graph compilation', () => {
     const invocation = summary.detailRead; if (invocation === undefined) throw new Error('Missing read invocation');
     const detail = await handleReadPreparedCapsule(invocation.arguments, '', { stateDir: '', eventStore: s.events });
     expect(detail.success, JSON.stringify(detail)).toBe(true);
+  });
+
+  /** A decision that applies to a requirement reaches each task that implements it. A decision that names a task reaches that task. */
+  it('Decisions_BindToEachTaskThatTheyReach_AndTheReceiptCountsThem', async () => {
+    const text = planOf([task('root'), task('left', { implements: ['DR-2'], blockedBy: ['root'] }), task('right', { blockedBy: ['root'] })], [
+      decision('D-1'),
+      decision('D-2', { status: 'answered', answer: 'Answer D-2.', appliesTo: ['left'] }),
+      decision('D-3', { status: 'delegated', appliesTo: ['DR-2'] }),
+    ]);
+    const s = await fixture(text);
+    const receipt = await s.prepare();
+    const bound = (id: string) => receipt.capsule.graph.tasks.find(node => node.taskId === id)?.taskContext?.boundKnowledge;
+    const record = (body: string) => ({ reference: 'plan.md', digest: contentDigest(body), text: body });
+    expect(bound('root')?.decisions).toEqual([record('D-1: Question D-1?\nDefault D-1.')]);
+    expect(bound('right')?.decisions).toEqual([record('D-1: Question D-1?\nDefault D-1.')]);
+    expect(bound('left')?.decisions).toEqual([record('D-2: Question D-2?\nAnswer D-2.')]);
+    expect(bound('left')?.delegatedChoices.at(-1)).toEqual({ id: 'D-3', statement: 'Question D-3?\nDefault: Default D-3.' });
+    for (const id of ['root', 'right']) expect(bound(id)?.delegatedChoices).not.toContainEqual(expect.objectContaining({ id: 'D-3' }));
+    expect(receipt.decisions).toEqual({ approved: 1, answered: 1, delegated: 1, unbound: [] });
+    expect(summarizePreparedCapsuleReceipt(receipt)).toMatchObject({
+      counts: { unboundDecisions: 0 }, decisions: { approved: 1, answered: 1, delegated: 1, unbound: [] },
+    });
+    expect(await s.prepare()).toEqual(receipt);
+  });
+
+  /** Knowledge files and plan decisions share the sixteen entries of a task. Each decision that does not fit is named, and no limit is raised. */
+  it('Decisions_OverTheSixteenEntryLimit_AreNamedInTheReceipt', async () => {
+    const knowledgeSlice = { invariantIds: [], adrRefs: ['ADR-1'], symbols: [], files: [] };
+    const text = planOf([task('root', { knowledgeSlice }), task('other', { implements: ['DR-2'] })],
+      Array.from({ length: 17 }, (_, index) => decision(`D-${index + 1}`)));
+    const s = await fixture(text);
+    await mkdir(path.join(s.checkout, '.remit', 'knowledge'), { recursive: true });
+    await writeFile(path.join(s.checkout, '.remit', 'knowledge', 'ADR-1.md'), 'Keep this component separate.\n');
+    const receipt = await s.prepare();
+    const root = receipt.capsule.graph.tasks.find(node => node.taskId === 'root')?.taskContext?.boundKnowledge;
+    expect(root?.decisions.map(entry => entry.reference)).toEqual(['.remit/knowledge/ADR-1.md', ...Array.from({ length: 15 }, () => 'plan.md')]);
+    expect(root?.decisions.at(-1)?.text).toBe('D-15: Question D-15?\nDefault D-15.');
+    expect(receipt.capsule.graph.tasks.find(node => node.taskId === 'other')?.taskContext?.boundKnowledge?.decisions).toEqual([]);
+    expect(receipt.decisions).toEqual({ approved: 17, answered: 0, delegated: 0,
+      unbound: [{ taskId: 'root', decisionId: 'D-16' }, { taskId: 'root', decisionId: 'D-17' }] });
+    expect(summarizePreparedCapsuleReceipt(receipt).summary).toContain('2 did not fit');
+  });
+
+  /** Custody admits plan decisions only after the knowledge files, from the source design record, each id once, with the digest of its text. */
+  it('Decisions_CustodyRefusesAMisplacedOrRepeatedPlanDecision', async () => {
+    const knowledgeSlice = { invariantIds: [], adrRefs: ['ADR-1'], symbols: [], files: [] };
+    const s = await fixture(planOf([task('root', { knowledgeSlice }), task('other', { implements: ['DR-2'] })], [decision('D-1')]));
+    await mkdir(path.join(s.checkout, '.remit', 'knowledge'), { recursive: true });
+    await writeFile(path.join(s.checkout, '.remit', 'knowledge', 'ADR-1.md'), 'Keep this component separate.\n');
+    const receipt = await s.prepare();
+    const ref = receipt.bundleRefs?.[0];
+    if (ref === undefined) throw new Error('Missing prepared custody');
+    const { definition } = decodePreparedBundle(await s.events.bundleStore.resolve(ContentDigestV1Schema.parse(ref.digest)));
+    const withDecisions = (edit: (entries: { reference: string; digest: string; text: string }[]) => typeof entries) => {
+      const tasks = receipt.capsule.graph.tasks.map(node => {
+        const context = node.taskContext;
+        const bound = context?.boundKnowledge;
+        if (node.taskId !== 'root' || context === undefined || bound === undefined) return node;
+        return { ...node, taskContext: { ...context, boundKnowledge: { ...bound, decisions: edit([...bound.decisions]) } } };
+      });
+      return resolvePreparedCapsuleReferences({ ...receipt.capsule, graph: { ...receipt.capsule.graph, tasks } }, { definition }).ok;
+    };
+    expect(withDecisions(entries => entries)).toBe(true);
+    expect(withDecisions(entries => [...entries].reverse())).toBe(false);
+    expect(withDecisions(entries => entries.map((entry, index) => index === 1 ? { ...entry, reference: 'other.md' } : entry))).toBe(false);
+    expect(withDecisions(entries => [...entries, ...entries.slice(1)])).toBe(false);
+    expect(withDecisions(entries => entries.map((entry, index) => index === 1 ? { ...entry, text: 'Untagged text.', digest: contentDigest('Untagged text.') } : entry))).toBe(false);
+    expect(withDecisions(entries => entries.map((entry, index) => index === 1 ? { ...entry, text: `${entry.text} edited` } : entry))).toBe(false);
+  });
+
+  /**
+   * A plan with no decisions list compiles to the capsule of the build before decisions were bound.
+   * The pinned digest was measured with that build. Only the temporary checkout paths are set to fixed values.
+   */
+  it('NoDecisionsList_PreparesToTheSameCapsuleDigestAsBefore', async () => {
+    const receipt = await (await fixture(textOf(threeWaves()))).prepare();
+    expect(fixedPathDigest(receipt.capsule)).toBe('4aa35c93a5e96309b452716125affdfc55f7451b53eb2858b169f6e435814785');
+    expect(receipt).not.toHaveProperty('decisions');
+    expect(summarizePreparedCapsuleReceipt(receipt)).not.toHaveProperty('decisions');
   });
 
   /** Exact escaped UTF-8 context limits are enforced before prepared custody is published. */

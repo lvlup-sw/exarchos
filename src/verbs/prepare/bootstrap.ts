@@ -261,8 +261,8 @@ function readAcceptedBootstrap(
           || settlementContract.taskVerification?.[taskId]?.baseRef !== intent.baseRef)) {
     integrity('The stored bootstrap prefix does not match the approved entry and compiled task batch.');
   }
-  const { recompile: _recompile, capsuleDiff: _capsuleDiff, ...acceptedReceipt } = receipt;
-  return { start, receipt: acceptedReceipt };
+  const { recompile: _recompile, capsuleDiff: _capsuleDiff, decisions, ...acceptedReceipt } = receipt;
+  return { start, receipt: { ...acceptedReceipt, ...(decisions === undefined ? {} : { decisions }) } };
 }
 
 type BootstrapReceiptIdentity = Pick<PreparedCapsuleReceipt, 'streamId' | 'operationId' | 'capsuleVersion' | 'capsuleDigest'>;

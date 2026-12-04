@@ -48,6 +48,12 @@ export const PreparedCapsuleReceiptData = z
       sections: z.record(z.string(), z.array(z.record(z.string(), z.unknown()))),
       flags: z.array(z.record(z.string(), z.unknown())),
     }).passthrough().optional(),
+    decisions: z.object({
+      approved: z.number().int().nonnegative(),
+      answered: z.number().int().nonnegative(),
+      delegated: z.number().int().nonnegative(),
+      unbound: z.array(z.object({ taskId: z.string().min(1), decisionId: z.string().min(1) }).passthrough()),
+    }).passthrough().optional(),
   })
   .passthrough();
 

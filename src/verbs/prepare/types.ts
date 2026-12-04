@@ -39,6 +39,24 @@ export interface PreparedRecompile {
   readonly invalidatedTasks: readonly string[];
 }
 
+/** One decision of the plan that did not fit in the bound list of one task. */
+export interface UnboundDecision {
+  readonly taskId: string;
+  readonly decisionId: string;
+}
+
+/**
+ * The binding of the decisions of a typed plan, as the receipt names it.
+ * The counts are the decisions of the approved plan by status. `unbound` names each decision that
+ * reached a task and did not fit in its list, in plan order.
+ */
+export interface PreparedDecisionBinding {
+  readonly approved: number;
+  readonly answered: number;
+  readonly delegated: number;
+  readonly unbound: readonly UnboundDecision[];
+}
+
 /** What one `prepare` call returns: the capsule, and how to find it again. */
 export interface PreparedCapsuleReceipt {
   readonly operationId: string;
@@ -62,4 +80,6 @@ export interface PreparedCapsuleReceipt {
   readonly recompile?: PreparedRecompile;
   /** On a continuation: the section-grouped delta from the prior capsule. It carries no flag, because a flag refuses the commit. */
   readonly capsuleDiff?: CapsuleDiffReport;
+  /** The binding of the plan decisions. It is present exactly when the approved plan has a decisions list. */
+  readonly decisions?: PreparedDecisionBinding;
 }
