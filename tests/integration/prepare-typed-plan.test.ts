@@ -393,6 +393,30 @@ describe('typed prepare', () => {
     expect(receipt(await s.call(compile(sound))).capsule.graph.tasks.map((entry) => entry.taskId)).toEqual([A]);
   });
 
+  it('Prepare_DecisionCheck_RefusesABadTableAndBindsTheApprovedTable', async () => {
+    const s = await fixture();
+    const withDecisions = (decisions: readonly Record<string, unknown>[]): string =>
+      textOf([task(A)]).replace('"tasks":', `"decisions":${JSON.stringify(decisions)},"tasks":`);
+    const table = [{ input: '0', expected: '0' }, { input: '99', expected: '99' }, { input: '100', expected: '99+' }];
+    const check = (cases: readonly Record<string, unknown>[]) => ({ kind: 'testgen', cases,
+      domain: { input: { kind: 'integer', min: '0', max: '1000' }, expected: { kind: 'string', alphabet: '0123456789+', minLength: 1, maxLength: 4 } } });
+    const entry = { id: 'D-1', question: 'Badge text for a large count?', default: 'Show 99+ over 99.', status: 'approved', appliesTo: ['DR-1'], round: 1 };
+    const unsound = withDecisions([{ ...entry, check: check([{ input: '100', expected: '99+' }]) },
+      { ...entry, id: 'D-2', check: check([...table, { input: '2000', expected: '99+' }]) }]);
+    await s.write(unsound);
+    const result = await refuse(s, compile(unsound), 'PLAN_UNSOUND');
+    expect(result.error?.planFindings?.map(({ code, decisionIds }) => [code, decisionIds])).toEqual([
+      ['INVALID_DECISION_CHECK', ['D-1']], ['INVALID_DECISION_CHECK', ['D-2']],
+    ]);
+    const sound = withDecisions([{ ...entry, check: check(table) }, { ...entry, id: 'D-2', check: { kind: 'test', path: 'tests/unit/badge.test.ts' } }]);
+    const edited = withDecisions([{ ...entry, check: check(table.map((row) => row.input === '100' ? { ...row, expected: '100' } : row)) },
+      { ...entry, id: 'D-2', check: { kind: 'test', path: 'tests/unit/badge.test.ts' } }]);
+    await s.write(edited);
+    await refuse(s, compile(sound), 'DESIGN_APPROVAL_MISMATCH');
+    await s.write(sound);
+    expect(receipt(await s.call(compile(sound))).capsule.graph.tasks.map((entry) => entry.taskId)).toEqual([A]);
+  });
+
   it('Prepare_ConflictingBootstrapTypeBaseAndPolicy_LeaveNoWrites', async () => {
     const s = await fixture();
     const empty = await fixture({ empty: true });

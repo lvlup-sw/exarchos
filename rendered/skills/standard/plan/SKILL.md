@@ -40,13 +40,17 @@ remit design --files <file>,<file> --json
 
 Find each point that the design does not decide, that changes what gets built and that no live decision settles. Send at most 12 of these points in one message, the most important first. Each question stands alone. It names the part of the product, states the options and states the default that you build when the user gives no answer.
 
+**A rule over inputs gets a proposed check.** A point can state a rule over inputs, such as a cap, a limit or a mapping. Propose a `testgen` check for its decision (`references/spec-template.md`). Give the rule an input domain and an expected domain in the types of testgen. Take the inputs at the limits of the input domain: the lowest value, the next value, the value before the highest, and the highest. These are the first inputs that a testgen generation gives. The limits of the domain are not the thresholds of the rule. Add a row on each side of each threshold, and fill the expected value of each row. The `propertyRef` of the testgen request of the build is the reference of the decision.
+
+The default of the question is then a short table of these cases, for example `0 gives 0, 99 gives 99, 100 gives 99+, 1000 gives 99+`. The user corrects a row in plain words, and you change the expected value of that row. A point that fixes one value has no domain. It gets no check, or a `test` check with the path of a test file.
+
 The user replies one time in plain words. Give each point one status:
 
 - `approved`: the default is the decision.
 - `answered`: the user wrote another decision, and it is the answer.
 - `delegated`: the implementer decides and states the choice at settle. A point with no answer is delegated.
 
-Write each point into the `decisions` list of the plan block, with its question, default, status, `appliesTo` and `round` 1, and the answer of an `answered` point (`references/spec-template.md`). Do this before you take the digest, so that the approval covers the list. The list is the only record of the answers, and prepare binds each decision into the tasks that it reaches. Write each `supersedes` that the user did not refuse. The user never edits this structured text. If the design has no open point, ask nothing. Tell the user so in one line, with the settled decisions and the proposed `supersedes`, and write an empty `decisions` list.
+Write each point into the `decisions` list of the plan block, with its question, default, status, `appliesTo` and `round` 1, and the answer of an `answered` point (`references/spec-template.md`). Do this before you take the digest, so that the approval covers the list. The list is the only record of the answers, and prepare binds each decision into the tasks that it reaches. Write each `supersedes` that the user did not refuse. Write the corrected table into the `check` of its decision, so that the approval covers each expected value. The user never edits this structured text. If the design has no open point, ask nothing. Tell the user so in one line, with the settled decisions and the proposed `supersedes`, and write an empty `decisions` list.
 
 Read the completed file as raw bytes and retain its bare lowercase SHA-256 hex digest. Present that snapshot for approval, including prose, line endings and trailing whitespace in the digest. The one exception is the reply "approve" alone to the questions. It takes each default and approves the design in the same turn: record each point as `approved`, take the digest of those bytes, and use that reply as the approval of that snapshot. Do not ask for a second approval. Before handing off, verify that the current file still has that digest. If its bytes change, present the new snapshot for approval.
 

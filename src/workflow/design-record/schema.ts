@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { AuthoredPolicyCheckSchema } from '../../contract/capsule/invariant-policy.js';
 import { CapsuleKnowledgeSliceSchema } from '../../contract/capsule/remit-capsule.js';
 import { SharedStableIdSchema } from '../../contract/capsule/stable-id.js';
+import { CHECK_CASES_MAX, CheckCaseSchema, CheckDomainPairSchema } from './decision-check.js';
 
 const TextSchema = z.string().refine((value) => value.trim().length > 0, 'Expected nonempty text');
 const RequirementSchema = z.string().regex(/^DR-[1-9][0-9]*$/);
@@ -90,6 +91,15 @@ export type DesignWorkflow = z.infer<typeof DesignWorkflowSchema>;
 const DECISION_TEXT_MAX_BYTES = 4096;
 
 /**
+ * The closed form of the check of a decision. A `testgen` check holds two domains and a table of cases. A `test` check holds a test path.
+ * The plan check applies the rules over the values of a table.
+ */
+export const DesignDecisionCheckSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('testgen'), domain: CheckDomainPairSchema, cases: z.array(CheckCaseSchema).max(CHECK_CASES_MAX) }),
+  z.strictObject({ kind: z.literal('test'), path: FileSchema }),
+]);
+
+/**
  * The closed form of one decision entry. The keys and their types are strict.
  * The status and the answer are optional here, so that the plan check names the entry that omits them.
  */
@@ -102,6 +112,7 @@ export const DesignDecisionShapeSchema = z.object({
   appliesTo: unique(SharedStableIdSchema),
   round: z.union([z.literal(1), z.literal(2)]),
   supersedes: unique(UnitReferenceSchema).optional(),
+  check: DesignDecisionCheckSchema.optional(),
 }).strict();
 
 /** The decision fields that the bound text and the delegated statement read. */

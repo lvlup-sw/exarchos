@@ -343,6 +343,34 @@ it('Plan_ReadsTheCurrentUnitsOnceBeforeItAsks', () => {
   for (const key of designFlagsOf(plan)) expect(Object.keys(DesignArgumentsSchema.shape)).toContain(key);
 });
 
+/**
+ * The plan skill proposes a check for a rule over inputs. It takes the limits of the domain and shows the table as the default.
+ * The template example of a check is a sound decision, and the approval digest covers each expected value of its table.
+ */
+it('Plan_RuleOverInputs_GetsAProposedCheckWithATable', () => {
+  const plan = read(path.join(CONTENT, 'design/skills/plan/SKILL.md'));
+  const template = read(path.join(CONTENT, 'design/skills/plan/references/spec-template.md'));
+  const proposal = plan.indexOf('**A rule over inputs gets a proposed check.**');
+  expect(proposal).toBeGreaterThan(plan.indexOf('Send at most 12 of these points in one message'));
+  expect(proposal).toBeLessThan(plan.indexOf('The user replies one time in plain words.'));
+  expect(plan).toMatch(/Take the inputs at the limits of the input domain/);
+  expect(plan).toMatch(/The `propertyRef` of the testgen request of the build is the reference of the decision\./);
+  expect(plan).toMatch(/Add a row on each side of each threshold/);
+  expect(plan).toMatch(/a short table of these cases, for example `0 gives 0, 99 gives 99, 100 gives 99\+, 1000 gives 99\+`/);
+  expect(plan).toMatch(/The user corrects a row in plain words/);
+  expect(plan).toMatch(/A point that fixes one value has no domain\. It gets no check, or a `test` check/);
+  expect(plan).toMatch(/Write the corrected table into the `check` of its decision, so that the approval covers each expected value\./);
+  const [example] = templateFences(template, '```', 'json').filter((block) => block.includes('"check"'));
+  if (example === undefined) throw new Error('The spec template needs an example of a check.');
+  const markdown = authoredMarkdown().replace('"decisions": [\n', `"decisions": [\n    ${example.replace(/\n\s*/g, ' ')},\n`);
+  const snapshot = typedSnapshot(markdown);
+  expect(validateDesignRecord(snapshot)).toEqual({ passed: true, findings: [] });
+  expect(snapshot.decisions?.[0]?.check).toMatchObject({ kind: 'testgen', cases: [{ input: '0' }, { input: '99' }, { input: '100' }, { input: '1000' }] });
+  const edited = markdown.replace('{ "input": "100", "expected": "99+" }', '{ "input": "100", "expected": "100" }');
+  expect(edited).not.toBe(markdown);
+  expect(typedSnapshot(edited).digest).not.toBe(snapshot.digest);
+});
+
 /** The delegate skill builds each worker packet from the design read of its task, and the worker makes no call. */
 it('Delegate_PacketComesFromTheDesignReadOfTheTask', () => {
   const delegate = read(path.join(DELEGATE, 'SKILL.md'));

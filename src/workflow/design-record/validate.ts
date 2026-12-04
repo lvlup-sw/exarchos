@@ -1,4 +1,5 @@
 /** Pure soundness checks cover every task before a caller selects a frontier. */
+import { decisionCheckProblems } from './decision-check.js';
 import { DesignDecisionSchema, DesignTaskSchema, DesignPlanSchema, type DesignRecordSnapshot, type SourceSpan } from './schema.js';
 
 export interface PlanFinding {
@@ -69,6 +70,7 @@ function findCycles(snapshot: DesignRecordSnapshot): PlanFinding[] {
  * Check each decision entry and name it in each finding.
  * A decision id is unique among the decisions, the requirements and the tasks, because a unit reference names one unit.
  * Each `appliesTo` value names a requirement or a task of the same plan. Prepare checks each `supersedes` value against the unit store.
+ * The table of a `testgen` check obeys the rules of its domains.
  */
 function checkDecisions(snapshot: DesignRecordSnapshot, taskIds: ReadonlySet<string>): PlanFinding[] {
   const findings: PlanFinding[] = [];
@@ -86,6 +88,9 @@ function checkDecisions(snapshot: DesignRecordSnapshot, taskIds: ReadonlySet<str
     if (!structure.success) {
       findings.push({ code: 'INVALID_DECISION_STRUCTURE', ...named,
         message: `Decision ${decision.id}: ${structure.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`).join(' | ')}` });
+    }
+    for (const problem of decision.check === undefined ? [] : decisionCheckProblems(decision.check)) {
+      findings.push({ code: 'INVALID_DECISION_CHECK', ...named, message: `Decision ${decision.id} check: ${problem}` });
     }
     for (const target of decision.appliesTo) {
       if (requirements.has(target)) continue;

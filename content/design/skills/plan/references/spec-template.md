@@ -88,12 +88,31 @@ The `decisions` list of the plan block holds the answers to the open points of t
 | `appliesTo` | The `DR-N` requirements or the task ids that the point changes. |
 | `round` | `1` for a point that the user answers before the build. `2` is for a point that comes after the build. |
 | `supersedes` | Optional. Each decision of an earlier workflow that this decision replaces, as `<feature>#<id>` or `<feature>#<id>@<version>`. |
+| `check` | Optional. A check of a decision that states a rule over inputs. See [the check of a decision](#the-check-of-a-decision). |
 
 Each text holds at most 4,096 UTF-8 bytes. Prepare refuses with `PLAN_UNSOUND` and names the entry when a decision has no status, an `answered` decision has no answer, or an `appliesTo` value names no requirement or task of the plan.
 
 Prepare binds the decisions into the capsule. Each `approved` and `answered` decision is a bound decision of each task that it reaches: the tasks that it names, and the tasks that implement the requirements that it names. Each `delegated` point is a delegated choice of those tasks. A task holds at most 16 bound decisions, and the receipt of prepare names each decision that did not fit.
 
 A design with no open point has an empty list, `"decisions": []`. A plan with no `decisions` key is a plan from before the ask, and it prepares as before.
+
+## The check of a decision
+
+A decision that states a rule over inputs can carry a `check`. It is off by default. The approval digest covers the check, so the implementer cannot change an expected value.
+
+| Kind | Keys |
+| --- | --- |
+| `testgen` | `domain`: an `input` domain and an `expected` domain, in the domain types of testgen. `cases`: the table, each row an `input` and its `expected` value. |
+| `test` | `path`: the relative path of a test file that the build adds. |
+
+```json
+{ "id": "D-4", "question": "Badge: which text for a count over 99?", "default": "0 gives 0, 99 gives 99, 100 gives 99+, 1000 gives 99+.", "status": "approved", "appliesTo": ["DR-1"], "round": 1,
+  "check": { "kind": "testgen",
+    "domain": { "input": { "kind": "integer", "min": "0", "max": "1000" }, "expected": { "kind": "string", "alphabet": "0123456789+", "minLength": 1, "maxLength": 4 } },
+    "cases": [ { "input": "0", "expected": "0" }, { "input": "99", "expected": "99" }, { "input": "100", "expected": "99+" }, { "input": "1000", "expected": "99+" } ] } }
+```
+
+A `testgen` table holds 2 to 256 rows. Prepare refuses with `PLAN_UNSOUND` and names the decision when a domain breaks a rule of testgen, a value is outside its domain, or two rows have the same input. A decision that fixes one value has no domain. It gets no check, or a `test` check. The `propertyRef` of the testgen request is the reference of the decision. The request holds the table only, with no `generation`, because a generated row has no approved expected value.
 
 ## The workflow block
 
