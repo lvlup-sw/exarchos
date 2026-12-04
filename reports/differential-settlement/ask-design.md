@@ -1,32 +1,44 @@
-# The ask step and the design query in Remit
+# Design units in Remit: the ask, the record and the read
 
-Date: 2026-12-03. Status: a design for the maintainer to approve. The maintainer approved the first draft
-and asked for two things: a design that Remit can answer questions about, and defaults that remove work for
-the person. Nothing under `src/`, `content/` or `tests/` changed. An agent on `claude-fable-5-2` wrote this.
-The product facts are from `origin/main` at `45bf39630`. After approval, the plan skill adds the typed task
-block and the file goes to `docs/specs/`.
+Date: 2026-12-03. Status: a design for the maintainer to approve. It replaces the two earlier drafts of this
+file. Nothing under `src/`, `content/` or `tests/` changed. An agent on `claude-fable-5-2` wrote it. The
+facts about Remit are from `origin/main` at `45bf39630`. The facts about Strategos are from a local clone,
+read by an agent on Opus. After approval, the plan skill adds the typed task block and the file goes to
+`docs/specs/`.
 
 ## Design & Rationale
 
 ### Problem Statement
 
-- **A design leaves points open, and the agent fills them in silence.** On the held-out benchmark a plain
-  build gets 25.4% of those points wrong. An agent that asks first gets 2.8% wrong.
-- **The ask works on this repository.** On 10 merged changes the questions of the agent reach 27 of 33
-  decisions that the change recorded. For 13 of those 27 the agent planned to build another thing.
-- **A design record is too large to read for one fact.** The two local records with a typed plan are 160 KB
-  and 266 KB. The part that one task needs is about 10 KB, 5% of the file. One requirement is about 1.6 KB.
-- **A design record is often not on disk.** `docs/specs` is a mount, and a worktree does not have it. Remit
-  keeps the text of each prepared design in its bundle store.
+Remit verifies a design, and it can also be the place where the design lives. For that, one thing must
+hold: **the tool gives a better build, and it records what the build did, with no added work.**
+
+- **A design leaves points open, and the agent fills them in silence.** A plain build gets 25.4% of those
+  points wrong on the held-out benchmark. An agent that asks first gets 2.8% wrong. A builder that gets the
+  decisions as text gets 1.7% wrong.
+- **The ask works on this repository.** On 10 merged changes the questions reach 27 of 33 recorded
+  decisions. For 13 of those 27 the agent planned to build another thing.
+- **The result of a build is in the ledger, and no reader can ask for it by requirement.** Settle holds each
+  claim, each verdict and each choice of the agent. Nothing joins them to the requirement that they are about.
+- **A design record is too large to read for one fact.** Two local records are 160 KB and 266 KB. One task
+  needs about 10 KB of that. A worktree often has no copy of the file.
 
 ### Chosen Approach
 
-1. **Ask before the approval.** The agent lists the open points, each with a default. The person replies one
-   time. The answers go into the design record as typed decisions, under the approval that exists today.
-2. **Bind each decision to its tasks.** Prepare puts it in the task context of the capsule. A worker gets it
-   with no call.
-3. **Index the design at prepare, and answer questions about it.** One read-only verb, `remit design`,
-   returns the part that a caller names: a task, a requirement, a decision, a file or a term.
+**One object is the centre: the design unit.** A unit is a requirement, a task, a decision or a section of
+the design. It holds four things.
+
+| Part of a unit | Written by | When | Added work |
+|---|---|---|---|
+| Intent: the text that the person approved | The plan | Before the approval | None. It exists today |
+| Decisions: the answers to its open points | The ask | Before the approval | One reply of the person |
+| State: approved, settled, unresolved, revised, superseded | Remit | Inside prepare and settle | None |
+| Result: the verdict, the evidence, the choices of the agent | Remit, from the claims that settle gets | Inside settle | None |
+
+- **The better build comes from the first two parts.** They are the parts with a measured gain.
+- **The record comes from the last two parts.** They are a fold of ledger rows that exist today.
+- **One read verb returns units.** A caller gets a unit, the units for a task or a file, or the live units
+  of a path.
 
 No workflow verb is added. The capsule format does not change. A normal run still has two workflow calls.
 
@@ -36,61 +48,60 @@ flowchart LR
   A -- design record with decisions --> D[(Design file)]
   P -- approves the digest --> D
   D -- prepare --> R[Remit, no model]
-  R -- capsule: tasks hold their decisions --> W[Workers]
-  R -- index of units --> X[(Design index)]
-  A -. remit design: one unit, not the file .-> X
-  W -- claims with rationale, settle --> R
+  R -- units: intent, decisions, state approved --> U[(Design units)]
+  R -- capsule: each task holds its slice --> W[Workers]
+  W -- claims, evidence, choices: settle --> R
+  R -- state and result of each unit --> U
+  A -. remit design: units, not files .-> U
 ```
 
-### What "query the design semantically" means here
+### The unit
 
-- **A unit has a kind and relations.** The kinds are requirement, task, decision and section. A task
-  implements requirements, a decision applies to tasks, a task touches files, and a decision can replace an
-  earlier one.
-- **A query names a unit or a relation.** "What applies to this file" is a question about relations. The
-  answer is correct by construction, because prepare read the typed plan.
-- **A term query is a text search.** It uses the full-text index of SQLite. The driver of the repository,
-  `better-sqlite3`, has it.
-- **No embedding and no model.** Remit makes no model call. The agent brings the meaning: it picks the id,
-  the path or the term.
+- **Reference.** `<feature>#<id>@<design version>`, such as `ask-step#DR-3@2`. A reference with no version
+  means the newest one.
+- **Relations.** A task implements requirements. A decision applies to requirements or tasks. A task touches
+  files. A unit can supersede a unit of an earlier workflow.
+- **Title.** The heading of a requirement, the title of a task, the question of a decision. No one writes a
+  summary.
+- **State.** Only a row of the ledger changes it.
 
-### Is the query more efficient than a file read?
+| State | Set when | By |
+|---|---|---|
+| `approved` | A pinned capsule holds the unit | prepare |
+| `settled` | Settle accepts each task of the unit | settle |
+| `unresolved` | Settle ends with a finding on a task of the unit | settle |
+| `revised` | A later design version of the same workflow changes its text | prepare |
+| `superseded` | A unit of a later workflow names it | prepare |
 
-| Measure | File read | `remit design` | Source |
-|---|---|---|---|
-| Bytes that the agent reads for one task | 160 000 to 266 000 | about 10 000 | Two local design records with a typed plan |
-| Bytes for one requirement | The same file | about 1 600 | The same two records |
-| Time for the call | under 0.01 s | about 0.1 s for process start | The installed 2.12.1 binary. The build of `main` is not measured |
-| Works when `docs/specs` is not mounted | No | Yes | The text is in the bundle store |
+- **A live unit** is `approved`, `settled` or `unresolved`. The current design of a path is its live units.
+- **The state says what Remit verified at settle.** It makes no claim about commits after that. A measure by
+  Git revision is out of date almost each time, so this design has none.
+- **Result of a task:** the status of its claim, its evidence, its verification results, the integration tip
+  that the settlement observed, and each choice that the worker stated.
+- **Result of a requirement:** the fold of the results of its tasks.
+- **Result of a decision:** the batch that settled under it. For a delegated point, also what the agent chose.
+  Remit does not check that the code obeys a decision. Only a test can do that.
 
-- **The query costs about 0.1 s more and returns about 20 times fewer bytes.** For an agent the bytes are
-  the cost.
-- **The measure is small:** two records. DR-6 makes the comparison a test that must pass before the verb
-  ships.
-- **Where the file wins, the verb says so.** When the answer is most of a small record, the response gives
-  the path and the digest and no text.
+### Where the unit is defined
 
-### Defaults that remove work for the person
-
-| The person does | The person never does |
-|---|---|
-| Reads up to 12 questions in one message, each with a default | Edits JSON, or gives a question an id |
-| Replies one time in plain words, such as "ok, but 3: keep hand-edited entries" | Answers one question for each turn |
-| Says "approve" alone to take each default and approve the design in the same turn | Approves the answers and then the design in two steps |
-| Says what is wrong when a chosen point is wrong | Reviews a second list of questions after the build |
-| Nothing, when the design leaves no point open | Confirms that there were no questions |
-
-- The agent writes the decisions, links each one to its tasks, and computes the digest.
-- Prepare reports the counts and does not refuse a plan with no decisions.
-- A point with no answer is `delegated`. The agent states what it chose in its claim, and the receipt lists it.
-- Before it asks, the agent loads the earlier decisions for the files of the change. It does not ask again
-  about a point that a live decision settles.
+- **The schemas go into Strategos Contracts.** Remit already takes the workflow definition and the invariant
+  entry from `@lvlup-sw/strategos-contracts`. The unit, the relation, the state and the result get the same
+  path: TypeSpec, then JSON Schema, then Zod.
+- **The ontology library of Strategos gives the vocabulary and not the runtime.** Its model has object types,
+  typed links, links with properties, and a lifecycle with transitions that an action or an event triggers.
+  The unit uses those terms. The library runs on .NET with Postgres or memory, and its semantic search needs
+  an embedding service. Remit keeps SQLite and makes no model call.
+- **Basileus can load the same records** into the ontology runtime, for graph queries on a host.
+- **This is the first built leg of the knowledge binder of the plane (#1745).** It reads rows that exist and
+  adds no claim event. The open question `dkg-taxonomy` asks if a second vocabulary is needed. For design
+  units the answer is no.
 
 ### DR-1: The plan skill asks before the approval
 
 After the critique and before the digest, the agent lists at most 12 points that the design does not decide
 and that change what it builds. Each question stands alone, names the part, states the options and states
-the default. The oneshot skill has the same step in a shorter form.
+the default. The person replies one time in plain words. The word "approve" alone takes each default and
+approves the design. The oneshot skill has the step in a shorter form.
 
 **Acceptance criteria:**
 - Given a design with open points
@@ -106,84 +117,109 @@ the default. The oneshot skill has the same step in a shorter form.
 ### DR-2: The typed plan holds the decisions
 
 The `remit-plan-v1` block gets an optional list `decisions`. An entry has `id`, `question`, `default`,
-`status` (`approved`, `answered` or `delegated`), `answer` for `answered`, `appliesTo` (requirements or
-tasks), `round` (1 before the build, 2 after it) and an optional `supersedes` (ids of earlier decisions).
+`status` (`approved`, `answered` or `delegated`), `answer` for `answered`, `appliesTo`, `round` (1 before the
+build, 2 after it) and an optional `supersedes`. A requirement and a task also get an optional `supersedes`.
 
 **Acceptance criteria:**
 - Given a plan with no `decisions` list
   When prepare validates it
   Then the plan passes as today
-- Given a decision with no status, an `answered` one with no answer, or an `appliesTo` that names no unit
+- Given a decision with no status, an `answered` one with no answer, or a reference that names no unit
   When prepare validates the plan
-  Then it refuses with `PLAN_UNSOUND` and names the decision
+  Then it refuses with `PLAN_UNSOUND` and names the entry
 - Given an edit of a decision after the approval
   When prepare compares the digest
-  Then it refuses with `DESIGN_APPROVAL_MISMATCH`, as for each other edit
+  Then it refuses with `DESIGN_APPROVAL_MISMATCH`
 
-### DR-3: Prepare binds each decision to its tasks
+### DR-3: Strategos Contracts defines the unit
 
-`bindTaskKnowledge` adds each `approved` and `answered` decision to `boundKnowledge.decisions` of each task
-that `appliesTo` reaches. A `delegated` point goes to `delegatedChoices`. The receipt of prepare gives the
-three counts. A task takes 16 bound decisions at most. The receipt names each decision that did not fit, and
-no decision is dropped in silence.
+The package gets four schemas: the unit, the relation, the state and the result. The names of their fields
+follow the descriptors of the ontology library: kind, property, link, lifecycle state and transition.
+
+**Acceptance criteria:**
+- Given the new version of the package
+  When Remit imports it
+  Then the Zod types of the four schemas parse each unit that prepare and settle write
+- Given a unit that Remit wrote
+  When a .NET reader loads its JSON with the C# records of the package
+  Then each field has the same value
+
+### DR-4: Prepare writes the units and binds the decisions
+
+In the commit that pins a capsule, prepare writes each unit of the design with its intent, its relations and
+the state `approved`. It marks each unit that the plan supersedes or revises. It adds each `approved` and
+`answered` decision to the bound decisions of each task that the decision reaches, and each `delegated`
+point to the delegated choices of those tasks. The receipt gives the counts.
 
 **Acceptance criteria:**
 - Given a decision that applies to a requirement
   When prepare compiles the capsule
   Then each task that implements the requirement holds the decision, with its digest
-- Given a plan with decisions
+- Given the unit store is deleted
+  When it is rebuilt from the ledger and the bundle store
+  Then each unit, with its state, is the same as before
+- Given more than 16 decisions for one task
   When prepare returns
-  Then the receipt holds the counts, and the capsule format version is still `1`
+  Then the receipt names each decision that did not fit
 
-### DR-4: Prepare builds the design index
+### DR-5: Settle writes the state and the result
 
-In the commit that pins a capsule, prepare writes the units of the design to an index in the local store:
-each requirement with its text, each task, each decision, and each headed section of the prose. Each unit
-holds its workflow, its design version, its relations and the files that it reaches. The index is a read
-model. A rebuild from the ledger and the bundle store gives the same rows.
+In the commit of a settlement, Remit folds the batch into the units: the state and the result of each task,
+then of each requirement and each decision that they reach. A `rationale` entry of a claim can name a
+decision of the plan. The agent sends nothing that it does not send today, but for that name.
 
 **Acceptance criteria:**
-- Given a prepared workflow
-  When the index is deleted and rebuilt
-  Then each unit is the same as before
-- Given a new design version of a workflow
-  When prepare pins it
-  Then a query with no version returns units of the new version only
+- Given a batch where settle accepts each task of a requirement
+  When settle returns
+  Then the requirement is `settled`, and its result holds the evidence and the integration tip of the batch
+- Given a claim with a rationale that names a delegated decision
+  When settle returns
+  Then the result of that decision holds the choice of the agent
+- Given a rationale that names a decision that the plan does not hold
+  When settle adjudicates
+  Then the claim gets a finding, as for a rationale that names no delegated decision today
 
-### DR-5: `remit design` answers a question about the design
+### DR-6: `remit design` returns units
 
-One read-only action with the top-level name `design`. It appends no event, and it has a response budget.
+One read-only action with the top-level name `design`. It appends no event.
 
-| Call | Returns |
-|---|---|
-| `remit design -f <feature> --task T-04` | The task, the text of each requirement that it implements, and its decisions |
-| `remit design -f <feature> --id DR-3` | One unit, by its id. A decision id works the same way |
-| `remit design --file src/verbs/prepare/handler.ts` | Over each local workflow: the live decisions and the requirements whose tasks reach the file |
-| `remit design -q "operator grant"` | Units that match the term, best first: id, kind, title, size and the first line |
-| `remit design -f <feature> --outline` | The id, the title and the size of each unit |
+| Read | Call | Returns |
+|---|---|---|
+| Unit | `remit design --id ask-step#DR-3` | One unit or more, each with its four parts |
+| Context | `remit design -f <feature> --task T-04`, or `--files a.ts b.ts` | The units that the task or the files need: the task, its requirements, its decisions |
+| Current | `remit design --current --path src/verbs/prepare/` | The live units of each workflow that reach the path, newest first |
+| History | `remit design --history ask-step#DR-3` | Each version of the unit, and the row that changed its state, with the actor of a decision |
+| Export | `remit design -f <feature> --export decisions` | Markdown from the units: the decisions of a workflow, or the whole record |
+| Find | `remit design -q "operator grant"` | Units whose text matches, as heads: reference, kind, title, state, size |
 
-- A decision that a later one names in `supersedes` is not live. `--file` and `-q` leave it out, and `--id`
-  returns it with the id of the one that replaced it.
-- A response over the budget returns the heads of the units and a continuation, as other reads do.
+- **Each call takes `--budget <tokens>`.** The response holds the units that fit, most relevant first, and
+  names each unit that it left out.
+- **Each call takes `--parts`.** A caller that needs the state only does not get the text.
+- **Each response carries a digest.** A call with `--if-digest` and the same digest returns "unchanged".
+- **Each unit in a response carries its reference and its digest.** An empty answer says that it is empty.
+- **Find is a text search** with the full-text index of SQLite. It has no embedding.
 
 **Acceptance criteria:**
 - Given a task id
-  When the caller asks with `--task`
+  When the caller asks for its context
   Then the response holds that task, its requirement texts and its decisions, and no other task
-- Given a file that tasks of two workflows reach
-  When the caller asks with `--file` and no feature
-  Then the response holds the live decisions of the two workflows, newest first
+- Given a path that tasks of two workflows reach
+  When the caller asks for the current units
+  Then the response holds the live units of the two workflows and no superseded unit
 - Given a worktree with no `docs/specs` mount
   When the caller asks for a requirement
   Then the response holds its text from the bundle store
+- Given a budget that the units do not fit
+  When the verb responds
+  Then the response names each unit that it left out
 
-### DR-6: The query must beat the file read, by a test
+### DR-7: The read must beat the file, by a test
 
-A benchmark runs the five calls of DR-5 on the design records of the dogfood store.
+A benchmark runs the reads of DR-6 on the design records of the dogfood store.
 
 **Acceptance criteria:**
 - Given a design record of 20 KB or more
-  When `--task` or `--id` returns
+  When the context of a task or one unit returns
   Then the response is at most 15% of the bytes of the record at the median
 - Given the same calls
   When the benchmark measures them
@@ -191,11 +227,16 @@ A benchmark runs the five calls of DR-5 on the design records of the dogfood sto
 - Given an answer that is more than half of the record, or a record under 4 KB
   When the verb responds
   Then it returns the path and the digest of the record, and says that the file read is cheaper
+- Given a run with decisions and results
+  When the benchmark counts the calls and the inputs
+  Then prepare and settle are the only calls that write, and no input is new but the decision name of DR-5
 
-### DR-7: The skills use the query
+### DR-8: The skills use the units
 
-- The delegate skill builds each worker packet from `remit design --task`. A worker makes no call.
-- The plan skill calls `remit design --file` one time for the files of the change, before it asks.
+- The delegate skill builds each worker packet from the context of its task. A worker makes no call.
+- The plan skill reads the current units for the files of the change, one time, before it asks. It states a
+  live decision as settled, and it proposes `supersedes` for each unit that the change replaces.
+- The skill for a pull request writes the Design Decisions section from the export.
 - **This needs one dated change of the decision of 2026-11-05.** It says that an authoring skill holds no
   Remit call. The new text: an authoring skill holds no call that changes state, and it can read.
 
@@ -203,96 +244,102 @@ A benchmark runs the five calls of DR-5 on the design records of the dogfood sto
 - Given a live decision for a file of the change
   When the plan skill lists its questions
   Then it states that decision as settled and does not ask about the point
+- Given a settled workflow with decisions
+  When the pull request skill writes the body
+  Then the Design Decisions section holds each decision of the export
 
-### DR-8: A chosen point, and a correction after the build
+### DR-9: A correction after the build
 
-A worker states each delegated point that it chose as a `rationale` entry of its claim. The final report of
-the agent lists them. The person corrects in plain words. The agent then writes a decision of round 2 into
-the design record, takes the new approval, and runs the compile path that exists: a new capsule version, the
-repair, and settle.
+The final report of the agent lists each delegated point with what it chose. The person corrects in plain
+words. The agent writes a decision of round 2 into the design record, takes the new approval, and runs the
+compile path that exists: a new capsule version, the repair, and settle. The earlier unit becomes `revised`.
 
 **Acceptance criteria:**
-- Given a delegated point
-  When settle returns
-  Then the receipt holds the choice of the agent for it
 - Given a correction by the person
   When the agent records it
   Then the design record holds a decision of round 2, and the next prepare pins a new capsule version
+- Given the new capsule version
+  When a caller asks for the history of the unit
+  Then the response holds the two versions and the actor of the change
 
 ### Technical Design
 
 | Part | Where | Change |
 |---|---|---|
-| Ask text and form | `content/design/skills/plan/SKILL.md`, its spec template, `content/delivery/skills/oneshot/SKILL.md` | New step |
-| Plan schema | `src/workflow/design-record/schema.ts`, `validate.ts`, `plan-checks.ts` | Optional `decisions` list and its checks |
+| Ask text and form | `content/design/skills/plan/SKILL.md`, its spec template, the oneshot skill | New step |
+| Unit schemas | Strategos, `src/Strategos.Contracts/` | Four TypeSpec models, then a release of the package |
+| Plan schema | `src/workflow/design-record/schema.ts`, `validate.ts`, `plan-checks.ts` | `decisions` and `supersedes`, with their checks |
 | Binding | `src/verbs/prepare/bind-knowledge.ts`, `src/verbs/prepare/schemas.ts` | Decisions into task contexts, counts into the receipt |
-| Index | A new projection beside `src/projections/views/lifecycle/`, written in the commit of prepare | Unit rows and a full-text table |
+| Unit store | A projection beside `src/projections/views/lifecycle/` | Unit rows, relation rows and a full-text table in the local store |
+| Fold | The commit of prepare and the commit of settle | From `workflow.prepared`, `capsule.recompiled`, `design.revised`, `deviation.decided` and `execution.settled` |
+| Claim | `src/registry/actions/orchestrate/settle.ts` | An optional decision name in a `rationale` entry, and one finding |
 | Verb | `src/registry/actions/view/lifecycle.ts` and its handler | The action `design`, declared one time, as `find` is |
-| Skills | `content/delivery/skills/delegate/SKILL.md`, the plan skill | Packets from the query. Earlier decisions before the ask |
-| Knowledge | `.remit/knowledge/semantic-plane.context.yaml` | The dated change of DR-7 |
+| Skills | The delegate skill, the plan skill, the pull request skill | Packets, earlier units, the export |
+| Knowledge | `.remit/knowledge/semantic-plane.context.yaml`, `tools/audit/core/call-shape/` | The dated change of DR-8, and a census that counts workflow calls only |
 
-- The plan schema is strict. A Remit that does not know `decisions` refuses a plan that holds it. A plan with
-  no list stays valid in each version.
-- The index needs the text of the design record in the bundle. Today a bundle can leave it out. Prepare must
-  keep it for each typed plan.
-- `find` stays as it is. It finds capsules by envelope fields and does not search design text.
-- The call-shape census under `tools/audit/core/call-shape/` holds the rule that an authoring skill makes
-  no Remit call. DR-7 changes that rule for a read, so the census must count workflow calls only.
+- The plan schema is strict. A Remit that does not know `decisions` refuses a plan that holds it.
+- The unit store needs the text of the design record in the bundle. Today a bundle can leave it out. Prepare
+  must keep it for each typed plan.
+- `find` stays as it is. It returns capsules and does not search design text.
 
 ### Integration Points
 
-- **Approval.** The digest that the person approves covers the decisions. No new approval field.
-- **Capsule.** `boundKnowledge.decisions` and `delegatedChoices` exist. No authority category is added.
-- **Settle.** No change. Claims carry `rationale`, and the signed receipt holds the design digest.
-- **Deviation loop.** A correction after the build is a design revision, with the third call that the plane
-  permits.
+- **Approval.** The digest that the person approves covers the decisions and each `supersedes`.
+- **Capsule.** Bound decisions and delegated choices exist. No authority category is added.
+- **Settle.** One optional field. The outcome `accepted-with-rationale` exists for a recorded choice.
+- **Strategos.** A release of the Contracts package comes first. Remit pins `0.18.0` today.
+- **The knowledge binder.** The decision records and the invariants of `.remit/knowledge` stay with the
+  interim binder. They can become units when they have a typed shape.
 
 ### The design against the invariants
 
 | Rule | How the design meets it |
 |---|---|
 | Two public workflow verbs (INV-5d) | `design` is a read, like `inspect`, `find` and `capsule` |
-| The CLI is queryable and explicit in JSON (INV-5c) | One read verb with selectors and one envelope |
-| The event log is the source of truth (INV-1) | The index is a fold of the ledger and the bundle store |
+| The event log is the source of truth (INV-1) | The unit store is a fold. A rebuild gives the same rows |
+| The CLI is queryable and explicit in JSON (INV-5c) | One read verb, one envelope, a reference on each unit |
 | The capsule pins authority and scope (INV-11) | Decisions narrow what a task can choose |
-| Each action has a response budget (INV-17) | Heads and a continuation over the budget |
-| Schemas are declared one time (INV-2, INV-5a) | The action is a registry declaration. The block is part of the plan schema |
-| The runtime assumes no workload (INV-6) | The ask text is skill content |
-| Workers make no call during execution | Packets hold the slice of each task |
+| Each action has a response budget (INV-17) | The caller sets a budget, and the response names what it left out |
+| Schemas are declared one time (INV-2, INV-5a) | The action is a registry declaration. The unit is a contract of Strategos |
+| Workers do not fetch design knowledge | Packets hold the context of each task |
+| A human approves a material change | A correction is a design revision with a new approval |
 
 ### Alternatives considered
 
-- **A separate decisions file beside the design.** It needs a second approval and a second path to bind.
-- **Embedding search.** It needs a model, and Remit has none. The typed relations answer the questions that
-  the stages show: what applies to a task, and what applies to a file.
-- **A wider `find`.** `find` returns capsules and excludes design text by its contract. A second meaning
-  under one verb is harder to learn than a second verb.
+- **Staleness by Git revision.** It is out of date almost each time, and Remit cannot back the claim.
+- **The ontology library as the runtime.** It needs .NET, Postgres for a store that persists, and an
+  embedding service for semantic search.
+- **Unit schemas in Remit first.** It ships sooner. It makes a second source for a contract that Basileus
+  reads too.
+- **Embedding search.** It needs a model. The relations answer what applies to a task and to a file.
+- **A separate decisions file.** It needs a second approval and a second path to bind.
 - **A second round of questions after the build.** The author sees 24 questions for each run in the
-  protocol. No stage measures the second round alone, so the default is silence and a correction in words.
+  protocol. The default is a report and a correction in words.
 - **A test for each answer, and decisions merged into the prose.** No measured gain in X1, X6, X9 and Y1.
 
 ### What the evidence does not cover
 
-- **No person answered a question in a stage.** The load of 10 to 12 questions for each change is not
-  measured. `Y2/sheet.md` holds 94 questions that match no recorded decision.
-- **No real change was built with answers.** The benchmark shows the gain for small projects.
-- **The earlier decisions before the ask are not shown to cut the questions.** In X4 the count stayed at 12.
-  They are there so that the agent does not contradict a decision.
-- **The one-reply form and the approval in one word are new.** X2 shows that approval halves the written
-  answers. It does not show that the fault rate stays.
-- **The index of the knowledge files is not in this design.** The plane file is 355 KB, and it is the largest
-  read of this repository. It needs a typed shape first.
+- **Only the ask and the decisions have a measured effect on a build.** The record, the read and the current
+  view have none. Their case is the size of the read and the work that they remove.
+- **No person answered a question in a stage.** The load of 10 to 12 questions is not measured.
+- **No real change was built with answers.**
+- **The earlier units before the ask are not shown to cut the questions.** In X4 the count stayed at 12.
+- **The size measure rests on two design records.** DR-7 makes it a test.
+- **The local clone of Strategos is behind.** It shows the Contracts package at 0.15.0, and Remit pins
+  0.18.0. The shape of the package can differ from what this design read.
 
 ## Decomposition
 
 The plan skill adds the `remit-plan-v1` block here after the approval. The order of the slices:
 
-| Slice | Requirements | Ships alone |
+| Slice | Requirements | Depends on |
 |---|---|---|
-| A. The ask in the skills | DR-1 | Yes. The answers are in the design file that the builder reads |
-| B. The typed decisions and the binding | DR-2, DR-3 | Yes, after A |
-| C. The index and `remit design` | DR-4, DR-5, DR-6 | Yes. It serves each design, with or without decisions |
-| D. The skills use the query | DR-7, DR-8 | After B and C |
+| A. The ask in the skills | DR-1 | Nothing. It ships alone |
+| B. The unit contract | DR-3 | Nothing. It is work in Strategos |
+| C. Typed decisions, the units of prepare and the binding | DR-2, DR-4 | B |
+| D. The read verb and its test | DR-6, DR-7 | C. The reads of unit, context and find need no result |
+| E. State and result from settle | DR-5 | C |
+| F. The skills use the units, and the correction | DR-8, DR-9 | D and E |
 
-Slice C does not wait for A or B. It gives the largest saving for the agent, and it rests on no result of
-the experiments.
+Slice A gives the measured gain and waits for nothing. Slices B to D give the smaller read. Slice E makes
+Remit the record of what was built.
