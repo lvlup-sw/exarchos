@@ -54,6 +54,18 @@ export interface CommittedRow {
 /** A fold step that a commit runs in its write transaction: the current rows and the committed rows give the next rows. */
 export type DesignUnitFold = (current: DesignUnitRowSet, committed: readonly CommittedRow[]) => DesignUnitRowSet;
 
+/**
+ * The fold position of one stream: the last ledger sequence that the store folded.
+ * `complete` is false when the fold did not read a row, for example an older bundle with missing custody.
+ * `reason` and `capsuleVersion` then name the first row that the fold did not read.
+ */
+export interface DesignUnitFoldPosition {
+  readonly sequence: number;
+  readonly complete: boolean;
+  readonly reason?: string;
+  readonly capsuleVersion?: number;
+}
+
 /** The row set of a stream with no unit. */
 export const EMPTY_DESIGN_UNIT_ROWS: DesignUnitRowSet = Object.freeze({ units: [], links: [], states: [] });
 
@@ -107,4 +119,29 @@ export function replaceDesignUnitRows(db: Database, streamId: string, rows: Desi
   rows.links.forEach((row, index) => link.run(streamId, index, row.kind, row.from, row.to));
   const state = db.prepare('INSERT INTO design_unit_states (streamId, position, reference, state, sequence, event_type, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?)');
   rows.states.forEach((row, index) => state.run(streamId, index, row.reference, row.state, row.sequence, row.eventType, row.timestamp));
+}
+
+/** Reads the fold position of one stream, or `undefined` when the store never folded the stream. */
+export function readDesignUnitFoldPosition(db: Database, streamId: string): DesignUnitFoldPosition | undefined {
+  const row = db.prepare('SELECT sequence, complete, reason, capsule_version FROM design_unit_folds WHERE streamId = ?')
+    .get(streamId) as Record<string, unknown> | null;
+  if (row === null || row === undefined) return undefined;
+  const reason = row['reason'];
+  const capsuleVersion = row['capsule_version'];
+  return {
+    sequence: integer(row, 'sequence'),
+    complete: integer(row, 'complete') === 1,
+    ...(typeof reason === 'string' ? { reason } : {}),
+    ...(typeof capsuleVersion === 'number' ? { capsuleVersion } : {}),
+  };
+}
+
+/** Writes the fold position of one stream, or removes it when `position` is `undefined`. The caller holds the transaction. */
+export function writeDesignUnitFoldPosition(db: Database, streamId: string, position: DesignUnitFoldPosition | undefined): void {
+  if (position === undefined) {
+    db.prepare('DELETE FROM design_unit_folds WHERE streamId = ?').run(streamId);
+    return;
+  }
+  db.prepare('INSERT OR REPLACE INTO design_unit_folds (streamId, sequence, complete, reason, capsule_version) VALUES (?, ?, ?, ?, ?)')
+    .run(streamId, position.sequence, position.complete ? 1 : 0, position.reason ?? null, position.capsuleVersion ?? null);
 }

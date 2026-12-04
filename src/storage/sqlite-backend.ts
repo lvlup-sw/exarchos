@@ -33,9 +33,14 @@ import type {
 } from './sqlite/wire-types.js';
 import { SCHEMA_VERSION, SCHEMA_DDL } from './sqlite/schema.js';
 import {
+  readDesignUnitFoldPosition,
   readDesignUnitRows,
   readDesignUnitStatesOfReference,
   replaceDesignUnitRows,
+  writeDesignUnitFoldPosition,
+  type CommittedRow,
+  type DesignUnitFold,
+  type DesignUnitFoldPosition,
   type DesignUnitRowSet,
   type DesignUnitStateOfStream,
 } from './sqlite/design-unit-rows.js';
@@ -1086,10 +1091,7 @@ export class SqliteBackend implements StorageBackend {
       );
 
       this.insertChainedRows(this.stmts.insertEventStrict, decision.streamId, finalized.events.map(toChainRow));
-      if (decision.designUnits !== undefined) {
-        const current = readDesignUnitRows(this.db, decision.streamId);
-        replaceDesignUnitRows(this.db, decision.streamId, decision.designUnits(current, finalized.events));
-      }
+      this.foldCommittedDesignUnits(decision.streamId, finalized.events, decision.designUnits);
 
       outcome = {
         kind: 'committed',
@@ -1377,6 +1379,23 @@ export class SqliteBackend implements StorageBackend {
     );
   }
 
+  /**
+   * Runs the design unit fold of a commit and moves the fold position of the stream to the last committed row.
+   * The commit folds only when the stored position is the row just before the commit, or the commit starts the stream.
+   * Otherwise the ledger holds rows that the store did not fold, and the next fold of the ledger reads them and this commit together.
+   * A commit with no fold holds no row that changes a unit, so it moves the position on its own.
+   */
+  private foldCommittedDesignUnits(streamId: string, committed: readonly CommittedRow[], fold: DesignUnitFold | undefined): void {
+    const first = committed[0]?.sequence;
+    const last = committed.at(-1)?.sequence;
+    if (first === undefined || last === undefined) return;
+    const stored = readDesignUnitFoldPosition(this.db, streamId);
+    const before = stored ?? (first === 1 ? { sequence: 0, complete: true } : undefined);
+    if (before === undefined || before.sequence !== first - 1) return;
+    if (fold !== undefined) replaceDesignUnitRows(this.db, streamId, fold(readDesignUnitRows(this.db, streamId), committed));
+    writeDesignUnitFoldPosition(this.db, streamId, { ...before, sequence: last });
+  }
+
   /** Reads the design unit rows of one stream in their stored order. */
   readDesignUnits(streamId: string): DesignUnitRowSet {
     return readDesignUnitRows(this.db, streamId);
@@ -1387,18 +1406,34 @@ export class SqliteBackend implements StorageBackend {
     return readDesignUnitStatesOfReference(this.db, reference);
   }
 
-  /** Replaces the design unit rows of one stream in one transaction. A rebuild of the fold is its one caller. */
-  replaceDesignUnits(streamId: string, rows: DesignUnitRowSet): void {
-    this.db.transaction(() => replaceDesignUnitRows(this.db, streamId, rows))();
+  /** Reads the fold position of one stream, or `undefined` when the store never folded it. */
+  readDesignUnitFoldPosition(streamId: string): DesignUnitFoldPosition | undefined {
+    return readDesignUnitFoldPosition(this.db, streamId);
   }
 
-  /** Writes the design unit rows of one stream in one transaction, only when the stream holds no row. True when it wrote. */
-  fillDesignUnitsIfEmpty(streamId: string, rows: DesignUnitRowSet): boolean {
+  /**
+   * Replaces the design unit rows and the fold position of one stream in one transaction.
+   * With no `position`, the store forgets the position, and the next fold reads the whole ledger of the stream again.
+   */
+  replaceDesignUnits(streamId: string, rows: DesignUnitRowSet, position?: DesignUnitFoldPosition): void {
+    this.db.transaction(() => {
+      replaceDesignUnitRows(this.db, streamId, rows);
+      writeDesignUnitFoldPosition(this.db, streamId, position);
+    })();
+  }
+
+  /**
+   * Writes the rows and the fold position of one stream in one transaction, only when the stored position is still `expected`.
+   * `undefined` expects a stream that the store never folded. With no `rows`, the stored rows stay. True when it wrote.
+   */
+  advanceDesignUnits(
+    streamId: string, expected: number | undefined, rows: DesignUnitRowSet | undefined, position: DesignUnitFoldPosition,
+  ): boolean {
     let wrote = false;
     this.db.transaction(() => {
-      const current = readDesignUnitRows(this.db, streamId);
-      if (current.units.length > 0 || current.links.length > 0 || current.states.length > 0) return;
-      replaceDesignUnitRows(this.db, streamId, rows);
+      if (readDesignUnitFoldPosition(this.db, streamId)?.sequence !== expected) return;
+      if (rows !== undefined) replaceDesignUnitRows(this.db, streamId, rows);
+      writeDesignUnitFoldPosition(this.db, streamId, position);
       wrote = true;
     })();
     return wrote;

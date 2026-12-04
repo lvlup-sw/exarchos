@@ -154,4 +154,12 @@ CREATE TABLE IF NOT EXISTS design_unit_states (
 );
 CREATE INDEX IF NOT EXISTS idx_design_unit_states_reference ON design_unit_states(streamId, reference);
 CREATE INDEX IF NOT EXISTS idx_design_unit_states_by_reference ON design_unit_states(reference);
+
+CREATE TABLE IF NOT EXISTS design_unit_folds (
+  streamId        TEXT PRIMARY KEY,
+  sequence        INTEGER NOT NULL,
+  complete        INTEGER NOT NULL,
+  reason          TEXT,
+  capsule_version INTEGER
+);
 `;

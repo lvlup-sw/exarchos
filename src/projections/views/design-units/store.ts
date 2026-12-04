@@ -6,7 +6,8 @@
  * A new design version marks each earlier version of a unit with a changed text as `revised`.
  * A unit that the plan of a later workflow supersedes gets the state `superseded` in the rows of that later workflow.
  * Prepare runs the same fold step in the commit that pins the capsule, so a rebuild gives the same rows.
- * A stream prepared before the store existed is folded from its ledger before prepare reads its rows.
+ * The store keeps a fold position for each stream, and a backfill folds only the ledger rows after it.
+ * A row whose custody is missing marks its stream incomplete. Only a rebuild throws on it.
  */
 import {
   DesignUnitLinkV1Schema,
@@ -20,16 +21,17 @@ import { PREPARE_COMPILER_VERSION } from '../../../contract/capsule/compiler-ver
 import type { PreparedBundleV1 } from '../../../contract/capsule/prepared-bundle.js';
 import { canonicalJson } from '../../../contract/request-context.js';
 import type { RunBundleStore } from '../../../events/bundle/run-bundle-store.js';
-import { WorkflowPreparedData } from '../../../events/schemas.js';
+import { WorkflowPreparedData, type WorkflowPrepared } from '../../../events/schemas.js';
 import type { EventStore } from '../../../events/store.js';
 import {
   EMPTY_DESIGN_UNIT_ROWS,
   type CommittedRow,
   type DesignUnitFold,
+  type DesignUnitFoldPosition,
   type DesignUnitRow,
   type DesignUnitRowSet,
 } from '../../../storage/sqlite/design-unit-rows.js';
-import { capsuleOfRecord } from '../../../workflow/capsule/prepared-custody.js';
+import { capsuleOfRecord, CustodyCorruptError } from '../../../workflow/capsule/prepared-custody.js';
 import { designUnitsOfBundle, type PreparedDesignUnits } from './units.js';
 
 /** The ledger row that pins a capsule. It is the one row that this fold reads. */
@@ -159,20 +161,83 @@ export function preparedUnitFold(feature: string, bundle: PreparedBundleV1, rows
 /** The ledger rows of one stream, as the fold reads them. */
 type LedgerRows = readonly { readonly sequence: number; readonly type: string; readonly timestamp: string; readonly data?: unknown }[];
 
-/** The rows of an earlier workflow, folded from its ledger, for the resolution of a `supersedes` value in a rebuild. */
+/** The rows of an earlier workflow, folded from its ledger, for the resolution of a `supersedes` value. */
 export type EarlierWorkflowRows = (feature: string) => Promise<DesignUnitRowSet>;
 
-/** The fold of one ledger. With no `earlier`, the fold leaves each `supersedes` entry out. */
+/** One prepared row that a fold did not read: its ledger sequence, its capsule version and the reason. */
+export interface DesignUnitFoldIssue {
+  readonly sequence: number;
+  readonly capsuleVersion: number;
+  readonly reason: string;
+}
+
+/** The error of a strict fold. It names each prepared row that the fold did not read. */
+export class DesignUnitFoldError extends Error {
+  readonly code = 'DESIGN_UNIT_FOLD_INCOMPLETE' as const;
+  readonly issues: readonly DesignUnitFoldIssue[];
+  constructor(streamId: string, issues: readonly DesignUnitFoldIssue[]) {
+    const list = issues.map(issue => `capsule v${issue.capsuleVersion} at sequence ${issue.sequence}: ${issue.reason}`).join('; ');
+    super(`The design unit fold of '${streamId}' cannot read ${issues.length} prepared record(s): ${list}`);
+    this.name = 'DesignUnitFoldError';
+    this.issues = issues;
+  }
+}
+
+/** The rows of one fold, and each prepared row that the fold did not read. */
+interface LedgerFold {
+  readonly rows: DesignUnitRowSet;
+  readonly issues: readonly DesignUnitFoldIssue[];
+}
+
+/** The rows that a fold starts from, and the last ledger sequence that those rows hold. The fold reads only the rows after it. */
+interface FoldStart {
+  readonly rows: DesignUnitRowSet;
+  readonly after: number;
+}
+
+/** The units of one bundle, or the reason that the fold cannot read them. */
+type BundleUnits = { readonly built: PreparedDesignUnits | undefined } | { readonly reason: string };
+
+/** Reads the units of one prepared record. Missing or corrupt custody, or a bundle whose units do not parse, gives a reason. */
+async function unitsOfRecord(feature: string, record: WorkflowPrepared, bundles: Pick<RunBundleStore, 'resolve'>): Promise<BundleUnits> {
+  let bundle: PreparedBundleV1 | undefined;
+  try {
+    bundle = await capsuleOfRecord(record, bundles);
+  } catch (error) {
+    if (error instanceof CustodyCorruptError) return { reason: error.message };
+    throw error;
+  }
+  if (bundle === undefined) return { built: undefined };
+  try {
+    return { built: designUnitsOfBundle(feature, bundle) };
+  } catch (error) {
+    return { reason: `The units of the bundle do not parse: ${error instanceof Error ? error.message : String(error)}` };
+  }
+}
+
+/**
+ * The fold of one ledger. With no `earlier`, the fold leaves each `supersedes` entry out.
+ * The fold reads only the rows after `start.after`, onto `start.rows`.
+ * A row that the fold cannot read gives an issue, and the fold goes on with the next row.
+ * A row whose `supersedes` value names no unit that the fold can read keeps its units without the `supersedes` entries, and gives an issue.
+ */
 async function foldLedger(
   feature: string, rows: LedgerRows, bundles: Pick<RunBundleStore, 'resolve'>, earlier: EarlierWorkflowRows | undefined,
-): Promise<DesignUnitRowSet> {
-  let folded = EMPTY_DESIGN_UNIT_ROWS;
+  start: FoldStart = { rows: EMPTY_DESIGN_UNIT_ROWS, after: 0 },
+): Promise<LedgerFold> {
+  let folded = start.rows;
+  const issues: DesignUnitFoldIssue[] = [];
   for (const row of rows) {
-    if (row.type !== PREPARED_TYPE) continue;
-    const record = WorkflowPreparedData.safeParse(row.data);
-    if (!record.success || record.data.compilerVersion !== PREPARE_COMPILER_VERSION) continue;
-    const bundle = await capsuleOfRecord(record.data, bundles);
-    const built = bundle === undefined ? undefined : designUnitsOfBundle(feature, bundle);
+    if (row.sequence <= start.after || row.type !== PREPARED_TYPE) continue;
+    const parsed = WorkflowPreparedData.safeParse(row.data);
+    if (!parsed.success || parsed.data.compilerVersion !== PREPARE_COMPILER_VERSION) continue;
+    const record = parsed.data;
+    const units = await unitsOfRecord(feature, record, bundles);
+    if ('reason' in units) {
+      issues.push({ sequence: row.sequence, capsuleVersion: record.capsuleVersion, reason: units.reason });
+      continue;
+    }
+    const built = units.built;
     if (built === undefined) continue;
     if (earlier === undefined) {
       folded = foldPreparedUnits(folded, row, built);
@@ -186,14 +251,27 @@ async function foldLedger(
       }
     }
     const rowsOf: DesignUnitRowsOf = (target) => targets.get(target) ?? EMPTY_DESIGN_UNIT_ROWS;
-    folded = foldPreparedUnits(folded, row, built, reference => resolveUnitReference(rowsOf, reference, row.timestamp));
+    const resolve = (reference: string) => resolveUnitReference(rowsOf, reference, row.timestamp);
+    const unresolved = (built.supersedes ?? []).flatMap(entry => entry.references).filter(reference => resolve(reference) === undefined);
+    if (unresolved.length > 0) {
+      issues.push({ sequence: row.sequence, capsuleVersion: record.capsuleVersion,
+        reason: `The supersedes value(s) ${unresolved.join(', ')} name no unit that the fold can read.` });
+      folded = foldPreparedUnits(folded, row, built);
+      continue;
+    }
+    folded = foldPreparedUnits(folded, row, built, resolve);
   }
-  return folded;
+  return { rows: folded, issues };
+}
+
+/** The tolerant fold of an earlier workflow from its own ledger. A row that the fold cannot read does not stop it. */
+function earlierFromLedger(eventStore: EventStore, bundles: Pick<RunBundleStore, 'resolve'>): EarlierWorkflowRows {
+  return async (feature) => (await foldLedger(feature, await eventStore.query(feature), bundles, undefined)).rows;
 }
 
 /**
  * The rows of one stream, folded from its ledger rows and the bundle store.
- * A prepared row of another compiler holds no units. Missing or corrupt custody throws, because a rebuild never drops a pinned unit.
+ * A prepared row of another compiler holds no units. Missing or corrupt custody throws a `DesignUnitFoldError` that names each such row.
  * `earlier` gives the rows of each workflow that a `supersedes` value names. A plan with such a value and no `earlier` throws.
  */
 export async function designUnitRowsFromLedger(
@@ -205,50 +283,72 @@ export async function designUnitRowsFromLedger(
   const missing: EarlierWorkflowRows = async () => {
     throw new Error('A rebuild of a plan with supersedes needs the rows of the earlier workflows.');
   };
-  return foldLedger(feature, rows, bundles, earlier ?? missing);
+  const fold = await foldLedger(feature, rows, bundles, earlier ?? missing);
+  if (fold.issues.length > 0) throw new DesignUnitFoldError(feature, fold.issues);
+  return fold.rows;
 }
 
 /**
  * Rebuilds the store of one stream from the ledger and the bundle store, and returns the new rows.
  * An earlier workflow that a `supersedes` value names is folded from its own ledger, so the rebuild reads no stored row.
+ * A rebuild is loud. When the fold cannot read a prepared row, it throws a `DesignUnitFoldError` that names each such row, and writes nothing.
+ * A successful rebuild marks the fold of the stream complete up to the last row that it read.
  */
 export async function rebuildDesignUnits(eventStore: EventStore, streamId: string, bundles?: Pick<RunBundleStore, 'resolve'>): Promise<DesignUnitRowSet> {
   const custody = bundles ?? eventStore.bundleStore;
-  const earlier: EarlierWorkflowRows = async (feature) => foldLedger(feature, await eventStore.query(feature), custody, undefined);
-  const rows = await foldLedger(streamId, await eventStore.query(streamId), custody, earlier);
-  eventStore.replaceDesignUnits(streamId, rows);
-  return rows;
+  const ledger = await eventStore.query(streamId);
+  const fold = await foldLedger(streamId, ledger, custody, earlierFromLedger(eventStore, custody));
+  if (fold.issues.length > 0) throw new DesignUnitFoldError(streamId, fold.issues);
+  eventStore.replaceDesignUnits(streamId, fold.rows, { sequence: ledger.at(-1)?.sequence ?? 0, complete: true });
+  return fold.rows;
 }
 
-/** True when a row set holds no unit, no link and no state. */
-function isEmptyRows(rows: DesignUnitRowSet): boolean {
-  return rows.units.length === 0 && rows.links.length === 0 && rows.states.length === 0;
-}
-
-/** True when a ledger row is a prepared row of the current compiler, the one kind of row that can hold units. */
-function isCurrentPrepared(row: LedgerRows[number]): boolean {
+/** True when a ledger row can change the units of a stream: a prepared row of the current compiler. */
+function canChangeUnits(row: LedgerRows[number]): boolean {
   if (row.type !== PREPARED_TYPE) return false;
   const record = WorkflowPreparedData.safeParse(row.data);
   return record.success && record.data.compilerVersion === PREPARE_COMPILER_VERSION;
 }
 
+/** The next fold position: incomplete when the earlier position or this fold is incomplete. The first reason stays. */
+function nextPosition(stored: DesignUnitFoldPosition | undefined, sequence: number, issues: readonly DesignUnitFoldIssue[]): DesignUnitFoldPosition {
+  if (stored !== undefined && !stored.complete) return { ...stored, sequence };
+  const first = issues[0];
+  if (first === undefined) return { sequence, complete: true };
+  return { sequence, complete: false, reason: first.reason, capsuleVersion: first.capsuleVersion };
+}
+
 /**
- * Folds the ledger of one stream into the store when the store holds no rows of that stream.
- * A stream prepared before the store existed holds prepared rows of the current compiler and no stored rows.
- * The fill writes only when the store is still empty, so a commit that wrote the rows first keeps them.
+ * Folds the ledger rows of one stream after its stored fold position into the store.
+ * A stream with no position, such as a stream prepared before the store existed, is folded from the start of its ledger once.
+ * Each later call folds only the rows after the position. The position moves also for a stream whose plans hold no units.
+ *
+ * Missing or corrupt custody of a row does not throw. The fold writes each unit that it can read and marks the stream incomplete.
+ * The write happens only when the stored position did not move, so a commit that folded first keeps its rows.
  * `read` is the ledger of the stream that the caller already read. With no `read`, the backfill queries the ledger.
- * Missing custody throws, as in a rebuild.
  */
 export async function backfillDesignUnits(
   eventStore: EventStore, streamId: string, bundles?: Pick<RunBundleStore, 'resolve'>, read?: LedgerRows,
 ): Promise<void> {
-  if (!isEmptyRows(eventStore.readDesignUnits(streamId))) return;
+  const stored = eventStore.readDesignUnitFoldPosition(streamId);
   const ledger = read ?? await eventStore.query(streamId);
-  if (!ledger.some(isCurrentPrepared)) return;
+  const after = stored?.sequence ?? 0;
+  const last = ledger.at(-1)?.sequence;
+  if (last === undefined || last <= after) return;
+  const pending = ledger.filter(row => row.sequence > after);
+  if (!pending.some(canChangeUnits)) {
+    eventStore.advanceDesignUnits(streamId, stored?.sequence, undefined, nextPosition(stored, last, []));
+    return;
+  }
   const custody = bundles ?? eventStore.bundleStore;
-  const earlier: EarlierWorkflowRows = async (feature) => foldLedger(feature, await eventStore.query(feature), custody, undefined);
-  const rows = await foldLedger(streamId, ledger, custody, earlier);
-  if (!isEmptyRows(rows)) eventStore.fillDesignUnitsIfEmpty(streamId, rows);
+  const start = stored === undefined ? EMPTY_DESIGN_UNIT_ROWS : eventStore.readDesignUnits(streamId);
+  const fold = await foldLedger(streamId, ledger, custody, earlierFromLedger(eventStore, custody), { rows: start, after });
+  eventStore.advanceDesignUnits(streamId, stored?.sequence, fold.rows, nextPosition(stored, last, fold.issues));
+}
+
+/** Reads the fold position of one stream. A position with `complete: false` names the reason that the store lacks some units. */
+export function readDesignUnitFold(eventStore: EventStore, streamId: string): DesignUnitFoldPosition | undefined {
+  return eventStore.readDesignUnitFoldPosition(streamId);
 }
 
 /** Backfills the stream and each other workflow that a `supersedes` value of the plan names, before prepare reads their rows. */
