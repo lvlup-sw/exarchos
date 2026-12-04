@@ -7,6 +7,7 @@
  *
  * The text comes from the store, which prepare folds from the bundle store, so a read needs no docs mount.
  * When the file read is cheaper and the file holds the record bytes, the answer gives the path and digest of the file.
+ * A read of units then keeps each unit with no intent part, so the state, the result and the live units stay in the answer.
  * Settle writes no state and no result yet, so each read returns the states that the store holds and a null result.
  */
 import { createHash } from 'node:crypto';
@@ -19,6 +20,7 @@ import type { EventStore } from '../../../events/store.js';
 import type { ToolResult } from '../../../format.js';
 import {
   DESIGN_DEFAULT_BUDGET_TOKENS,
+  DESIGN_ECONOMY_BUDGET_TOKENS,
   DESIGN_PARTS,
   DESIGN_READS,
   DesignArgumentsSchema,
@@ -187,21 +189,53 @@ function headOf(unit: DesignUnitV1, cache: StoreCache): DesignUnitHead {
     state: cache.stateOf(unit.reference)?.state ?? null, size: Buffer.byteLength(unit.text, 'utf8') };
 }
 
-/** The items that fit the budget, in their order. An item that does not fit is left out, and a later smaller item can still fit. */
-function fit<T extends AnswerItem>(items: readonly T[], budget: number): { kept: T[]; omitted: { reference: string; tokens: number }[]; used: number } {
+/** The tokens of the answer outside its items and the list of the units left out: the read, the digest, the message and the budget. */
+const ENVELOPE_RESERVE_TOKENS = 512;
+
+/** One unit that the budget left out, with its estimated tokens. */
+interface OmittedEntry {
+  readonly reference: string;
+  readonly tokens: number;
+}
+
+/**
+ * The items that fit the budget, in their order. An item that does not fit is left out, and a later smaller item can still fit.
+ * The list of the units left out counts against the ceiling too, so the answer stays below the response ceiling of dispatch.
+ * An item is kept only when the kept items and the entries of each item after it, all left out, fit the ceiling.
+ * Each item and each entry costs one more token for its separator.
+ */
+function fit<T extends AnswerItem>(items: readonly T[], budget: number, ceiling: number): { kept: T[]; omitted: OmittedEntry[]; used: number } {
+  const entries = items.map(item => ({ reference: item.reference, tokens: tokensOf(item) }));
+  const rest: number[] = new Array<number>(entries.length + 1).fill(0);
+  for (let index = entries.length - 1; index >= 0; index -= 1) rest[index] = (rest[index + 1] ?? 0) + tokensOf(entries[index]) + 1;
   const kept: T[] = [];
-  const omitted: { reference: string; tokens: number }[] = [];
+  const omitted: OmittedEntry[] = [];
   let used = 0;
-  for (const item of items) {
-    const tokens = tokensOf(item);
-    if (used + tokens <= budget) {
+  let charged = 0;
+  items.forEach((item, index) => {
+    const entry = entries[index] ?? { reference: item.reference, tokens: tokensOf(item) };
+    if (used + entry.tokens <= budget && charged + entry.tokens + 1 + (rest[index + 1] ?? 0) <= ceiling) {
       kept.push(item);
-      used += tokens;
+      used += entry.tokens;
+      charged += entry.tokens + 1;
     } else {
-      omitted.push({ reference: item.reference, tokens });
+      omitted.push(entry);
+      charged += tokensOf(entry) + 1;
     }
-  }
+  });
   return { kept, omitted, used };
+}
+
+/** The ceiling of the items and the omitted list: the response ceiling less the envelope and the fixed fields of the answer. */
+function ceilingOf(fixed: unknown): number {
+  return DESIGN_ECONOMY_BUDGET_TOKENS - ENVELOPE_RESERVE_TOKENS - tokensOf(fixed);
+}
+
+/** A unit view with no intent part. The file of the record holds the intent, and the ledger parts stay in the answer. */
+function withoutIntent(view: DesignUnitView): DesignUnitView {
+  const copy = { ...view };
+  delete copy.intent;
+  return copy;
 }
 
 /** The read that the arguments name, or a message that says why they name none or more than one. */
@@ -442,6 +476,7 @@ async function fileBytes(base: string, reference: string): Promise<Buffer | unde
  * The pointer to the file of the record when the file read is cheaper than the answer, or `undefined`.
  * The file read is cheaper for a record under 4 KB, or for an answer of more than half of the bytes of the record.
  * The rule applies only to a read of unit text whose units all come from one design record.
+ * A read of units with no intent part gives no units here, so it never points to the file.
  * The file under the base directory must hold the bytes of the record, so a worktree with no docs mount still gets the units.
  */
 async function fileReadOf(
@@ -499,14 +534,15 @@ export async function handleDesign(raw: Record<string, unknown>, ctx: DispatchCo
   const missing = selection.missing !== undefined && selection.missing.length > 0 ? { missing: [...selection.missing] } : {};
   let body: Record<string, unknown>;
   let used: number;
-  let omitted: { reference: string; tokens: number }[];
+  let omitted: OmittedEntry[];
   let keptUnits: readonly DesignUnitV1[] = [];
+  let keptViews: DesignUnitView[] | undefined;
   const keptOf = (references: readonly { reference: string }[]) => {
     const kept = new Set(references.map(item => item.reference));
     return selection.units.filter(unit => kept.has(unit.reference));
   };
   if (selection.as === 'export') {
-    const fitted = fit(selection.units.map(unit => blockOf(unit, cache)), budget);
+    const fitted = fit(selection.units.map(unit => blockOf(unit, cache)), budget, ceilingOf({ title: selection.title, ...missing }));
     ({ used, omitted } = fitted);
     keptUnits = keptOf(fitted.kept);
     const markdown = [selection.title ?? '', ...fitted.kept.map(block => block.markdown)].join('\n\n') + '\n';
@@ -515,17 +551,19 @@ export async function handleDesign(raw: Record<string, unknown>, ctx: DispatchCo
     const ledger = new LedgerRowCache(eventStore);
     const versions: DesignUnitVersion[] = [];
     for (const unit of selection.units) versions.push(await versionOf(unit, cache, ledger, parts));
-    const fitted = fit(versions, budget);
+    const fitted = fit(versions, budget, ceilingOf(missing));
     ({ used, omitted } = fitted);
     body = { versions: fitted.kept };
-  } else {
-    const items: (DesignUnitView | DesignUnitHead)[] = selection.as === 'heads'
-      ? selection.units.map(unit => headOf(unit, cache))
-      : selection.units.map(unit => viewOf(unit, cache, parts));
-    const fitted = fit(items, budget);
+  } else if (selection.as === 'heads') {
+    const fitted = fit(selection.units.map(unit => headOf(unit, cache)), budget, ceilingOf(missing));
     ({ used, omitted } = fitted);
-    keptUnits = keptOf(fitted.kept);
-    body = { [selection.as]: fitted.kept };
+    body = { heads: fitted.kept };
+  } else {
+    const fitted = fit(selection.units.map(unit => viewOf(unit, cache, parts)), budget, ceilingOf(missing));
+    ({ used, omitted } = fitted);
+    keptViews = fitted.kept;
+    if (parts.has('intent')) keptUnits = keptOf(fitted.kept);
+    body = { units: fitted.kept };
   }
   let fileRead: DesignFileRead | undefined;
   try {
@@ -535,10 +573,13 @@ export async function handleDesign(raw: Record<string, unknown>, ctx: DispatchCo
     return { success: false, error: { code: 'CUSTODY_CORRUPT', message: `The design record cannot be read from custody: ${message}` } };
   }
   if (fileRead !== undefined) {
-    const digest = `sha256:${contentDigest({ read: named, fileRead })}`;
+    const units = keptViews?.map(withoutIntent);
+    const pointed = units === undefined ? {} : { units };
+    const digest = `sha256:${contentDigest({ read: named, fileRead, ...pointed, omitted, ...missing })}`;
     if (args.ifDigest === digest) return { success: true, data: { read: named, digest, unchanged: true } };
     return { success: true, data: {
-      read: named, digest, empty: false, message: fileReadMessage(fileRead), fileRead, omitted: [], budget: { tokens: budget, used: 0 },
+      read: named, digest, empty: false, message: fileReadMessage(fileRead), fileRead, ...pointed, omitted, ...missing,
+      budget: { tokens: budget, used: units === undefined ? 0 : units.reduce((sum, unit) => sum + tokensOf(unit), 0) },
     } };
   }
   const digest = `sha256:${contentDigest({ read: named, ...body, omitted, ...missing })}`;
