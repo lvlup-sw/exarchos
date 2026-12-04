@@ -48,6 +48,23 @@ export const PreparedCapsuleReceiptData = z
       sections: z.record(z.string(), z.array(z.record(z.string(), z.unknown()))),
       flags: z.array(z.record(z.string(), z.unknown())),
     }).passthrough().optional(),
+    decisions: z.object({
+      approved: z.number().int().nonnegative(),
+      answered: z.number().int().nonnegative(),
+      delegated: z.number().int().nonnegative(),
+      unbound: z.array(z.object({ taskId: z.string().min(1), decisionId: z.string().min(1) }).passthrough()),
+      uncovered: z.array(z.union([
+        z.object({ decisionId: z.string().min(1), path: z.string().min(1), value: z.json() }).passthrough(),
+        z.object({ decisionId: z.string().min(1), path: z.string().min(1), length: z.number().int().nonnegative() }).passthrough(),
+      ])).min(1).optional(),
+    }).passthrough().optional(),
+    designUnits: z.object({
+      incomplete: z.array(z.object({
+        streamId: z.string().min(1),
+        reason: z.string().min(1),
+        capsuleVersion: z.number().int().min(1).optional(),
+      }).passthrough()).min(1),
+    }).passthrough().optional(),
   })
   .passthrough();
 

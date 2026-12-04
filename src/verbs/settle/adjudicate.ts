@@ -12,7 +12,7 @@
  * Adjudication returns every finding and does not stop at the first, so a caller can correct a rejected batch in one round trip.
  */
 
-import type { SettlementOutcome } from '../../contract/settlement-outcomes.js';
+import { SETTLEMENT_OUTCOME_VERIFIES, type SettlementOutcome } from '../../contract/settlement-outcomes.js';
 import type { RemitCapsuleV1 } from '../../contract/capsule/remit-capsule.js';
 import { criticShapeFindings, judgeCritic, type CriticClaim, type CriticJudgement } from './critic.js';
 import type { CriticSegmentOutcome } from './critic.js';
@@ -43,6 +43,7 @@ export const SETTLEMENT_FINDING_KINDS = [
   'task-blocked',
   'task-skipped',
   'worktree-out-of-scope',
+  'check-table-mismatch',
   'unknown-stage',
   'critic-blocked',
   'critic-stale-tip',
@@ -67,10 +68,11 @@ export type SettlementFindingClass = 'stale' | 'refuse' | 'hold' | 'unresolved';
  * The class of each finding kind. The record is exhaustive, and it keeps each class as a literal type.
  * A deviation inside the envelope is a valid answer to a wrong capsule assumption, so its finding holds the batch.
  * A rationale that names a decision that the capsule does not delegate is a request error, so it refuses the batch.
+ * So is a rationale that names a plan decision that the plan does not hold.
  *
  * A failed verification leaves its task unresolved, and it does not refuse the tasks that passed.
  * A claim that reports its task as not completed also leaves the task unresolved.
- * So does a claimed worktree outside the scope that the capsule pins, because its recovery is a correction of that task.
+ * So does a claimed worktree outside the scope that the capsule pins, or an emitted decision check that differs from the approved table.
  * A critic claim for a stage that the capsule does not name refuses the batch, and a blocked critic holds it.
  * A stale critic tip, a NEEDS_FIXES verdict and a failed integration tip leave the critic stage unresolved, with the stage id as the subject.
  * A document claim whose head tree lacks a claimed path leaves the document stage unresolved in the same way.
@@ -97,6 +99,7 @@ export const SETTLEMENT_FINDING_CLASSES = Object.freeze({
   'task-blocked': 'unresolved',
   'task-skipped': 'unresolved',
   'worktree-out-of-scope': 'unresolved',
+  'check-table-mismatch': 'unresolved',
   'unknown-stage': 'refuse',
   'critic-blocked': 'hold',
   'critic-stale-tip': 'unresolved',
@@ -173,6 +176,8 @@ export const CLAIM_STATUSES = closedNames('completed', ...INCOMPLETE_CLAIM_STATU
 /**
  * One delegated choice that a completed claim records.
  * `delegatedDecision` is the id of a delegated decision of the capsule. `statement` is the choice, in the words of the worker.
+ * `decision` is the optional id of the plan decision that the choice answers.
+ *
  * A rationale grants nothing: settlement runs the same gates for a task with one and for a task without one.
  * It is no evidence, and it does not accept a claim that has a finding or a failed verification.
  * It changes only the outcome of a batch that has no finding.
@@ -180,6 +185,7 @@ export const CLAIM_STATUSES = closedNames('completed', ...INCOMPLETE_CLAIM_STATU
 export interface ClaimRationale {
   readonly delegatedDecision: string;
   readonly statement: string;
+  readonly decision?: string | undefined;
 }
 
 /**
@@ -251,30 +257,30 @@ export interface SettlementOutcomeRule {
 /**
  * The rule of each outcome. The record is exhaustive, so an outcome with no rule does not compile.
  * Each text of the code that names the call after an outcome takes the call from here.
- * Each finding class takes from here whether its batch still verifies.
+ * Each finding class takes from here whether its batch still verifies. The contract record of the outcomes gives that answer.
  */
 export const SETTLEMENT_OUTCOME_RULES: Readonly<Record<SettlementOutcome, SettlementOutcomeRule>> = {
-  settled: { verifies: true, holds: false, next: 'none', movesPhase: true },
-  rejected: { verifies: false, holds: false, next: 'settle the correction under a new batchId', movesPhase: false },
+  settled: { verifies: SETTLEMENT_OUTCOME_VERIFIES.settled, holds: false, next: 'none', movesPhase: true },
+  rejected: { verifies: SETTLEMENT_OUTCOME_VERIFIES.rejected, holds: false, next: 'settle the correction under a new batchId', movesPhase: false },
   'deviation-pending': {
-    verifies: false,
+    verifies: SETTLEMENT_OUTCOME_VERIFIES['deviation-pending'],
     holds: true,
     next: 'settle the same batchId with `decisions` only',
     movesPhase: false,
   },
   'recompile-required': {
-    verifies: false,
+    verifies: SETTLEMENT_OUTCOME_VERIFIES['recompile-required'],
     holds: false,
     next: 'prepare, then settle under the new capsule',
     movesPhase: false,
   },
   'corrective-capsule': {
-    verifies: true,
+    verifies: SETTLEMENT_OUTCOME_VERIFIES['corrective-capsule'],
     holds: false,
     next: 'settle a new batchId on the same capsule with only the `unresolved` tasks',
     movesPhase: false,
   },
-  'accepted-with-rationale': { verifies: true, holds: false, next: 'none', movesPhase: true },
+  'accepted-with-rationale': { verifies: SETTLEMENT_OUTCOME_VERIFIES['accepted-with-rationale'], holds: false, next: 'none', movesPhase: true },
 };
 
 /** What a finding of one class does to its batch. */
@@ -394,6 +400,32 @@ function rationaleNotDelegated(
 }
 
 /**
+ * The finding for a rationale entry that names a decision that the plan does not hold.
+ * The kind is that of a rationale outside the delegated decisions. The subject is the decision id that the entry gives.
+ * The message lists the decision ids of the plan.
+ */
+function rationaleNamesNoPlanDecision(
+  taskId: string,
+  decision: string,
+  planDecisions: ReadonlySet<string>,
+  at: string,
+): SettlementFinding {
+  const ids = [...planDecisions].sort().map((id) => JSON.stringify(id));
+  return {
+    kind: 'rationale-not-delegated',
+    subject: decision,
+    at,
+    message:
+      `the claim for task ${JSON.stringify(taskId)} records a choice for the plan decision ${JSON.stringify(decision)}, ` +
+      'and the plan holds no decision with that id. ' +
+      (ids.length > 0
+        ? `The ids of its decisions are ${ids.join(', ')}. `
+        : 'The plan holds no decision, so no rationale can name one. ') +
+      'Give the id of a decision of the plan, or leave `decision` out',
+  };
+}
+
+/**
  * Whether verification runs after the shape pass that gave these findings.
  * It runs when no finding is stale, refuses the batch, or holds it. A finding that leaves a task unresolved does not stop it.
  */
@@ -436,6 +468,15 @@ export interface IntegrationFailure {
   readonly message: string;
 }
 
+/**
+ * One decision check of a claimed task whose emitted test does not hold the approved table.
+ * `decisionId` names the decision, and `message` names the file and the cause.
+ */
+export interface CheckTableMismatch {
+  readonly decisionId: string;
+  readonly message: string;
+}
+
 /** What adjudication needs beyond the capsule and the batch. */
 export interface AdjudicationContext {
   /**
@@ -474,6 +515,17 @@ export interface AdjudicationContext {
    * Without the function, no claim gets the check.
    */
   readonly claimScope?: (taskId: string) => ClaimScope | undefined;
+  /**
+   * Each decision check of a completed claim whose emitted test does not hold the approved table. Each one leaves the task unresolved.
+   * Without the function, no claim gets the check.
+   */
+  readonly checkTables?: (taskId: string) => readonly CheckTableMismatch[] | undefined;
+  /**
+   * The ids of the decisions of the plan that the capsule pins. A rationale entry with a `decision` must name one of them.
+   * Without the set, the plan holds no decision, so each entry that names a decision gets a finding.
+   * An entry with no `decision` gets no check here.
+   */
+  readonly planDecisions?: ReadonlySet<string>;
   /**
    * The verification outcome per task. It is absent on the shape pass, which decides whether verification runs.
    * On the final pass, a claim without a passing entry is not accepted.
@@ -703,6 +755,7 @@ export function adjudicateSettlement(
   const admissibleEvidence = new Set(capsule.contracts.evidenceKinds);
   const allowedDeviations = new Set(capsule.contracts.deviationEnvelope.allowedDeviationKinds);
   const delegated = delegatedDecisionIds(capsule);
+  const planDecisions = context.planDecisions ?? new Set<string>();
 
   const seen = new Set<string>();
   const claimedAsCompleted = tasksClaimedAsCompleted(claims);
@@ -831,9 +884,14 @@ export function adjudicateSettlement(
       });
 
       (claim.rationale ?? []).forEach((entry, j) => {
-        if (delegated.has(entry.delegatedDecision)) return;
+        if (!delegated.has(entry.delegatedDecision)) {
+          findings.push(
+            rationaleNotDelegated(claim.taskId, entry.delegatedDecision, delegated, `${at}.rationale[${j}].delegatedDecision`),
+          );
+        }
+        if (entry.decision === undefined || planDecisions.has(entry.decision)) return;
         findings.push(
-          rationaleNotDelegated(claim.taskId, entry.delegatedDecision, delegated, `${at}.rationale[${j}].delegatedDecision`),
+          rationaleNamesNoPlanDecision(claim.taskId, entry.decision, planDecisions, `${at}.rationale[${j}].decision`),
         );
       });
 
@@ -844,6 +902,11 @@ export function adjudicateSettlement(
         findings.push({ kind: 'worktree-out-of-scope', subject: claim.taskId, at: `${at}.fields.worktreePath`, message: scoped.message });
         return;
       }
+      const mismatches = context.checkTables?.(claim.taskId) ?? [];
+      for (const mismatch of mismatches) {
+        findings.push({ kind: 'check-table-mismatch', subject: claim.taskId, at: `${at}.checks.${mismatch.decisionId}`, message: mismatch.message });
+      }
+      if (mismatches.length > 0) return;
     }
 
     const verification = context.verification;

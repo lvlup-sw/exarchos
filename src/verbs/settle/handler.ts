@@ -53,6 +53,9 @@ import {
 } from '../../events/schemas.js';
 import type { ToolResult } from '../../format.js';
 import { rowStatusByTask, foldGuardInput, foldWorkflowState } from '../../projections/guard-input/fold.js';
+import { settledUnitFold } from '../../projections/views/design-units/settled.js';
+import { backfillDesignUnits, terminalStateOf } from '../../projections/views/design-units/store.js';
+import { designVersionNumber } from '../../projections/views/design-units/units.js';
 import { canonicalPath, processObservationalGitPath } from '../../utils/git-tree.js';
 import { observeConstrainedClaimedTree } from './claimed-tree.js';
 import { evidenceArtifactResolver } from '../../workflow/admission/evidence-artifact.js';
@@ -100,6 +103,7 @@ import {
   type SettlementBundleV1,
 } from './settlement-bundle.js';
 import { worktreeBreach, type ClaimedTree } from './settle-scope.js';
+import { observeCheckTables } from './check-tables.js';
 import { taskGraphOrder } from './dag-scheduler.js';
 import { resolveTaskStanding } from './task-standing.js';
 import {
@@ -1898,6 +1902,8 @@ function executorAgentId(executor: SettlementExecutor | undefined): string | und
  * The revision of a decision round takes its content from the judgement inside the commit, and its
  * number from the same rows. The rows of a phase move come after the revision, from the same rows. The
  * record is the last event, and the tail sequence comes from a read inside the write lock.
+ *
+ * When the store holds units of the design version of the capsule, the same transaction folds the batch into their states and results.
  */
 async function commitJudgement(
   call: SettlementCall,
@@ -1954,6 +1960,11 @@ async function commitJudgement(
   });
 
   const bundles = deps.bundleStore ?? ctx.eventStore.bundleStore;
+  await backfillDesignUnits(ctx.eventStore, streamId, bundles);
+  const unitVersion = designVersionNumber(identity.designVersion);
+  const foldsUnits = unitVersion !== undefined
+    && ctx.eventStore.readDesignUnits(streamId).units.some(unit => unit.designVersion === unitVersion);
+  const bundleDocument: unknown = foldsUnits ? JSON.parse(Buffer.from(bytes).toString('utf8')) : undefined;
   const artifactId = settlementBundleArtifactId(identity.batchId, identity.capsuleVersion);
   const outer = outerCorrelation(ctx);
 
@@ -2116,6 +2127,8 @@ async function commitJudgement(
             return {
               streamId,
               events,
+              ...(foldsUnits ? { designUnits: settledUnitFold(bundleDocument, rows, (reference, asOf) => terminalStateOf(
+                ref => ctx.eventStore.readDesignUnitStatesOf(ref), reference, { asOf, except: streamId })?.state) } : {}),
               result: {
                 operationId,
                 streamId,
@@ -2492,7 +2505,8 @@ export async function handleSettle(
     const observations = new Map<string, ClaimedTree>();
     const documentObservations: ReadonlyMap<string, DocumentObservation> | undefined = documents === undefined ? undefined
       : await observeBatchDocuments(capsule, documents, processObservationalGitPath());
-    let inputs: SettlementInputs = { capsule, claims, deviations, decided, round, evidenceChecks: new Map(), observations,
+    const planDecisions = new Set((pinned.snapshot.decisions ?? []).map((decision) => decision.id));
+    let inputs: SettlementInputs = { capsule, claims, deviations, decided, round, evidenceChecks: new Map(), observations, planDecisions,
       ...(critic === undefined ? {} : { critic }),
       ...(documents === undefined || documentObservations === undefined ? {} : { documents, documentObservations }) };
 
@@ -2529,9 +2543,11 @@ export async function handleSettle(
         if (!(error instanceof SettlementStandingCorrupt)) throw error;
         return (await replay()) ?? refused('SEGMENT_INPUT_REFUSED', error.message);
       }
-      call.inputs = { ...call.inputs, observations: await observeClaimedTrees(ctx, capsule,
-        claims.filter(claim => !call.runs.has(claim.taskId) && !call.recoveredInputs.has(claim.taskId)
-          && !call.inputs.acceptedStanding?.has(claim.taskId))) };
+      const observed = claims.filter(claim => !call.runs.has(claim.taskId) && !call.recoveredInputs.has(claim.taskId)
+        && !call.inputs.acceptedStanding?.has(claim.taskId));
+      const observations = await observeClaimedTrees(ctx, capsule, observed);
+      const checkTables = await observeCheckTables(processObservationalGitPath(), capsule, observed, observations);
+      call.inputs = { ...call.inputs, observations, ...(checkTables.size === 0 ? {} : { checkTables }) };
     }
     for (let attempt = 1; attempt <= MAX_SETTLE_ATTEMPTS; attempt += 1) {
       try {

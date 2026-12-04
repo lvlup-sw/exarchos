@@ -7,7 +7,7 @@ import type { CapsuleScope, CapsuleStage, RemitCapsuleV1 } from '../../../src/co
 import type { PreparedBundleV1 } from '../../../src/contract/capsule/prepared-bundle.js';
 import { partitionTypedGraph } from '../../../src/verbs/prepare/partition-tasks.js';
 import { readDesignRecord } from '../../../src/workflow/design-record/read.js';
-import type { DesignTask } from '../../../src/workflow/design-record/schema.js';
+import type { DesignDecision, DesignTask } from '../../../src/workflow/design-record/schema.js';
 import type { VerificationProfile } from '../../../src/workflow/verification/profile.js';
 
 export function task(id: string, patch: Partial<DesignTask> = {}): DesignTask {
@@ -15,8 +15,13 @@ export function task(id: string, patch: Partial<DesignTask> = {}): DesignTask {
     boundaryTouching: false, testLayer: 'unit', acceptance: ['Works.'], instructions: 'Build it.', parallelizable: false, ...patch };
 }
 
-export function textOf(tasks = [task('task-compile'), task('task-verify', { blockedBy: ['task-compile'] }), task('later')]): string {
-  return `## Design & Rationale\n### DR-1: Requirement\nKeep all work.\n## Tasks\n\`\`\`remit-plan-v1\n${JSON.stringify({ version: 1, requirements: ['DR-1'], tasks })}\n\`\`\`\n`;
+/** The text of a typed design record with these tasks. The plan holds a decisions list only when `decisions` is given. */
+export function textOf(
+  tasks = [task('task-compile'), task('task-verify', { blockedBy: ['task-compile'] }), task('later')],
+  decisions?: readonly DesignDecision[],
+): string {
+  const plan = { version: 1, requirements: ['DR-1'], tasks, ...(decisions === undefined ? {} : { decisions }) };
+  return `## Design & Rationale\n### DR-1: Requirement\nKeep all work.\n## Tasks\n\`\`\`remit-plan-v1\n${JSON.stringify(plan)}\n\`\`\`\n`;
 }
 
 interface SettlementFixtureOptions {
@@ -30,6 +35,8 @@ interface SettlementFixtureOptions {
   readonly stepId?: string;
   readonly skipPhases?: readonly string[];
   readonly designRecord?: NonNullable<PreparedBundleV1['designRecord']>;
+  /** The task context of each named task in place of the partitioned one, such as a context with bound knowledge. */
+  readonly taskContexts?: ReadonlyMap<string, NonNullable<RemitCapsuleV1['graph']['tasks'][number]['taskContext']>>;
 }
 
 /** Returns a prepared bundle and the digest needed to record its approved plan. */
@@ -83,7 +90,7 @@ export function settlementFixture(options: SettlementFixtureOptions) {
         ...capsule.graph,
         stages,
         tasks: batch.tasks.map(({ taskId, title, taskContext }) => ({
-          taskId, title, stepId, stage: { kind: 'task-batch', stepId }, taskContext,
+          taskId, title, stepId, stage: { kind: 'task-batch', stepId }, taskContext: options.taskContexts?.get(taskId) ?? taskContext,
         })),
         dependencies: [...batch.dependencies],
         joins: batch.joins.map((join) => ({ ...join, waitsFor: [...join.waitsFor], mode: 'all' })),

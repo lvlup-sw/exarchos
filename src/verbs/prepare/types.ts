@@ -6,6 +6,7 @@
 
 import type { RemitCapsuleV1 } from '../../contract/capsule/remit-capsule.js';
 import type { BundleRefV1 } from '../../events/bundle/digest-references.js';
+import type { CheckLimit } from '../../workflow/design-record/decision-check.js';
 import type { PlanFinding } from '../../workflow/design-record/validate.js';
 
 import type { PrepareRefusalCode } from '../../contract/error-families.js';
@@ -39,6 +40,29 @@ export interface PreparedRecompile {
   readonly invalidatedTasks: readonly string[];
 }
 
+/** One decision of the plan that did not fit in the bound list of one task. */
+export interface UnboundDecision {
+  readonly taskId: string;
+  readonly decisionId: string;
+}
+
+/** One limit of the input domain of a `testgen` check that no case of the approved table covers. */
+export type UncoveredCheckLimit = { readonly decisionId: string } & CheckLimit;
+
+/**
+ * The binding of the decisions of a typed plan, as the receipt names it.
+ * The counts are the decisions of the approved plan by status. `unbound` names each decision that
+ * reached a task and did not fit in its list, in plan order.
+ * `uncovered` names each limit of a check domain that the table does not cover. It is present only when one limit is not covered.
+ */
+export interface PreparedDecisionBinding {
+  readonly approved: number;
+  readonly answered: number;
+  readonly delegated: number;
+  readonly unbound: readonly UnboundDecision[];
+  readonly uncovered?: readonly UncoveredCheckLimit[] | undefined;
+}
+
 /** What one `prepare` call returns: the capsule, and how to find it again. */
 export interface PreparedCapsuleReceipt {
   readonly operationId: string;
@@ -62,4 +86,13 @@ export interface PreparedCapsuleReceipt {
   readonly recompile?: PreparedRecompile;
   /** On a continuation: the section-grouped delta from the prior capsule. It carries no flag, because a flag refuses the commit. */
   readonly capsuleDiff?: CapsuleDiffReport;
+  /** The binding of the plan decisions. It is present exactly when the approved plan has a decisions list. */
+  readonly decisions?: PreparedDecisionBinding;
+  /**
+   * The streams whose design unit store is not complete: this stream, and each earlier workflow that a `supersedes` value names.
+   * It is present only when one of them lacks the units of a prepared row, so a reader knows that the store misses units.
+   */
+  readonly designUnits?: {
+    readonly incomplete: readonly { readonly streamId: string; readonly reason: string; readonly capsuleVersion?: number | undefined }[];
+  };
 }

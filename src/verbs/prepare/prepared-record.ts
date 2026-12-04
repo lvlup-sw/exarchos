@@ -2,7 +2,8 @@
  * Makes a compiled capsule durable and findable. `commitPreparedCapsule` puts the capsule and its
  * definition in the run-bundle store as one content-addressed document. Then it commits the
  * `workflow.prepared` record that names those bytes. A failed custody write fails the whole
- * preparation, so no record pins bytes that nobody can read back.
+ * preparation, so no record pins bytes that nobody can read back. The same commit writes the
+ * design units of the stored design record, with the state `approved`.
  *
  * `settle` judges the capsule that a record pins, read back from custody. A submitted capsule must
  * match the digest of that record. The contract-layer codec owns the document shape.
@@ -35,7 +36,13 @@ import {
   type WorkflowEvent,
 } from '../../events/schemas.js';
 import { ArtifactIdSchema, type ArtifactId } from '../../workflow/admission/types.js';
-import type { PreparedCapsuleReceipt, PreparedRecompile } from './types.js';
+import {
+  backfillPreparedStreams,
+  incompleteDesignUnitStreams,
+  preparedUnitFold,
+  supersededFeaturesOfBundle,
+} from '../../projections/views/design-units/store.js';
+import type { PreparedCapsuleReceipt, PreparedDecisionBinding, PreparedRecompile } from './types.js';
 import type { CapsuleDiffReport } from '../../workflow/capsule/capsule-diff.js';
 
 export { PREPARED_BUNDLE_KIND, PREPARED_BUNDLE_VERSION, PreparedBundleV1Schema, encodePreparedBundle, decodePreparedBundle, type PreparedBundleV1 } from '../../contract/capsule/prepared-bundle.js';
@@ -85,6 +92,11 @@ export interface PreparedCommit {
    */
   readonly expectedSequence?: number;
   /**
+   * The stream rows that the compilation read, up to `expectedSequence`.
+   * The backfill of the design unit store reads them, so the commit does not query the stream again.
+   */
+  readonly ledger?: readonly WorkflowEvent[];
+  /**
    * The compiled tasks that the stream does not know yet. The commit appends one `task.assigned`
    * for each task before the record, so the compilation meets the event contract of the delegate phase.
    * The caller leaves out a task that the stream already shows as assigned, because the projection
@@ -103,6 +115,8 @@ export interface PreparedCommit {
    * The receipt then carries the same recompile. An ordinary compilation passes none.
    */
   readonly recompile?: PreparedRecompile;
+  /** The binding of the plan decisions. The receipt carries it. A plan with no decisions list passes none. */
+  readonly decisions?: PreparedDecisionBinding;
 }
 
 /** Keep the planned envelope fields that an atomic append accepts. */
@@ -152,6 +166,11 @@ export async function commitPreparedCapsule(
   validatePreparedBundle(bundle);
   const bytes = encodePreparedBundle(bundle);
   const bundles = bundleStore ?? ctx.eventStore.bundleStore;
+  await backfillPreparedStreams(ctx.eventStore, streamId, bundle, bundles, commit.ledger);
+  const designUnits = preparedUnitFold(streamId, bundle, feature => ctx.eventStore.readDesignUnits(feature),
+    reference => ctx.eventStore.readDesignUnitStatesOf(reference));
+  const incompleteUnits = designUnits === undefined ? []
+    : incompleteDesignUnitStreams(ctx.eventStore, [streamId, ...supersededFeaturesOfBundle(streamId, bundle)]);
   const artifactId = preparedBundleArtifactId(capsule.identity.workflowId, capsule.identity.capsuleVersion);
   const outer = outerCorrelation(ctx);
 
@@ -230,6 +249,7 @@ export async function commitPreparedCapsule(
             streamId,
             events,
             ...(expectedSequence !== undefined ? { expectedSequence } : {}),
+            ...(designUnits === undefined ? {} : { designUnits }),
             result: {
               operationId,
               streamId,
@@ -242,6 +262,8 @@ export async function commitPreparedCapsule(
               bundleRefs: [ref],
               ...(recompile !== undefined ? { recompile } : {}),
               ...(commit.capsuleDiff === undefined ? {} : { capsuleDiff: commit.capsuleDiff }),
+              ...(commit.decisions === undefined ? {} : { decisions: commit.decisions }),
+              ...(incompleteUnits.length === 0 ? {} : { designUnits: { incomplete: incompleteUnits } }),
             },
           };
         });

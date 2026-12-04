@@ -332,6 +332,20 @@ const CASES: readonly AdjudicationCase[] = [
     },
   ),
   bend(
+    'a completed claim whose emitted decision check differs from the approved table',
+    'check-table-mismatch',
+    'unresolved',
+    'claims[0].checks.D-badge',
+    [passingClaim()],
+    () => scopedValidCapsule(),
+    undefined,
+    {
+      evidenceResolves: () => true,
+      checkTables: (taskId) =>
+        taskId === 'task-verify' ? [{ decisionId: 'D-badge', message: 'the emitted test holds a changed case' }] : undefined,
+    },
+  ),
+  bend(
     'a deviation outside the envelope',
     'deviation-outside-envelope',
     'refuse',
@@ -462,13 +476,13 @@ describe('settlement adjudication', () => {
 
   /**
    * The class table holds each declared kind and no other key. One kind is stale, and two hold: a deviation and a blocked critic.
-   * Each other kind refuses the batch, so twelve kinds do not refuse.
+   * Each other kind refuses the batch, so thirteen kinds do not refuse.
    *
    * Nine leave a task or a stage unresolved. The first is a failed verification, and three more are the statuses of an incomplete claim.
    * The next is a claimed worktree out of scope. Three are critic kinds: a stale tip, a critic that needs fixes and a failed integration tip.
    * The last is a document claim whose head tree lacks a path.
    */
-  it('Adjudicate_TheClassTable_CoversEachKindAndNamesTheTwelveThatDoNotRefuse', () => {
+  it('Adjudicate_TheClassTable_CoversEachKindAndNamesTheThirteenThatDoNotRefuse', () => {
     expect(Object.keys(SETTLEMENT_FINDING_CLASSES).sort()).toEqual([...SETTLEMENT_FINDING_KINDS].sort());
     const kindsOf = (findingClass: SettlementFindingClass): SettlementFindingKind[] =>
       SETTLEMENT_FINDING_KINDS.filter((kind) => SETTLEMENT_FINDING_CLASSES[kind] === findingClass);
@@ -480,12 +494,13 @@ describe('settlement adjudication', () => {
       'task-blocked',
       'task-skipped',
       'worktree-out-of-scope',
+      'check-table-mismatch',
       'critic-stale-tip',
       'critic-needs-fixes',
       'critic-integration-failed',
       'document-unverified',
     ]);
-    expect(kindsOf('refuse')).toHaveLength(SETTLEMENT_FINDING_KINDS.length - 12);
+    expect(kindsOf('refuse')).toHaveLength(SETTLEMENT_FINDING_KINDS.length - 13);
   });
 
   /** The six outcome names. The first three are the names that stored rows, bundles and claims carry. */
@@ -1402,6 +1417,100 @@ describe('a claim that records a delegated choice', () => {
 });
 
 /**
+ * A rationale entry can name a decision of the plan with `decision`.
+ * An entry that names a decision of the plan settles as an entry with no name does.
+ * An entry that names a decision that the plan does not hold gets one finding of the class of a rationale outside the delegated decisions.
+ */
+describe('a rationale entry that names a decision of the plan', () => {
+  const PLAN_DECISIONS: ReadonlySet<string> = new Set(['D-parser', 'D-store']);
+
+  function findingsOf(verdict: SettlementVerdict): string[][] {
+    return verdict.findings.map((finding) => [finding.kind, finding.subject, finding.at]);
+  }
+
+  function withPlan(context: AdjudicationContext, planDecisions: ReadonlySet<string> = PLAN_DECISIONS): AdjudicationContext {
+    return { ...context, planDecisions };
+  }
+
+  /** The denominator. With no name, each pass gives the same verdict with the set of plan decisions and without it. */
+  it.each([
+    ['the shape pass', RESOLVING],
+    ['the final pass', verified('task-verify')],
+  ] satisfies [string, AdjudicationContext][])(
+    'Adjudicate_On_%s_AnEntryWithNoNameSettlesAsBefore',
+    (_pass, context) => {
+      const before = adjudicateSettlement(delegating(), [choosing(passingClaim(), CHOICE)], [], context);
+      expect(before.outcome).toBe('accepted-with-rationale');
+      expect(adjudicateSettlement(delegating(), [choosing(passingClaim(), CHOICE)], [], withPlan(context))).toEqual(before);
+      expect(adjudicateSettlement(delegating(), [choosing(passingClaim(), CHOICE)], [], withPlan(context, new Set()))).toEqual(before);
+    },
+  );
+
+  /** An entry that names a decision of the plan has no finding, and the verdict is that of the entry with no name. */
+  it.each([
+    ['the shape pass', RESOLVING],
+    ['the final pass', verified('task-verify')],
+  ] satisfies [string, AdjudicationContext][])(
+    'Adjudicate_On_%s_AnEntryThatNamesADecisionOfThePlanIsAcceptedWithRationale',
+    (_pass, context) => {
+      const named: ClaimRationale = { ...CHOICE, decision: 'D-parser' };
+      const verdict = adjudicateSettlement(delegating(), [choosing(passingClaim(), named)], [], withPlan(context));
+      expect(verdict.findings).toEqual([]);
+      expect(verdict.outcome).toBe('accepted-with-rationale');
+      expect(verdict).toEqual(adjudicateSettlement(delegating(), [choosing(passingClaim(), CHOICE)], [], context));
+    },
+  );
+
+  /**
+   * The plan holds no decision with the given id. The claim gets one finding at the `decision` of the entry.
+   * Its subject is the id, and its message lists the decision ids of the plan. The batch is rejected, and nothing is verified.
+   */
+  it('Adjudicate_AnEntryThatNamesADecisionThePlanDoesNotHold_RefusesTheBatch', () => {
+    const outside: ClaimRationale = { ...CHOICE, decision: 'D-cache' };
+    const verdict = adjudicateSettlement(delegating(), [choosing(passingClaim(), outside)], [], withPlan(RESOLVING));
+    expect(findingsOf(verdict)).toEqual([['rationale-not-delegated', 'D-cache', 'claims[0].rationale[0].decision']]);
+    expect(SETTLEMENT_FINDING_CLASSES[verdict.findings[0]?.kind ?? 'unknown-task']).toBe('refuse');
+    expect(verdict.findings[0]?.message).toContain('the plan holds no decision with that id');
+    expect(verdict.findings[0]?.message).toContain('"D-parser", "D-store"');
+    expect(verdict.outcome).toBe('rejected');
+    expect(verdict.acceptedTasks).toEqual([]);
+    expect(verdict.rationales).toEqual([]);
+    expect(verificationRuns(verdict.findings)).toBe(false);
+
+    const mixed = adjudicateSettlement(
+      delegating(),
+      [choosing(passingClaim(), { ...CHOICE, decision: 'D-store' }, outside)],
+      [],
+      withPlan(verified('task-verify')),
+    );
+    expect(findingsOf(mixed)).toEqual([['rationale-not-delegated', 'D-cache', 'claims[0].rationale[1].decision']]);
+    expect(mixed.outcome).toBe('rejected');
+  });
+
+  /** A plan with no decision holds none, and a context with no set of plan decisions is the same plan. The message says so. */
+  it('Adjudicate_AnEntryThatNamesADecisionOnAPlanWithNoDecisions_RefusesTheBatch', () => {
+    const named: ClaimRationale = { ...CHOICE, decision: 'D-parser' };
+    for (const context of [RESOLVING, withPlan(RESOLVING, new Set())]) {
+      const verdict = adjudicateSettlement(delegating(), [choosing(passingClaim(), named)], [], context);
+      expect(findingsOf(verdict)).toEqual([['rationale-not-delegated', 'D-parser', 'claims[0].rationale[0].decision']]);
+      expect(verdict.findings[0]?.message).toContain('The plan holds no decision, so no rationale can name one');
+      expect(verdict.outcome).toBe('rejected');
+    }
+  });
+
+  /** Each check of an entry runs. An entry outside the delegated decisions that also names no plan decision gets the two findings. */
+  it('Adjudicate_AnEntryThatFailsBothChecks_GetsAFindingForEach', () => {
+    const entry: ClaimRationale = { delegatedDecision: 'published-contract-change', statement: 'the event gained a field', decision: 'D-cache' };
+    const verdict = adjudicateSettlement(delegating(), [choosing(passingClaim(), entry)], [], withPlan(RESOLVING));
+    expect(findingsOf(verdict)).toEqual([
+      ['rationale-not-delegated', 'published-contract-change', 'claims[0].rationale[0].delegatedDecision'],
+      ['rationale-not-delegated', 'D-cache', 'claims[0].rationale[0].decision'],
+    ]);
+  });
+});
+
+
+/**
  * A deviation cannot name a task that its batch claims as completed, because the batch returns a result for that task.
  * A claim that reports its task as not completed returns no result, so a deviation of the batch can name that task.
  * The capsule of these cases requires `task-verify` and `task-compile`.
@@ -1559,7 +1668,7 @@ describe('the findings that stop verification', () => {
     },
   );
 
-  /** Each declared kind but the eight that leave a task or a stage unresolved stops verification. */
+  /** Each declared kind but the ten that leave a task or a stage unresolved stops verification. */
   it('VerificationRuns_ForEachDeclaredKind_IsTrueOnlyForAKindThatLeavesATaskUnresolved', () => {
     const letsItRun = SETTLEMENT_FINDING_KINDS.filter((kind) => verificationRuns([finding(kind)]));
     expect(letsItRun).toEqual([
@@ -1568,6 +1677,7 @@ describe('the findings that stop verification', () => {
       'task-blocked',
       'task-skipped',
       'worktree-out-of-scope',
+      'check-table-mismatch',
       'critic-stale-tip',
       'critic-needs-fixes',
       'critic-integration-failed',

@@ -68,6 +68,19 @@ If the switch fails, or the check fails after it, STOP and report it. Settlement
 ## Task Description
 [Compiler 8: exact pinned taskContext instructions, acceptance, files and testFiles, plus the referenced result contract. Compiler 7: full description from the matching approved plan. Include the content inline; never send a mutable plan reference in its place.]
 
+## Design Units
+[The design read of the task (`remit design -f <featureId> -t <taskId>`), which the coordinator makes before dispatch: the text of each requirement that the task implements and each decision that reaches the task, verbatim, each with its reference. Omit the section when the read is empty.]
+
+## Design Decisions
+[Compiler 8: `taskContext.boundKnowledge.decisions[].text` and `taskContext.boundKnowledge.delegatedChoices`, verbatim. Omit the section when the task context has no `boundKnowledge`.]
+
+Build each bound decision as it is written: it is an approved answer of the design. A delegated choice is yours to make. This packet is your whole context: make no Remit call, and read no design file.
+
+## Decision Checks
+[Each entry of `taskContext.boundKnowledge.checks`, verbatim. Omit the section when the task context has no `checks`.]
+
+Each check is the testgen request of an approved decision. Add `framework`, `frameworkVersion` and `target` to the request, write it to a file, and run `remit testgen generate_property_tests --input <file>`. Apply the patch that it prints, and write the binding module that the emitted test imports. Do not change a case, an expected value or the `propertyRef`: settle compares the cases of the emitted test with the approved table, and a changed case leaves the task unresolved. Testgen is the one Remit command that you run.
+
 ## Files to Modify
 
 > Paths are **relative to your worktree** (the Working Directory above). Never an absolute parent-repo path — see Key Principle #3.
@@ -310,7 +323,23 @@ Your packet lists the **delegated decisions** of the capsule, each with an `id`.
 
 Use the `id` of a delegated decision from your packet, with no change. Write each statement in at most 280 characters, and record at most four choices. Add a rationale only to a completed task, with the result fields.
 
-A rationale changes no gate: settlement verifies your work in the same way with it and without it. Do not name an `id` that your packet does not list, because settlement rejects the batch for it. A choice outside the delegated decisions is a deviation, so report it as a deviation.
+Your packet also lists the delegated points of the design plan in `boundKnowledge.delegatedChoices`, with ids such as `D-3`. Record your choice for each one under `implementation-approach`, name the point in `decision`, and start the statement with the point id:
+
+```json
+{
+  "rationale": [
+    {
+      "delegatedDecision": "implementation-approach",
+      "decision": "D-3",
+      "statement": "D-3: a hash set holds the seen ids."
+    }
+  ]
+}
+```
+
+Settlement records the choice in the result of that decision. A `decision` that the plan does not hold gets a finding. With more than four such points, put several points in one statement and name the first point in `decision`.
+
+A rationale changes no gate: settlement verifies your work in the same way with it and without it. In `delegatedDecision`, name only an `id` of the delegated decisions of the capsule, never a point id such as `D-3`, because settlement rejects the batch for any other id. A choice outside the delegated decisions is a deviation, so report it as a deviation.
 
 ### If Your Own Task Rests on a Wrong Assumption
 

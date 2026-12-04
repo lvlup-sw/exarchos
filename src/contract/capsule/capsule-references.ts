@@ -258,6 +258,12 @@ function stageSemantics(capsule: RemitCapsuleV1): CapsuleReferenceViolation[] {
   return violations;
 }
 
+/**
+ * The start of the bound text of a plan decision: its id, a colon and a space.
+ * The bound decisions of a task are its knowledge files in declared order, then the decisions of its source design record.
+ */
+const PLAN_DECISION_TEXT = /^([A-Za-z0-9][A-Za-z0-9._:-]*): /;
+
 /** Check the complete terms of a prepared capsule. */
 function compilerSemantics(capsule: RemitCapsuleV1): CapsuleReferenceViolation[] {
   const violations: CapsuleReferenceViolation[] = [];
@@ -336,7 +342,11 @@ function compilerSemantics(capsule: RemitCapsuleV1): CapsuleReferenceViolation[]
     if (guidance !== undefined) {
       const decisions = guidance.decisions.map(({ reference, digest, text }) => ({ reference, digest, text }));
       const references = context.knowledgeSlice.adrRefs.map(id => `.remit/knowledge/${id}.md`);
-      if (JSON.stringify(decisions.map(({ reference }) => reference)) !== JSON.stringify(references)
+      const planned = decisions.slice(references.length);
+      const plannedIds = planned.map(({ text }) => PLAN_DECISION_TEXT.exec(text)?.[1]);
+      if (JSON.stringify(decisions.slice(0, references.length).map(({ reference }) => reference)) !== JSON.stringify(references)
+          || planned.some(({ reference }) => reference !== context.source.reference)
+          || plannedIds.some(id => id === undefined) || new Set(plannedIds).size !== plannedIds.length
           || decisions.some(({ digest, text }) => digest !== contentDigest(text))) {
         fail(task.taskId, at, 'The bound decisions must resolve the exact declared references and contents.');
       }

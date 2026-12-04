@@ -1,10 +1,13 @@
 /** Pure soundness checks cover every task before a caller selects a frontier. */
-import { DesignTaskSchema, DesignPlanSchema, type DesignRecordSnapshot, type SourceSpan } from './schema.js';
+import { decisionCheckProblems } from './decision-check.js';
+import { DesignDecisionSchema, DesignTaskSchema, DesignPlanSchema, type DesignRecordSnapshot, type SourceSpan } from './schema.js';
 
 export interface PlanFinding {
   readonly code: string;
   readonly taskIds: readonly string[];
   readonly requirementIds: readonly string[];
+  /** The decisions that the finding names. It is absent from a finding about no decision. */
+  readonly decisionIds?: readonly string[];
   readonly span: SourceSpan;
   readonly message: string;
 }
@@ -63,6 +66,41 @@ function findCycles(snapshot: DesignRecordSnapshot): PlanFinding[] {
   return findings;
 }
 
+/**
+ * Check each decision entry and name it in each finding.
+ * A decision id is unique among the decisions, the requirements and the tasks, because a unit reference names one unit.
+ * Each `appliesTo` value names a requirement or a task of the same plan. Prepare checks each `supersedes` value against the unit store.
+ * The table of a `testgen` check obeys the rules of its domains.
+ */
+function checkDecisions(snapshot: DesignRecordSnapshot, taskIds: ReadonlySet<string>): PlanFinding[] {
+  const findings: PlanFinding[] = [];
+  const requirements = new Set(snapshot.requirements);
+  const seen = new Set<string>();
+  for (const { span, ...decision } of snapshot.decisions ?? []) {
+    const named = { taskIds: [], requirementIds: [], decisionIds: [decision.id], span };
+    if (seen.has(decision.id)) {
+      findings.push({ code: 'DUPLICATE_DECISION', ...named, message: `Decision ${decision.id} is defined twice.` });
+    } else if (requirements.has(decision.id) || taskIds.has(decision.id)) {
+      findings.push({ code: 'DUPLICATE_DECISION', ...named, message: `Decision ${decision.id} repeats the id of a requirement or a task.` });
+    }
+    seen.add(decision.id);
+    const structure = DesignDecisionSchema.safeParse(decision);
+    if (!structure.success) {
+      findings.push({ code: 'INVALID_DECISION_STRUCTURE', ...named,
+        message: `Decision ${decision.id}: ${structure.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`).join(' | ')}` });
+    }
+    for (const problem of decision.check === undefined ? [] : decisionCheckProblems(decision.check)) {
+      findings.push({ code: 'INVALID_DECISION_CHECK', ...named, message: `Decision ${decision.id} check: ${problem}` });
+    }
+    for (const target of decision.appliesTo) {
+      if (requirements.has(target)) continue;
+      if (taskIds.has(target)) continue;
+      findings.push({ code: 'UNKNOWN_APPLIES_TO', ...named, message: `Decision ${decision.id} applies to unknown unit ${target}.` });
+    }
+  }
+  return findings;
+}
+
 /** The strict reader owns syntax. This check reuses its schema and adds whole-plan semantic rules. */
 export function validateDesignRecord(snapshot: DesignRecordSnapshot): PlanValidation {
   const findings: PlanFinding[] = [];
@@ -80,9 +118,10 @@ export function validateDesignRecord(snapshot: DesignRecordSnapshot): PlanValida
   }
   const plan = DesignPlanSchema.safeParse({ version: snapshot.version,
     ...(snapshot.workflow === undefined ? {} : { workflow: snapshot.workflow }), requirements: snapshot.requirements,
-    tasks: snapshot.tasks.map(({ span: _span, ...task }) => task) });
+    tasks: snapshot.tasks.map(({ span: _span, ...task }) => task),
+    ...(snapshot.decisions === undefined ? {} : { decisions: snapshot.decisions.map(({ span: _span, ...decision }) => decision) }) });
   if (!plan.success) {
-    for (const issue of plan.error.issues.filter((issue) => issue.path[0] !== 'tasks')) {
+    for (const issue of plan.error.issues.filter((issue) => issue.path[0] !== 'tasks' && issue.path[0] !== 'decisions')) {
       add('INVALID_PLAN_STRUCTURE', issue.message, snapshot.planSpan);
     }
   }
@@ -110,6 +149,7 @@ export function validateDesignRecord(snapshot: DesignRecordSnapshot): PlanValida
       else if (!taskIds.has(dependency)) add('UNKNOWN_DEPENDENCY', `Task ${task.id} depends on unknown task ${dependency}.`, task.span, [task.id, dependency]);
     }
   }
+  findings.push(...checkDecisions(snapshot, taskIds));
   findings.push(...findCycles(snapshot));
   const parallel = snapshot.tasks.filter((task) => task.parallelizable).sort((a, b) => compare(a.id, b.id));
   for (let a = 0; a < parallel.length; a++) {

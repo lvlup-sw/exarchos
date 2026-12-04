@@ -32,6 +32,26 @@ import type {
   AtomicDecideOnceOutcome,
 } from './sqlite/wire-types.js';
 import { SCHEMA_VERSION, SCHEMA_DDL } from './sqlite/schema.js';
+import {
+  readDesignUnitFoldPosition,
+  readIncompleteDesignUnitFolds,
+  readDesignUnitLinksTo,
+  readDesignUnitLinksUnder,
+  readDesignUnitRows,
+  readDesignUnitStatesOfReference,
+  replaceDesignUnitRows,
+  searchDesignUnitText,
+  syncDesignUnitText,
+  writeDesignUnitFoldPosition,
+  type CommittedRow,
+  type DesignUnitFold,
+  type DesignUnitFoldOfStream,
+  type DesignUnitFoldPosition,
+  type DesignUnitLinkOfStream,
+  type DesignUnitRowSet,
+  type DesignUnitStateOfStream,
+  type DesignUnitTextHit,
+} from './sqlite/design-unit-rows.js';
 import type { Statements } from './sqlite/statements.js';
 import type { EventChainRow } from './backend.js';
 import {
@@ -1079,6 +1099,7 @@ export class SqliteBackend implements StorageBackend {
       );
 
       this.insertChainedRows(this.stmts.insertEventStrict, decision.streamId, finalized.events.map(toChainRow));
+      this.foldCommittedDesignUnits(decision.streamId, finalized.events, decision.designUnits);
 
       outcome = {
         kind: 'committed',
@@ -1364,6 +1385,87 @@ export class SqliteBackend implements StorageBackend {
       hwm,
       new Date().toISOString(),
     );
+  }
+
+  /**
+   * Runs the design unit fold of a commit and moves the fold position of the stream to the last committed row.
+   * The commit folds only when the stored position is the row just before the commit, or the commit starts the stream.
+   * Otherwise the ledger holds rows that the store did not fold, and the next fold of the ledger reads them and this commit together.
+   * A commit with no fold holds no row that changes a unit, so it moves the position on its own.
+   */
+  private foldCommittedDesignUnits(streamId: string, committed: readonly CommittedRow[], fold: DesignUnitFold | undefined): void {
+    const first = committed[0]?.sequence;
+    const last = committed.at(-1)?.sequence;
+    if (first === undefined || last === undefined) return;
+    const stored = readDesignUnitFoldPosition(this.db, streamId);
+    const before = stored ?? (first === 1 ? { sequence: 0, complete: true } : undefined);
+    if (before === undefined || before.sequence !== first - 1) return;
+    if (fold !== undefined) replaceDesignUnitRows(this.db, streamId, fold(readDesignUnitRows(this.db, streamId), committed));
+    writeDesignUnitFoldPosition(this.db, streamId, { ...before, sequence: last });
+  }
+
+  /** Reads the design unit rows of one stream in their stored order. */
+  readDesignUnits(streamId: string): DesignUnitRowSet {
+    return readDesignUnitRows(this.db, streamId);
+  }
+
+  /** Reads each state row of one unit reference in every stream, in the order of time. */
+  readDesignUnitStatesOf(reference: string): DesignUnitStateOfStream[] {
+    return readDesignUnitStatesOfReference(this.db, reference);
+  }
+
+  /** Reads each link row of one kind whose target is one of `targets`, in every stream. */
+  readDesignUnitLinksTo(kind: string, targets: readonly string[]): DesignUnitLinkOfStream[] {
+    return readDesignUnitLinksTo(this.db, kind, targets);
+  }
+
+  /** Reads each link row of one kind whose target is under the path `prefix`, in every stream. */
+  readDesignUnitLinksUnder(kind: string, prefix: string): DesignUnitLinkOfStream[] {
+    return readDesignUnitLinksUnder(this.db, kind, prefix);
+  }
+
+  /** The units whose title or text holds each term, best match first. The search first fills the full-text rows that a store lacks. */
+  searchDesignUnits(terms: readonly string[], limit: number, streamId?: string): DesignUnitTextHit[] {
+    syncDesignUnitText(this.db);
+    return searchDesignUnitText(this.db, terms, limit, streamId);
+  }
+
+  /** Reads the fold position of one stream, or `undefined` when the store never folded it. */
+  readDesignUnitFoldPosition(streamId: string): DesignUnitFoldPosition | undefined {
+    return readDesignUnitFoldPosition(this.db, streamId);
+  }
+
+  /** Reads the fold position of each stream whose fold is not complete. */
+  readIncompleteDesignUnitFolds(): DesignUnitFoldOfStream[] {
+    return readIncompleteDesignUnitFolds(this.db);
+  }
+
+  /**
+   * Replaces the design unit rows and the fold position of one stream in one transaction.
+   * With no `position`, the store forgets the position, and the next fold reads the whole ledger of the stream again.
+   */
+  replaceDesignUnits(streamId: string, rows: DesignUnitRowSet, position?: DesignUnitFoldPosition): void {
+    this.db.transaction(() => {
+      replaceDesignUnitRows(this.db, streamId, rows);
+      writeDesignUnitFoldPosition(this.db, streamId, position);
+    })();
+  }
+
+  /**
+   * Writes the rows and the fold position of one stream in one transaction, only when the stored position is still `expected`.
+   * `undefined` expects a stream that the store never folded. With no `rows`, the stored rows stay. True when it wrote.
+   */
+  advanceDesignUnits(
+    streamId: string, expected: number | undefined, rows: DesignUnitRowSet | undefined, position: DesignUnitFoldPosition,
+  ): boolean {
+    let wrote = false;
+    this.db.transaction(() => {
+      if (readDesignUnitFoldPosition(this.db, streamId)?.sequence !== expected) return;
+      if (rows !== undefined) replaceDesignUnitRows(this.db, streamId, rows);
+      writeDesignUnitFoldPosition(this.db, streamId, position);
+      wrote = true;
+    })();
+    return wrote;
   }
 
   deleteState(featureId: string): void {

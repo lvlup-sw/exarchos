@@ -30,6 +30,7 @@ import {
   outcomeVerifies,
   SETTLEMENT_OUTCOME_RULES,
   type AdjudicationContext,
+  type CheckTableMismatch,
   type IntegrationFailure,
   type ProposedDeviation,
   type SettlementClaim,
@@ -215,6 +216,8 @@ export interface SettlementInputs {
   readonly planStanding?: (taskId: string) => TaskStanding;
   /** Membership of the latest approved plan, read from authenticated custody. */
   readonly approvedPlanTasks?: ReadonlySet<string>;
+  /** The decision ids of the plan that the capsule pins. A rationale entry that names a plan decision must name one of them. */
+  readonly planDecisions?: ReadonlySet<string>;
   /** The blob checks of the cited records, by evidence key. */
   readonly evidenceChecks: ReadonlyMap<string, EvidenceCheck>;
   /**
@@ -222,6 +225,11 @@ export interface SettlementInputs {
    * once per call, before the first attempt, when the capsule pins a scope and the task a base commit.
    */
   readonly observations?: ReadonlyMap<string, ClaimedTree>;
+  /**
+   * Each decision check of an observed completed claim whose emitted test does not hold the approved table, by task.
+   * Settle reads it with the observations, so the commit judges again with the same input.
+   */
+  readonly checkTables?: ReadonlyMap<string, readonly CheckTableMismatch[]>;
   /** Authenticated proofs remain available for the final transaction fence. */
   readonly acceptedStanding?: ReadonlyMap<string, StandingProof>;
   /**
@@ -482,6 +490,8 @@ export function judgeSettlement(
     taskComplete: (taskId) => completed.has(taskId),
     ...(taskStanding !== undefined ? { taskStanding } : {}),
     ...(claimScope !== undefined ? { claimScope } : {}),
+    ...(inputs.checkTables === undefined ? {} : { checkTables: (taskId: string) => inputs.checkTables?.get(taskId) }),
+    ...(inputs.planDecisions === undefined ? {} : { planDecisions: inputs.planDecisions }),
   };
 
   const needsEvidenceCheck = [...facts.cited.values()].filter((cited) => checkedIntact(cited) === undefined);

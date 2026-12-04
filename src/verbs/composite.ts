@@ -14,6 +14,7 @@ import { handleFeedback } from '../workflow/feedback.js';
 import { handleViewExport } from '../projections/views/lifecycle/export.js';
 import { handleReceipt } from './receipt/handler.js';
 import { handleFind } from '../projections/views/lifecycle/find.js';
+import { handleDesign } from '../projections/views/design-units/read.js';
 import { handleViewInspect } from '../projections/views/lifecycle/inspect.js';
 import { envelopeWrap } from '../envelope-wrap.js';
 import { orchestrateLogger } from '../logger.js';
@@ -266,6 +267,11 @@ export const ACTION_HANDLERS: Readonly<Record<string, ActionHandler>> = {
   read_prepared_capsule: async (args, stateDir, ctx) => {
     if (!ctx) throw new Error('DispatchContext required for read_prepared_capsule');
     return handleReadPreparedCapsule(args, stateDir, ctx, ctx.preparedDetailWarnings);
+  },
+  /** The read of the design units. It reads the store of the dispatch context and appends no event. */
+  design: async (args, _stateDir, ctx) => {
+    if (!ctx) throw new Error('DispatchContext required for design');
+    return handleDesign(args, ctx);
   },
   /** The compilation endpoint, the pair of `settle`. It reads the workflow and commits through the store, so it needs the real context. */
   prepare: async (args, stateDir, ctx) => {

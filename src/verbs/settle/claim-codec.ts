@@ -43,11 +43,17 @@ export const MAX_RATIONALE_STATEMENT_LENGTH = 280;
  */
 export const MAX_DELEGATED_DECISION_ID_LENGTH = 256;
 
+/** The most characters that the plan decision id of one submitted rationale entry holds. A plan decision id holds at most 256. */
+export const MAX_PLAN_DECISION_ID_LENGTH = 256;
+
 const EvidenceTraceSchema = z.object({ kind: z.string().min(1), ref: z.string().min(1) }).strict();
 
-/** One delegated choice as a bundle stores it, with the statement of the worker. The statement has no bound here. */
+/**
+ * One delegated choice as a bundle stores it, with the statement of the worker. The statement has no bound here.
+ * `decision` is absent on an entry that names no plan decision, so an entry that an earlier build stored keeps its bytes.
+ */
 const RationaleTraceSchema = z
-  .object({ delegatedDecision: z.string().min(1), statement: z.string().min(1) })
+  .object({ delegatedDecision: z.string().min(1), statement: z.string().min(1), decision: z.string().min(1).optional() })
   .strict();
 
 /**
@@ -92,7 +98,15 @@ function textOf(raw: Record<string, unknown>, key: string): string | undefined {
   return typeof value === 'string' && value.length > 0 ? value : undefined;
 }
 
-/** The evidence list of one request entry, or the reason for the refusal. An absent list is an empty list. */
+/** True when a text holds a character that is not white space. The design unit result refuses a text of white space only. */
+function isNonBlank(text: string): boolean {
+  return /\S/.test(text);
+}
+
+/**
+ * The evidence list of one request entry, or the reason for the refusal. An absent list is an empty list.
+ * The kind and the reference of an entry each hold a character that is not white space.
+ */
 function evidenceOfRequest(raw: unknown, at: string): SettlementEvidence[] | string {
   const entries = raw ?? [];
   if (!Array.isArray(entries)) return `${at} must be an array`;
@@ -102,6 +116,7 @@ function evidenceOfRequest(raw: unknown, at: string): SettlementEvidence[] | str
     const kind = textOf(item, 'kind');
     const ref = textOf(item, 'ref');
     if (kind === undefined || ref === undefined) return `${at}[${j}] requires both kind and ref`;
+    if (!isNonBlank(kind) || !isNonBlank(ref)) return `${at}[${j}].kind and ${at}[${j}].ref must each hold text that is not only white space`;
     evidence.push({ kind, ref });
   }
   return evidence;
@@ -110,6 +125,9 @@ function evidenceOfRequest(raw: unknown, at: string): SettlementEvidence[] | str
 /**
  * The rationale list of one request entry, or the reason for the refusal. An absent list is an empty list.
  * The list holds at most four entries. The statement of an entry holds at most 280 characters, and its decision id at most 256.
+ * The optional plan decision id holds at most 256 characters. The normal form holds it only when the entry gives it.
+ *
+ * Each text of an entry holds a character that is not white space.
  */
 function rationaleOfRequest(raw: unknown, at: string): ClaimRationale[] | string {
   const entries = raw ?? [];
@@ -124,7 +142,7 @@ function rationaleOfRequest(raw: unknown, at: string): ClaimRationale[] | string
   for (const [j, item] of entries.entries()) {
     if (!isRecord(item)) return `${at}[${j}] must be an object`;
     const delegatedDecision = textOf(item, 'delegatedDecision');
-    if (delegatedDecision === undefined) {
+    if (delegatedDecision === undefined || !isNonBlank(delegatedDecision)) {
       return `${at}[${j}].delegatedDecision is required: the id of a delegated decision of the capsule`;
     }
     if (delegatedDecision.length > MAX_DELEGATED_DECISION_ID_LENGTH) {
@@ -136,12 +154,20 @@ function rationaleOfRequest(raw: unknown, at: string): ClaimRationale[] | string
     const statement = item.statement;
     if (
       typeof statement !== 'string' ||
-      statement.length === 0 ||
+      !isNonBlank(statement) ||
       statement.length > MAX_RATIONALE_STATEMENT_LENGTH
     ) {
-      return `${at}[${j}].statement must be text of 1 to ${MAX_RATIONALE_STATEMENT_LENGTH} characters`;
+      return `${at}[${j}].statement must be text of 1 to ${MAX_RATIONALE_STATEMENT_LENGTH} characters, not only white space`;
     }
-    rationale.push({ delegatedDecision, statement });
+    const decision = item.decision;
+    if (decision === undefined) {
+      rationale.push({ delegatedDecision, statement });
+      continue;
+    }
+    if (typeof decision !== 'string' || !isNonBlank(decision) || decision.length > MAX_PLAN_DECISION_ID_LENGTH) {
+      return `${at}[${j}].decision must be the id of a decision of the plan, of 1 to ${MAX_PLAN_DECISION_ID_LENGTH} characters`;
+    }
+    rationale.push({ delegatedDecision, statement, decision });
   }
   return rationale;
 }

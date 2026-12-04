@@ -20,6 +20,7 @@ import {
   MAX_DOCUMENT_CLAIMS,
   MAX_DOCUMENT_PATHS,
   MAX_DELEGATED_DECISION_ID_LENGTH,
+  MAX_PLAN_DECISION_ID_LENGTH,
   MAX_RATIONALE_ENTRIES_PER_CLAIM,
   MAX_RATIONALE_STATEMENT_LENGTH,
 } from '../../../verbs/settle/claim-codec.js';
@@ -68,6 +69,17 @@ function withContract(
   );
 }
 
+/**
+ * Refuses a text of white space only, as the design unit result does.
+ * It is a refinement and not a pattern, so the published JSON Schema keeps its size under the describe budget.
+ */
+function nonBlank(text: string): boolean {
+  return /\S/.test(text);
+}
+
+/** The message of a refused text of white space only. */
+const NOT_ONLY_WHITE_SPACE = 'must hold text that is not only white space';
+
 export const settleActions: readonly BuiltinToolAction[] = [
   withContract({
     name: 'settle',
@@ -83,7 +95,7 @@ export const settleActions: readonly BuiltinToolAction[] = [
       'Failed gates or incomplete claims return corrective-capsule. ' +
       'Passing tasks stay complete. A revision that names a claimed or unfinished required task gives recompile-required (prepare again). ' +
       'Settle a held batch with the same batchId and its deviation decisions. Use a new batchId if a critic holds it with no deviations. ' +
-      'Every verdict is a successful call. A retry of the same capsuleVersion and batchId returns its recorded verdict.',
+      'Every verdict is a successful call.',
     schema: z
       .object({
         capsuleVersion: z
@@ -91,7 +103,7 @@ export const settleActions: readonly BuiltinToolAction[] = [
           .int()
           .min(1)
           .optional()
-          .describe('The capsule version prepare returned. Required unless the capsule itself is submitted'),
+          .describe('The capsule version prepare returned. Required unless `capsule` is given'),
         capsule: z
           .record(z.string(), z.unknown())
           .optional()
@@ -99,9 +111,10 @@ export const settleActions: readonly BuiltinToolAction[] = [
         batchId: z
           .string()
           .min(1)
+          .refine(nonBlank, NOT_ONLY_WHITE_SPACE)
           .describe(
             'Names this batch. With the capsule version it is the settlement key: a retry reuses ' +
-              'it, and a correction takes a new one',
+              'it and gets the recorded verdict, and a correction takes a new one',
           ),
         claims: z
           .array(
@@ -126,28 +139,34 @@ export const settleActions: readonly BuiltinToolAction[] = [
                   ),
                 fields: z.record(z.string(), z.unknown()).optional(),
                 evidence: z
-                  .array(z.object({ kind: z.string().min(1), ref: z.string().min(1) }).strict())
+                  .array(z.object({ kind: z.string().min(1).refine(nonBlank, NOT_ONLY_WHITE_SPACE), ref: z.string().min(1).refine(nonBlank, NOT_ONLY_WHITE_SPACE) }).strict())
                   .optional(),
                 rationale: z
                   .array(
                     z
                       .object({
-                        delegatedDecision: z.string().min(1).max(MAX_DELEGATED_DECISION_ID_LENGTH),
-                        statement: z.string().min(1).max(MAX_RATIONALE_STATEMENT_LENGTH),
+                        delegatedDecision: z.string().min(1).max(MAX_DELEGATED_DECISION_ID_LENGTH).refine(nonBlank, NOT_ONLY_WHITE_SPACE),
+                        statement: z.string().min(1).max(MAX_RATIONALE_STATEMENT_LENGTH).refine(nonBlank, NOT_ONLY_WHITE_SPACE),
+                        decision: z
+                          .string()
+                          .min(1)
+                          .max(MAX_PLAN_DECISION_ID_LENGTH)
+                          .refine(nonBlank, NOT_ONLY_WHITE_SPACE)
+                          .optional(),
                       })
                       .strict(),
                   )
                   .max(MAX_RATIONALE_ENTRIES_PER_CLAIM)
                   .optional()
                   .describe(
-                    'Completed claims only: choices under a capsule `delegatedDecisions` id',
+                    'Completed claims only: choices under a capsule `delegatedDecisions` id. `decision` is the plan decision it answers',
                   ),
               })
               .strict(),
           )
           .optional()
           .describe(
-            'The batch: one entry per task that it reports, and at least one. A required task ' +
+            'The batch: at least one entry, one per reported task. A required task ' +
               'that the stream shows complete needs no claim',
           ),
         critic: z
@@ -167,7 +186,7 @@ export const settleActions: readonly BuiltinToolAction[] = [
           .strict()
           .optional()
           .describe(
-            `Compiler 9 and 10: the critic stage verdict at the integration tip it reviewed (at most ${MAX_CRITIC_DIMENSIONS} dimensions)`,
+            `Compiler 9 and 10: the critic stage verdict at the reviewed integration tip (at most ${MAX_CRITIC_DIMENSIONS} dimensions)`,
           ),
         documents: z
           .array(
@@ -193,7 +212,7 @@ export const settleActions: readonly BuiltinToolAction[] = [
                   .array(z.string().min(1))
                   .max(MAX_AFFECTED_TASKS_PER_DEVIATION)
                   .optional()
-                  .describe('Unfinished current-plan tasks that the deviation changes, none claimed as completed'),
+                  .describe('Unfinished current-plan tasks that the deviation changes, none claimed completed'),
                 proposedChange: z.string().min(1).optional(),
               })
               .strict(),

@@ -3,6 +3,14 @@ import { mkdir } from 'node:fs/promises';
 import { WorkflowEventBase } from './schemas.js';
 import type { WorkflowEvent } from './schemas.js';
 import type { StorageBackend } from '../storage/backend.js';
+import type {
+  DesignUnitFoldOfStream,
+  DesignUnitFoldPosition,
+  DesignUnitLinkOfStream,
+  DesignUnitRowSet,
+  DesignUnitStateOfStream,
+  DesignUnitTextHit,
+} from '../storage/sqlite/design-unit-rows.js';
 import { validateStreamId } from '../contract/shared/validation.js';
 import { AtomicAppender, type DecideOnceStreamSnapshot } from './atomic-appender.js';
 import { getDispatchContext } from '../dispatch/dispatch-context.js';
@@ -549,6 +557,59 @@ export class EventStore {
       notifyAppendObserved({ type: event.type, streamId, sequence });
     });
     return true;
+  }
+
+  /** Reads the design unit rows of one stream. The rows live in the SQLite store of the appender. */
+  readDesignUnits(streamId: string): DesignUnitRowSet {
+    return this.getAppender().ensureSqliteBackendSync().readDesignUnits(streamId);
+  }
+
+  /** Reads each state row of one unit reference in every stream. A later workflow writes the `superseded` state in its own rows. */
+  readDesignUnitStatesOf(reference: string): DesignUnitStateOfStream[] {
+    return this.getAppender().ensureSqliteBackendSync().readDesignUnitStatesOf(reference);
+  }
+
+  /** Reads each design unit link of one kind whose target is one of `targets`, in every stream. */
+  readDesignUnitLinksTo(kind: string, targets: readonly string[]): DesignUnitLinkOfStream[] {
+    return this.getAppender().ensureSqliteBackendSync().readDesignUnitLinksTo(kind, targets);
+  }
+
+  /** Reads each design unit link of one kind whose target is under the path `prefix`, in every stream. */
+  readDesignUnitLinksUnder(kind: string, prefix: string): DesignUnitLinkOfStream[] {
+    return this.getAppender().ensureSqliteBackendSync().readDesignUnitLinksUnder(kind, prefix);
+  }
+
+  /** The design units whose title or text holds each term, best match first, from the full-text index of the store. */
+  searchDesignUnits(terms: readonly string[], limit: number, streamId?: string): DesignUnitTextHit[] {
+    return this.getAppender().ensureSqliteBackendSync().searchDesignUnits(terms, limit, streamId);
+  }
+
+  /** Reads the fold position of one stream, or `undefined` when the store never folded it. */
+  readDesignUnitFoldPosition(streamId: string): DesignUnitFoldPosition | undefined {
+    return this.getAppender().ensureSqliteBackendSync().readDesignUnitFoldPosition(streamId);
+  }
+
+  /** Reads the fold position of each stream whose fold is not complete. */
+  readIncompleteDesignUnitFolds(): DesignUnitFoldOfStream[] {
+    return this.getAppender().ensureSqliteBackendSync().readIncompleteDesignUnitFolds();
+  }
+
+  /**
+   * Replaces the design unit rows and the fold position of one stream. A rebuild of the fold writes them outside a commit.
+   * With no `position`, the next fold reads the whole ledger of the stream again.
+   */
+  replaceDesignUnits(streamId: string, rows: DesignUnitRowSet, position?: DesignUnitFoldPosition): void {
+    this.getAppender().ensureSqliteBackendSync().replaceDesignUnits(streamId, rows, position);
+  }
+
+  /**
+   * Writes the rows and the fold position of one stream only when the stored position is still `expected`.
+   * With no `rows`, the stored rows stay. True when it wrote.
+   */
+  advanceDesignUnits(
+    streamId: string, expected: number | undefined, rows: DesignUnitRowSet | undefined, position: DesignUnitFoldPosition,
+  ): boolean {
+    return this.getAppender().ensureSqliteBackendSync().advanceDesignUnits(streamId, expected, rows, position);
   }
 
   /** Reads one stream from the read backend. */

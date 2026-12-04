@@ -4,6 +4,8 @@
  * and timestamps, and the backend persists the pre-computed row.
  */
 
+import type { DesignUnitFold } from './design-unit-rows.js';
+
 /** A single pre-allocated event row ready for INSERT. */
 export interface AtomicAppendEvent {
   /**
@@ -57,6 +59,8 @@ export interface AtomicDecideOnceDecision<TResult> {
     timestamps: string[];
     events_json: string;
   };
+  /** The design unit fold of the commit. The backend runs it after the event rows, in the same transaction. */
+  designUnits?: DesignUnitFold;
 }
 
 export interface AtomicDecideOnceOutcome<TResult> {

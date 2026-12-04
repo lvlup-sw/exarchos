@@ -20,6 +20,7 @@ import {
   OperationDigestConflictError,
   type AtomicAppendEvent as SqliteAtomicAppendEvent,
 } from '../storage/sqlite-backend.js';
+import type { DesignUnitFold } from '../storage/sqlite/design-unit-rows.js';
 import { ConcurrencyError } from './concurrency-error.js';
 import { StorageBusyError } from './storage-busy-error.js';
 import {
@@ -185,6 +186,8 @@ export interface DecideOnceDecision<TResult> {
   readonly events: readonly EventInput[];
   readonly result: TResult;
   readonly expectedSequence?: number;
+  /** The design unit fold of this commit. It runs on the committed rows in the same transaction. */
+  readonly designUnits?: DesignUnitFold;
 }
 
 export class OperationDigestMismatchError extends Error {
@@ -486,6 +489,7 @@ export class AtomicAppender {
             ...(decision.expectedSequence !== undefined
               ? { expectedSequence: decision.expectedSequence }
               : {}),
+            ...(decision.designUnits !== undefined ? { designUnits: decision.designUnits } : {}),
             finalize: (base: number) => {
               persisted = inputEvents.map((input, index) => ({
                 ...input,

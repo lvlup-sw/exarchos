@@ -53,7 +53,7 @@ import { currentStandingProofs, preparedTaskTerms, loadPreparedCustody, selectPr
 import { pinStagePath } from '../../workflow/stages/kernel.js';
 import { isBuiltInWorkflowType, stagePathFor, type StageTemplate } from '../../workflow/stages/template.js';
 import { completionFactsOf } from '../../workflow/stages/facts.js';
-import type { DesignRecordSnapshot } from '../../workflow/design-record/schema.js';
+import { designUnitReference, type DesignRecordSnapshot } from '../../workflow/design-record/schema.js';
 import { validateDesignRecord } from '../../workflow/design-record/validate.js';
 import { FeatureIdSchema } from '../../workflow/schemas.js';
 import { VERIFICATION_GATE_NAMES } from '../../workflow/verification-policy.js';
@@ -91,11 +91,13 @@ import {
   type ScopeGit,
 } from './prepare-scope.js';
 import { commitPreparedCapsule, type PreparedCommit } from './prepared-record.js';
+import { backfillDesignUnitsOf, UnresolvedSupersedesError } from '../../projections/views/design-units/store.js';
+import { planSupersedesUnits, supersededFeatures, supersedesFindings } from '../../projections/views/design-units/supersedes.js';
 import { PreparedCapsuleReceiptData } from './schemas.js';
 import { resolveTaskStanding } from '../settle/task-standing.js';
 import { pendingRevisionOf, recompiledSliceOf } from './recompiled-slice.js';
 import type { StageKind } from '../../workflow/stages/template.js';
-import type { PreparedCapsuleReceipt, PreparedRecompile, PrepareRefusal } from './types.js';
+import type { PreparedCapsuleReceipt, PreparedDecisionBinding, PreparedRecompile, PrepareRefusal } from './types.js';
 import type { StageSelectionFacts } from '../../workflow/stages/template.js';
 import { workflowBlockRefusal, workflowPlanFactsOf } from '../../workflow/design-record/workflow-facts.js';
 import { constrainedBranchRef } from '../../utils/git-tree.js';
@@ -884,6 +886,23 @@ async function prepareFromSnapshot(
     return refused({ code: 'PREPARE_INTENT_REQUIRED', message: 'Prepare requires an approved typed plan and a compile intent.' });
   }
   snapshot = { ...snapshot, reference: path.posix.normalize(snapshot.reference) };
+  if (planSupersedesUnits(snapshot)) {
+    await backfillDesignUnitsOf(ctx.eventStore, supersededFeatures(snapshot, streamId), deps.bundleStore);
+    const findings = supersedesFindings(snapshot, streamId, feature => ctx.eventStore.readDesignUnits(feature), {
+      asOf: (deps.now ?? (() => new Date().toISOString()))(),
+      foldOf: feature => ctx.eventStore.readDesignUnitFoldPosition(feature),
+      statesOf: reference => ctx.eventStore.readDesignUnitStatesOf(reference),
+    });
+    if (findings.length > 0) {
+      const incomplete = findings.some(finding => finding.code === 'SUPERSEDES_STORE_INCOMPLETE');
+      const notLive = findings.some(finding => finding.code === 'SUPERSEDES_NOT_LIVE');
+      return refused({ code: 'PLAN_UNSOUND', planFindings: findings, message: incomplete
+        ? 'A supersedes value of the plan names a workflow whose unit store is not complete. Each finding names the capsule and the reason.'
+        : notLive
+          ? 'A supersedes value of the plan names a unit that is revised or superseded. Each finding names the unit, its state and the unit that replaced it.'
+          : 'A supersedes value of the plan names no unit of an earlier workflow.' });
+    }
+  }
   const compilerVersion = PREPARE_COMPILER_VERSION;
   const phase = planned?.phase ?? (typeof state.phase === 'string' ? state.phase : undefined);
   const planFacts = workflowPlanFactsOf(workflowType, snapshot.workflow, approvedIntent?.refactor);
@@ -1025,10 +1044,14 @@ async function prepareFromSnapshot(
   const catalog = catalogOf(deps, { checkout, config: loaded.config, phase: stepId, workflowType, ...capturedInput });
   if (!catalog.ok) return refused(catalog.refusal);
   const catalogInvariants = catalogTerms(catalog.invariants);
+  let decisionBinding: PreparedDecisionBinding | undefined;
   if (verificationProfileApproval !== undefined) {
-    const knowledge = await bindTaskKnowledge(checkout, snapshot, batch, catalog.invariants, lowered.definition.authority);
+    const unitVersion = designVersionOf(events);
+    const knowledge = await bindTaskKnowledge(checkout, snapshot, batch, catalog.invariants, lowered.definition.authority,
+      decisionId => designUnitReference(streamId, decisionId, unitVersion));
     if (!knowledge.ok) return refused(knowledge.refusal);
     batch = knowledge.batch;
+    decisionBinding = knowledge.decisions;
   }
   const criticCatalog = criticStep === undefined ? undefined
     : catalogOf(deps, { checkout, config: loaded.config, phase: criticStep, workflowType, ...capturedInput });
@@ -1275,6 +1298,7 @@ async function prepareFromSnapshot(
           capsule: compiled.capsule,
           definition: lowered.definition,
           expectedSequence: tail,
+          ledger: events,
           announce,
           track: selectedPath.key.track,
           ...(capsuleDiff === undefined ? {} : { capsuleDiff }),
@@ -1287,6 +1311,7 @@ async function prepareFromSnapshot(
             },
           } : {}),
           ...(recompile !== undefined ? { recompile } : {}),
+          ...(decisionBinding === undefined ? {} : { decisions: decisionBinding }),
         },
         deps.bundleStore,
       );
@@ -1302,6 +1327,10 @@ async function prepareFromSnapshot(
               'compilation was not recorded. Prepare again to compile from the current state.',
           },
         };
+      }
+      if (error instanceof UnresolvedSupersedesError) {
+        return refused({ code: 'PLAN_UNSOUND', message: `${error.message} The unit store changed after the check of the plan, `
+          + 'so the compilation was not recorded. Prepare again to check the plan against the current store.' });
       }
       if (error instanceof OperationDigestMismatchError) {
         return {

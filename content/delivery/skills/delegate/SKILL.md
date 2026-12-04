@@ -19,6 +19,8 @@ A normal workflow makes two Remit calls:
 
 Between the two workflow calls, workers execute the pinned tasks with the harness's tools. Task verification may use the optional Testgen helper. A correction is another `settle` on the same capsule.
 
+The coordinator also reads the design units of each task before dispatch. A read changes no state, so it is not a workflow call. A worker makes no call.
+
 ## Triggers
 
 Activate this skill when:
@@ -130,6 +132,7 @@ Check `capsule.provenance.compilerVersion` before dispatch. A fresh prepare comp
 | `authority.invariants[]`, `authority.escalationBoundaries[]` | What judges the work, and what the worker escalates instead of deciding. Put them into every packet |
 | `authority.delegatedDecisions[]` | The decisions that the capsule leaves to the worker, each with an `id`. Put them into every packet |
 | `knowledge.rationale[]` | The design of record and, under a revised design, the accepted changes after it |
+| `graph.tasks[].taskContext.boundKnowledge` | The bound decisions of the task (`decisions`), its delegated choices (`delegatedChoices`) and the testgen request of each decision check (`checks`), from the `decisions` list of the plan. The receipt counts them in `decisions`, and `decisions.unbound` names each decision that did not fit in a task |
 
 **Refusals.** None of these compiled anything:
 
@@ -161,6 +164,20 @@ A root task starts its own branch at `<baseCommit>` with `git switch -c <own bra
 
 The capsule pins the terms **and** the context of each task. Copy `graph.tasks[].taskContext` and the referenced result contract into each packet. Do not parse the current plan text again, and do not shorten the acceptance obligations. Use `taskContext.source` as provenance only.
 
+Build the design part of each packet from the design units of the task. Read them one time for each task, before its dispatch:
+
+```bash
+remit design -f <featureId> -t <taskId> --json
+```
+
+The answer holds the task, the text of each requirement that the task implements and each decision that reaches the task. It holds no other task. Each unit has its reference and its digest. Put the unit texts and the decisions into the packet verbatim, with their references. The packet is the whole context of the worker, so the worker makes no call and reads no design file.
+
+- **`omitted` names a unit.** The budget left it out. Read again with a larger `--budget`, up to 14000 tokens.
+- **The answer holds `fileRead`.** The file read is cheaper than the units. Read the record at `fileRead.path`, check its SHA-256 digest against `fileRead.digest`, and copy the requirement sections of the task into the packet.
+- **`empty` is true.** The store holds no units for this capsule, for example a capsule from before the unit store. Use the task context alone.
+
+The task context carries the decisions of the design plan. `taskContext.boundKnowledge.decisions` holds the knowledge files of `adrRefs`, then each `approved` and `answered` decision that reaches the task, with its digest. `taskContext.boundKnowledge.delegatedChoices` holds each `delegated` point, after the delegated decisions of the authority. Do not copy decisions from the design file. The one exception is a decision that `decisions.unbound` of the receipt names for a task: the capsule holds no room for it, so copy its entry from the `decisions` list of the approved plan into the packet of that task. The worker states each delegated point that it chose as a rationale under `implementation-approach`, with a statement that starts with the point id, for example `D-3: a hash set holds the seen ids`.
+
 File paths in a packet are **relative to the worktree** (for example `src/foo.ts`). Never give an absolute path into the parent repository, and never give a `..` path that escapes the worktree root. Either one writes into the main worktree.
 
 For a worked example of the whole flow, see `references/worked-example.md`.
@@ -181,9 +198,11 @@ Every packet carries, verbatim from the capsule:
 2. **The result contract**: the `contracts.taskResults[taskId]` fields. The completion report of the worker is the claim. No evidence field exists: settlement records the evidence when it runs the gates.
 3. **The authority**: `authority.invariants[]`, `authority.escalationBoundaries[]` and the **deviation envelope**. If a capsule assumption is wrong, the worker reports a deviation instead of a silent workaround.
 4. **The delegated decisions**: `authority.delegatedDecisions[]`, each with its `id`. The worker can record a choice as a rationale that names the `id`.
-5. **The accepted design changes**: under a revised design, the `knowledge.rationale[]` statements after the design of record.
+5. **The design units**: the requirement texts and the decisions from the design read of the task, then `taskContext.boundKnowledge.decisions` and `taskContext.boundKnowledge.delegatedChoices`. The worker builds each bound decision as it is written.
+6. **The checks**: each entry of `taskContext.boundKnowledge.checks`, verbatim. An entry is the testgen request of an approved decision. Its `propertyRef` is the unit reference of the decision, and its `cases` are the approved table. The worker adds `framework`, `frameworkVersion` and `target`, runs `remit testgen generate_property_tests --input <request file>`, applies the patch, and writes the binding module. The worker changes no case, because settle compares the cases of the emitted test with the approved table. Testgen is the one Remit command that a worker runs.
+7. **The accepted design changes**: under a revised design, the `knowledge.rationale[]` statements after the design of record.
 
-The coordinator owns `prepare` and `settle`. Workers may load the optional execution guidance named in a task packet and use its permitted verification tools.
+The coordinator owns `prepare`, `settle` and the design reads. A worker makes no Remit call. Workers may load the optional execution guidance named in a task packet and use its permitted verification tools.
 
 Dispatch independent tasks together when the harness supports parallel calls. Give each agent the self-contained implementer prompt and its assigned worktree.
 
@@ -376,6 +395,34 @@ Decide every pending deviation in that one call. Settlement refuses a decision t
 - `BATCH_NOT_HELD`, `DECISION_INCOMPLETE`: the decisions name a batch that is not held, or answer fewer deviations than the batch waits on.
 - `INTENT_SEGMENT_FAILED`, `INTENT_EMISSION_CONTRACT_VIOLATED`: the segment of a task halted, and the halt is not a gate verdict. The completion leaf halts so when `task_complete` refuses the task, or after eight sequence conflicts in a row. Read the message, correct the cause, and settle the claims once under a new batch id.
 - `INVALID_INPUT`: a claim breaks a rule of its `status`, `reason` or `rationale`, a claim has no `worktreePath`, or the batch is empty. Correct the request.
+
+### The final report
+
+When the batch settles, report to the person. The report lists each delegated point of the plan, with what the workers chose. Take the choices from the `rationale` entries of the settled claims. A point with no recorded choice gets its default.
+
+```markdown
+## Delegated choices
+
+- D-3: Which order? Chose: the reverse source order.
+- D-5: Which cache? No choice recorded. Default: no cache.
+```
+
+The person can correct a choice in plain words.
+
+### A correction from the person
+
+A unit is never edited. A new decision supersedes it. Where the correction goes depends on the settle of the batch:
+
+| When the person corrects | What records it |
+|---|---|
+| Before settle | A deviation, in the loop that exists. Put it on the batch with the tasks that it changes, and settle. The person decides it with `decisions` (`deviation-pending`, above) |
+| After settle | A new workflow with a new feature ID. Its plan holds a decision with a `supersedes` that names the earlier unit, as `<earlier featureId>#<decision id>`. Prepare of the new workflow marks that unit `superseded` |
+
+Do not prepare the settled workflow again: prepare refuses a workflow whose phase moved on (`PHASE_NOT_PREPARABLE`). Do not write a design revision for the correction: only settle records one. After the prepare of the new workflow, this read shows the state `superseded`, the row that set it and the decision that replaced it:
+
+```bash
+remit design --history <earlier featureId>#<decision id> --json
+```
 
 ---
 

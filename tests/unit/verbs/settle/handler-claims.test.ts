@@ -1243,6 +1243,44 @@ describe('settle — a claim that records a delegated choice', () => {
   });
 
   /**
+   * The plan of this capsule holds one delegated decision. A choice that names it is accepted with rationale,
+   * and the bundle keeps the name on the entry. A choice that names a decision that the plan does not hold
+   * rejects the batch with one finding at the name, and nothing is verified.
+   * A capsule whose plan holds no decision refuses each name, and a choice with no name still settles on it.
+   */
+  it('Settle_ARationaleThatNamesAPlanDecision_IsJudgedAgainstThePinnedPlan', async () => {
+    const planVersion = RATIONALE_VERSION + 2;
+    await seedPrepared(delegatingCapsule(planVersion, 'low'), [], [{
+      id: 'D-parser', question: 'How does the parser read the grammar?', default: 'A table drives it.',
+      status: 'delegated', appliesTo: ['task-verify'], round: 1,
+    }]);
+    await seedPassingStaticAnalysis(SECOND_TASK);
+    const onPlan = (batchId: string, claims: readonly unknown[]): Record<string, unknown> =>
+      ({ ...batch(batchId, claims), capsuleVersion: planVersion });
+
+    const outside = receiptOf(await settle(onPlan('batch-plan-outside', [
+      choosing(passingClaim(), { ...CHOICE, decision: 'D-cache' }), secondClaim(),
+    ])));
+    expect(outside.outcome).toBe('rejected');
+    expect(findingsOf(outside)).toEqual([['rationale-not-delegated', 'D-cache', 'claims[0].rationale[0].decision']]);
+    expect(outside.findings[0]?.message).toContain('"D-parser"');
+    expect(outside.verification).toEqual([]);
+    expect(await completionRows()).toEqual([]);
+
+    const named = { ...CHOICE, decision: 'D-parser' };
+    const receipt = receiptOf(await settle(onPlan('batch-plan-named', [choosing(passingClaim(), named), secondClaim()])));
+    expect(receipt.findings).toEqual([]);
+    expect(receipt.outcome).toBe('accepted-with-rationale');
+    expect((await bundleOf(receipt)).claims[0]?.rationale).toStrictEqual([named]);
+
+    const noPlan = receiptOf(await settle(batch('batch-no-plan-decisions', [choosing(passingClaim(), named), secondClaim()])));
+    expect(findingsOf(noPlan)).toEqual([['rationale-not-delegated', 'D-parser', 'claims[0].rationale[0].decision']]);
+    expect(noPlan.findings[0]?.message).toContain('The plan holds no decision');
+    const plain = receiptOf(await settle(batch('batch-no-plan-decisions:plain', [choosing(passingClaim(), CHOICE), secondClaim()])));
+    expect(plain.outcome).toBe('accepted-with-rationale');
+  });
+
+  /**
    * The held round verifies nothing, so its record names no choice, and its bundle keeps the
    * claim with the choice. The decision round reads the claim back with its rationale.
    * An accepted decision verifies the batch, and the batch is accepted with rationale.
@@ -1339,7 +1377,8 @@ describe('settle — a claim that records a delegated choice', () => {
   });
 
   /**
-   * The rules of a rationale. A claim that breaks one makes the request invalid, and the call
+   * The rules of a rationale and its evidence. A text of white space only breaks a rule.
+   * A claim that breaks one makes the request invalid, and the call
    * fails before any effect. It leaves no row, no blob and no claim on the batch id. The same
    * batch id then takes a well-formed batch.
    */
@@ -1360,6 +1399,16 @@ describe('settle — a claim that records a delegated choice', () => {
       [
         choosing(secondClaim(), { ...CHOICE, statement: 'x'.repeat(MAX_RATIONALE_STATEMENT_LENGTH + 1) }),
         'claims[1].rationale[0].statement must be text of 1 to 280 characters',
+      ],
+      [
+        choosing(secondClaim(), { ...CHOICE, statement: ' \t ' }),
+        'claims[1].rationale[0].statement must be text of 1 to 280 characters, not only white space',
+      ],
+      [choosing(secondClaim(), { ...CHOICE, delegatedDecision: '  ' }), 'claims[1].rationale[0].delegatedDecision is required'],
+      [choosing(secondClaim(), { ...CHOICE, decision: ' ' }), 'claims[1].rationale[0].decision must be the id of a decision of the plan'],
+      [
+        { ...secondClaim(), evidence: [{ kind: 'test', ref: ' ' }] },
+        'claims[1].evidence[0].kind and claims[1].evidence[0].ref must each hold text that is not only white space',
       ],
       [
         { taskId: SECOND_TASK, status: 'blocked', reason: 'the migration is not merged', rationale: [CHOICE] },
@@ -1397,8 +1446,8 @@ describe('settle — a claim that records a delegated choice', () => {
   /**
    * The registered schema is the one that dispatch parses before the handler runs. It admits a
    * list of up to four choices on a claim, each with a statement of up to 280 characters. It
-   * refuses a fifth choice, a longer statement, an empty text, and an entry key that it does not
-   * declare. One description says where the rationale goes and what it names.
+   * refuses a fifth choice, a longer statement, an empty text and an entry key that it does not
+   * declare. It also refuses a text of white space only. One description says where the rationale goes and what it names.
    */
   it('Settle_TheRegisteredSchema_AdmitsARationaleAndBoundsIt', () => {
     const registered = settleActions.find((action) => action.name === 'settle');
@@ -1417,6 +1466,11 @@ describe('settle — a claim that records a delegated choice', () => {
     expect(admits(choosing(passingClaim(), { ...CHOICE, statement: `${longest.statement}x` }))).toBe(false);
     expect(admits(choosing(passingClaim(), { ...CHOICE, statement: '' }))).toBe(false);
     expect(admits(choosing(passingClaim(), { ...CHOICE, delegatedDecision: '' }))).toBe(false);
+    expect(admits(choosing(passingClaim(), { ...CHOICE, statement: '  ' }))).toBe(false);
+    expect(admits(choosing(passingClaim(), { ...CHOICE, delegatedDecision: ' ' }))).toBe(false);
+    expect(admits(choosing(passingClaim(), { ...CHOICE, decision: '\t' }))).toBe(false);
+    expect(admits({ ...passingClaim(), evidence: [{ kind: ' ', ref: 'run-1' }] })).toBe(false);
+    expect(registered.schema.safeParse({ ...batch('batch-schema', [passingClaim()]), batchId: ' ' }).success).toBe(false);
     expect(admits(choosing(passingClaim(), { delegatedDecision: 'execution-order' }))).toBe(false);
     expect(admits(choosing(passingClaim(), { ...CHOICE, grants: 'a waiver' }))).toBe(false);
     expect(admits({ ...passingClaim(), rationale: CHOICE })).toBe(false);

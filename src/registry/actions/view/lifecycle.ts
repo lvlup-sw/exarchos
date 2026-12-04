@@ -2,6 +2,11 @@ import { withCappedShape } from '../../../output-schema-declaration.js';
 import { ExportOutputSchema } from '../../../projections/views/lifecycle/export.js';
 import { ReceiptOutputSchema } from '../../../verbs/receipt/handler.js';
 import { FindArgumentsSchema, FindOutputSchema } from '../../../projections/views/lifecycle/find.js';
+import {
+  DESIGN_ECONOMY_BUDGET_TOKENS,
+  DesignArgumentsSchema,
+  DesignOutputSchema,
+} from '../../../projections/views/design-units/read-schema.js';
 import { InspectOutputSchema, InspectQuerySchema } from '../../../projections/views/lifecycle/inspect.js';
 import { limitField as lifecycleLimitField, outputField as lifecycleOutputField } from '../../../projections/views/lifecycle/schema-fields.js';
 import { z } from 'zod';
@@ -187,6 +192,43 @@ const LIFECYCLE_VIEW_DECLARATIONS: readonly BuiltinActionDraft[] = [
       examples: ['remit find -q I-12 --all', 'remit find -f my-feature -q retry'],
     },
     outputSchema: withCappedShape(FindOutputSchema),
+    annotations: READ_ONLY_LOCAL,
+  },
+  /** The read of the design units that prepare wrote. A unit is a requirement, a task, a decision or a section of the design. */
+  {
+    name: 'design',
+    description:
+      'Read the design units that prepare wrote: requirements, tasks, decisions and sections of the approved design. ' +
+      'Pass id for units by reference <feature>#<id>[@<version>]. Pass featureId with taskId, or files, for the context of a task: ' +
+      'the task, the text of each requirement that it implements and its decisions, and no other task. Pass query to find units ' +
+      'by text, as heads: reference, kind, title, state and size. Pass featureId alone for the outline of the workflow. ' +
+      'Pass current with path for the live units of each local workflow whose tasks touch a file under the path, newest first. ' +
+      'Pass history with a reference for each version of the unit and each ledger row that changed its state, with the actor of a ' +
+      'decision. Pass featureId with export decisions or record for markdown from the units. ' +
+      'budget bounds the tokens of the units, most relevant first, and the answer names each unit that it left out. parts selects ' +
+      'intent, decisions, state and result. ifDigest returns unchanged:true when the answer has that digest. The text comes from ' +
+      'the local store, so no docs mount is needed. For a record under 4 KB, or an answer of more than half of the record, a read of ' +
+      'unit text returns fileRead with the path and the digest of the record in place of the unit text, when that file is under the ' +
+      'working directory with the same bytes. The units then keep their other parts. It appends no event.',
+    schema: DesignArgumentsSchema,
+    phases: ALL_PHASES,
+    roles: ROLE_ANY,
+    cli: {
+      topLevel: 'design',
+      flags: { featureId: { alias: 'f' }, query: { alias: 'q' }, taskId: { alias: 't' } },
+      examples: [
+        'remit design --id my-feature#DR-3',
+        'remit design -f my-feature -t T-04',
+        'remit design --files src/a.ts,src/b.ts',
+        'remit design -q "operator grant"',
+        'remit design -f my-feature --budget 2000 --parts intent,state',
+        'remit design --current --path src/verbs/prepare/',
+        'remit design --history my-feature#DR-3',
+        'remit design -f my-feature --export decisions',
+      ],
+    },
+    economy: { budgetTokens: DESIGN_ECONOMY_BUDGET_TOKENS },
+    outputSchema: withCappedShape(DesignOutputSchema),
     annotations: READ_ONLY_LOCAL,
   },
 ];

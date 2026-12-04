@@ -61,6 +61,7 @@ Write a short design record at `docs/specs/YYYY-MM-DD-<feature>.md`, in the form
 
 - One `DR-N` requirement with its acceptance criteria.
 - One task in the `remit-plan-v1` block, in the format of `@skills/plan/references/task-template.md`. Give it the files to change, the test files, the risk tier and the acceptance criteria.
+- A `decisions` list in the plan block, in the format of the spec template.
 - The workflow block with the synthesis policy:
 
 ```json
@@ -68,11 +69,14 @@ Write a short design record at `docs/specs/YYYY-MM-DD-<feature>.md`, in the form
   "version": 1,
   "workflow": { "synthesisPolicy": "never" },
   "requirements": ["DR-1"],
-  "tasks": [ { "id": "T-01", "title": "Fix the README typo", "implements": ["DR-1"], "blockedBy": [], "files": ["README.md"], "testFiles": [], "riskTier": "low", "boundaryTouching": false, "testLayer": "unit", "acceptance": ["README.md holds no occurrence of 'recieve'."], "instructions": "Replace the misspelled word.", "parallelizable": false } ]
+  "tasks": [ { "id": "T-01", "title": "Fix the README typo", "implements": ["DR-1"], "blockedBy": [], "files": ["README.md"], "testFiles": [], "riskTier": "low", "boundaryTouching": false, "testLayer": "unit", "acceptance": ["README.md holds no occurrence of 'recieve'."], "instructions": "Replace the misspelled word.", "parallelizable": false } ],
+  "decisions": []
 }
 ```
 
-Show the file to the user and ask for approval. Read the approved file as raw bytes and keep its bare lowercase SHA-256 hex digest.
+Before the approval, read the code that the change touches. Find the points that the plan does not decide and that change what gets built. Ask about at most 12 of them in one message, the most important first. Each question stands alone, names the part, states the options and states your default. The user replies one time. Give each point the status `approved`, `answered` or `delegated`, as the spec template shows. A point with no answer is `delegated`. If no point is open, ask nothing, say so to the user in one line, and keep the `decisions` list empty, as in the example.
+
+Write each point into the `decisions` list before you take the digest, with `round` 1 and the answer of an `answered` point. The list is the only record of the answers. If the reply is "approve" alone, record each point as `approved`. That reply is the approval of the file, so do not ask again. After any other reply, or when no point is open, show the file to the user and ask for approval. Read the approved file as raw bytes and keep its bare lowercase SHA-256 hex digest.
 
 ## Step 2: Prepare
 
@@ -110,6 +114,8 @@ git worktree add .worktrees/<taskId> -b oneshot/<taskId> <baseCommit>
 
 Scale the verification to the risk of the change, as `@skills/_shared/references/verification.md` describes. A oneshot defaults to the low tier: static analysis is enough for a trivial fix. A change to a schema, a type, an API, a shared contract or an I/O boundary is a higher tier. Cover the changed behavior with tests. Test-after is correct, but each test must be able to fail: a test that passes against a stubbed implementation covers nothing. Test-first (TDD) is an opt-in, never a requirement.
 
+Build from the task context in the capsule, `graph.tasks[].taskContext`. Prepare puts each `approved` or `answered` decision of the list into `taskContext.boundKnowledge.decisions`, and each `delegated` point into `taskContext.boundKnowledge.delegatedChoices`. Build each bound decision as it is written, and choose each delegated point yourself.
+
 Commit each logical change as one atomic commit. Leave no uncommitted file in the worktree.
 
 ## Step 4: Land and settle
@@ -119,6 +125,8 @@ Land the task branch on the integration ref with git. Settlement checks that the
 ```bash
 git -C <integration checkout> merge --no-edit oneshot/<taskId>
 ```
+
+For the delegated points of the plan in `boundKnowledge.delegatedChoices` (each id is an id of the `decisions` list, such as `D-1`), add to the claim at most four `rationale` entries with the `delegatedDecision` `implementation-approach`. Each statement starts with the point id, for example `D-1: a hash set holds the seen ids`, and holds at most 280 characters. With more than four points, put several points in one statement.
 
 Then write one claim for the task and settle it:
 
@@ -165,6 +173,21 @@ Workflow: <featureId>
 PR: <url>
 Tests: X pass | Build: 0 errors
 ```
+
+Each report also lists each delegated point of the plan, with what you chose. Take the choices from the `rationale` entries of the settled claim. A point with no recorded choice gets its default:
+
+```markdown
+## Delegated choices
+
+- D-1: Which data structure? Chose: a hash set holds the seen ids.
+```
+
+The person can correct a choice in plain words. A unit is never edited. A new decision supersedes it:
+
+- **Before settle**, the correction is a deviation, in the loop that exists. Change the work, put the deviation on the batch, and settle as Step 4 describes.
+- **After settle**, the correction is a new workflow with a new feature ID. Its plan holds a decision with a `supersedes` that names the earlier unit, as `<earlier featureId>#<decision id>`. Prepare of the new workflow marks that unit `superseded`. Do not prepare the settled workflow again: prepare refuses it (`PHASE_NOT_PREPARABLE`). Do not write a design revision for the correction.
+
+`remit design --history <earlier featureId>#<decision id> --json` then shows the state `superseded`, the row that set it and the decision that replaced it.
 
 ## Anti-patterns
 

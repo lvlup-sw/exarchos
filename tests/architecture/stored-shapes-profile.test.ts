@@ -81,7 +81,9 @@ describe('the stored-shape decision of the verification profile', () => {
     expect(profileDecision?.schemaVersion).toBe(6);
 
     for (const [name, schema] of Object.entries(UNCHANGED_SHAPES)) {
-      if (name === 'ClaimTraceSchema') expect(shapeDigest(schema), name).toBe(scopeDecision?.shapes[name]);
+      if (name === 'ClaimTraceSchema') {
+        expect(scopeDecision?.shapes[name], name).toBe('sha256:581254550be83ddc6b066a5879225821589320e29505e0ab9c87779acc7f8ea1');
+      }
       expect(shapeDigest(schema), name).toBe(decisions.at(-1)?.shapes[name]);
       expect(profileDecision?.shapes[name], name).toBe(scopeDecision?.shapes[name]);
     }
@@ -110,7 +112,7 @@ describe('the stored-shape decision of the verification profile', () => {
     ]);
     expect(Object.keys(DesignTaskSchema.shape).sort()).toEqual([
       'acceptance', 'blockedBy', 'boundaryTouching', 'files', 'id', 'implements', 'instructions',
-      'knowledgeSlice', 'parallelizable', 'policyChecks', 'riskTier', 'testFiles', 'testLayer', 'title',
+      'knowledgeSlice', 'parallelizable', 'policyChecks', 'riskTier', 'supersedes', 'testFiles', 'testLayer', 'title',
     ]);
     const bindingDecision = decisions.filter(entry => entry.date === '2026-11-14').at(-1);
     expect(bindingDecision?.source).toContain('S7 revision 7 accepted A4');
