@@ -10,6 +10,7 @@
  *
  * Prepare runs the same fold step in the commit that pins the capsule, so a rebuild gives the same rows.
  * The store keeps a fold position for each stream, and a backfill folds only the ledger rows after it.
+ *
  * A row whose custody is missing or corrupt, or whose data does not parse, marks its stream incomplete. Only a rebuild throws on it.
  * A read of the store gives the fold position with the rows, so a caller can see that a stream lacks units.
  *
@@ -540,7 +541,10 @@ export async function rebuildDesignUnits(eventStore: EventStore, streamId: strin
   return fold.rows;
 }
 
-/** True when a ledger row can change the units of a stream: a settlement row, a prepared row of the current compiler, or a prepared row that does not parse. */
+/**
+ * True when a ledger row can change the units of a stream.
+ * This is a settlement row, a prepared row of the current compiler, or a prepared row that does not parse.
+ */
 function canChangeUnits(row: LedgerRows[number]): boolean {
   return row.type === SETTLED_TYPE || readPreparedRow(row).kind !== 'other';
 }
