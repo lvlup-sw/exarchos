@@ -35,6 +35,7 @@ import { SCHEMA_VERSION, SCHEMA_DDL } from './sqlite/schema.js';
 import {
   readDesignUnitFoldPosition,
   readDesignUnitLinksTo,
+  readDesignUnitLinksUnder,
   readDesignUnitRows,
   readDesignUnitStatesOfReference,
   replaceDesignUnitRows,
@@ -1414,6 +1415,11 @@ export class SqliteBackend implements StorageBackend {
   /** Reads each link row of one kind whose target is one of `targets`, in every stream. */
   readDesignUnitLinksTo(kind: string, targets: readonly string[]): DesignUnitLinkOfStream[] {
     return readDesignUnitLinksTo(this.db, kind, targets);
+  }
+
+  /** Reads each link row of one kind whose target is under the path `prefix`, in every stream. */
+  readDesignUnitLinksUnder(kind: string, prefix: string): DesignUnitLinkOfStream[] {
+    return readDesignUnitLinksUnder(this.db, kind, prefix);
   }
 
   /** The units whose title or text holds each term, best match first. The search first fills the full-text rows that a store lacks. */

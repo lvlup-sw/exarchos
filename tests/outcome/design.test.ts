@@ -1,6 +1,7 @@
 /**
  * Outcome test for `remit design`, run through the compiled binary.
  * The context of a task, a find with the full-text index and a unit read return units.
+ * The flags of a current read, a history read and an export reach the handler.
  * No read writes an event.
  */
 
@@ -8,8 +9,8 @@ import { describe, expect, it } from 'vitest';
 import { prepareApprovedFeature, runCli, withOutcomeWorkspace } from './_helpers/cli-workflow.js';
 
 describe('design outcome', () => {
-  /** A prepared feature gives its task context, a find hit and a requirement by reference, and the reads append no event. */
-  it('Design_ContextFindAndUnit_ReturnUnitsAndWriteNothing', async () => {
+  /** A prepared feature gives a context, a find hit, a unit, its current units, a history and an export. The reads append no event. */
+  it('Design_EachReadThroughTheBinary_ReturnsUnitsAndWritesNothing', async () => {
     await withOutcomeWorkspace(async (ws) => {
       const featureId = 'outcome-design';
       const prepared = await prepareApprovedFeature(ws, featureId);
@@ -33,6 +34,18 @@ describe('design outcome', () => {
 
       const empty = await runCli(ws, ['design', '-q', 'kubernetes', '--json']);
       expect(empty.json).toMatchObject({ success: true, data: { empty: true, heads: [] } });
+
+      const current = await runCli(ws, ['design', '--current', '--path', 'src/', '--json']);
+      expect(current.json, `${current.stdout}\n${current.stderr}`).toMatchObject({ success: true, data: { read: 'current',
+        units: [{ reference: `${featureId}#alpha@1` }, { reference: `${featureId}#DR-1@1` }] } });
+
+      const history = await runCli(ws, ['design', '--history', `${featureId}#DR-1`, '--json']);
+      expect(history.json, `${history.stdout}\n${history.stderr}`).toMatchObject({ success: true, data: { read: 'history',
+        versions: [{ reference: `${featureId}#DR-1@1`, changes: [{ state: 'approved' }] }] } });
+
+      const exported = await runCli(ws, ['design', '-f', featureId, '--export', 'record', '--json']);
+      expect(exported.json, `${exported.stdout}\n${exported.stderr}`).toMatchObject({ success: true, data: { read: 'export', export: 'record' } });
+      expect((exported.json?.data as { markdown: string }).markdown).toContain('The module exports 42 and the test verifies it.');
 
       const after = await runCli(ws, ['inspect', '-f', featureId, '--json']);
       expect((after.json?.data as { eventCount: number }).eventCount).toBe(eventCount);

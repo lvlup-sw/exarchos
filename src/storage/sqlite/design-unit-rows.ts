@@ -203,3 +203,14 @@ export function writeDesignUnitFoldPosition(db: Database, streamId: string, posi
   db.prepare('INSERT OR REPLACE INTO design_unit_folds (streamId, sequence, complete, reason, capsule_version) VALUES (?, ?, ?, ?, ?)')
     .run(streamId, position.sequence, position.complete ? 1 : 0, position.reason ?? null, position.capsuleVersion ?? null);
 }
+
+/**
+ * Reads each link row of one kind whose target is under the path `prefix`, in every stream, in the stored order.
+ * A prefix that ends with `/` names a directory. Another prefix names the file itself or a directory of that name.
+ */
+export function readDesignUnitLinksUnder(db: Database, kind: string, prefix: string): DesignUnitLinkOfStream[] {
+  const directory = prefix.endsWith('/') ? prefix : `${prefix}/`;
+  const rows = db.prepare('SELECT streamId, kind, from_ref, to_ref FROM design_unit_links WHERE kind = ? AND (to_ref = ? OR substr(to_ref, 1, ?) = ?) ORDER BY streamId, position')
+    .all(kind, prefix, directory.length, directory) as Record<string, unknown>[];
+  return rows.map(row => ({ streamId: text(row, 'streamId'), kind: text(row, 'kind'), from: text(row, 'from_ref'), to: text(row, 'to_ref') }));
+}

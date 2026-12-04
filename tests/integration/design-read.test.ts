@@ -1,11 +1,13 @@
 /**
  * `remit design` reads the units that prepare wrote: by reference, as the context of a task or of files, by text, and as an outline.
+ * It also gives the live units that reach a path, each version of a unit with its state changes, and markdown from the units.
  * Each read takes a budget, a list of parts and the digest of an earlier answer, and it appends no event.
  * @oracle-sources: ../../src/projections/views/design-units/read.ts, literal authored plans and their expected units
  */
 import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import type { DesignUnitV1 } from '@lvlup-sw/strategos-contracts';
 import { afterEach, describe, expect, it } from 'vitest';
 import { contentDigest } from '../../src/contract/capsule/capsule-digest.js';
 import { deriveLocalOperatorIdentity, snapshotCallerAuthorization } from '../../src/dispatch/caller-identity.js';
@@ -16,6 +18,7 @@ import { EventStore } from '../../src/events/store.js';
 import type { ToolResult } from '../../src/format.js';
 import { handleDesign } from '../../src/projections/views/design-units/read.js';
 import { DesignOutputSchema } from '../../src/projections/views/design-units/read-schema.js';
+import { foldPreparedUnits } from '../../src/projections/views/design-units/store.js';
 import { EMPTY_DESIGN_UNIT_ROWS } from '../../src/storage/sqlite/design-unit-rows.js';
 import { handleOrchestrate } from '../../src/verbs/composite.js';
 import { handlePrepare, type PrepareDeps } from '../../src/verbs/prepare/handler.js';
@@ -33,8 +36,9 @@ afterEach(async () => {
 });
 
 /** A record with a title, three requirements, the plan and its decisions. */
-function recordOf(title: string, tasks: readonly DesignTask[], decisions: readonly Record<string, unknown>[]): string {
-  const plan = { version: 1, requirements: ['DR-1', 'DR-2', 'DR-3'], decisions, tasks };
+function recordOf(title: string, tasks: readonly DesignTask[], decisions: readonly Record<string, unknown>[],
+  requirements: readonly unknown[] = ['DR-1', 'DR-2', 'DR-3']): string {
+  const plan = { version: 1, requirements, decisions, tasks };
   return `# ${title}\nWhy the store exists.\n## Design & Rationale\n` +
     '### DR-1: Keep the ledger\nThe ledger keeps each operator grant.\n' +
     '### DR-2: Name the units\nEach unit has a reference.\n' +
@@ -54,7 +58,7 @@ const DECISIONS = [
   { id: 'D-3', question: 'Which order?', default: 'Source order.', status: 'delegated', appliesTo: ['DR-3'], round: 1 },
 ];
 
-/** A store with each stream prepared from its own checkout, and a read through the handler. */
+/** A store with each stream prepared from its own checkout at the time `now`, and a read through the handler. */
 async function fixture() {
   const root = makeTempDir('design-read-');
   cleanup.push(() => rmrfAsync(root));
@@ -63,7 +67,7 @@ async function fixture() {
   await events.initialize();
   cleanup.push(() => events.close());
   const ctx: DispatchContext = { stateDir, eventStore: events, enableTelemetry: false };
-  const prepare = async (stream: string, text: string) => {
+  const prepare = async (stream: string, text: string, now = '2026-12-03T00:00:00.000Z') => {
     const checkout = path.join(root, stream);
     await mkdir(checkout, { recursive: true });
     await writeFile(path.join(checkout, 'plan.md'), text);
@@ -74,7 +78,7 @@ async function fixture() {
       await events.append(stream, { type: 'state.patched', data: { patch: { 'synthesis.integrationBranch': BASE } } });
     }
     const deps: PrepareDeps = {
-      now: () => '2026-12-03T00:00:00.000Z', catalogInvariants: () => [],
+      now: () => now, catalogInvariants: () => [],
       scopeGit: {
         observe: async () => ({ kind: 'repository', toplevel: checkout, repository: path.join(checkout, '.git') }),
         commitOf: async (_checkout, ref) => ref.startsWith('refs/tags/') ? { kind: 'absent' } : { kind: 'commit', commit: HEAD },
@@ -109,6 +113,33 @@ function referencesOf(data: Record<string, unknown>): string[] {
 }
 
 const digestOf = (text: string) => `sha256:${contentDigest(text)}`;
+
+/** A unit of the workflow `old` at a design version, with the digest of its text. */
+function unitOf(kind: 'requirement' | 'task', id: string, version: number, text: string): DesignUnitV1 {
+  const base = { reference: `old#${id}@${version}`, feature: 'old', id, designVersion: version, title: id, text, digest: digestOf(text) };
+  return kind === 'task' ? { kind, ...base, touches: ['src/x.ts'] } : { kind, ...base };
+}
+
+/** A decision of the workflow `old` at a design version: round 1 takes the default, round 2 holds the answer of the person. */
+function decisionOf(version: number): DesignUnitV1 {
+  const text = version === 1 ? 'Which store?\nSQLite.' : 'Which store?\nPostgres.';
+  const base = { reference: `old#D-1@${version}`, feature: 'old', id: 'D-1', designVersion: version,
+    title: 'Which store?', text, digest: digestOf(text), question: 'Which store?', default: 'SQLite.', appliesTo: [`old#DR-1@${version}`] };
+  return version === 1 ? { kind: 'decision', ...base, status: 'approved', round: 1 }
+    : { kind: 'decision', ...base, status: 'answered', answer: 'Postgres.', round: 2 };
+}
+
+/** The rows of `old` after two design versions. Version 2 changes the task and the decision, so their version 1 is revised. */
+function twoVersionRows(firstSequence: number, secondSequence: number) {
+  const version = (n: number, task: string) => ({ designVersion: n, units: [unitOf('requirement', 'DR-1', n, 'Keep it.'),
+    unitOf('task', 'T-1', n, task), decisionOf(n)], links: [
+    { kind: 'implements', from: `old#T-1@${n}`, to: `old#DR-1@${n}` }, { kind: 'touches', from: `old#T-1@${n}`, to: 'src/x.ts' },
+    { kind: 'appliesTo', from: `old#D-1@${n}`, to: `old#DR-1@${n}` }] });
+  const first = foldPreparedUnits(EMPTY_DESIGN_UNIT_ROWS, { sequence: firstSequence, type: 'workflow.prepared', timestamp: '2026-12-01T00:00:00.000Z' },
+    version(1, 'Build it.'));
+  return foldPreparedUnits(first, { sequence: secondSequence, type: 'workflow.prepared', timestamp: '2026-12-02T00:00:00.000Z' },
+    version(2, 'Build it again.'));
+}
 
 describe('remit design', () => {
   /** The context of a task is the task, the text of each requirement that it implements and its decisions, and no other task. */
@@ -269,5 +300,133 @@ describe('remit design', () => {
     expect(result.success, JSON.stringify(result.error)).toBe(true);
     await handleOrchestrate({ action: 'design', query: 'ledger' }, s.ctx);
     expect((await s.events.query('feat')).length).toBe(before);
+  });
+
+  /** A path that tasks of two workflows reach gives the live units of both, the newest workflow first, and no superseded unit. */
+  it('Current_APathThatTasksOfTwoWorkflowsReach_HoldsTheLiveUnitsOfBoth_NewestFirst_AndNoSupersededUnit', async () => {
+    const s = await fixture();
+    await s.prepare('feat', recordOf('Feat', TASKS, DECISIONS));
+    await s.prepare('other', recordOf('Other', [task('solo', { title: 'Solo task', files: ['src/b.ts'], implements: ['DR-1', 'DR-2', 'DR-3'] })], [],
+      ['DR-1', { id: 'DR-2', supersedes: ['feat#DR-2'] }, 'DR-3']), '2026-12-03T01:00:00.000Z');
+    const data = await s.read({ current: true, path: 'src/' });
+    expect(data.read).toBe('current');
+    expect(referencesOf(data)).toEqual([
+      'other#solo@1', 'other#DR-1@1', 'other#DR-2@1', 'other#DR-3@1',
+      'feat#root@1', 'feat#left@1', 'feat#right@1', 'feat#DR-1@1', 'feat#DR-3@1', 'feat#D-1@1', 'feat#D-2@1', 'feat#D-3@1',
+    ]);
+    expect((data.units as { state: { state: string } }[]).map(unit => unit.state.state)).toEqual(Array(12).fill('approved'));
+    expect(referencesOf(await s.read({ current: true, path: './src/b.ts' }))).toEqual([
+      'other#solo@1', 'other#DR-1@1', 'other#DR-2@1', 'other#DR-3@1', 'feat#left@1', 'feat#D-1@1', 'feat#D-2@1',
+    ]);
+    expect(referencesOf(await s.read({ current: true, path: 'src', featureId: 'feat' })))
+      .toEqual(['feat#root@1', 'feat#left@1', 'feat#right@1', 'feat#DR-1@1', 'feat#DR-3@1', 'feat#D-1@1', 'feat#D-2@1', 'feat#D-3@1']);
+    const none = await s.read({ current: true, path: 'src/b' });
+    expect(none.empty).toBe(true);
+    expect(none.message).toContain("'src/b'");
+  });
+
+  /** A current read gives the units of the newest design version only, so no revised unit is in the answer. */
+  it('Current_AWorkflowWithTwoDesignVersions_LeavesOutTheRevisedUnits', async () => {
+    const s = await fixture();
+    s.events.replaceDesignUnits('old', twoVersionRows(3, 8));
+    const data = await s.read({ current: true, path: 'src/x.ts' });
+    expect(referencesOf(data)).toEqual(['old#T-1@2', 'old#DR-1@2', 'old#D-1@2']);
+  });
+
+  /** A history read gives each version of a unit, each row that changed its state, and the actor of a decision of round 2. */
+  it('History_ADecisionOfTwoVersions_HoldsBothVersionsTheirStateRowsAndTheActorOfTheChange', async () => {
+    const s = await fixture();
+    await s.events.append('old', { type: 'workflow.started', schemaVersion: '1.1', agentId: 'operator-1', source: 'cli',
+      data: { featureId: 'old', workflowType: 'feature', initialPhase: 'delegate' } });
+    s.events.replaceDesignUnits('old', twoVersionRows(1, 8));
+    const data = await s.read({ history: 'old#D-1@2' });
+    expect(data.read).toBe('history');
+    const versions = data.versions as { reference: string; designVersion: number; intent: Record<string, unknown>;
+      changes: { state: string; trigger: Record<string, unknown> }[]; actor: unknown }[];
+    expect(versions.map(version => version.reference)).toEqual(['old#D-1@1', 'old#D-1@2']);
+    expect(versions.map(version => version.designVersion)).toEqual([1, 2]);
+    expect(versions[0]?.changes).toEqual([
+      { state: 'approved', timestamp: '2026-12-01T00:00:00.000Z',
+        trigger: { streamId: 'old', sequence: 1, eventType: 'workflow.prepared', agentId: 'operator-1', source: 'cli' } },
+      { state: 'revised', timestamp: '2026-12-02T00:00:00.000Z', trigger: { streamId: 'old', sequence: 8, eventType: 'workflow.prepared' } },
+    ]);
+    expect(versions[0]?.actor).toEqual({ kind: 'person', status: 'approved' });
+    expect(versions[1]?.actor).toEqual({ kind: 'person', status: 'answered' });
+    expect(versions[1]?.intent).toMatchObject({ answer: 'Postgres.', round: 2 });
+    const task = await s.read({ history: 'old#T-1', parts: ['state'] });
+    const taskVersions = task.versions as Record<string, unknown>[];
+    expect(taskVersions.map(version => version.actor)).toEqual([undefined, undefined]);
+    expect(Object.keys(taskVersions[0] ?? {}).sort()).toEqual(['changes', 'designVersion', 'digest', 'kind', 'reference', 'size', 'state', 'title']);
+  });
+
+  /** A history read of prepared units holds the delegated actor, and the superseded state that a later workflow wrote. */
+  it('History_PreparedUnits_HoldTheDelegatedActorAndTheSupersededRowOfALaterWorkflow', async () => {
+    const s = await fixture();
+    await s.prepare('feat', recordOf('Feat', TASKS, DECISIONS));
+    const delegated = await s.read({ history: 'feat#D-3' });
+    const [version] = delegated.versions as { actor: unknown; changes: { state: string; trigger: { streamId: string; eventType: string } }[] }[];
+    expect(version?.actor).toEqual({ kind: 'agent', status: 'delegated' });
+    expect(version?.changes.map(change => [change.state, change.trigger.streamId, change.trigger.eventType]))
+      .toEqual([['approved', 'feat', 'workflow.prepared']]);
+    await s.prepare('other', recordOf('Other', [task('solo', { title: 'Solo task', files: ['src/z.ts'], implements: ['DR-1', 'DR-2', 'DR-3'] })], [],
+      ['DR-1', { id: 'DR-2', supersedes: ['feat#DR-2'] }, 'DR-3']));
+    const requirement = await s.read({ history: 'feat#DR-2' });
+    const changes = (requirement.versions as { changes: { state: string; trigger: { streamId: string } }[] }[])[0]?.changes ?? [];
+    expect(changes.map(change => [change.state, change.trigger.streamId])).toEqual([['approved', 'feat'], ['superseded', 'other']]);
+    const missing = await s.read({ history: 'feat#nothing' });
+    expect(missing.empty).toBe(true);
+    expect(missing.versions).toEqual([]);
+  });
+
+  /** An export of the decisions is markdown from the decision units, with the reference, the digest and the state of each one. */
+  it('ExportDecisions_IsMarkdownFromTheDecisionUnits', async () => {
+    const s = await fixture();
+    await s.prepare('feat', recordOf('Feat', TASKS, DECISIONS));
+    const data = await s.read({ featureId: 'feat', export: 'decisions' });
+    expect(data.read).toBe('export');
+    expect(data.export).toBe('decisions');
+    expect(data.exported).toEqual([
+      { reference: 'feat#D-1@1', digest: digestOf('D-1: Which store?\nSQLite.') },
+      { reference: 'feat#D-2@1', digest: digestOf('D-2: Which name?\nDesign units.') },
+      { reference: 'feat#D-3@1', digest: digestOf('Which order?\nDefault: Source order.') },
+    ]);
+    const markdown = String(data.markdown);
+    expect(markdown.startsWith('# Decisions of feat\n\n### D-1: Which store?\n\n- Decision: SQLite.\n- Status: approved\n' +
+      `- Applies to: \`feat#DR-2@1\`\n- Round: 1\n- State: approved\n- Reference: \`feat#D-1@1\` (${digestOf('D-1: Which store?\nSQLite.')})\n`)).toBe(true);
+    expect(markdown).toContain('### D-2: Which name?\n\n- Decision: Design units.\n- Status: answered\n');
+    expect(markdown).toContain('### D-3: Which order?\n\n- Delegated, with the default: Source order.\n- Status: delegated\n');
+    expect(markdown).not.toContain('Keep the ledger');
+  });
+
+  /** An export of the record holds each unit of the newest design version, and a small budget names each unit that it left out. */
+  it('ExportRecord_HoldsEachUnit_AndABudgetNamesTheUnitsLeftOut', async () => {
+    const s = await fixture();
+    await s.prepare('feat', recordOf('Feat', TASKS, DECISIONS));
+    const outline = referencesOf(await s.read({ featureId: 'feat' }));
+    const data = await s.read({ featureId: 'feat', export: 'record' });
+    expect((data.exported as { reference: string }[]).map(unit => unit.reference)).toEqual(outline);
+    const markdown = String(data.markdown);
+    expect(markdown).toContain('# Design record of feat\n\n### DR-1: Keep the ledger\n\nThe ledger keeps each operator grant.\n\n- Kind: requirement\n');
+    expect(markdown).toContain('### left: Left task\n');
+    expect(markdown).toContain('- Touches: `src/b.ts`\n');
+    const small = await s.read({ featureId: 'feat', export: 'record', budget: 200 });
+    const kept = (small.exported as { reference: string }[]).map(unit => unit.reference);
+    const omitted = (small.omitted as { reference: string }[]).map(unit => unit.reference);
+    expect(omitted.length).toBeGreaterThan(0);
+    expect([...kept, ...omitted].sort()).toEqual([...outline].sort());
+    const empty = await s.read({ featureId: 'none', export: 'decisions' });
+    expect(empty.empty).toBe(true);
+    expect(empty.markdown).toBe('# Decisions of none\n');
+  });
+
+  /** A current read needs a path, and a path needs a current read. A history takes no workflow, an export needs one, and two reads are refused. */
+  it('CurrentHistoryAndExport_WithAWrongArgument_AreRefused', async () => {
+    const s = await fixture();
+    for (const args of [{ path: 'src/' }, { current: true }, { current: true, path: 'src/', query: 'x' }, { current: true, path: './' },
+      { history: 'feat#a', featureId: 'feat' }, { history: 'bad' }, { export: 'decisions' }, { export: 'decisions', featureId: 'feat', taskId: 'a' }]) {
+      const result = await handleDesign(args, s.ctx);
+      expect(result.success, JSON.stringify(args)).toBe(false);
+      expect(result.error?.code).toBe('INVALID_INPUT');
+    }
   });
 });
