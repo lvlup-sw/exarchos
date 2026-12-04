@@ -227,6 +227,17 @@ DR-11.
   base commit, or the worker supplies that outcome as evidence.
 - The guard that slice G found: a binding that ignores the expected value does not read `verified`.
 
+## Three pull requests
+
+The maintainer asked on 2026-12-04 for three pull requests in place of one for each slice. Slice H moved
+below slice F, with no change of the final tree. The five other pull requests are closed without a merge.
+
+| Pull request | Slices | Branch | Waits for |
+|---|---|---|---|
+| lvlup-sw/remit#2385, the ask and the typed decisions | A, C1 | `design-units/c1-typed-decisions` | Nothing |
+| lvlup-sw/remit#2393, the unit record | C2, D, E, H | `design-units/h-strategos` | The release of the contract |
+| lvlup-sw/remit#2392, the skills and the checks | F, G | `design-units/g-checks` | The unit record |
+
 ## What needs the maintainer
 
 - The release of the Strategos package after B.
@@ -235,4 +246,4 @@ DR-11.
 - The decision on DR-11 before slice I starts.
 - The place of the design of record. It is `reports/differential-settlement/ask-design.md` on the branch of
   pull request #2340 today. The move to the docs repository is the maintainer's step.
-- Each push and each pull request.
+- The merge of each pull request. The maintainer allowed the pushes and the pull requests of this stack.
