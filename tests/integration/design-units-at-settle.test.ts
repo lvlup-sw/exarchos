@@ -16,6 +16,7 @@ import {
   backfillDesignUnits,
   backfillDesignUnitsOf,
   DesignUnitFoldError,
+  readDesignUnit,
   readDesignUnitFold,
   rebuildDesignUnits,
 } from '../../src/projections/views/design-units/store.js';
@@ -36,13 +37,21 @@ import {
   seedPassingStaticAnalysis,
   seedPrepared,
   settle,
+  INTEGRATION_REF,
+  baseValidCapsule,
+  repository,
+  scope,
   stateDir,
   store,
   wiring,
   withBuiltInDelegatedDecisions,
   worktreeOf,
 } from '../helpers/capsule/settle-handler-fixture.js';
+import { task as approvedTask } from '../helpers/capsule/prepared-authority.js';
+import { settlementFixture, textOf } from '../helpers/capsule/settlement-fixture.js';
+import { nodeTestProfile } from '../helpers/verification-profile.js';
 import { contractRowsOf } from '../helpers/design-units/contract-rows.js';
+import { commitPreparedCapsule } from '../../src/verbs/prepare/prepared-record.js';
 
 const VERSION = 90;
 const SECOND_TASK = 'task-second';
@@ -146,6 +155,27 @@ function failingFor(value: string, error: Error): RunBundleStore {
       return typeof member === 'function' ? member.bind(target) : member;
     },
   });
+}
+
+/** The stream of a later workflow whose decision supersedes `task-verify` of the seeded workflow. */
+const LATER = 'later-flow';
+
+/**
+ * Prepares the later workflow with a capsule compiled at `compiledAt`. Its decision supersedes `task-verify` of the seeded workflow.
+ * The prepared row has the time `compiledAt`, so the superseded row of the earlier task has that time too.
+ */
+async function prepareLater(compiledAt: string): Promise<void> {
+  const base = baseValidCapsule();
+  const capsule = { ...base, identity: { ...base.identity, designVersion: 'design-v1' }, provenance: { ...base.provenance, compiledAt } };
+  const tasks = [approvedTask('task-new')];
+  const decisions: readonly DesignDecision[] = [{ id: 'D-replace', question: 'Which task verifies the result?', default: 'The new task.',
+    status: 'approved', appliesTo: ['DR-1'], round: 1, supersedes: [`${STREAM}#task-verify`] }];
+  const prepared = settlementFixture({ capsule, scope, baseRef: INTEGRATION_REF, baseCommit: repository.baseCommit,
+    profile: nodeTestProfile(), tasks, designRecord: { reference: 'later.md', text: textOf(tasks, decisions) } });
+  await runWithDispatchContext(correlation(), () => commitPreparedCapsule(wiring(), {
+    streamId: LATER, operationId: 'seed:later', requestDigest: 'sha256:seed-later', workflowType: 'feature',
+    capsule: prepared.capsule, definition: prepared.definition, plan: { digest: prepared.planDigest, designRecord: prepared.designRecord },
+  }));
 }
 
 beforeEach(async () => {
@@ -385,6 +415,40 @@ describe('design units at settle', () => {
     expect(query).toHaveBeenCalledTimes(1);
     expect(readDesignUnitFold(store, STREAM)?.sequence).toBe(added.sequence);
     query.mockRestore();
+  });
+
+  /**
+   * A later workflow superseded `task-verify` before the settle time. Settle accepts the task but writes no settled row for it.
+   * Its states stay approved and superseded, and a rebuild of the earlier stream gives the same rows.
+   */
+  it('Settle_TaskThatALaterWorkflowSuperseded_WritesNoSettledState_AndARebuildAgrees', async () => {
+    await prepareLater('2026-10-01T00:00:00.000Z');
+    const receipt = receiptOf(await settle(acceptedBatch('batch-superseded')));
+    expect(receipt.acceptedTasks).toContain('task-verify');
+    const written = store.readDesignUnits(STREAM);
+    expect(written.states.filter(state => state.reference === ref('task-verify')).map(state => state.eventType))
+      .not.toContain('execution.settled');
+    expect(readDesignUnit(store, `${STREAM}#task-verify`)?.states.map(state => [state.state, state.trigger.streamId]))
+      .toEqual([['approved', STREAM], ['superseded', LATER]]);
+    expect(written.states.filter(state => state.reference === ref(SECOND_TASK)).at(-1)?.state).toBe('settled');
+    expect(await rebuildDesignUnits(store, STREAM)).toEqual(written);
+  });
+
+  /**
+   * A later workflow superseded `task-verify` with a row whose time is after the settle time.
+   * The terminal test reads only rows at or before the settlement row, so settle writes the settled row, and a rebuild agrees.
+   */
+  it('Settle_TaskSupersededOnlyAfterTheSettleTime_WritesTheSettledState_AndARebuildAgrees', async () => {
+    await prepareLater('2099-01-01T00:00:00.000Z');
+    const settledAt = new Date().toISOString();
+    expect(settledAt < '2099-01-01T00:00:00.000Z').toBe(true);
+    receiptOf(await settle(acceptedBatch('batch-before')));
+    const written = store.readDesignUnits(STREAM);
+    expect(written.states.filter(state => state.reference === ref('task-verify')).map(state => [state.state, state.eventType]))
+      .toEqual([['approved', 'workflow.prepared'], ['settled', 'execution.settled']]);
+    expect(readDesignUnit(store, `${STREAM}#task-verify`)?.states.map(state => [state.state, state.trigger.streamId]))
+      .toEqual([['approved', STREAM], ['settled', STREAM], ['superseded', LATER]]);
+    expect(await rebuildDesignUnits(store, STREAM)).toEqual(written);
   });
 
   /** The current read of the files of a task and the history read of a decision return the state and the result that settle wrote. */
