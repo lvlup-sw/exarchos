@@ -64,6 +64,36 @@ import {
  * A read that touches a stream whose unit store is not complete names the stream, the capsule version and the reason.
  */
 
+
+/**
+ * `remit design` reads the design unit store. It appends no event.
+ * A unit read names units by reference. A context read gives a task, its requirements and its decisions.
+ * A find uses the full-text index of the store. An outline lists the units of a workflow.
+ *
+ * A current read gives the live units that reach a path. A history read gives each version of a unit. An export gives markdown.
+ *
+ * The text comes from the store, which prepare folds from the bundle store, so a read needs no docs mount.
+ * When the file read is cheaper and the file holds the record bytes, the answer gives the path and digest of the file.
+ * A read of units then keeps each unit with no intent part, so the state, the result and the live units stay in the answer.
+ * Settle writes no state and no result yet, so each read returns the states that the store holds and a null result.
+ * A read that touches a stream whose unit store is not complete names the stream, the capsule version and the reason.
+ */
+/**
+ * `remit design` reads the design unit store. It appends no event.
+ * A unit read names units by reference. A context read gives a task, its requirements and its decisions.
+ * A find uses the full-text index of the store. An outline lists the units of a workflow.
+ *
+ * A current read gives the live units that reach a path. A history read gives each version of a unit. An export gives markdown.
+ *
+ * The text comes from the store, which prepare folds from the bundle store, so a read needs no docs mount.
+ * When the file read is cheaper and the file holds the record bytes, the answer gives the path and digest of the file.
+ * A read of units then keeps each unit with no intent part, so the state, the result and the live units stay in the answer.
+ * Settle folds each batch into the states and the results. A unit view holds the newest result, or null when no settlement reached the unit.
+ * A history read holds each result of each version and the actor of each decided deviation.
+ *
+ * A read that touches a stream whose unit store is not complete names the stream, the capsule version and the reason.
+ */
+
 /** The number of hits of a find that names no limit. */
 const DEFAULT_FIND_LIMIT = 20;
 
