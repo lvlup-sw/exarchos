@@ -6,8 +6,12 @@
  * A current read gives the live units that reach a path. A history read gives each version of a unit. An export gives markdown.
  *
  * The text comes from the store, which prepare folds from the bundle store, so a read needs no docs mount.
+ * When the file read is cheaper and the file holds the record bytes, the answer gives the path and digest of the file.
  * Settle writes no state and no result yet, so each read returns the states that the store holds and a null result.
  */
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { DesignUnitStateV1Schema, type DesignUnitStateV1, type DesignUnitV1 } from '@lvlup-sw/strategos-contracts';
 import { contentDigest } from '../../../contract/capsule/capsule-digest.js';
 import type { DispatchContext } from '../../../dispatch/core/dispatch.js';
@@ -20,6 +24,7 @@ import {
   DesignArgumentsSchema,
   type DesignArguments,
   type DesignExport,
+  type DesignFileRead,
   type DesignPart,
   type DesignRead,
   type DesignStateChange,
@@ -32,6 +37,7 @@ import {
   parseUnitReference,
   readDesignUnit,
   readDesignUnitStore,
+  readPreparedDesignRecord,
   type DesignUnitStore,
 } from './store.js';
 
@@ -67,6 +73,12 @@ interface Selection {
   readonly title?: string;
   readonly emptyMessage: string;
 }
+
+/** A record under this size in bytes is cheaper to read as a file than through any read of its units. */
+const SMALL_RECORD_BYTES = 4096;
+
+/** The reads that return the text of units. Only these can point to the file of the record. */
+const TEXT_READS: ReadonlySet<DesignRead> = new Set(['unit', 'context', 'current', 'export']);
 
 /** A refusal of the input. */
 function invalid(message: string): ToolResult {
@@ -408,6 +420,58 @@ function isDesignRead(value: string): value is DesignRead {
   return DESIGN_READS.some(read => read === value);
 }
 
+/** The sha256 digest of the bytes of a record, as `sha256sum` gives it for the file. */
+function recordDigest(bytes: Buffer): string {
+  return `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
+}
+
+/** The bytes of the file at a record path under the base directory. A path that leaves the base, or no file, gives `undefined`. */
+async function fileBytes(base: string, reference: string): Promise<Buffer | undefined> {
+  const root = path.resolve(base);
+  const target = path.resolve(root, reference);
+  const relative = path.relative(root, target);
+  if (relative === '' || relative.startsWith('..') || path.isAbsolute(relative)) return undefined;
+  try {
+    return await readFile(target);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The pointer to the file of the record when the file read is cheaper than the answer, or `undefined`.
+ * The file read is cheaper for a record under 4 KB, or for an answer of more than half of the bytes of the record.
+ * The rule applies only to a read of unit text whose units all come from one design record.
+ * The file under the base directory must hold the bytes of the record, so a worktree with no docs mount still gets the units.
+ */
+async function fileReadOf(
+  read: DesignRead, units: readonly DesignUnitV1[], answer: unknown, base: string, eventStore: EventStore,
+): Promise<DesignFileRead | undefined> {
+  if (!TEXT_READS.has(read) || units.length === 0) return undefined;
+  const sources = new Set(units.map(unit => `${unit.feature}@${unit.designVersion}`));
+  const [first] = units;
+  if (sources.size !== 1 || first === undefined) return undefined;
+  const record = await readPreparedDesignRecord(eventStore, first.feature, first.designVersion);
+  if (record === undefined) return undefined;
+  const recordBytes = Buffer.from(record.text, 'utf8');
+  const answerBytes = Buffer.byteLength(JSON.stringify(answer), 'utf8');
+  const reason = recordBytes.length < SMALL_RECORD_BYTES ? 'small-record'
+    : answerBytes * 2 > recordBytes.length ? 'large-answer' : undefined;
+  if (reason === undefined) return undefined;
+  const digest = recordDigest(recordBytes);
+  const onDisk = await fileBytes(base, record.reference);
+  if (onDisk === undefined || recordDigest(onDisk) !== digest) return undefined;
+  return { path: record.reference, digest, bytes: recordBytes.length, answerBytes, reason };
+}
+
+/** The message of an answer that points to the file of the record. */
+function fileReadMessage(file: DesignFileRead): string {
+  const why = file.reason === 'small-record'
+    ? `the record is under ${SMALL_RECORD_BYTES} bytes`
+    : `the answer is ${file.answerBytes} bytes, more than half of the ${file.bytes} bytes of the record`;
+  return `The file read is cheaper: ${why}. Read ${file.path}, and compare its digest with ${file.digest}.`;
+}
+
 /** Runs `design`. It writes no event. */
 export async function handleDesign(raw: Record<string, unknown>, ctx: DispatchContext): Promise<ToolResult> {
   const parsed = DesignArgumentsSchema.safeParse(raw);
@@ -436,9 +500,15 @@ export async function handleDesign(raw: Record<string, unknown>, ctx: DispatchCo
   let body: Record<string, unknown>;
   let used: number;
   let omitted: { reference: string; tokens: number }[];
+  let keptUnits: readonly DesignUnitV1[] = [];
+  const keptOf = (references: readonly { reference: string }[]) => {
+    const kept = new Set(references.map(item => item.reference));
+    return selection.units.filter(unit => kept.has(unit.reference));
+  };
   if (selection.as === 'export') {
     const fitted = fit(selection.units.map(unit => blockOf(unit, cache)), budget);
     ({ used, omitted } = fitted);
+    keptUnits = keptOf(fitted.kept);
     const markdown = [selection.title ?? '', ...fitted.kept.map(block => block.markdown)].join('\n\n') + '\n';
     body = { export: selection.exportKind, markdown, exported: fitted.kept.map(({ reference, digest }) => ({ reference, digest })) };
   } else if (selection.as === 'versions') {
@@ -454,7 +524,22 @@ export async function handleDesign(raw: Record<string, unknown>, ctx: DispatchCo
       : selection.units.map(unit => viewOf(unit, cache, parts));
     const fitted = fit(items, budget);
     ({ used, omitted } = fitted);
+    keptUnits = keptOf(fitted.kept);
     body = { [selection.as]: fitted.kept };
+  }
+  let fileRead: DesignFileRead | undefined;
+  try {
+    fileRead = await fileReadOf(named, keptUnits, body, ctx.cwd ?? process.cwd(), eventStore);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return { success: false, error: { code: 'CUSTODY_CORRUPT', message: `The design record cannot be read from custody: ${message}` } };
+  }
+  if (fileRead !== undefined) {
+    const digest = `sha256:${contentDigest({ read: named, fileRead })}`;
+    if (args.ifDigest === digest) return { success: true, data: { read: named, digest, unchanged: true } };
+    return { success: true, data: {
+      read: named, digest, empty: false, message: fileReadMessage(fileRead), fileRead, omitted: [], budget: { tokens: budget, used: 0 },
+    } };
   }
   const digest = `sha256:${contentDigest({ read: named, ...body, omitted, ...missing })}`;
   if (args.ifDigest === digest) return { success: true, data: { read: named, digest, unchanged: true } };
