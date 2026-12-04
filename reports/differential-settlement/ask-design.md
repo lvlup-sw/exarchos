@@ -258,16 +258,25 @@ A benchmark runs the reads of DR-6 on the design records of the dogfood store.
 ### DR-9: A correction after the build
 
 The final report of the agent lists each delegated point with what it chose. The person corrects in plain
-words. The agent writes a decision of round 2 into the design record, takes the new approval, and runs the
-compile path that exists: a new capsule version, the repair, and settle. The earlier unit becomes `revised`.
+words. A correction follows one rule: **a unit is never edited. A new decision supersedes it.**
+
+| When the person corrects | What records it |
+|---|---|
+| Before settle | A deviation, in the loop that exists |
+| After settle | A new workflow. Its plan holds a decision that supersedes the earlier unit, and prepare marks that unit `superseded` |
+
+No prepare runs on a settled workflow, and no second writer of a design revision is added. The maintainer
+decided this on 2026-12-04. The first text of this requirement named a compile path after the build, and
+the plane has none: only settle starts a revision, and prepare refuses a workflow whose phase moved on.
 
 **Acceptance criteria:**
-- Given a correction by the person
+- Given a settled workflow and a correction by the person
   When the agent records it
-  Then the design record holds a decision of round 2, and the next prepare pins a new capsule version
-- Given the new capsule version
-  When a caller asks for the history of the unit
-  Then the response holds the two versions and the actor of the change
+  Then it starts a new workflow whose plan holds a decision with a `supersedes` that names the earlier unit
+- Given the prepare of that new workflow
+  When a caller asks for the history of the earlier unit
+  Then the response holds the state `superseded`, the row that set it, and the reference of the decision
+  that replaced it
 
 ### DR-10: A decision can carry a check
 
@@ -377,7 +386,7 @@ The capsule pins the base commit and the integration tip. Settle runs each check
 | Each action has a response budget (INV-17) | The caller sets a budget, and the response names what it left out |
 | Schemas are declared one time (INV-2, INV-5a) | The action is a registry declaration. The unit is a contract of Strategos |
 | Workers do not fetch design knowledge | Packets hold the context of each task |
-| A human approves a material change | A correction is a design revision with a new approval |
+| A human approves a material change | A correction after settle is a new workflow with its own approval |
 | Remit makes no model call | Testgen makes the cases with no model. The agent writes the binding |
 
 ### Alternatives considered

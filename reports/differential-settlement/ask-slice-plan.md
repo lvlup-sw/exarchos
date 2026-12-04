@@ -156,7 +156,8 @@ are one stack on C1.
 
 **Acceptance**
 
-- The acceptance criteria of DR-8 and DR-9.
+- The acceptance criteria of DR-8 and DR-9. DR-9 changed on 2026-12-04: a correction after settle is a new
+  workflow whose decision supersedes the earlier unit. No prepare runs on a settled workflow.
 - The knowledge file holds the dated change: an authoring skill makes no call that changes state, and it can
   read.
 - The call-shape census counts workflow calls only, and it passes.

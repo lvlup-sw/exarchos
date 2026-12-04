@@ -1,7 +1,7 @@
 export const meta = {
   name: 'design-units-stack',
   description: 'Build slices C1 to G of the design units as one gh-stack. Each slice is built in steps, verified, reviewed one time, and opened as its own pull request',
-  whenToUse: 'args: { slices?: [ids to run, in stack order], attempt?: number that changes the prepare prompt after a stop, maxFixRounds? }. The stack worktree holds slice A as its bottom layer.',
+  whenToUse: 'args: { slices?: [ids to run, in stack order], skipSteps?: [step ids that are on the branch], attempt?: number that changes the prepare prompt after a stop, maxFixRounds? }. The stack worktree holds slice A as its bottom layer.',
   phases: [
     { title: 'Prepare', detail: 'add the branch of the slice on top of the stack, and install the unreleased contract for the slices that need it' },
     { title: 'Build', detail: 'one builder on Opus for each step of the slice, in order, with commits' },
@@ -79,8 +79,8 @@ const SLICES = [
     steps: [
       { id: 'f-1', title: 'The delegate and plan skills read units, and the rule for authoring skills changes',
         notes: 'Delegate skill: build each worker packet from "remit design -f <feature> --task <id>"; a worker makes no call. Plan skill: before it asks, read the current units for the files of the change one time ("remit design --current --path" or --files), state each live decision as settled and do not ask about that point, and propose supersedes for each unit that the change replaces. In .remit/knowledge/semantic-plane.context.yaml add the dated change of the decision of 2026-11-05: an authoring skill holds no call that changes state, and it can read. Change the call-shape census under tools/audit/core/call-shape/ so that it counts workflow calls only, and make it pass. Regenerate rendered/.' },
-      { id: 'f-2', title: 'The pull request skill uses the export, and the correction after the build',
-        notes: 'The pull request skill (.claude/skills/write-pr/SKILL.md and its mirror under .agents/skills if one exists) writes the Design Decisions section from "remit design -f <feature> --export decisions" when the workflow has decisions. Correction after the build, in the delegate and oneshot skills: the final report lists each delegated point with what the agent chose; when the person corrects one in plain words, the agent writes a decision of round 2 into the design record, takes the new approval, and runs the compile path that exists (a new capsule version, the repair, settle). Add a test that a compile-mode prepare with a round 2 decision gives a new capsule version, marks the earlier unit revised, and that the history read returns the two versions and the actor.' },
+      { id: 'f-2', title: 'The correction after the build supersedes the earlier unit',
+        notes: 'One commit of this step is already on the branch: the pull request skill writes its Design Decisions from the decisions export, and the final report lists each delegated choice. Keep it. Finish the step with the rule that the maintainer decided on 2026-12-04, in the new text of DR-9 of the design: a unit is never edited, and a new decision supersedes it. In the delegate and oneshot skills: a correction before settle is a deviation in the loop that exists; a correction after settle is a new workflow whose plan holds a decision with a supersedes that names the earlier unit. No prepare runs on a settled workflow, and no writer of a design revision is added. Add a test: the prepare of a later workflow whose decision supersedes a unit of an earlier settled workflow marks that unit superseded, and the history read of the earlier unit returns the state superseded, the row that set it and the reference of the decision that replaced it. If the read or the store lacks a part of that, add it in this layer.' },
     ],
   },
   {
@@ -110,6 +110,7 @@ const SLICES = [
 ]
 
 const WANT = new Set(a.slices || SLICES.map((s) => s.id))
+const SKIP_STEPS = new Set(a.skipSteps || [])
 
 async function safe(prompt, opts) {
   if (!opts || !ALLOWED.has(opts.model)) { log(`REFUSED ${opts ? opts.label : 'a call'}: its model is not Opus or Sonnet`); return null }
@@ -208,6 +209,7 @@ async function runSlice(s) {
 
   phase('Build')
   for (const step of s.steps) {
+    if (SKIP_STEPS.has(step.id)) { log(`${step.id}: skipped, it is on the branch`); continue }
     const built = await safe(`${rules(s)}
 
 Build step ${step.id} of slice ${s.id}: "${step.title}".
