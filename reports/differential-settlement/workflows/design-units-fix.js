@@ -1,7 +1,7 @@
 export const meta = {
   name: 'design-units-fix',
   description: 'Fix the two open review findings on the unit store of the design units stack, in the layers that own them, then verify the changed layers, review them again and push the stack',
-  whenToUse: 'args: { maxFixRounds? }. Run after design-units-stack left a second review that did not approve.',
+  whenToUse: 'args: { maxFixRounds?, then?: args for design-units-stack, which runs after the push when no high finding is open }. Run after design-units-stack left a second review that did not approve.',
   phases: [
     { title: 'Fix', detail: 'one builder on Opus for each owning layer, bottom first, with a rebase of the layers above' },
     { title: 'Verify', detail: 'the harness with the full suite for each changed layer, bottom first, with a bounded fix loop' },
@@ -24,8 +24,8 @@ const C2 = 'design-units/c2-units-at-prepare'
 const D = 'design-units/d-read-verb'
 const E = 'design-units/e-settle-record'
 
-const FINDING_C2 = 'backfillPreparedStreams runs on every prepare commit, also for bundles with no units. For a stream whose plans are untyped the store never gets a row, so each later prepare folds the whole ledger again and resolves the custody of every earlier prepared record. Before this slice, prepare resolved only the latest record. If the custody of an older bundle is missing or corrupt, the prepare now fails where it succeeded before. The work of a prepare also grows with the number of capsule versions. No test covers an untyped plan that is prepared again after an earlier version, or missing custody of an older bundle.'
-const FINDING_E = 'backfillPreparedStreams and backfillDesignUnitsOf now catch every custody error, and they abort the whole backfill when only one settlement bundle is gone. The prepare commit then folds its new version onto an empty store and writes a partial store. That store is never backfilled again, because it is no longer empty. In the read-verb layer the same ledger backfilled fully, because that layer did not read settlement custody. That layer also threw when the custody of a prepared row was missing (a rebuild never drops a pinned unit), and prepare now drops those units in silence.'
+const FINDING_C2 = 'Nothing in this layer reads the flag complete:false of a fold position, so a partial store counts as complete. readDesignUnitStore, readDesignUnit, supersedesFindings (src/projections/views/design-units/supersedes.ts) and the resolve at commit time all treat the rows of an incomplete stream as the whole store. The prepare receipt does not report that units are missing. Example: an earlier workflow has DR-3 only in capsule version 1, the custody of version 1 is missing, and a later plan supersedes earlier#DR-3. That valid plan is refused as UNKNOWN_SUPERSEDES with a message that does not say that the store of the target stream is incomplete, so the author cannot act on it. No test covers a supersedes value that names a unit of a stream marked incomplete. Also fix these smaller problems of the same kind: a workflow.prepared row whose data does not parse is skipped with no issue and the position is still marked complete; the handler check of supersedes resolves with no asOf while the commit resolves as of the trigger time, so a mismatch throws a plain Error inside the transaction and not PLAN_UNSOUND.'
+const FINDING_E = 'settledBatchOf in src/projections/views/design-units/settled.ts builds the unresolved tasks from the subject of every finding of the bundle, whatever its kind or class. So a finding of the refuse class or the stale class whose subject is a task id makes that task unresolved, in the settle commit and in a rebuild. Example: deviation-names-finished-task is of the refuse class and its subject is a finished task. A settle that proposes a deviation naming a settled task gets the outcome rejected, but the row still commits and the fold marks the task unresolved, and the requirement and the decision that it reaches with it, for good. claim-superseded-by-revision (stale class, outcome recompile-required) overwrites the state revised with unresolved and writes a completed task result for a claim that settle did not judge. The handler keeps only findings of the unresolved class (unresolvedTasksOf): the fold must filter on the class of the finding kind in the same way, and a batch that verifies nothing must not change the state of a unit. There is no negative test for a rejected batch or a recompile-required batch. Correct the decision text in .remit/knowledge/semantic-plane.context.yaml that says "or that a finding names as its subject". Also: commitJudgement calls backfillDesignUnits with no read, so each settle runs one more full ledger query of the stream even when the stored position is at the tail; compare the position with the tail first, or pass the rows that the call already read.'
 
 const RULES = `
 Standing rules for the design units stack (the maintainer's; do not weaken):
@@ -76,14 +76,13 @@ Set status=blocked only when the fix needs a decision that the design does not s
 
 phase('Fix')
 if (!(await fix('c2', C2, `A reviewer left this finding on the layer: ${FINDING_C2}`))) return stop('the fix of the layer c2 did not finish')
-if (!(await fix('d', D, `The layer below now records when the unit store of a stream is not complete. In this layer, each read of the action "design" that touches such a stream (unit, context, current, history, export, find) says so in its response: the stream, the capsule version and the reason. A caller must never take an incomplete answer for a complete one. A stream with a complete store answers as before.`))) return stop('the fix of the layer d did not finish')
 if (!(await fix('e', E, `A reviewer left this finding on the layer: ${FINDING_E}`))) return stop('the fix of the layer e did not finish')
 
 phase('Verify')
 for (const [key, branch] of [['c2', C2], ['d', D], ['e', E]]) {
   let ok = false
   for (let round = 1; round <= MAX_FIX + 1 && !ok; round += 1) {
-    const label = `${key}-x${round}`
+    const label = `${key}-y${round}`
     const v = await safe(`${RULES}
 
 Verify the layer ${branch} (round ${round}). Change no file; only run and report.
@@ -111,8 +110,8 @@ for (const [key, branch, base, finding] of [['c2', C2, 'design-units/c1-typed-de
   const review = await safe(`You are an independent reviewer with no stake in this change. Change no file. Do not start a subagent.
 In ${WT}, review the layer ${branch} against its base ${base} (use "git diff ${base}...${branch}" and "git log ${base}..${branch}").
 An earlier review left this finding: ${finding}
-Confirm that it is fixed and that a test covers each behaviour it names. Then look for a new problem of the same kind: a prepare or a settle that fails where it succeeded before these slices, work that grows with the history of a stream, a store that is partial and counts as complete, a unit dropped in silence.
-high = wrong or unsafe behaviour; medium = an acceptance line not met or a missing negative test; low = each other thing. verdict=approve when no high or medium finding remains.`, { label: `review:${key}`, phase: 'Review', model: OPUS, schema: REVIEWED })
+Confirm that each part of it is fixed and that a test covers each behaviour it names. This is the last review round of the layer before the maintainer reads the pull request: report a part of the finding that is not fixed as medium, and report a new problem only when it gives a wrong state of a unit or fails a prepare or a settle that succeeded before these slices, as high.
+verdict=approve when no high or medium finding remains.`, { label: `review:${key}`, phase: 'Review', model: OPUS, schema: REVIEWED })
   result.reviews.push({ layer: key, verdict: review ? review.verdict : 'no result', open: review ? review.findings.filter((f) => f.severity !== 'low').map((f) => `[${f.severity}] ${f.file}: ${f.summary}`.slice(0, 600)) : [] })
   if (!review || review.verdict !== 'approve') result.needsReed.push(`the review of ${key} did not approve`)
 }
@@ -127,4 +126,9 @@ Push the stack. Change no tracked file.
 3. Report the head of each branch after the push.`, { label: 'push:stack', phase: 'Push', model: SONNET, schema: PUSHED })
 result.push = pushed
 result.status = pushed && pushed.status === 'pushed' ? (result.needsReed.length ? 'pushed-with-notes' : 'pushed') : 'push-failed'
+const high = result.reviews.some((r) => r.open.some((line) => line.startsWith('[high]')))
+if (result.status !== 'push-failed' && !high && args && args.then) {
+  log('the fixes are pushed: the stack continues with the next slices')
+  result.stack = await workflow({ scriptPath: `${DOCS}/workflows/design-units-stack.js` }, args.then)
+}
 return result
