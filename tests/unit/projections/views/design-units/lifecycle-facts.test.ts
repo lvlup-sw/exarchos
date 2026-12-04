@@ -13,15 +13,28 @@ import { pin, settle, START, supersede, type UnitWorld } from '../../../../helpe
 /** The fact names of each call to the table reader, by the trigger type of the call. */
 const derived = vi.hoisted(() => new Map<string, Set<string>>());
 
+/** The name and the value of each fact of each call to the table reader. */
+const values = vi.hoisted(() => [] as [string, unknown][]);
+
 vi.mock('../../../../../src/projections/views/design-units/lifecycle.js', async (importOriginal) => {
   const real = await importOriginal<typeof Lifecycle>();
+  const record = (eventType: string, facts: Lifecycle.UnitFacts) => {
+    const names = derived.get(eventType) ?? new Set<string>();
+    for (const [name, value] of Object.entries(facts)) {
+      names.add(name);
+      values.push([name, value]);
+    }
+    derived.set(eventType, names);
+  };
   return {
     ...real,
     nextUnitState: (state: string | undefined, eventType: string, facts: Lifecycle.UnitFacts) => {
-      const names = derived.get(eventType) ?? new Set<string>();
-      for (const name of Object.keys(facts)) names.add(name);
-      derived.set(eventType, names);
+      record(eventType, facts);
       return real.nextUnitState(state, eventType, facts);
+    },
+    admitsUnitState: (state: string, eventType: string, facts: Lifecycle.UnitFacts) => {
+      record(eventType, facts);
+      return real.admitsUnitState(state, eventType, facts);
     },
   };
 });
@@ -86,6 +99,18 @@ describe('the facts of the folds and the facts of the lifecycle table', () => {
     expect([...all].filter(name => !declared.has(name)).sort()).toEqual([]);
     const kinds = DESIGN_UNIT_LIFECYCLE.transitions.flatMap(transition => comparisonsOf(transition.guard));
     expect(kinds.filter(([name, kind]) => declared.get(name) !== kind)).toEqual([]);
+  });
+
+  /** Each derived boolean fact is a boolean, and each derived integer fact is an integer that is not negative. */
+  it('EachDerivedValue_HasTheTypeOfItsDeclaredScalarKind', () => {
+    values.length = 0;
+    runFolds();
+    const declared = new Map(DESIGN_UNIT_LIFECYCLE.facts.map(fact => [fact.name, fact.scalarKind]));
+    const kinds = new Set(values.map(([name]) => declared.get(name)));
+    expect([...kinds].sort()).toEqual(['boolean', 'integer']);
+    const wrong = values.filter(([name, value]) => (declared.get(name) === 'boolean' ? typeof value !== 'boolean'
+      : !(typeof value === 'number' && Number.isInteger(value) && value >= 0)));
+    expect(wrong).toEqual([]);
   });
 });
 

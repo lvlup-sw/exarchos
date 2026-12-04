@@ -88,6 +88,20 @@ function withBound(from: string, to: string, fact: string, value: number): Desig
   return withGuard(table, index, { ...guard, predicates });
 }
 
+/** The table with the guard of each transition to `settled` on a settlement row replaced by `guard`. */
+function withSettledGuards(guard: ActionPredicateV1): DesignUnitLifecycleV1 {
+  const table = copyOfTable();
+  return { ...table, transitions: table.transitions.map(transition => (transition.to === 'settled' && transition.trigger.eventType === 'execution.settled'
+    ? { ...transition, guard } : transition)) };
+}
+
+/** The batch ids of the requirement results of `R` in `world`. */
+function requirementResults(world: UnitWorld): string[] {
+  return world.old.results.filter(row => row.reference === oldRef('R'))
+    .map(row => JSON.parse(row.result) as { kind: string; batchId: string })
+    .filter(result => result.kind === 'requirement').map(result => result.batchId);
+}
+
 afterEach(() => {
   holder.table = undefined;
 });
@@ -146,5 +160,24 @@ describe('the folds take each unit state from the lifecycle table', () => {
     const changed = settle(before, ['T1']);
     expect(TARGETS.map(reference => statesOf(changed, reference).map(state => state.state)))
       .toEqual([['approved', 'settled'], ['approved', 'unresolved'], ['approved', 'unresolved']]);
+  });
+
+  /**
+   * The result of a requirement follows the guard of the settled transitions.
+   * With the real table, a batch that accepts both tasks gives `R` a result, and a batch that accepts only `T1` gives none.
+   * A false guard removes the result. A true guard gives a result when only `T1` is settled.
+   */
+  it('ChangedSettledGuard_TheResultOfTheRequirementFollowsTheTable', () => {
+    const before = pin(START);
+    const all = settle(before, ['T1', 'T2']);
+    expect(requirementResults(all)).toEqual([`batch-${all.sequence}`]);
+    const one = settle(before, ['T1']);
+    expect(requirementResults(one)).toEqual([]);
+    expect(REAL.transitions.filter(transition => transition.to === 'settled').length).toBeGreaterThan(0);
+    holder.table = withSettledGuards({ kind: 'false' });
+    expect(requirementResults(settle(before, ['T1', 'T2']))).toEqual([]);
+    holder.table = withSettledGuards({ kind: 'true' });
+    const loose = settle(before, ['T1']);
+    expect(requirementResults(loose)).toEqual([`batch-${loose.sequence}`]);
   });
 });
