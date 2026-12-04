@@ -5,6 +5,8 @@
  * A `deviation.decided` row and a `design.revised` row of the same settle call add their state rows first.
  * The settle commit and a rebuild read the same ledger row and the same settlement bundle, so the two give the same rows.
  *
+ * A batch whose outcome does not verify changes no unit. Only the record names the unresolved tasks, as the settle verb wrote them.
+ *
  * A stored settlement can hold blank text that the result contract refuses. The fold drops that text, so an old row never throws.
  */
 import {
@@ -19,6 +21,7 @@ import {
 } from '@lvlup-sw/strategos-contracts';
 import { z } from 'zod';
 import { canonicalJson } from '../../../contract/request-context.js';
+import { settlementOutcomeVerifies } from '../../../contract/settlement-outcomes.js';
 import { BundleRefV1Schema, type BundleRefV1 } from '../../../events/bundle/digest-references.js';
 import type {
   CommittedRow,
@@ -59,8 +62,8 @@ const SettledRecordSchema = z.object({
 /** The fields of a settlement bundle that the fold reads. The settle verb owns the full shape. */
 const SettledBundleSchema = z.object({
   capsule: z.object({ designVersion: Text, batchId: Text }),
+  outcome: Text,
   acceptedTasks: z.array(Text),
-  findings: z.array(z.object({ subject: Text })),
   claims: z.array(z.object({
     taskId: Text,
     status: DesignTaskClaimStatusV1Schema.optional(),
@@ -74,7 +77,10 @@ const SettledBundleSchema = z.object({
 /** One claim of a batch as the fold reads it. */
 type SettledClaim = z.infer<typeof SettledBundleSchema>['claims'][number];
 
-/** The facts of one settlement that the fold reads, from its record and its bundle. */
+/**
+ * The facts of one settlement that the fold reads, from its record and its bundle.
+ * `accepted` and `unresolved` are empty when the outcome of the batch does not verify.
+ */
 export interface SettledBatch {
   readonly operationId: string;
   readonly batchId: string;
@@ -93,12 +99,14 @@ export function settledBundleRefOf(record: unknown): BundleRefV1 | undefined {
 
 /**
  * The facts of one settlement. `record` is the payload of the ledger row and `bundle` the parsed JSON of its settlement bundle.
- * A task is unresolved when the record names it, or when a finding of the batch has its id as the subject.
+ * A task is unresolved only when the record names it. The settle verb names only the tasks of the findings of the `unresolved` class.
+ * A stale, refused or held batch verifies nothing, so it accepts no task and leaves no task unresolved.
  * A record or a bundle that does not hold the fields throws.
  */
 export function settledBatchOf(record: unknown, bundle: unknown): SettledBatch {
   const settled = SettledRecordSchema.parse(record);
   const document = SettledBundleSchema.parse(bundle);
+  const verifies = settlementOutcomeVerifies(document.outcome);
   const verification = new Map<string, DesignVerificationV1[]>();
   for (const trace of document.verification ?? []) {
     const leaf = trace.failedLeaf !== undefined && isNonBlank(trace.failedLeaf) ? { failedLeaf: trace.failedLeaf } : {};
@@ -109,8 +117,8 @@ export function settledBatchOf(record: unknown, bundle: unknown): SettledBatch {
     operationId: settled.operationId,
     batchId: document.capsule.batchId,
     designVersion: designVersionNumber(document.capsule.designVersion),
-    accepted: new Set(document.acceptedTasks),
-    unresolved: new Set([...(settled.unresolvedTasks ?? []).map(entry => entry.taskId), ...document.findings.map(finding => finding.subject)]),
+    accepted: new Set(verifies ? document.acceptedTasks : []),
+    unresolved: new Set(verifies ? (settled.unresolvedTasks ?? []).map(entry => entry.taskId) : []),
     claims: new Map(document.claims.map(claim => [claim.taskId, claim])),
     verification,
     ...(document.integration === undefined ? {} : { integrationTip: document.integration.tip }),
@@ -259,6 +267,7 @@ function foldRelatedRows(step: FoldStep, version: VersionUnits, related: readonl
  * One fold step: the rows after the settlement row `trigger` with the facts `batch`.
  * `related` holds the decision rows and the revision row of the same settle call. `proposals` gives the tasks of each proposed deviation.
  * A batch of a design version with no units leaves the rows as they are.
+ * A batch that verifies nothing reaches no task, so only its decision rows and its revision row add state rows.
  *
  * A task gets a result when the batch holds its claim or its verification. A requirement gets a result when its tasks are all settled.
  * A decision gets a result when the batch accepts a task that it reaches, or when an accepted claim names it.

@@ -467,7 +467,7 @@ describe('remit design', () => {
     const decided = await s.events.append('feat', { type: 'deviation.decided', data: { operationId: 'op-settle', workflowId: 'feat',
       capsuleVersion: 1, batchId: 'batch-1', deviationId: 'dev:a', decision: 'accepted', actor: 'human:reviewer', rationale: 'It is sound.' } });
     const record = { operationId: 'op-settle' };
-    const batch = settledBatchOf(record, { capsule: { designVersion: 'design-v1', batchId: 'batch-1' }, acceptedTasks: ['left'], findings: [],
+    const batch = settledBatchOf(record, { capsule: { designVersion: 'design-v1', batchId: 'batch-1' }, outcome: 'settled', acceptedTasks: ['left'], findings: [],
       claims: [{ taskId: 'left', fields: {}, evidence: [{ kind: 'test', ref: 'run-1' }] }], verification: [{ taskId: 'left', outcome: 'verified' }] });
     const trigger = { sequence: decided.sequence + 1, type: 'execution.settled', timestamp: new Date(Date.parse(decided.timestamp) + 1000).toISOString(), data: record };
     const decidedRow = { sequence: decided.sequence, type: decided.type, timestamp: decided.timestamp, data: decided.data };
