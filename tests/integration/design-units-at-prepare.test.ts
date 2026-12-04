@@ -58,7 +58,8 @@ const DECISIONS = [
   { id: 'D-3', question: 'Which order?', default: 'Source order.', status: 'delegated', appliesTo: ['DR-2'], round: 1 },
 ];
 
-async function fixture(text: string) {
+async function fixture(first: string) {
+  let text = first;
   const root = makeTempDir('design-units-');
   cleanup.push(() => rmrfAsync(root));
   const checkout = path.join(root, 'checkout');
@@ -80,7 +81,9 @@ async function fixture(text: string) {
       isAncestor: async () => ({ kind: 'ancestor' }),
     },
   };
-  const prepare = async () => {
+  const prepare = async (next?: string) => {
+    if (next !== undefined) text = next;
+    await writeFile(path.join(checkout, 'plan.md'), text);
     const identity = deriveLocalOperatorIdentity(stateDir);
     const dispatch = mintDispatchContext(undefined, snapshotCallerAuthorization(identity,
       createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'remit'])));
@@ -190,6 +193,25 @@ describe('design units at prepare', () => {
     expect(s.events.readDesignUnits(STREAM)).toEqual(EMPTY_DESIGN_UNIT_ROWS);
     expect(await rebuildDesignUnits(s.events, STREAM)).toEqual(written);
     expect(s.events.readDesignUnits(STREAM)).toEqual(written);
+  });
+
+  /**
+   * A stream prepared before the store existed holds a prepared row and no unit rows.
+   * A later prepare of that stream starts from the rows of the ledger.
+   * Each unit keeps the first prepared row as its trigger, and a rebuild agrees.
+   */
+  it('StreamFromBeforeTheStore_PreparedAgain_StartsFromTheLedgerRows', async () => {
+    const s = await fixture(recordOf(TASKS, DECISIONS));
+    await s.prepare();
+    s.events.replaceDesignUnits(STREAM, EMPTY_DESIGN_UNIT_ROWS);
+    await s.prepare(recordOf(TASKS, DECISIONS).replace('Keep all work.', 'Keep all the work.'));
+    const prepared = (await s.events.query(STREAM)).filter(row => row.type === 'workflow.prepared');
+    expect(prepared).toHaveLength(2);
+    const stored = s.events.readDesignUnits(STREAM);
+    expect(stored.units).toHaveLength(11);
+    expect(stored.states.map(state => [state.state, state.sequence])).toEqual(stored.units.map(() => ['approved', prepared[0]?.sequence]));
+    expect(readDesignUnitStore(s.events, STREAM).units.find(unit => unit.id === 'DR-1')?.text).toBe('Keep all the work.');
+    expect(await rebuildDesignUnits(s.events, STREAM)).toEqual(stored);
   });
 
   /** The prepared bundle keeps the exact text of the design record of each typed plan. */

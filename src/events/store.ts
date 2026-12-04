@@ -567,6 +567,11 @@ export class EventStore {
     this.getAppender().ensureSqliteBackendSync().replaceDesignUnits(streamId, rows);
   }
 
+  /** Writes the design unit rows of one stream only when the store holds none. A backfill of a stream from before the store calls it. */
+  fillDesignUnitsIfEmpty(streamId: string, rows: DesignUnitRowSet): boolean {
+    return this.getAppender().ensureSqliteBackendSync().fillDesignUnitsIfEmpty(streamId, rows);
+  }
+
   /** Reads one stream from the read backend. */
   async query(streamId: string, filters?: QueryFilters): Promise<WorkflowEvent[]> {
     return this.getReadBackend().queryEvents(streamId, filters);

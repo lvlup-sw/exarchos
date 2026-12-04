@@ -91,7 +91,8 @@ import {
   type ScopeGit,
 } from './prepare-scope.js';
 import { commitPreparedCapsule, type PreparedCommit } from './prepared-record.js';
-import { planSupersedesUnits, supersedesFindings } from '../../projections/views/design-units/supersedes.js';
+import { backfillDesignUnitsOf } from '../../projections/views/design-units/store.js';
+import { planSupersedesUnits, supersededFeatures, supersedesFindings } from '../../projections/views/design-units/supersedes.js';
 import { PreparedCapsuleReceiptData } from './schemas.js';
 import { resolveTaskStanding } from '../settle/task-standing.js';
 import { pendingRevisionOf, recompiledSliceOf } from './recompiled-slice.js';
@@ -886,6 +887,7 @@ async function prepareFromSnapshot(
   }
   snapshot = { ...snapshot, reference: path.posix.normalize(snapshot.reference) };
   if (planSupersedesUnits(snapshot)) {
+    await backfillDesignUnitsOf(ctx.eventStore, supersededFeatures(snapshot, streamId), deps.bundleStore);
     const findings = supersedesFindings(snapshot, streamId, feature => ctx.eventStore.readDesignUnits(feature));
     if (findings.length > 0) {
       return refused({ code: 'PLAN_UNSOUND', message: 'A supersedes value of the plan names no unit of an earlier workflow.', planFindings: findings });
@@ -1284,6 +1286,7 @@ async function prepareFromSnapshot(
           capsule: compiled.capsule,
           definition: lowered.definition,
           expectedSequence: tail,
+          ledger: events,
           announce,
           track: selectedPath.key.track,
           ...(capsuleDiff === undefined ? {} : { capsuleDiff }),

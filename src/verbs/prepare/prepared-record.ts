@@ -36,7 +36,7 @@ import {
   type WorkflowEvent,
 } from '../../events/schemas.js';
 import { ArtifactIdSchema, type ArtifactId } from '../../workflow/admission/types.js';
-import { preparedUnitFold } from '../../projections/views/design-units/store.js';
+import { backfillPreparedStreams, preparedUnitFold } from '../../projections/views/design-units/store.js';
 import type { PreparedCapsuleReceipt, PreparedDecisionBinding, PreparedRecompile } from './types.js';
 import type { CapsuleDiffReport } from '../../workflow/capsule/capsule-diff.js';
 
@@ -86,6 +86,11 @@ export interface PreparedCommit {
    * one version cannot both record it.
    */
   readonly expectedSequence?: number;
+  /**
+   * The stream rows that the compilation read, up to `expectedSequence`.
+   * The backfill of the design unit store reads them, so the commit does not query the stream again.
+   */
+  readonly ledger?: readonly WorkflowEvent[];
   /**
    * The compiled tasks that the stream does not know yet. The commit appends one `task.assigned`
    * for each task before the record, so the compilation meets the event contract of the delegate phase.
@@ -155,8 +160,9 @@ export async function commitPreparedCapsule(
   };
   validatePreparedBundle(bundle);
   const bytes = encodePreparedBundle(bundle);
-  const designUnits = preparedUnitFold(streamId, bundle, feature => ctx.eventStore.readDesignUnits(feature));
   const bundles = bundleStore ?? ctx.eventStore.bundleStore;
+  await backfillPreparedStreams(ctx.eventStore, streamId, bundle, bundles, commit.ledger);
+  const designUnits = preparedUnitFold(streamId, bundle, feature => ctx.eventStore.readDesignUnits(feature));
   const artifactId = preparedBundleArtifactId(capsule.identity.workflowId, capsule.identity.capsuleVersion);
   const outer = outerCorrelation(ctx);
 

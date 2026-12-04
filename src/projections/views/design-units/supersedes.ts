@@ -34,6 +34,14 @@ export function planSupersedesUnits(snapshot: DesignRecordSnapshot): boolean {
   return supersedingEntries(snapshot).length > 0;
 }
 
+/** Each other workflow that a `supersedes` value of the plan of `streamId` names. */
+export function supersededFeatures(snapshot: DesignRecordSnapshot, streamId: string): string[] {
+  const features = supersedingEntries(snapshot).flatMap(entry => entry.references)
+    .map(reference => parseUnitReference(reference)?.feature)
+    .filter((feature): feature is string => feature !== undefined && feature !== streamId);
+  return [...new Set(features)];
+}
+
 /** The findings of each `supersedes` value of the plan of `streamId` that names no unit of an earlier workflow in the store. */
 export function supersedesFindings(snapshot: DesignRecordSnapshot, streamId: string, rowsOf: DesignUnitRowsOf): PlanFinding[] {
   const findings: PlanFinding[] = [];

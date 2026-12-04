@@ -6,6 +6,7 @@
  * A new design version marks each earlier version of a unit with a changed text as `revised`.
  * A unit that the plan of a later workflow supersedes gets the state `superseded` in the rows of that later workflow.
  * Prepare runs the same fold step in the commit that pins the capsule, so a rebuild gives the same rows.
+ * A stream prepared before the store existed is folded from its ledger before prepare reads its rows.
  */
 import {
   DesignUnitLinkV1Schema,
@@ -217,6 +218,60 @@ export async function rebuildDesignUnits(eventStore: EventStore, streamId: strin
   const rows = await foldLedger(streamId, await eventStore.query(streamId), custody, earlier);
   eventStore.replaceDesignUnits(streamId, rows);
   return rows;
+}
+
+/** True when a row set holds no unit, no link and no state. */
+function isEmptyRows(rows: DesignUnitRowSet): boolean {
+  return rows.units.length === 0 && rows.links.length === 0 && rows.states.length === 0;
+}
+
+/** True when a ledger row is a prepared row of the current compiler, the one kind of row that can hold units. */
+function isCurrentPrepared(row: LedgerRows[number]): boolean {
+  if (row.type !== PREPARED_TYPE) return false;
+  const record = WorkflowPreparedData.safeParse(row.data);
+  return record.success && record.data.compilerVersion === PREPARE_COMPILER_VERSION;
+}
+
+/**
+ * Folds the ledger of one stream into the store when the store holds no rows of that stream.
+ * A stream prepared before the store existed holds prepared rows of the current compiler and no stored rows.
+ * The fill writes only when the store is still empty, so a commit that wrote the rows first keeps them.
+ * `read` is the ledger of the stream that the caller already read. With no `read`, the backfill queries the ledger.
+ * Missing custody throws, as in a rebuild.
+ */
+export async function backfillDesignUnits(
+  eventStore: EventStore, streamId: string, bundles?: Pick<RunBundleStore, 'resolve'>, read?: LedgerRows,
+): Promise<void> {
+  if (!isEmptyRows(eventStore.readDesignUnits(streamId))) return;
+  const ledger = read ?? await eventStore.query(streamId);
+  if (!ledger.some(isCurrentPrepared)) return;
+  const custody = bundles ?? eventStore.bundleStore;
+  const earlier: EarlierWorkflowRows = async (feature) => foldLedger(feature, await eventStore.query(feature), custody, undefined);
+  const rows = await foldLedger(streamId, ledger, custody, earlier);
+  if (!isEmptyRows(rows)) eventStore.fillDesignUnitsIfEmpty(streamId, rows);
+}
+
+/** Backfills the stream and each other workflow that a `supersedes` value of the plan names, before prepare reads their rows. */
+export async function backfillDesignUnitsOf(
+  eventStore: EventStore, features: Iterable<string>, bundles?: Pick<RunBundleStore, 'resolve'>,
+): Promise<void> {
+  for (const feature of new Set(features)) await backfillDesignUnits(eventStore, feature, bundles);
+}
+
+/**
+ * Backfills the stream of a prepare and each earlier workflow that a `supersedes` value of its bundle names.
+ * The commit fold then starts from the rows that a rebuild gives, not from an empty store.
+ * `read` is the ledger of the stream that the compilation read. The commit pins that tail, so the backfill does not read the stream again.
+ */
+export async function backfillPreparedStreams(
+  eventStore: EventStore, feature: string, bundle: PreparedBundleV1, bundles?: Pick<RunBundleStore, 'resolve'>, read?: LedgerRows,
+): Promise<void> {
+  const built = designUnitsOfBundle(feature, bundle);
+  const targets = (built?.supersedes ?? []).flatMap(entry => entry.references)
+    .map(reference => parseUnitReference(reference)?.feature)
+    .filter((target): target is string => target !== undefined);
+  await backfillDesignUnits(eventStore, feature, bundles, read);
+  await backfillDesignUnitsOf(eventStore, targets.filter(target => target !== feature), bundles);
 }
 
 /** The units, links and states of one stream, each parsed with its contract schema. */

@@ -108,6 +108,22 @@ describe('supersedes at prepare', () => {
     expect(await rebuildDesignUnits(s.events, LATER)).toEqual(written);
   });
 
+  /** A plan supersedes a unit of a workflow prepared before the store existed. Prepare folds that ledger first, so a rebuild agrees. */
+  it('LaterPlan_SupersedesAUnitOfAStreamFromBeforeTheStore', async () => {
+    const s = await fixture();
+    expect((await s.prepare(EARLIER, recordOf(['DR-1', 'DR-2'], TASKS))).success).toBe(true);
+    const earlierRows = s.events.readDesignUnits(EARLIER);
+    s.events.replaceDesignUnits(EARLIER, EMPTY_DESIGN_UNIT_ROWS);
+    const later = await s.prepare(LATER, recordOf([{ id: 'DR-1', supersedes: [`${EARLIER}#DR-1`] }, 'DR-2'], TASKS));
+    expect(later.success, JSON.stringify(later.error)).toBe(true);
+    expect(s.events.readDesignUnits(EARLIER)).toEqual(earlierRows);
+    expect(readDesignUnit(s.events, `${EARLIER}#DR-1`)?.states.map(state => [state.state, state.trigger.streamId]))
+      .toEqual([['approved', EARLIER], ['superseded', LATER]]);
+    const written = s.events.readDesignUnits(LATER);
+    expect(await rebuildDesignUnits(s.events, LATER)).toEqual(written);
+    expect(await rebuildDesignUnits(s.events, EARLIER)).toEqual(earlierRows);
+  });
+
   /** A value that names no unit of the store, or a unit of the same workflow, refuses with PLAN_UNSOUND and commits nothing. */
   it('UnknownOrOwnReference_RefusesWithPlanUnsound', async () => {
     const s = await fixture();

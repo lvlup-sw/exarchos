@@ -1392,6 +1392,18 @@ export class SqliteBackend implements StorageBackend {
     this.db.transaction(() => replaceDesignUnitRows(this.db, streamId, rows))();
   }
 
+  /** Writes the design unit rows of one stream in one transaction, only when the stream holds no row. True when it wrote. */
+  fillDesignUnitsIfEmpty(streamId: string, rows: DesignUnitRowSet): boolean {
+    let wrote = false;
+    this.db.transaction(() => {
+      const current = readDesignUnitRows(this.db, streamId);
+      if (current.units.length > 0 || current.links.length > 0 || current.states.length > 0) return;
+      replaceDesignUnitRows(this.db, streamId, rows);
+      wrote = true;
+    })();
+    return wrote;
+  }
+
   deleteState(featureId: string): void {
     this.db.prepare('DELETE FROM workflow_state WHERE featureId = ?').run(featureId);
   }
