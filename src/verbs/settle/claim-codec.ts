@@ -43,11 +43,17 @@ export const MAX_RATIONALE_STATEMENT_LENGTH = 280;
  */
 export const MAX_DELEGATED_DECISION_ID_LENGTH = 256;
 
+/** The most characters that the plan decision id of one submitted rationale entry holds. A plan decision id holds at most 256. */
+export const MAX_PLAN_DECISION_ID_LENGTH = 256;
+
 const EvidenceTraceSchema = z.object({ kind: z.string().min(1), ref: z.string().min(1) }).strict();
 
-/** One delegated choice as a bundle stores it, with the statement of the worker. The statement has no bound here. */
+/**
+ * One delegated choice as a bundle stores it, with the statement of the worker. The statement has no bound here.
+ * `decision` is absent on an entry that names no plan decision, so an entry that an earlier build stored keeps its bytes.
+ */
 const RationaleTraceSchema = z
-  .object({ delegatedDecision: z.string().min(1), statement: z.string().min(1) })
+  .object({ delegatedDecision: z.string().min(1), statement: z.string().min(1), decision: z.string().min(1).optional() })
   .strict();
 
 /**
@@ -110,6 +116,7 @@ function evidenceOfRequest(raw: unknown, at: string): SettlementEvidence[] | str
 /**
  * The rationale list of one request entry, or the reason for the refusal. An absent list is an empty list.
  * The list holds at most four entries. The statement of an entry holds at most 280 characters, and its decision id at most 256.
+ * The optional plan decision id holds at most 256 characters. The normal form holds it only when the entry gives it.
  */
 function rationaleOfRequest(raw: unknown, at: string): ClaimRationale[] | string {
   const entries = raw ?? [];
@@ -141,7 +148,15 @@ function rationaleOfRequest(raw: unknown, at: string): ClaimRationale[] | string
     ) {
       return `${at}[${j}].statement must be text of 1 to ${MAX_RATIONALE_STATEMENT_LENGTH} characters`;
     }
-    rationale.push({ delegatedDecision, statement });
+    const decision = item.decision;
+    if (decision === undefined) {
+      rationale.push({ delegatedDecision, statement });
+      continue;
+    }
+    if (typeof decision !== 'string' || decision.length === 0 || decision.length > MAX_PLAN_DECISION_ID_LENGTH) {
+      return `${at}[${j}].decision must be the id of a decision of the plan, of 1 to ${MAX_PLAN_DECISION_ID_LENGTH} characters`;
+    }
+    rationale.push({ delegatedDecision, statement, decision });
   }
   return rationale;
 }

@@ -215,6 +215,8 @@ export interface SettlementInputs {
   readonly planStanding?: (taskId: string) => TaskStanding;
   /** Membership of the latest approved plan, read from authenticated custody. */
   readonly approvedPlanTasks?: ReadonlySet<string>;
+  /** The decision ids of the plan that the capsule pins. A rationale entry that names a plan decision must name one of them. */
+  readonly planDecisions?: ReadonlySet<string>;
   /** The blob checks of the cited records, by evidence key. */
   readonly evidenceChecks: ReadonlyMap<string, EvidenceCheck>;
   /**
@@ -482,6 +484,7 @@ export function judgeSettlement(
     taskComplete: (taskId) => completed.has(taskId),
     ...(taskStanding !== undefined ? { taskStanding } : {}),
     ...(claimScope !== undefined ? { claimScope } : {}),
+    ...(inputs.planDecisions === undefined ? {} : { planDecisions: inputs.planDecisions }),
   };
 
   const needsEvidenceCheck = [...facts.cited.values()].filter((cited) => checkedIntact(cited) === undefined);

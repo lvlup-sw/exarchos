@@ -1243,6 +1243,44 @@ describe('settle — a claim that records a delegated choice', () => {
   });
 
   /**
+   * The plan of this capsule holds one delegated decision. A choice that names it is accepted with rationale,
+   * and the bundle keeps the name on the entry. A choice that names a decision that the plan does not hold
+   * rejects the batch with one finding at the name, and nothing is verified.
+   * A capsule whose plan holds no decision refuses each name, and a choice with no name still settles on it.
+   */
+  it('Settle_ARationaleThatNamesAPlanDecision_IsJudgedAgainstThePinnedPlan', async () => {
+    const planVersion = RATIONALE_VERSION + 2;
+    await seedPrepared(delegatingCapsule(planVersion, 'low'), [], [{
+      id: 'D-parser', question: 'How does the parser read the grammar?', default: 'A table drives it.',
+      status: 'delegated', appliesTo: ['task-verify'], round: 1,
+    }]);
+    await seedPassingStaticAnalysis(SECOND_TASK);
+    const onPlan = (batchId: string, claims: readonly unknown[]): Record<string, unknown> =>
+      ({ ...batch(batchId, claims), capsuleVersion: planVersion });
+
+    const outside = receiptOf(await settle(onPlan('batch-plan-outside', [
+      choosing(passingClaim(), { ...CHOICE, decision: 'D-cache' }), secondClaim(),
+    ])));
+    expect(outside.outcome).toBe('rejected');
+    expect(findingsOf(outside)).toEqual([['rationale-not-delegated', 'D-cache', 'claims[0].rationale[0].decision']]);
+    expect(outside.findings[0]?.message).toContain('"D-parser"');
+    expect(outside.verification).toEqual([]);
+    expect(await completionRows()).toEqual([]);
+
+    const named = { ...CHOICE, decision: 'D-parser' };
+    const receipt = receiptOf(await settle(onPlan('batch-plan-named', [choosing(passingClaim(), named), secondClaim()])));
+    expect(receipt.findings).toEqual([]);
+    expect(receipt.outcome).toBe('accepted-with-rationale');
+    expect((await bundleOf(receipt)).claims[0]?.rationale).toStrictEqual([named]);
+
+    const noPlan = receiptOf(await settle(batch('batch-no-plan-decisions', [choosing(passingClaim(), named), secondClaim()])));
+    expect(findingsOf(noPlan)).toEqual([['rationale-not-delegated', 'D-parser', 'claims[0].rationale[0].decision']]);
+    expect(noPlan.findings[0]?.message).toContain('The plan holds no decision');
+    const plain = receiptOf(await settle(batch('batch-no-plan-decisions:plain', [choosing(passingClaim(), CHOICE), secondClaim()])));
+    expect(plain.outcome).toBe('accepted-with-rationale');
+  });
+
+  /**
    * The held round verifies nothing, so its record names no choice, and its bundle keeps the
    * claim with the choice. The decision round reads the claim back with its rationale.
    * An accepted decision verifies the batch, and the batch is accepted with rationale.
