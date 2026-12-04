@@ -4,12 +4,16 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, it } from 'vitest';
 import { collectCanonicalSkillSet } from '../../src/install/install-skills.js';
+import { toCamel } from '../../src/adapters/cli/schema-to-flags.js';
+import { DesignArgumentsSchema } from '../../src/projections/views/design-units/read-schema.js';
 import { prepareActions } from '../../src/registry/actions/orchestrate/prepare.js';
+import { lifecycleViewActions } from '../../src/registry/actions/view/lifecycle.js';
 import { evaluatePlanCoverage, evaluatePlanExploration } from '../../src/workflow/design-record/plan-checks.js';
 import { PrepareIntentSchema } from '../../src/verbs/prepare/intent.js';
 import { readDesignRecord } from '../../src/workflow/design-record/read.js';
 import { DesignPlanSchema } from '../../src/workflow/design-record/schema.js';
 import { validateDesignRecord } from '../../src/workflow/design-record/validate.js';
+import { roleOf } from '../../tools/audit/core/call-shape/census.js';
 import { extractSites } from '../../tools/audit/core/call-shape/extract.js';
 import { readLiveCallShapeInputs } from '../../tools/audit/core/call-shape/measure.js';
 
@@ -99,7 +103,8 @@ function inspect(roots: readonly string[], skills: ReadonlyMap<string, string>, 
     }
     const markdown = readSource(file);
     for (const site of extractSites(markdown, registry)) {
-      if (site.status !== 'harness') findings.push(`${file}:${site.line}: ${site.call}`);
+      if (site.status === 'harness' || (site.status === 'registered' && roleOf(site.call, registry) === 'read')) continue;
+      findings.push(`${file}:${site.line}: ${site.call}`);
     }
     for (const recipe of [PROSE_RECIPE, CLI_RECIPE, MCP_METADATA]) {
       const match = recipe.exec(markdown);
@@ -130,7 +135,8 @@ function assertAuthoringGraph(roots: readonly string[], skills: ReadonlyMap<stri
   expect([...visited].sort()).toEqual([...roots, ...expected].sort());
 }
 
-it('Authoring_AllReferencedPlanPaths_HaveZeroRemitCalls', () => {
+/** An authoring path holds no call that changes state. It can read, as the plan skill reads the current design units. */
+it('Authoring_AllReferencedPlanPaths_HaveNoWorkflowCall', () => {
   const canonical = sourceSkills();
   assertAuthoringGraph(commandPaths(path.join(CONTENT, 'design/commands')), canonical);
   const runtimeNames = readdirSync(path.join(CONTENT, 'harness/runtimes'))
@@ -152,6 +158,20 @@ it('Authoring_AllReferencedPlanPaths_HaveZeroRemitCalls', () => {
       );
     }
   }
+});
+
+/** A workflow call in an authoring skill is a finding, and a read beside it is not. */
+it('Authoring_WorkflowCallInThePlanSkill_IsAFindingAndARead_IsNot', () => {
+  const roots = commandPaths(path.join(CONTENT, 'design/commands'));
+  const skills = sourceSkills();
+  const plan = path.join(CONTENT, 'design/skills/plan/SKILL.md');
+  const clean = inspect(roots, skills);
+  expect(clean.visited.has(plan)).toBe(true);
+  expect(read(plan)).toMatch(/^remit design --files /m);
+  const seeded = inspect(roots, skills, (file) =>
+    file === plan ? `${read(file)}\n\`remit design -q "refund"\`\n\n\`remit prepare --input prepare-request.json\`\n` : read(file));
+  const lines = read(plan).split('\n').length;
+  expect(seeded.findings).toEqual([`${plan}:${lines + 3}: remit.prepare`]);
 });
 
 it('Authoring_RejectsUnsupportedTaskKeyRecipesInReferencedGuide', () => {
@@ -290,6 +310,51 @@ it('Skills_Decisions_HaveOneTypedSource', () => {
   const parsed = DesignPlanSchema.safeParse(JSON.parse(example));
   expect(parsed.success).toBe(true);
   expect(parsed.data?.decisions).toEqual([]);
+});
+
+/** The flags of each `remit design` command of a text, as the argument names of the design action. */
+function designFlagsOf(text: string): string[] {
+  const design = lifecycleViewActions.find((action) => action.name === 'design');
+  if (design === undefined) throw new Error('Missing registered design action.');
+  const aliases = new Map<string, string>(Object.entries(design.cli?.flags ?? {}).flatMap(([name, flag]): [string, string][] =>
+    flag.alias === undefined ? [] : [[`-${flag.alias}`, name]]));
+  return [...text.matchAll(/remit design ([^`\n]+)/g)].flatMap((match) =>
+    (match[1] ?? '').split(/\s+/).filter((token) => token.startsWith('-') && token !== '--json')
+      .map((token) => (token.startsWith('--') ? toCamel(token.slice(2)) : aliases.get(token) ?? token)));
+}
+
+/**
+ * Before it asks, the plan skill reads the current design units for the files of the change one time.
+ * It states each live decision as settled and asks no question about it, and it proposes a `supersedes` for each replaced unit.
+ */
+it('Plan_ReadsTheCurrentUnitsOnceBeforeItAsks', () => {
+  const plan = read(path.join(CONTENT, 'design/skills/plan/SKILL.md'));
+  const readAt = plan.indexOf('```bash\nremit design --files <file>,<file> --json\n```');
+  const settled = plan.indexOf('**A live decision is settled.**');
+  const questions = plan.indexOf('Send at most 12 of these points in one message');
+  expect(readAt).toBeGreaterThan(-1);
+  expect(readAt).toBeLessThan(settled);
+  expect(settled).toBeLessThan(questions);
+  expect(plan).toMatch(/Do not ask about its point again\. State it in the message as settled/);
+  expect(plan).toMatch(/that no live decision settles/);
+  expect(plan).toMatch(/\*\*A unit that the change replaces gets a proposed `supersedes`\.\*\*/);
+  expect(plan).toMatch(/Planning makes no call that changes state\. Its one Remit call is the read of the current design units\./);
+  expect(designFlagsOf(plan).sort()).toEqual(['current', 'files', 'path']);
+  for (const key of designFlagsOf(plan)) expect(Object.keys(DesignArgumentsSchema.shape)).toContain(key);
+});
+
+/** The delegate skill builds each worker packet from the design read of its task, and the worker makes no call. */
+it('Delegate_PacketComesFromTheDesignReadOfTheTask', () => {
+  const delegate = read(path.join(DELEGATE, 'SKILL.md'));
+  const prompt = read(path.join(DELEGATE, 'references/implementer-prompt.md'));
+  const extraction = delegate.split('### Task extraction\n')[1]?.split('\n## ')[0] ?? '';
+  expect(extraction).toContain('```bash\nremit design -f <featureId> -t <taskId> --json\n```');
+  expect(extraction).toMatch(/the worker makes no call and reads no design file/);
+  expect(delegate).toMatch(/A worker makes no Remit call\./);
+  expect(designFlagsOf(extraction)).toEqual(['featureId', 'taskId']);
+  expect(prompt).toMatch(/## Design Units\n\[The design read of the task/);
+  expect(prompt).toMatch(/make no Remit call, and read no design file/);
+  expect(prompt).toMatch(/"decision": "D-3"/);
 });
 
 const initialBytes = authoredMarkdown();

@@ -25,7 +25,20 @@ Dispatch fresh-context refuters with the harness subagent tool. Give them the lo
 
 Read the refuters' findings, revise the file locally, and repeat critique where the revisions affect a finding. When invoked with `--revise`, use the findings supplied by the caller. After three unsuccessful revision rounds, give the user the unresolved findings and ask for a design decision.
 
-After the critique, ask the user about the points that the design leaves open. Read the design and the code that the change touches. Find each point that the design does not decide and that changes what gets built. Send at most 12 of these points in one message, the most important first. Each question stands alone. It names the part of the product, states the options and states the default that you build when the user gives no answer.
+After the critique, ask the user about the points that the design leaves open. Read the design and the code that the change touches.
+
+Before you ask, read the current design units for the files of the change, one time. Name the `files` of the tasks, or the directory that holds them:
+
+```bash
+remit design --files <file>,<file> --json
+```
+
+`remit design --current --path <directory>/ --json` reads a directory. Each answer holds the live units of the earlier workflows that reach those files: their tasks, requirements and decisions, newest first. It changes no state. When the answer holds `fileRead`, read the record at that path. An empty answer means that no earlier workflow reaches the files.
+
+- **A live decision is settled.** It holds an earlier answer of the user. Do not ask about its point again. State it in the message as settled, with its reference, for example `Settled: billing#D-2, a refund goes to the card of the payment`.
+- **A unit that the change replaces gets a proposed `supersedes`.** Name each live requirement, task or decision whose intent the change replaces. Propose its reference in the `supersedes` of the requirement, task or decision of this plan that replaces it (`references/spec-template.md`). Show each proposal in the message, so that the one reply of the user covers it.
+
+Find each point that the design does not decide, that changes what gets built and that no live decision settles. Send at most 12 of these points in one message, the most important first. Each question stands alone. It names the part of the product, states the options and states the default that you build when the user gives no answer.
 
 The user replies one time in plain words. Give each point one status:
 
@@ -33,12 +46,12 @@ The user replies one time in plain words. Give each point one status:
 - `answered`: the user wrote another decision, and it is the answer.
 - `delegated`: the implementer decides and states the choice at settle. A point with no answer is delegated.
 
-Write each point into the `decisions` list of the plan block, with its question, default, status, `appliesTo` and `round` 1, and the answer of an `answered` point (`references/spec-template.md`). Do this before you take the digest, so that the approval covers the list. The list is the only record of the answers, and prepare binds each decision into the tasks that it reaches. The user never edits this structured text. If the design has no open point, ask nothing. Tell the user so in one line, and write an empty `decisions` list.
+Write each point into the `decisions` list of the plan block, with its question, default, status, `appliesTo` and `round` 1, and the answer of an `answered` point (`references/spec-template.md`). Do this before you take the digest, so that the approval covers the list. The list is the only record of the answers, and prepare binds each decision into the tasks that it reaches. Write each `supersedes` that the user did not refuse. The user never edits this structured text. If the design has no open point, ask nothing. Tell the user so in one line, with the settled decisions and the proposed `supersedes`, and write an empty `decisions` list.
 
 Read the completed file as raw bytes and retain its bare lowercase SHA-256 hex digest. Present that snapshot for approval, including prose, line endings and trailing whitespace in the digest. The one exception is the reply "approve" alone to the questions. It takes each default and approves the design in the same turn: record each point as `approved`, take the digest of those bytes, and use that reply as the approval of that snapshot. Do not ask for a second approval. Before handing off, verify that the current file still has that digest. If its bytes change, present the new snapshot for approval.
 
 ## Approved handoff to delegate
 
-Planning makes no Remit call. The approval of the file is a term of the first prepare.
+Planning makes no call that changes state. Its one Remit call is the read of the current design units. The approval of the file is a term of the first prepare.
 
 Give the coordinator the feature ID, absolute integration checkout, checkout-relative design reference, selected depth, and the approval decision and digest. For a new workflow also carry its type and integration base ref. A plan for a workflow other than `feature` states its track and synthesis policy in the workflow block of the plan (`references/spec-template.md`), so the handoff carries no separate track terms. The coordinator uses this handoff in the first prepare of the workflow.

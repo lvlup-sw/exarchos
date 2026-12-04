@@ -118,3 +118,15 @@ A plan for a workflow other than `feature` also holds a `workflow` object beside
 ```
 
 Use only the keys of the table. Prepare refuses a track that the workflow does not route on, the synthesis policy `on-request`, and a thorough debug plan with no `rcaPath` or `fixDesignPath`.
+
+## Earlier units
+
+A unit of an earlier workflow that this change replaces gets a `supersedes` reference, as `<feature>#<id>` or `<feature>#<id>@<version>`. The plan skill finds these units in the current design read of the files of the change, and it proposes each reference before the approval.
+
+| Where | Form |
+| --- | --- |
+| A requirement | Write the entry of `requirements` as an object: `{ "id": "DR-2", "supersedes": ["billing#DR-4"] }`. A plain id keeps its meaning. |
+| A task | Add `"supersedes": ["billing#T-03"]` to the task object. |
+| A decision | Add `"supersedes": ["billing#D-2"]` to the decision entry. |
+
+The approval digest covers each reference. Prepare marks each unit that a reference names as superseded, so a later current read does not return it.
