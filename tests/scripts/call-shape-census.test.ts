@@ -3,12 +3,15 @@
 // The live census shows only that the current skills resolve. These cases show that the census can fail.
 // The census gives an error for a counted action that the registry does not serve, and for a path with nothing to count.
 // It also gives an error when a path names a removed call, and when no path and no exclusion names a new call.
-// A Remit call in an authoring skill and a runbook fetch in any skill are errors too.
+//
+// A workflow call in an authoring skill and a runbook fetch in any skill are errors too.
+// A read is a call that the registry marks read-only. It is counted apart, and an authoring skill can hold it.
 
 import { describe, it, expect } from 'vitest';
 import { extractSites, type RegistrySnapshot } from '../../tools/audit/core/call-shape/extract.js';
 import {
   buildCallShapeCensus,
+  roleOf,
   type CensusInputs,
   type CensusModel,
   type WorkflowModel,
@@ -17,8 +20,8 @@ import {
 const REGISTRY: RegistrySnapshot = {
   counts: { tools: 2, visibleTools: 2, actions: 7 },
   tools: [
-    { name: 'fixture_gates', hidden: false, actions: ['check_gate', 'describe', 'finish', 'runbook'] },
-    { name: 'fixture_state', hidden: false, actions: ['describe', 'transition', 'update'] },
+    { name: 'fixture_gates', hidden: false, actions: ['check_gate', 'describe', 'finish', 'runbook'], reads: ['describe'] },
+    { name: 'fixture_state', hidden: false, actions: ['describe', 'transition', 'update'], reads: ['describe'] },
   ],
 };
 
@@ -155,15 +158,15 @@ describe('call-shape census', () => {
     expect(errors).toEqual([]);
     const [workflow] = census.workflows;
     expect(workflow?.normal.calls.map((call) => `${call.call}/${call.role}/${call.per}`)).toEqual([
-      'fixture_gates.check_gate/work/once',
+      'fixture_gates.check_gate/workflow/once',
       'native:load-skill:implementer/native/perTask',
-      'fixture_state.update/work/once',
-      'fixture_state.transition/work/once',
+      'fixture_state.update/workflow/once',
+      'fixture_state.transition/workflow/once',
     ]);
-    expect(workflow?.normal.counts.remit).toEqual({ fixed: 3, perTask: 0, perPr: 0, formula: '3', atUnit: 3 });
+    expect(workflow?.normal.counts.workflow).toEqual({ fixed: 3, perTask: 0, perPr: 0, formula: '3', atUnit: 3 });
     expect(workflow?.normal.counts.native.formula).toBe('1*tasks');
-    expect(workflow?.normal.counts.describe.formula).toBe('0');
-    expect(workflow?.exceptions[0]?.counts.remit.formula).toBe('2');
+    expect(workflow?.normal.counts.read.formula).toBe('0');
+    expect(workflow?.exceptions[0]?.counts.workflow.formula).toBe('2');
     expect(census.summary.map((row) => row.workflow)).toEqual(['fixture']);
     expect(census.sites[SKILL_PATH]?.every((site) => site.dispositions.length > 0)).toBe(true);
   });
@@ -223,7 +226,7 @@ describe('call-shape census', () => {
     ]);
   });
 
-  it('CallShapeCensus_NormalPathWithNoRemitCall_IsRefusedAsVacuous', () => {
+  it('CallShapeCensus_NormalPathWithNoWorkflowCall_IsRefusedAsVacuous', () => {
     const workflow: WorkflowModel = {
       ...WORKFLOW,
       normal: [WORKFLOW.normal[1] ?? WORKFLOW.normal[0]!],
@@ -260,7 +263,7 @@ describe('call-shape census', () => {
       ],
     };
     const { census, errors } = buildCallShapeCensus(inputsFor(CENSUS_FIXTURE), modelWith(workflow));
-    expect(census.workflows[0]?.normal.counts.remit.atUnit).toBe(1);
+    expect(census.workflows[0]?.normal.counts.workflow.atUnit).toBe(1);
     expect(errors).toEqual([
       'NORMAL_PATH_UNLOCATED fixture: no call on the normal path was located in its source, so the count does not depend on the extractor reading it',
     ]);
@@ -305,9 +308,56 @@ describe('call-shape census', () => {
     expect(errors).toEqual(['RUNBOOK_FETCH fixture/SKILL.md:3: no skill fetches a runbook']);
   });
 
-  /** An authoring source holds only harness calls, so a Remit call in it is refused. */
-  it('CallShapeCensus_RemitCallInAnAuthoringSkill_IsRefused', () => {
+  /** An authoring source holds no call that changes state, so each workflow call in it is refused by its line. */
+  it('CallShapeCensus_WorkflowCallInAnAuthoringSkill_IsRefused', () => {
     const { errors } = buildCallShapeCensus(inputsFor(CENSUS_FIXTURE), modelWith(WORKFLOW, ['fx']));
-    expect(errors).toEqual(['AUTHORING_REMIT_CALL fx: authoring must use only harness calls']);
+    const refusal = 'an authoring skill holds no call that changes state';
+    expect(errors).toEqual([
+      `AUTHORING_WORKFLOW_CALL fixture/SKILL.md:6 fixture_gates.check_gate: ${refusal}`,
+      `AUTHORING_WORKFLOW_CALL fixture/SKILL.md:14 fixture_state.update: ${refusal}`,
+      `AUTHORING_WORKFLOW_CALL fixture/SKILL.md:17 fixture_state.transition: ${refusal}`,
+      `AUTHORING_WORKFLOW_CALL fixture/SKILL.md:20 fixture_gates.check_gate: ${refusal}`,
+    ]);
+  });
+
+  /** A read in an authoring source passes, and the census counts it apart from the workflow calls. */
+  it('CallShapeCensus_ReadInAnAuthoringSkill_IsAllowedAndOutsideTheWorkflowCount', () => {
+    const authored = 'Before the questions, read the units with `fixture_state describe`.\n';
+    const workflow: WorkflowModel = {
+      ...WORKFLOW,
+      skills: ['au', 'fx'],
+      normal: [{ kind: 'site', ref: { source: 'au', call: 'fixture_state.describe', at: 'read the units' } }, ...WORKFLOW.normal],
+    };
+    const model: CensusModel = { sources: { au: 'author/SKILL.md', fx: SKILL_PATH }, authoring: ['au'], workflows: [workflow] };
+    const inputs: CensusInputs = { sourceTexts: { 'author/SKILL.md': authored, [SKILL_PATH]: CENSUS_FIXTURE }, registry: REGISTRY };
+    const { census, errors } = buildCallShapeCensus(inputs, model);
+    expect(errors).toEqual([]);
+    expect(census.workflows[0]?.normal.counts.workflow.atUnit).toBe(3);
+    expect(census.workflows[0]?.normal.counts.read).toEqual({ fixed: 1, perTask: 0, perPr: 0, formula: '1', atUnit: 1 });
+    expect(census.sites['author/SKILL.md']?.map((site) => `${site.call}/${site.role}`)).toEqual(['fixture_state.describe/read']);
+  });
+
+  /** A call is a read only when the registry marks its action read-only. The name of the action decides nothing. */
+  it('CallShapeCensus_RoleOfACall_ComesFromTheReadOnlyMarkOfTheRegistry', () => {
+    const unmarked: RegistrySnapshot = {
+      ...REGISTRY,
+      tools: REGISTRY.tools.map((tool) => ({ ...tool, reads: [] })),
+    };
+    expect(roleOf('fixture_state.describe', REGISTRY)).toBe('read');
+    expect(roleOf('fixture_state.describe', unmarked)).toBe('workflow');
+    expect(roleOf('fixture_state.update', REGISTRY)).toBe('workflow');
+    expect(roleOf('fixture_state.missing', REGISTRY)).toBe('workflow');
+    expect(roleOf('native:Bash', REGISTRY)).toBe('native');
+    expect(roleOf('fixture_gates.runbook', REGISTRY)).toBe('runbook-fetch');
+  });
+
+  /** A read-only mark on a name that is not an action of the tool is an error, because it can hide a workflow call. */
+  it('CallShapeCensus_ReadMarkOnAnUnknownAction_IsRefused', () => {
+    const marked: RegistrySnapshot = {
+      ...REGISTRY,
+      tools: REGISTRY.tools.map((tool) => (tool.name === 'fixture_state' ? { ...tool, reads: ['describe', 'peek'] } : tool)),
+    };
+    const { errors } = buildCallShapeCensus({ sourceTexts: { [SKILL_PATH]: CENSUS_FIXTURE }, registry: marked }, modelWith(WORKFLOW));
+    expect(errors).toEqual(['REGISTRY_READ_UNKNOWN: fixture_state.peek is marked read-only but is not an action']);
   });
 });

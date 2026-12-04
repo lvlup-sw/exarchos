@@ -1,15 +1,17 @@
 // Turns located call sites and recorded path judgements into the call-shape census.
-// For each workflow, the census counts the Remit calls that the skills of the
-// workflow prescribe up to the authority boundary of the workflow. It also records
-// the exception paths, the reads beside the two verbs and the harness calls.
+// For each workflow, the census counts the workflow calls that the skills of the
+// workflow prescribe up to the authority boundary of the workflow. A workflow call
+// is a Remit call that changes state. A read is a Remit call that the registry marks
+// read-only. The census records the reads, the exception paths and the harness calls
+// apart, and it counts no read in a workflow total.
 //
 // The census reports an error, not a smaller number, in each of these cases,
 // because each case can otherwise read as a true count:
 // - a judgement whose anchor does not resolve
 // - a counted call that the registry does not serve
 // - a located call that no judgement accounts for
-// - a workflow whose normal path holds no Remit call
-// - an Remit call in an authoring skill, or a runbook fetch anywhere
+// - a workflow whose normal path holds no workflow call
+// - a workflow call in an authoring skill, or a runbook fetch anywhere
 
 import {
   extractSites,
@@ -105,7 +107,7 @@ export interface WorkflowModel {
 export interface CensusModel {
   /** Source key to repo-relative path. Every located site in these files must be accounted for. */
   readonly sources: Readonly<Record<string, string>>;
-  /** The source keys of the authoring skills. They hold no Remit call, so they can hold no site at all. */
+  /** The source keys of the authoring skills. They hold no workflow call, so each of their sites is a read or a harness call. */
   readonly authoring: readonly string[];
   readonly workflows: readonly WorkflowModel[];
 }
@@ -116,7 +118,8 @@ export interface CensusInputs {
   readonly registry: RegistrySnapshot;
 }
 
-export type CallRole = 'work' | 'describe' | 'runbook-fetch' | 'native';
+/** A workflow call changes state. A read changes nothing. A native call is a harness call. */
+export type CallRole = 'workflow' | 'read' | 'runbook-fetch' | 'native';
 
 export interface CallEntry {
   readonly call: string;
@@ -138,8 +141,8 @@ export interface Tally {
 }
 
 export interface PathTally {
-  readonly remit: Tally;
-  readonly describe: Tally;
+  readonly workflow: Tally;
+  readonly read: Tally;
   readonly native: Tally;
 }
 
@@ -180,6 +183,7 @@ export interface SiteView {
   readonly line: number;
   readonly endLine: number;
   readonly call: string;
+  readonly role: CallRole;
   readonly pattern: SitePattern;
   readonly status: SiteStatus;
   readonly dispositions: readonly string[];
@@ -199,10 +203,10 @@ export interface Judgement {
 export interface SummaryRow {
   readonly workflow: string;
   readonly endsAt: string;
-  readonly normalRemit: string;
-  readonly normalRemitAtUnit: number;
-  readonly exceptions: readonly { readonly id: string; readonly remit: string; readonly atUnit: number }[];
-  readonly describe: string;
+  readonly normalWorkflow: string;
+  readonly normalWorkflowAtUnit: number;
+  readonly exceptions: readonly { readonly id: string; readonly workflow: string; readonly atUnit: number }[];
+  readonly read: string;
   readonly conditionalReads: number;
   readonly native: string;
   readonly trackNative?: Readonly<Record<string, string>>;
@@ -244,7 +248,7 @@ const METHOD: readonly string[] = [
   'Which path a located site belongs to is a recorded judgement anchored to text in its source. Every located site must be placed on a path or excluded with a reason, so a new call cannot be silently ignored and a removed one cannot silently count as zero.',
   'Where the prose names a loop, a call is counted per task, pull request, or capsule page and reported as a formula. Where it names none, the call is counted once.',
   'Exception paths count only the calls their branch names. Re-runs the prose does not name are not counted, so exception counts are lower bounds.',
-  'describe calls are Remit calls, counted apart from work calls. Harness calls are counted apart and are in no Remit total. An authoring skill holds no Remit call, and no skill fetches a runbook.',
+  'A workflow call is a Remit call that changes state. A read is a Remit call that the registry marks read-only. Reads and harness calls are counted apart and are in no workflow total. An authoring skill holds no workflow call and can read, and no skill fetches a runbook.',
 ];
 
 const LOOPS: Readonly<Record<string, string>> = {
@@ -254,12 +258,18 @@ const LOOPS: Readonly<Record<string, string>> = {
   atUnit: 'every loop variable set to 1',
 };
 
-/** The role of a call: a work call, a describe read, a runbook fetch or a harness call. */
-export function roleOf(call: string): CallRole {
+/**
+ * The role of a call: a workflow call, a read, a runbook fetch or a harness call.
+ * A call is a read only when the registry serves it and marks it read-only. Any other Remit call is a workflow call.
+ */
+export function roleOf(call: string, registry: RegistrySnapshot): CallRole {
   if (call.startsWith('native:')) return 'native';
-  if (call.endsWith('.describe') || call === 'remit.inspect') return 'describe';
   if (call.endsWith('.runbook')) return 'runbook-fetch';
-  return 'work';
+  const dot = call.indexOf('.');
+  const tool = registry.tools.find((entry) => entry.name === call.slice(0, dot));
+  const action = call.slice(dot + 1);
+  if (dot > 0 && tool !== undefined && tool.actions.includes(action) && tool.reads.includes(action)) return 'read';
+  return 'workflow';
 }
 
 function formulaOf(fixed: number, perTask: number, perPr: number, perPage: number): string {
@@ -292,7 +302,7 @@ function tally(calls: readonly CallEntry[], role: CallRole): Tally {
 }
 
 function tallyPath(calls: readonly CallEntry[]): PathTally {
-  return { remit: tally(calls, 'work'), describe: tally(calls, 'describe'), native: tally(calls, 'native') };
+  return { workflow: tally(calls, 'workflow'), read: tally(calls, 'read'), native: tally(calls, 'native') };
 }
 
 /**
@@ -316,6 +326,11 @@ export function buildCallShapeCensus(
     fail(`REGISTRY_COUNT_MISMATCH: the snapshot counts ${registry.counts.actions} actions but lists ${actionIds.length}`);
   }
   const registered = new Set(actionIds);
+  for (const tool of registry.tools) {
+    for (const read of tool.reads) {
+      if (!tool.actions.includes(read)) fail(`REGISTRY_READ_UNKNOWN: ${tool.name}.${read} is marked read-only but is not an action`);
+    }
+  }
 
   const texts = new Map<string, string>();
   const sitesBySource = new Map<string, readonly Site[]>();
@@ -335,12 +350,15 @@ export function buildCallShapeCensus(
     texts.set(key, text);
     const sites = extractSites(text, registry);
     if (authoring.has(key)) {
-      if (sites.some((site) => site.status !== 'harness')) fail(`AUTHORING_REMIT_CALL ${key}: authoring must use only harness calls`);
+      for (const site of sites) {
+        if (site.status === 'harness' || (site.status === 'registered' && roleOf(site.call, registry) === 'read')) continue;
+        fail(`AUTHORING_WORKFLOW_CALL ${file}:${site.line} ${site.call}: an authoring skill holds no call that changes state`);
+      }
     } else if (sites.length === 0) {
       fail(`EMPTY_SOURCE ${file}: the extractor located no call sites`);
     }
     for (const site of sites) {
-      if (roleOf(site.call) === 'runbook-fetch') fail(`RUNBOOK_FETCH ${file}:${site.line}: no skill fetches a runbook`);
+      if (roleOf(site.call, registry) === 'runbook-fetch') fail(`RUNBOOK_FETCH ${file}:${site.line}: no skill fetches a runbook`);
     }
     sitesBySource.set(key, sites);
   }
@@ -391,13 +409,13 @@ export function buildCallShapeCensus(
       if (site.status !== 'registered' && site.status !== 'harness') {
         fail(`UNREGISTERED_STEP ${label}: ${source}:${site.line} ${site.call} is ${site.status} and cannot be counted`);
       }
-      return [{ call: site.call, role: roleOf(site.call), per, source, line: site.line, via: 'site' }];
+      return [{ call: site.call, role: roleOf(site.call, registry), per, source, line: site.line, via: 'site' }];
     }
     const at = locate(step.cite, `${label} ${step.call}`, 'UNRESOLVED_CITE');
     if (!step.call.startsWith('native:') && !registered.has(step.call)) {
       fail(`UNREGISTERED_STEP ${label}: the mentioned call ${step.call} is not a registered action`);
     }
-    return [{ call: step.call, role: roleOf(step.call), per, source: at.source, line: at.line, via: 'mention' }];
+    return [{ call: step.call, role: roleOf(step.call, registry), per, source: at.source, line: at.line, via: 'mention' }];
   };
 
   const judgements: Judgement[] = [];
@@ -430,9 +448,9 @@ export function buildCallShapeCensus(
       const calls = callsFor(track);
       return [track, { calls, counts: tallyPath(calls) }];
     }));
-    if (normalCounts.remit.atUnit === 0) {
+    if (normalCounts.workflow.atUnit === 0) {
       fail(
-        `EMPTY_NORMAL_PATH ${workflow.id}: no Remit work call resolved on the normal path, and a census that counts nothing cannot tell zero calls from a broken extractor`,
+        `EMPTY_NORMAL_PATH ${workflow.id}: no workflow call resolved on the normal path, and a census that counts nothing cannot tell zero calls from a broken extractor`,
       );
     }
     if (!normalCalls.some((call) => call.via === 'site')) {
@@ -542,21 +560,29 @@ export function buildCallShapeCensus(
       if (labels.length === 0) {
         fail(`UNDISPOSITIONED_SITE ${fileOf(key)}:${site.line} ${site.call} is on no path and excluded by no judgement`);
       }
-      return { line: site.line, endLine: site.endLine, call: site.call, pattern: site.pattern, status: site.status, dispositions: labels };
+      return {
+        line: site.line,
+        endLine: site.endLine,
+        call: site.call,
+        role: roleOf(site.call, registry),
+        pattern: site.pattern,
+        status: site.status,
+        dispositions: labels,
+      };
     });
   }
 
   const summary: SummaryRow[] = workflows.map((workflow) => ({
     workflow: workflow.id,
     endsAt: workflow.boundary.label,
-    normalRemit: workflow.normal.counts.remit.formula,
-    normalRemitAtUnit: workflow.normal.counts.remit.atUnit,
+    normalWorkflow: workflow.normal.counts.workflow.formula,
+    normalWorkflowAtUnit: workflow.normal.counts.workflow.atUnit,
     exceptions: workflow.exceptions.map((exception) => ({
       id: exception.id,
-      remit: exception.counts.remit.formula,
-      atUnit: exception.counts.remit.atUnit,
+      workflow: exception.counts.workflow.formula,
+      atUnit: exception.counts.workflow.atUnit,
     })),
-    describe: workflow.normal.counts.describe.formula,
+    read: workflow.normal.counts.read.formula,
     conditionalReads: workflow.conditional.filter((call) => call.role !== 'native').length,
     native: workflow.normal.counts.native.formula,
     ...(workflow.tracks === undefined ? {} : {
@@ -587,7 +613,7 @@ export function buildCallShapeCensus(
       ),
     },
     scope: {
-      counted: 'Remit calls and harness calls spelled out in the SKILL.md body of each skill that a workflow passes through.',
+      counted: 'Workflow calls, reads and harness calls spelled out in the SKILL.md body of each skill that a workflow passes through.',
       lowerBound:
         'The references/ files a SKILL.md names are not read. A call whose only recipe lives there is not counted, so every path here is a lower bound on what the full skill tree prescribes.',
       unreadReferences: Object.entries(model.sources).map(([key, file]) => ({

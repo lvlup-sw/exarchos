@@ -52,8 +52,19 @@ const FEATURE: WorkflowModel = {
     },
     {
       kind: 'site',
+      ref: at('plan', `${V}.design`, 'remit design --files <file>,<file> --json'),
+      why: 'planning reads the current design units for the files of the change one time, before it asks. A read changes no state, so it is no workflow call',
+    },
+    {
+      kind: 'site',
       ref: PREPARE,
       why: 'starts the workflow from the approved typed plan and compiles the capsule of the whole workflow, and announces its tasks in the same commit',
+    },
+    {
+      kind: 'site',
+      ref: at('delegate', `${V}.design`, 'remit design -f <featureId> -t <taskId> --json'),
+      per: 'perTask',
+      why: 'the coordinator reads the design units of each task and builds its packet from them. The worker makes no call',
     },
     {
       kind: 'mention', call: 'native:dispatch',
@@ -208,6 +219,11 @@ const FEATURE: WorkflowModel = {
       ref: at('review', `${O}.settle`, 'remit settle --input critic-request.json'),
       kind: 'alternate-mode',
       why: 'a critic-only batch when the review skill runs on its own. From the delegate skill, the claim goes into the delegate batch, and the review makes no call',
+    },
+    {
+      ref: at('plan', `${V}.design`, 'remit design --current --path <directory>/ --json'),
+      kind: 'alternate-mode',
+      why: 'the same one read of the current units, for a directory in place of a list of files',
     },
     { ref: at('delegate', 'native:load-skill:synthesize', 'Load `@skills/synthesize/SKILL.md`'), kind: 'beyond-boundary', why: 'invokes the synthesize skill after the settle that completes the workflow' },
     {

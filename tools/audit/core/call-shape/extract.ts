@@ -12,6 +12,8 @@ export interface RegistryTool {
   readonly name: string;
   readonly hidden: boolean;
   readonly actions: readonly string[];
+  /** The actions that the registry marks read-only. A call of one of them is a read, not a workflow call. */
+  readonly reads: readonly string[];
 }
 
 export interface RegistrySnapshot {
@@ -59,6 +61,8 @@ const CLI_VERBS: Readonly<Record<string, string>> = {
   capsule: 'remit.read_prepared_capsule',
   read_prepared_capsule: 'remit.read_prepared_capsule',
   describe: 'remit.describe',
+  design: 'remit.design',
+  find: 'remit.find',
   inspect: 'remit.inspect',
   export: 'remit.export',
   doctor: 'remit.doctor',

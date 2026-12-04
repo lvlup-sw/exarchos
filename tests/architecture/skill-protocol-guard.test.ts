@@ -21,7 +21,7 @@ const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const ROOTS: readonly string[] = ['content', 'rendered', 'skills'];
 
 /** The workflow, support, and installation commands that a skill can name. */
-const CLI_VERBS: ReadonlySet<string> = new Set(['prepare', 'settle', 'capsule', 'describe', 'export', 'doctor', 'onboard', 'feedback', 'skills', 'testgen']);
+const CLI_VERBS: ReadonlySet<string> = new Set(['prepare', 'settle', 'capsule', 'describe', 'design', 'export', 'doctor', 'onboard', 'feedback', 'skills', 'testgen']);
 
 /** The name of a removed MCP tool. The census of the test tree refuses the literal name, so the guard builds it. */
 function removedTool(name: string): string {

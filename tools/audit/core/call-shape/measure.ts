@@ -13,12 +13,13 @@ import { TOOL_REGISTRY } from '../../../../src/registry.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 
-/** The tool names and the action roster of the live registry. */
+/** The tool names, the action roster and the read-only actions of the live registry. */
 function liveRegistry(): RegistrySnapshot {
   const tools = TOOL_REGISTRY.map((tool) => ({
     name: tool.name,
     hidden: tool.hidden === true,
     actions: tool.actions.map((action) => action.name),
+    reads: tool.actions.filter((action) => action.annotations.readOnly).map((action) => action.name),
   }));
   return {
     counts: {
