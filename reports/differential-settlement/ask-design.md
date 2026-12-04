@@ -1,10 +1,9 @@
 # Design units in Remit: the ask, the record, the read and the check
 
-Date: 2026-12-03. Status: a design for the maintainer to approve. It replaces the earlier drafts of this
+Date: 2026-12-03. Status: approved by the maintainer on 2026-12-03. It replaces the earlier drafts of this
 file. Nothing under `src/`, `content/` or `tests/` changed. An agent on `claude-fable-5-2` wrote it. The
 facts about Remit are from `origin/main` at `45bf39630`. The facts about Strategos are from a local clone,
-read by an agent on Opus. After approval, the plan skill adds the typed task block and the file goes to
-`docs/specs/`.
+read by an agent on Opus. The slices are in `ask-slice-plan.md`.
 
 ## Design & Rationale
 
@@ -414,7 +413,7 @@ The capsule pins the base commit and the integration tip. Settle runs each check
 
 ## Decomposition
 
-The plan skill adds the `remit-plan-v1` block here after the approval. The order of the slices:
+`ask-slice-plan.md` holds the plan of each slice. The order of the slices:
 
 | Slice | Requirements | Depends on |
 |---|---|---|

@@ -1,0 +1,161 @@
+# Design units: slice plan
+
+Date: 2026-12-03. The maintainer approved `ask-design.md` on this date. This plan decomposes it.
+
+Method, as for #1928: the work lands as slices, and each slice is a normal pull request. No capsule for each
+task, no typed-plan revisions and no refuter rounds. Each slice runs through one slice workflow: build in
+steps, the full verification, one independent review with one fix round, and a branch that is ready for a
+pull request. The model for the workflow is `workflows/1928-slice.js` in the #1928 coordinator folder, with
+its `verify-task.py`.
+
+## Rules for every slice
+
+- The slice owns any file that its change needs. The listed files are the start, not a fence.
+- The full verification passes before the review: typecheck, build, `lint:comments`, `render:guard`, knip,
+  and the whole root vitest run with the branch binary first on PATH.
+- Each subagent runs on Opus or Sonnet. The coordinator builds nothing itself.
+- No push, no pull request and no tracker post. A slice ends at a local branch and a drafted body.
+- A change to `src/contract/contract-authority.lock.json` goes to the maintainer at review.
+- A slice that changes a decision or a leg of the plane updates
+  `.remit/knowledge/semantic-plane.context.yaml` in the same pull request.
+- A new action changes pinned counts and rosters. The slice finds each one from the failing tests, and it
+  changes a pin only where the new action is the cause.
+- Old events, receipts and capsules keep their read results.
+
+## Order
+
+| Slice | Repository | Base | Waits for |
+|---|---|---|---|
+| A. The ask in the skills | Remit | `main` | Nothing |
+| B. The unit contract | Strategos | `main` | Nothing |
+| C. Typed decisions, units at prepare, binding | Remit | `main` | The release of B |
+| D. The read verb and its test | Remit | C | C |
+| E. State and result from settle | Remit | D | C |
+| F. The skills use the units, and the correction | Remit | E | A merged, D, E |
+| G. Checks, testgen and `verified` | Remit | F | C, E |
+
+A and B start now and do not touch the same files. C to G are one stack.
+
+## Slices
+
+### A: The ask in the skills (DR-1)
+
+- Branch: `design-units/a-ask-skill`, from `main`.
+- Files: `content/design/skills/plan/SKILL.md`, `content/design/skills/plan/references/spec-template.md`,
+  `content/delivery/skills/oneshot/SKILL.md`, `content/delivery/skills/delegate/SKILL.md`, and the rendered
+  tree from `npm run build:skills`.
+
+**Acceptance**
+
+- The plan skill has the ask step between the critique and the approval digest: at most 12 points, each
+  with its options and its default, in one message.
+- The reply "approve" alone takes each default and approves the design in the same turn.
+- The spec template has a Decisions section in plain markdown: id, question, default, status, answer and
+  what it applies to. The typed plan block does not change, because its schema is strict.
+- A design with no open point gets no question and one line that says so.
+- The delegate skill tells a worker to state each delegated point that it chose as a `rationale` entry.
+- Planning still makes no Remit call in this slice.
+
+**Notes**
+
+- Write the text with the `simple-english` skill. A reference file has no frontmatter.
+- Tests pin skill prose. Find them by the names of the skills, and change a pin only for this text.
+
+### B: The unit contract (DR-3), in Strategos
+
+- Branch: `design-units/unit-contract`, from `main` of Strategos.
+- Files: new TypeSpec models under `src/Strategos.Contracts/`, the generated JSON Schema, C# records and Zod
+  types, the changelog and the version of the package.
+
+**Acceptance**
+
+- Four models exist: the unit (kind, reference, title, text, digest, design version), the relation
+  (implements, applies to, touches, supersedes), the state (approved, settled, unresolved, revised,
+  superseded, with the ledger row that set it) and the result (status, evidence, verification, integration
+  tip, choices, and the level of a decision: chosen, settled-under, verified).
+- A decision is a unit with the fields of DR-2 and the optional check of DR-10.
+- The field names follow the descriptors of the ontology library: kind, property, link, lifecycle state.
+- One JSON example of each model parses with the Zod type and with the C# record, to the same values.
+- The package has a new version. The release is the maintainer's step.
+
+**Notes**
+
+- Read the present state of the package first. The clone that the design read is behind the version that
+  Remit pins.
+- The open fields of the process layer in `OntologicalLifecycle.tsp` can take these models later. This
+  slice does not change them.
+
+### C: Typed decisions, units at prepare, binding (DR-2, DR-4)
+
+- Branch: `design-units/c-units-at-prepare`, from `main`, after the release of B.
+- Files: `src/workflow/design-record/schema.ts`, `validate.ts`, `plan-checks.ts`,
+  `src/verbs/prepare/bind-knowledge.ts`, `src/verbs/prepare/schemas.ts`, the prepare handler, a new
+  projection beside `src/projections/views/lifecycle/`, `package.json` for the new package version, and the
+  spec template for the typed `decisions` list.
+
+**Acceptance**
+
+- The acceptance criteria of DR-2 and DR-4.
+- Prepare keeps the text of the design record in the bundle for each typed plan.
+- The unit store rebuilds from the ledger and the bundle store to the same rows.
+- A plan with no `decisions` list prepares to the same capsule digest as before this slice.
+
+### D: The read verb and its test (DR-6, DR-7)
+
+- Branch: `design-units/d-read-verb`, on C.
+- Files: `src/registry/actions/view/lifecycle.ts`, a handler beside `src/projections/views/lifecycle/`, the
+  generated CLI surface, a benchmark under `tests/benchmarks/`.
+
+**Acceptance**
+
+- The acceptance criteria of DR-6 for unit, context, find and export of the record, and of DR-7.
+- The reads that need a result (current by state, history) return what prepare wrote. E completes them.
+- The action is declared one time. `find` does not change.
+
+### E: State and result from settle (DR-5)
+
+- Branch: `design-units/e-settle-record`, on D.
+- Files: `src/registry/actions/orchestrate/settle.ts`, `src/verbs/settle/adjudicate.ts`, the settle handler,
+  the projection of C.
+
+**Acceptance**
+
+- The acceptance criteria of DR-5.
+- A settlement of a capsule from before this slice folds to units with a state and no decision.
+- Current and history of D return the state and the result.
+
+### F: The skills use the units, and the correction (DR-8, DR-9)
+
+- Branch: `design-units/f-skills-read`, on E, after A merged.
+- Files: the plan, delegate and oneshot skills, the pull request skill, the knowledge file,
+  `tools/audit/core/call-shape/`.
+
+**Acceptance**
+
+- The acceptance criteria of DR-8 and DR-9.
+- The knowledge file holds the dated change: an authoring skill makes no call that changes state, and it can
+  read.
+- The call-shape census counts workflow calls only, and it passes.
+
+### G: Checks, testgen and `verified` (DR-10, DR-11)
+
+- Branch: `design-units/g-checks`, on F.
+- Files: the plan schema, the settle handler and its check runner, `src/verbs/settle/adjudicate.ts`, the
+  plan skill, and `src/testgen/` only if a case with an expected value needs a change.
+
+**Acceptance**
+
+- The acceptance criteria of DR-10 and DR-11.
+- The first step of the slice runs the testgen emitters with a case that holds an expected value, and
+  records how the emitted test exposes its cases. The design did not verify this.
+- The first step also reads why the proof that reverted source files was retired, and states how the run at
+  the base commit differs.
+
+## What needs the maintainer
+
+- The release of the Strategos package after B.
+- The contract authority lock in D, E and G.
+- The dated change of the rule of 2026-11-05 in F.
+- The place of the design of record. It is `reports/differential-settlement/ask-design.md` on the branch of
+  pull request #2340 today. The move to the docs repository is the maintainer's step.
+- Each push and each pull request.
