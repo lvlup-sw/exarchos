@@ -90,7 +90,7 @@ flowchart LR
 | `unit.pinned` | boolean | The prepared row is the first row that pins this unit |
 | `unit.textChanged` | boolean | The prepared row pins a later design version of the same workflow with other text for this unit |
 | `unit.namedInSupersedes` | boolean | A unit of the prepared row names this unit in `supersedes` |
-| `batch.reachedTasks` | integer | The tasks of the unit that the batch accepts or leaves unresolved |
+| `batch.reachedTasks` | integer | The tasks of the unit that the batch accepts or leaves unresolved. For a decision, an accepted task that states a choice for it also counts |
 | `tasks.count` | integer | The tasks of the unit |
 | `tasks.unresolved` | integer | The tasks of the unit that are unresolved after the row |
 | `tasks.notSettled` | integer | The tasks of the unit that are not settled after the row |
@@ -112,6 +112,8 @@ tasks of a decision are the tasks that it applies to, directly or through a requ
   of Remit resolves each of these.
 - When one prepared row changes the text of a unit and also names it in `supersedes`, the unit is
   `superseded`, because the author named it.
+- A requirement gets its result when the table admits `settled` for its facts at the settlement row. Remit
+  holds no copy of that guard.
 - **The state says what Remit verified at settle.** It makes no claim about commits after that. A measure by
   Git revision is out of date almost each time, so this design has none.
 - **Result of a task:** the status of its claim, its evidence, its verification results, the integration tip
