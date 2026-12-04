@@ -9,7 +9,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { DesignUnitV1 } from '@lvlup-sw/strategos-contracts';
 import Database from 'better-sqlite3';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { contentDigest } from '../../src/contract/capsule/capsule-digest.js';
 import { deriveLocalOperatorIdentity, snapshotCallerAuthorization } from '../../src/dispatch/caller-identity.js';
 import { dispatch, type DispatchContext } from '../../src/dispatch/core/dispatch.js';
@@ -19,7 +19,8 @@ import { EventStore } from '../../src/events/store.js';
 import { ECONOMY_META_DEGRADED, ECONOMY_META_TRUNCATED, type ToolResult } from '../../src/format.js';
 import { handleDesign } from '../../src/projections/views/design-units/read.js';
 import { DesignOutputSchema } from '../../src/projections/views/design-units/read-schema.js';
-import { foldPreparedUnits } from '../../src/projections/views/design-units/store.js';
+import { foldPreparedUnits, rebuildDesignUnits } from '../../src/projections/views/design-units/store.js';
+import { WorkflowPreparedData } from '../../src/events/schemas.js';
 import { EMPTY_DESIGN_UNIT_ROWS } from '../../src/storage/sqlite/design-unit-rows.js';
 import { handleOrchestrate } from '../../src/verbs/composite.js';
 import { handlePrepare, type PrepareDeps } from '../../src/verbs/prepare/handler.js';
@@ -34,6 +35,7 @@ const HEAD = 'a'.repeat(40);
 const cleanup: (() => Promise<void> | void)[] = [];
 
 afterEach(async () => {
+  vi.restoreAllMocks();
   for (const close of cleanup.splice(0).reverse()) await close();
 });
 
@@ -504,5 +506,93 @@ describe('remit design', () => {
       expect(result.success, JSON.stringify(args)).toBe(false);
       expect(result.error?.code).toBe('INVALID_INPUT');
     }
+  });
+});
+
+/** Makes the custody read of the bundle of the first prepared row of a stream fail, as a missing blob does. */
+async function loseFirstBundle(events: EventStore, stream: string): Promise<void> {
+  const row = (await events.query(stream)).find(entry => entry.type === 'workflow.prepared');
+  const digest = JSON.stringify(WorkflowPreparedData.parse(row?.data).bundleRefs[0]?.digest);
+  const store = events.bundleStore;
+  const resolve = store.resolve.bind(store);
+  vi.spyOn(store, 'resolve').mockImplementation(async (wanted, signal) => {
+    if (JSON.stringify(wanted) === digest) throw new Error('The blob is not in the store.');
+    return resolve(wanted, signal);
+  });
+}
+
+/** The incomplete streams of an answer. */
+function incompleteOf(data: Record<string, unknown>): { streamId: string; capsuleVersion: number | null; reason: string }[] | undefined {
+  return data.incomplete as { streamId: string; capsuleVersion: number | null; reason: string }[] | undefined;
+}
+
+describe('remit design over an incomplete unit store', () => {
+  /**
+   * The store of a stream lost its rows, and the custody of its first bundle is missing, so the fold marks the stream incomplete.
+   * Each read that touches the stream names the stream, the capsule version and the reason, also an unchanged answer.
+   */
+  it('IncompleteStream_EachReadThatTouchesIt_NamesTheStreamTheCapsuleVersionAndTheReason', async () => {
+    const s = await fixture();
+    await s.prepare('feat', recordOf('Feat', TASKS, DECISIONS));
+    await s.prepare('feat', recordOf('Feat again', TASKS, DECISIONS));
+    s.events.replaceDesignUnits('feat', EMPTY_DESIGN_UNIT_ROWS);
+    await loseFirstBundle(s.events, 'feat');
+
+    const reads: Record<string, unknown>[] = [
+      { featureId: 'feat' }, { id: ['feat#DR-1'] }, { featureId: 'feat', taskId: 'left' }, { files: ['src/b.ts'] },
+      { current: true, path: 'src/' }, { history: 'feat#DR-1' }, { featureId: 'feat', export: 'decisions' }, { query: 'operator grant' },
+    ];
+    for (const args of reads) {
+      const data = await s.read(args);
+      const incomplete = incompleteOf(data);
+      expect(incomplete, JSON.stringify(args)).toHaveLength(1);
+      expect(incomplete?.[0]).toMatchObject({ streamId: 'feat', capsuleVersion: 1 });
+      expect(incomplete?.[0]?.reason).toContain('The blob is not in the store.');
+      expect(String(data.message)).toContain('not complete');
+      const again = await s.read({ ...args, ifDigest: data.digest });
+      expect(again).toEqual({ read: data.read, digest: data.digest, unchanged: true, incomplete });
+    }
+    expect(referencesOf(await s.read({ featureId: 'feat' })).length).toBeGreaterThan(0);
+  });
+
+  /** A read of a stream with a complete store answers as before, with the same digest, while another stream is incomplete. */
+  it('CompleteStream_AnswersAsBefore_WhileAnotherStreamIsIncomplete', async () => {
+    const s = await fixture();
+    await s.prepare('feat', recordOf('Feat', TASKS, DECISIONS));
+    await s.prepare('other', recordOf('Other', [task('solo', { title: 'Solo task', files: ['src/z.ts'], implements: ['DR-1', 'DR-2', 'DR-3'] })], []));
+    const scoped: Record<string, unknown>[] = [
+      { featureId: 'feat' }, { id: ['feat#DR-1'] }, { featureId: 'feat', taskId: 'left' }, { files: ['src/b.ts'], featureId: 'feat' },
+      { current: true, path: 'src/', featureId: 'feat' }, { history: 'feat#DR-1' }, { featureId: 'feat', export: 'record' },
+      { query: 'operator grant', featureId: 'feat' },
+    ];
+    const before = await Promise.all(scoped.map(args => s.read(args)));
+    const last = (await s.events.query('other')).at(-1)?.sequence ?? 0;
+    s.events.replaceDesignUnits('other', s.events.readDesignUnits('other'),
+      { sequence: last, complete: false, reason: 'The blob is not in the store.', capsuleVersion: 1 });
+
+    for (const [index, args] of scoped.entries()) {
+      const data = await s.read(args);
+      expect(data, JSON.stringify(args)).toEqual(before[index]);
+      expect(data.incomplete).toBeUndefined();
+    }
+    const every = await s.read({ query: 'operator grant' });
+    expect(incompleteOf(every)).toEqual([{ streamId: 'other', capsuleVersion: 1, reason: 'The blob is not in the store.' }]);
+    expect(incompleteOf(await s.read({ id: ['other#DR-1'] }))).toEqual([{ streamId: 'other', capsuleVersion: 1, reason: 'The blob is not in the store.' }]);
+  });
+
+  /** A rebuild with the custody back marks the stream complete, and a read of it no longer names it. */
+  it('RebuildWithCustodyBack_MarksTheStreamComplete_AndAReadNoLongerNamesIt', async () => {
+    const s = await fixture();
+    await s.prepare('feat', recordOf('Feat', TASKS, DECISIONS));
+    await s.prepare('feat', recordOf('Feat again', TASKS, DECISIONS));
+    s.events.replaceDesignUnits('feat', EMPTY_DESIGN_UNIT_ROWS);
+    await loseFirstBundle(s.events, 'feat');
+    expect(incompleteOf(await s.read({ featureId: 'feat' }))).toHaveLength(1);
+
+    vi.restoreAllMocks();
+    await rebuildDesignUnits(s.events, 'feat');
+    const data = await s.read({ featureId: 'feat' });
+    expect(data.incomplete).toBeUndefined();
+    expect(data.message).toBeUndefined();
   });
 });

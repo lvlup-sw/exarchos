@@ -149,17 +149,30 @@ const FileReadSchema = z.object({
   reason: z.enum(['small-record', 'large-answer']),
 }).strict();
 
+/**
+ * One stream that a read touches whose unit store is not complete: the fold did not read one of its prepared records.
+ * `capsuleVersion` and `reason` name the first record that the fold did not read. The answer can lack units of this stream.
+ */
+const IncompleteStreamSchema = z.object({
+  streamId: z.string(),
+  capsuleVersion: z.number().nullable(),
+  reason: z.string(),
+}).strict();
+
 /** The answer of a read whose digest is the digest that the caller gave. */
 const UnchangedSchema = z.object({
   read: DesignReadSchema,
   digest: z.string(),
   unchanged: z.literal(true),
+  incomplete: z.array(IncompleteStreamSchema).optional(),
 }).strict();
 
 /**
  * The answer of a read. A unit, context and current read return units, a find and an outline return heads.
  * A history read returns versions. An export returns markdown and the units that it holds.
  * When the file read is cheaper, the answer holds `fileRead`. Each unit then has no intent, and an export has no markdown.
+ *
+ * `incomplete` names each touched stream whose unit store is not complete. An answer with it is not a complete answer.
  */
 const AnswerSchema = z.object({
   read: DesignReadSchema,
@@ -175,6 +188,7 @@ const AnswerSchema = z.object({
   fileRead: FileReadSchema.optional(),
   omitted: z.array(OmittedUnitSchema),
   missing: z.array(z.string()).optional(),
+  incomplete: z.array(IncompleteStreamSchema).optional(),
   budget: z.object({ tokens: z.number(), used: z.number() }).strict(),
 }).strict();
 
@@ -192,6 +206,9 @@ export type DesignStateChange = z.infer<typeof StateChangeSchema>;
 
 /** The pointer to the file of the record. */
 export type DesignFileRead = z.infer<typeof FileReadSchema>;
+
+/** One touched stream whose unit store is not complete. */
+export type DesignIncompleteStream = z.infer<typeof IncompleteStreamSchema>;
 
 /** One head of an answer. */
 export type DesignUnitHead = z.infer<typeof DesignUnitHeadSchema>;

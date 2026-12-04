@@ -4,6 +4,7 @@ import { WorkflowEventBase } from './schemas.js';
 import type { WorkflowEvent } from './schemas.js';
 import type { StorageBackend } from '../storage/backend.js';
 import type {
+  DesignUnitFoldOfStream,
   DesignUnitFoldPosition,
   DesignUnitLinkOfStream,
   DesignUnitRowSet,
@@ -586,6 +587,11 @@ export class EventStore {
   /** Reads the fold position of one stream, or `undefined` when the store never folded it. */
   readDesignUnitFoldPosition(streamId: string): DesignUnitFoldPosition | undefined {
     return this.getAppender().ensureSqliteBackendSync().readDesignUnitFoldPosition(streamId);
+  }
+
+  /** Reads the fold position of each stream whose fold is not complete. */
+  readIncompleteDesignUnitFolds(): DesignUnitFoldOfStream[] {
+    return this.getAppender().ensureSqliteBackendSync().readIncompleteDesignUnitFolds();
   }
 
   /**
