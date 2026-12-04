@@ -96,7 +96,7 @@ function fileDigest(bytes: Buffer): string {
 
 /** The methods of the event store that write a ledger row, a stream or a design unit row. */
 const WRITERS = ['append', 'appendValidated', 'batchAppend', 'appendTrailAtomically', 'replaceDesignUnits',
-  'fillDesignUnitsIfEmpty', 'registerStream', 'refreshSequence'] as const;
+  'advanceDesignUnits', 'registerStream', 'refreshSequence'] as const;
 
 /** One prepared record: its stream, its checkout, the bytes of its file and its number of tasks. */
 interface PreparedRecord {
