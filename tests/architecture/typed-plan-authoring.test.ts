@@ -357,6 +357,38 @@ it('Delegate_PacketComesFromTheDesignReadOfTheTask', () => {
   expect(prompt).toMatch(/"decision": "D-3"/);
 });
 
+/**
+ * The pull request skill writes the Design Decisions section from the decisions export of the workflow, one bullet for each decision.
+ * The mirror for Claude Code holds the same text, and the read names only arguments that the design action takes.
+ */
+it('WritePr_DesignDecisionsComeFromTheExport', () => {
+  const skill = read(path.join(ROOT, '.agents/skills/write-pr/SKILL.md'));
+  expect(read(path.join(ROOT, '.claude/skills/write-pr/SKILL.md'))).toBe(skill);
+  const before = skill.split('## Before you write\n')[1]?.split('\n## ')[0] ?? '';
+  expect(before).toContain('```bash\nremit design -f <featureId> --export decisions --json\n```');
+  expect(designFlagsOf(before).sort()).toEqual(['export', 'featureId']);
+  expect(DesignArgumentsSchema.safeParse({ featureId: 'feat', export: 'decisions' }).success).toBe(true);
+  const section = skill.split('### Design Decisions (descriptive)\n')[1]?.split('\n### ')[0] ?? '';
+  expect(section).toMatch(/^When the export holds decisions, write this section from the export, not from memory\./m);
+  expect(section).toMatch(/one bullet for each decision of the export, in the order of the export/);
+  expect(section).toMatch(/Do not leave out a decision of the export, and do not add a decision that it does not hold\./);
+});
+
+/** The final report of the delegate and oneshot skills lists each delegated point with the choice, so the person can correct one in words. */
+it('FinalReport_ListsEachDelegatedPointWithTheChoice', () => {
+  const delegate = read(path.join(DELEGATE, 'SKILL.md'));
+  const oneshot = read(path.join(CONTENT, 'delivery/skills/oneshot/SKILL.md'));
+  const report = delegate.split('### The final report\n')[1]?.split('\n## Corrections')[0] ?? '';
+  expect(report).toMatch(/lists each delegated point of the plan, with what the workers chose/);
+  const finish = oneshot.split('## Step 5: Finish\n')[1]?.split('\n## Anti-patterns')[0] ?? '';
+  expect(finish).toMatch(/lists each delegated point of the plan, with what you chose/);
+  for (const text of [report, finish]) {
+    expect(text).toContain('## Delegated choices\n\n- D-');
+    expect(text).toMatch(/from the `rationale` entries of the settled claim/);
+    expect(text).toMatch(/The person can correct a choice in plain words\./);
+  }
+});
+
 const initialBytes = authoredMarkdown();
 const editedBytes = initialBytes.replace('persists them.', 'persists or indexes them.');
 const sha256 = (markdown: string) => createHash('sha256').update(markdown).digest('hex');

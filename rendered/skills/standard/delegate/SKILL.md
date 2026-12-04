@@ -395,6 +395,19 @@ Decide every pending deviation in that one call. Settlement refuses a decision t
 - `INTENT_SEGMENT_FAILED`, `INTENT_EMISSION_CONTRACT_VIOLATED`: the segment of a task halted, and the halt is not a gate verdict. The completion leaf halts so when `task_complete` refuses the task, or after eight sequence conflicts in a row. Read the message, correct the cause, and settle the claims once under a new batch id.
 - `INVALID_INPUT`: a claim breaks a rule of its `status`, `reason` or `rationale`, a claim has no `worktreePath`, or the batch is empty. Correct the request.
 
+### The final report
+
+When the batch settles, report to the person. The report lists each delegated point of the plan, with what the workers chose. Take the choices from the `rationale` entries of the settled claims. A point with no recorded choice gets its default.
+
+```markdown
+## Delegated choices
+
+- D-3: Which order? Chose: the reverse source order.
+- D-5: Which cache? No choice recorded. Default: no cache.
+```
+
+The person can correct a choice in plain words.
+
 ---
 
 ## Corrections
