@@ -2,7 +2,7 @@
  * The fold of a settlement into the states and the results of the design units of its design version.
  * @oracle-sources: ../../../../../src/projections/views/design-units/settled.ts, literal units, literal batches and literal expected rows
  */
-import type { DesignUnitV1 } from '@lvlup-sw/strategos-contracts';
+import { DESIGN_UNIT_LIFECYCLE, type DesignUnitV1 } from '@lvlup-sw/strategos-contracts';
 import { describe, expect, it } from 'vitest';
 import { foldSettledUnits, settledBatchOf, settledUnitFold } from '../../../../../src/projections/views/design-units/settled.js';
 import { foldPreparedUnits } from '../../../../../src/projections/views/design-units/store.js';
@@ -297,5 +297,67 @@ describe('settlement fold', () => {
     expect(foldSettledUnits(rows, settledBatchOf(data, { ...bundle('batch-14', ['parse'], [claim('parse')]), outcome: 'later-outcome' }),
       settledRow(9, data), [], new Map())).toEqual(rows);
     expect(() => settledBatchOf(data, { ...bundle('batch-14', ['parse'], [claim('parse')]), outcome: undefined })).toThrow();
+  });
+  /**
+   * Four settle calls move `parse` and its requirement `keep` through each transition of the table with the settlement trigger.
+   * Each state change of the fold is a transition of the table, and each such transition of the table occurs.
+   */
+  it('SettleSteps_TakeEachSettlementTransitionOfTheTable', () => {
+    let rows = prepared();
+    const steps: [readonly string[], readonly string[]][] = [[['emit'], ['parse']], [['parse'], []], [[], ['parse']], [['parse'], []]];
+    for (const [index, [accepted, unresolved]] of steps.entries()) {
+      const data = record(`op-${20 + index}`, unresolved);
+      const document = bundle(`batch-${20 + index}`, accepted, [...accepted, ...unresolved].map(taskId => claim(taskId)), unresolved);
+      rows = foldSettledUnits(rows, settledBatchOf(data, document), settledRow(20 + index, data), [], new Map());
+    }
+    const observed = new Set<string>();
+    for (const reference of new Set(rows.states.map(state => state.reference))) {
+      const states = rows.states.filter(state => state.reference === reference);
+      for (const [index, state] of states.entries()) {
+        if (index > 0 && state.eventType === 'execution.settled') observed.add(`${states[index - 1]?.state} -> ${state.state}`);
+      }
+    }
+    const table = DESIGN_UNIT_LIFECYCLE.transitions.filter(transition => transition.trigger.eventType === 'execution.settled')
+      .map(transition => `${transition.from ?? 'no state'} -> ${transition.to}`);
+    expect([...observed].sort()).toEqual([...new Set(table)].sort());
+    expect(rows.states.filter(state => state.reference === 'f#parse@1').map(state => state.state))
+      .toEqual(['approved', 'unresolved', 'settled', 'unresolved', 'settled']);
+    expect(rows.states.filter(state => state.reference === 'f#keep@1').map(state => state.state))
+      .toEqual(['approved', 'unresolved', 'settled', 'unresolved', 'settled']);
+  });
+
+  /**
+   * The batch accepts only `index`. The requirement `keep`, its tasks and the decision `store-choice` get no state row.
+   * The claim of `index` names `parser-choice`, whose task the batch does not reach. That decision gets no state and still gets its result.
+   */
+  it('BatchThatReachesNoTaskOfAUnit_GivesItNoState', () => {
+    const data = record('op-30');
+    const document = bundle('batch-30', ['index'], [
+      claim('index', [], [{ delegatedDecision: 'implementation-approach', statement: 'A map.', decision: 'parser-choice' }]),
+    ]);
+    const rows = foldSettledUnits(prepared(), settledBatchOf(data, document), settledRow(30, data), [], new Map());
+    expect(addedStates(rows).map(([reference, state]) => [reference, state])).toEqual([
+      ['f#index@1', 'settled'], ['f#name@1', 'settled'], ['f#index-choice@1', 'settled'],
+    ]);
+    expect(resultsOf(rows).find(result => result.reference === 'f#parser-choice@1')).toEqual({
+      kind: 'decision', reference: 'f#parser-choice@1', batchId: 'batch-30', level: 'chosen',
+      choices: [{ decision: 'f#parser-choice@1', statement: 'A map.' }],
+    });
+  });
+
+  /**
+   * A task that is superseded in its own stream, or terminal in another stream, has no settle transition in the table.
+   * The batch accepts it, so it gets its result and no state row, and its requirement stays approved.
+   */
+  it('TerminalTask_GetsItsResultAndNoState', () => {
+    const base = prepared(false);
+    const superseded = { ...base, states: [...base.states, { reference: 'f#index@1', state: 'superseded', sequence: 3, eventType: 'workflow.prepared', timestamp: 't3' }] };
+    const data = record('op-31');
+    const document = bundle('batch-31', ['index'], [claim('index')]);
+    for (const [rows, elsewhere] of [[superseded, () => undefined], [base, (reference: string) => (reference === 'f#index@1' ? 'revised' : undefined)]] as const) {
+      const folded = foldSettledUnits(rows, settledBatchOf(data, document), settledRow(31, data), [], new Map(), elsewhere);
+      expect(addedStates(folded)).toEqual([]);
+      expect(resultsOf(folded).map(result => [result.reference, result.kind])).toEqual([['f#index@1', 'task']]);
+    }
   });
 });

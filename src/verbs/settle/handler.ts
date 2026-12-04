@@ -54,7 +54,7 @@ import {
 import type { ToolResult } from '../../format.js';
 import { rowStatusByTask, foldGuardInput, foldWorkflowState } from '../../projections/guard-input/fold.js';
 import { settledUnitFold } from '../../projections/views/design-units/settled.js';
-import { backfillDesignUnits } from '../../projections/views/design-units/store.js';
+import { backfillDesignUnits, terminalStateOf } from '../../projections/views/design-units/store.js';
 import { designVersionNumber } from '../../projections/views/design-units/units.js';
 import { canonicalPath, processObservationalGitPath } from '../../utils/git-tree.js';
 import { observeConstrainedClaimedTree } from './claimed-tree.js';
@@ -2126,7 +2126,8 @@ async function commitJudgement(
             return {
               streamId,
               events,
-              ...(foldsUnits ? { designUnits: settledUnitFold(bundleDocument, rows) } : {}),
+              ...(foldsUnits ? { designUnits: settledUnitFold(bundleDocument, rows, (reference, asOf) => terminalStateOf(
+                ref => ctx.eventStore.readDesignUnitStatesOf(ref), reference, { asOf, except: streamId })?.state) } : {}),
               result: {
                 operationId,
                 streamId,

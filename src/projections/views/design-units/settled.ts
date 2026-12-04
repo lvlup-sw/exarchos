@@ -1,7 +1,9 @@
 /**
  * The fold of one settlement into the design units of its design version.
- * Each task that the batch settles or leaves unresolved gets a state and a result: claim status, evidence, verification, integration tip and choices.
- * Each requirement then takes the fold of its tasks, and each decision that the batch reaches gets a result at a level.
+ * Each task that the batch settles or leaves unresolved gets a result: claim status, evidence, verification, integration tip and choices.
+ * Each decision that the batch reaches gets a result at a level.
+ * The lifecycle table of the contract gives each new state from the facts of the unit.
+ *
  * A `deviation.decided` row and a `design.revised` row of the same settle call change no state. Each adds a related row to the history of its tasks.
  * The settle commit and a rebuild read the same ledger row and the same settlement bundle, so the two give the same rows.
  *
@@ -31,6 +33,7 @@ import type {
   DesignUnitRowSet,
   DesignUnitStateRow,
 } from '../../../storage/sqlite/design-unit-rows.js';
+import { isTerminalState, nextUnitState, type UnitFacts } from './lifecycle.js';
 import { designVersionNumber } from './units.js';
 
 /** The ledger row of a settlement. Its bundle holds the claims and the verification of the batch. */
@@ -201,31 +204,67 @@ function choicesOf(claim: SettledClaim | undefined, decisionRef: (id: string) =>
 }
 
 /**
- * The state of a unit as the fold of the states of its tasks, or `undefined` when the fold does not decide it.
- * One unresolved task makes the unit unresolved. When each task is settled, the unit is settled.
+ * The facts of one unit at a settlement row, by the fact names of the lifecycle table.
+ * `tasks` are the tasks of the unit. `reached` holds the tasks that the batch accepts or leaves unresolved.
+ * `stateOf` gives the state of a task after the row.
  */
-function foldOfTasks(tasks: readonly string[], newest: ReadonlyMap<string, string>): string | undefined {
-  if (tasks.length === 0) return undefined;
-  const states = tasks.map(task => newest.get(task));
-  if (states.includes('unresolved')) return 'unresolved';
-  return states.every(state => state === 'settled') ? 'settled' : undefined;
+function settledFacts(tasks: readonly string[], reached: ReadonlySet<string>, stateOf: (task: string) => string | undefined): SettledFacts {
+  return {
+    'batch.reachedTasks': tasks.filter(task => reached.has(task)).length,
+    'tasks.count': tasks.length,
+    'tasks.unresolved': tasks.filter(task => stateOf(task) === 'unresolved').length,
+    'tasks.notSettled': tasks.filter(task => stateOf(task) !== 'settled').length,
+  };
 }
 
-/** The new state rows, result rows and related rows of one fold step, and the newest state of each unit. */
+/** The facts of one unit at a settlement row. The names are the fact names of the lifecycle table. */
+type SettledFacts = {
+  readonly 'batch.reachedTasks': number;
+  readonly 'tasks.count': number;
+  readonly 'tasks.unresolved': number;
+  readonly 'tasks.notSettled': number;
+};
+
+/** True when the batch reaches a task of the unit and each task of the unit is settled after the row. */
+function allTasksSettled(facts: SettledFacts): boolean {
+  return facts['batch.reachedTasks'] > 0 && facts['tasks.count'] > 0 && facts['tasks.notSettled'] === 0;
+}
+
+/** The new state rows, result rows and related rows of one fold step, and the state of each unit. */
 class FoldStep {
   readonly states: DesignUnitStateRow[] = [];
   readonly results: DesignUnitResultRow[] = [];
   readonly related: DesignUnitRelatedRow[] = [];
-  readonly newest = new Map<string, string>();
+  private readonly inStream = new Map<string, string>();
+  private readonly changed = new Set<string>();
+  private readonly other = new Map<string, string | undefined>();
 
-  constructor(current: DesignUnitRowSet, private readonly trigger: CommittedRow) {
-    for (const state of current.states) this.newest.set(state.reference, state.state);
+  /**
+   * `elsewhere` gives the terminal state of a unit in another stream as of the settlement row, or `undefined`.
+   * The state of a unit in this stream is its terminal state when it has one, or else its newest state.
+   */
+  constructor(current: DesignUnitRowSet, private readonly trigger: CommittedRow, private readonly elsewhere: (reference: string) => string | undefined) {
+    for (const state of current.states) {
+      if (!isTerminalState(this.inStream.get(state.reference))) this.inStream.set(state.reference, state.state);
+    }
   }
 
-  /** Writes a state row when the state of the unit changes. The settlement row is the trigger. */
-  setState(reference: string, state: string): void {
-    if (this.newest.get(reference) === state) return;
-    this.newest.set(reference, state);
+  /**
+   * The state of a unit across streams. It is the state that this step set, if any.
+   * Else it is the terminal state of another stream, or else the state of this stream.
+   */
+  stateOf(reference: string): string | undefined {
+    if (this.changed.has(reference)) return this.inStream.get(reference);
+    if (!this.other.has(reference)) this.other.set(reference, this.elsewhere(reference));
+    return this.other.get(reference) ?? this.inStream.get(reference);
+  }
+
+  /** Writes a state row when the lifecycle table gives a next state for `facts`. The settlement row is the trigger. */
+  advance(reference: string, facts: UnitFacts): void {
+    const state = nextUnitState(this.stateOf(reference), this.trigger.type, facts);
+    if (state === undefined) return;
+    this.inStream.set(reference, state);
+    this.changed.add(reference);
     this.states.push({ reference, state, sequence: this.trigger.sequence, eventType: this.trigger.type, timestamp: this.trigger.timestamp });
   }
 
@@ -274,16 +313,20 @@ function foldRelatedRows(step: FoldStep, version: VersionUnits, related: readonl
  * A task gets a result when the batch holds its claim or its verification. A requirement gets a result when its tasks are all settled.
  * A decision gets a result when the batch accepts a task that it reaches, or when an accepted claim names it.
  * The level is `chosen` for a delegated decision with a choice, and `settled-under` for each other decision.
- * A requirement or a decision gets a state row only when its state changes.
+ *
+ * The lifecycle table picks each state from the state of the unit before the row and its facts at the row.
+ * The facts of the tasks come from the batch. The facts of a requirement and a decision come from the states of their tasks after the row.
+ * `elsewhere` gives the terminal state of a unit in another stream as of the row, or `undefined`.
  */
 export function foldSettledUnits(
   current: DesignUnitRowSet, batch: SettledBatch, trigger: CommittedRow,
   related: readonly CommittedRow[], proposals: ReadonlyMap<string, readonly string[]>,
+  elsewhere: (reference: string) => string | undefined = () => undefined,
 ): DesignUnitRowSet {
   if (batch.designVersion === undefined) return current;
   const version = unitsOfVersion(current, batch.designVersion);
   if (version.tasks.size === 0 && version.requirements.length === 0 && version.decisions.length === 0) return current;
-  const step = new FoldStep(current, trigger);
+  const step = new FoldStep(current, trigger, elsewhere);
   foldRelatedRows(step, version, related, proposals);
   const decisionRefs = new Map(version.decisions.map(decision => [decision.id, decision.reference]));
   const tip = batch.integrationTip === undefined ? {} : { integrationTip: batch.integrationTip };
@@ -296,7 +339,7 @@ export function foldSettledUnits(
     if (!settled && !batch.unresolved.has(taskId)) continue;
     reached.add(reference);
     if (settled) accepted.add(reference);
-    step.setState(reference, settled ? 'settled' : 'unresolved');
+    step.advance(reference, settledFacts([reference], reached, () => (settled ? 'settled' : 'unresolved')));
     const claim = batch.claims.get(taskId);
     const verification = batch.verification.get(taskId);
     if (claim === undefined && verification === undefined) continue;
@@ -315,11 +358,9 @@ export function foldSettledUnits(
   }
   for (const requirement of version.requirements) {
     const tasks = implementers.get(requirement) ?? [];
-    if (!tasks.some(task => reached.has(task))) continue;
-    const state = foldOfTasks(tasks, step.newest);
-    if (state === undefined) continue;
-    step.setState(requirement, state);
-    if (state === 'settled') {
+    const facts = settledFacts(tasks, reached, task => step.stateOf(task));
+    step.advance(requirement, facts);
+    if (allTasksSettled(facts)) {
       step.addResult({ kind: 'requirement', reference: requirement, batchId: batch.batchId,
         evidence: distinct(tasks.flatMap(task => evidenceByTask.get(task) ?? [])), ...tip });
     }
@@ -328,9 +369,7 @@ export function foldSettledUnits(
     const targets = current.links.filter(link => link.kind === 'appliesTo' && link.from === decision.reference).map(link => link.to);
     const tasks = [...new Set(targets.flatMap(target => (version.tasks.has(target) ? [target] : implementers.get(target) ?? [])))];
     const choices = distinct(named.get(decision.reference) ?? []);
-    if (!tasks.some(task => reached.has(task)) && choices.length === 0) continue;
-    const state = foldOfTasks(tasks, step.newest);
-    if (state !== undefined) step.setState(decision.reference, state);
+    step.advance(decision.reference, settledFacts(tasks, reached, task => step.stateOf(task)));
     if (!tasks.some(task => accepted.has(task)) && choices.length === 0) continue;
     step.addResult(decision.delegated && choices.length > 0
       ? { kind: 'decision', reference: decision.reference, batchId: batch.batchId, level: 'chosen', choices }
@@ -343,13 +382,17 @@ export function foldSettledUnits(
 /**
  * The fold step of a settle commit. `bundle` is the parsed JSON of the settlement bundle and `prior` the ledger rows before the commit.
  * The step finds the settlement row and the related rows among the committed rows.
+ * `elsewhereAt` gives the terminal state of a unit in another stream at the time `asOf` of the settlement row, or `undefined`.
  */
-export function settledUnitFold(bundle: unknown, prior: readonly CommittedRow[]): DesignUnitFold {
+export function settledUnitFold(
+  bundle: unknown, prior: readonly CommittedRow[], elsewhereAt: (reference: string, asOf: string) => string | undefined = () => undefined,
+): DesignUnitFold {
   return (current, committed) => {
     const trigger = [...committed].reverse().find(row => row.type === SETTLED_TYPE);
     if (trigger === undefined) throw new Error('A design unit fold of a settlement needs the settlement row of its commit.');
     const batch = settledBatchOf(trigger.data, bundle);
     const related = committed.filter(row => isRelatedRow(row, batch.operationId));
-    return foldSettledUnits(current, batch, trigger, related, proposedDeviationsOf([...prior, ...committed]));
+    return foldSettledUnits(current, batch, trigger, related, proposedDeviationsOf([...prior, ...committed]),
+      reference => elsewhereAt(reference, trigger.timestamp));
   };
 }

@@ -401,11 +401,13 @@ function messageOf(error: unknown): string {
 /**
  * The fold step of one settlement row of a ledger, or the rows as they are for a record from before settlement custody.
  * The step reads the settlement bundle from custody only when the row can change a unit.
+ * `statesOf` gives the stored states of the other streams. A unit that another stream holds as terminal at the row keeps that state.
  * Missing or corrupt custody, or a record or a bundle that does not parse, then gives a reason, as for a prepared row.
  * Each other error throws.
  */
 async function foldSettlementRow(
-  folded: DesignUnitRowSet, rows: LedgerRows, row: LedgerRows[number], bundles: Pick<RunBundleStore, 'resolve'>,
+  feature: string, folded: DesignUnitRowSet, rows: LedgerRows, row: LedgerRows[number], bundles: Pick<RunBundleStore, 'resolve'>,
+  statesOf: DesignUnitStatesOf | undefined,
 ): Promise<{ readonly rows: DesignUnitRowSet } | { readonly reason: string }> {
   if (!canFoldSettlement(folded, rows, row)) return { rows: folded };
   let ref: ReturnType<typeof settledBundleRefOf>;
@@ -432,7 +434,9 @@ async function foldSettlementRow(
   }
   const before = rows.filter(entry => entry.sequence < row.sequence);
   const related = before.filter(entry => isRelatedRow(entry, batch.operationId));
-  return { rows: foldSettledUnits(folded, batch, row, related, proposedDeviationsOf(before)) };
+  const elsewhere = (reference: string) => (statesOf === undefined ? undefined
+    : terminalStateOf(statesOf, reference, { asOf: row.timestamp, except: feature })?.state);
+  return { rows: foldSettledUnits(folded, batch, row, related, proposedDeviationsOf(before), elsewhere) };
 }
 /**
  * The fold of one ledger. With no `earlier`, the fold leaves each `supersedes` entry out.
@@ -453,7 +457,7 @@ async function foldLedger(
   for (const row of rows) {
     if (row.sequence <= start.after) continue;
     if (row.type === SETTLED_TYPE) {
-      const settled = await foldSettlementRow(folded, rows, row, bundles);
+      const settled = await foldSettlementRow(feature, folded, rows, row, bundles, statesOf);
       if ('reason' in settled) issues.push({ sequence: row.sequence, capsuleVersion: settledCapsuleVersion(row.data), reason: settled.reason });
       else folded = settled.rows;
       continue;
