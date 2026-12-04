@@ -32,6 +32,10 @@ const ROWS: DesignUnitRowSet = {
   links: [{ kind: 'touches', from: 'f#b@1', to: 'z.ts' }, { kind: 'implements', from: 'f#b@1', to: 'f#a@1' }],
   states: [{ reference: 'f#b@1', state: 'approved', sequence: 3, eventType: 'workflow.prepared', timestamp: 't' }],
   results: [{ reference: 'f#b@1', sequence: 5, eventType: 'execution.settled', timestamp: 't2', result: '{"kind":"task"}' }],
+  related: [
+    { reference: 'f#b@1', sequence: 4, eventType: 'design.revised', timestamp: 't1b' },
+    { reference: 'f#b@1', sequence: 4, eventType: 'deviation.decided', timestamp: 't1a' },
+  ],
 };
 
 describe('design unit rows', () => {

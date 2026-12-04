@@ -100,8 +100,8 @@ const DesignUnitViewSchema = z.object({
 }).strict();
 
 /**
- * The ledger row that set one state or one result of a unit. A row that holds an agent id or a source gives them.
- * A `deviation.decided` row also gives the actor that decided the deviation.
+ * The ledger row of one state, one result or one related row of a unit. A row that holds an agent id or a source gives them.
+ * A `deviation.decided` row also gives the actor, the decision and the reason of the decider.
  */
 const StateTriggerSchema = z.object({
   streamId: z.string(),
@@ -110,6 +110,8 @@ const StateTriggerSchema = z.object({
   agentId: z.string().optional(),
   source: z.string().optional(),
   actor: z.string().optional(),
+  decision: z.string().optional(),
+  reason: z.string().optional(),
 }).strict();
 
 /** One change of the state of a unit and the ledger row that made it. */
@@ -121,13 +123,18 @@ const DecisionActorSchema = z.object({ kind: z.enum(['person', 'agent']), status
 /** One result of a unit and the settlement row that set it. */
 const ResultChangeSchema = z.object({ result: z.record(z.string(), z.unknown()), timestamp: z.string(), trigger: StateTriggerSchema }).strict();
 
+/** One related row of a unit: a decision row or a revision row of a settle call. It did not change the state of the unit. */
+const RelatedChangeSchema = z.object({ timestamp: z.string(), trigger: StateTriggerSchema }).strict();
+
 /**
  * One version of a unit in a history read: the unit, each change of its state, and the actor of a decision.
+ * `related` holds each decision row and revision row of a settle call that names the unit, apart from the changes of its state.
  * With the result part, `results` holds each result that a settlement set, oldest first.
  */
 const DesignUnitVersionSchema = DesignUnitViewSchema.extend({
   designVersion: z.number(),
   changes: z.array(StateChangeSchema),
+  related: z.array(RelatedChangeSchema),
   results: z.array(ResultChangeSchema).optional(),
   actor: DecisionActorSchema.optional(),
 }).strict();
@@ -217,6 +224,9 @@ export type DesignStateChange = z.infer<typeof StateChangeSchema>;
 
 /** One result of a history read. */
 export type DesignResultChange = z.infer<typeof ResultChangeSchema>;
+
+/** One related row of a history read. */
+export type DesignRelatedChange = z.infer<typeof RelatedChangeSchema>;
 
 /** The pointer to the file of the record. */
 export type DesignFileRead = z.infer<typeof FileReadSchema>;

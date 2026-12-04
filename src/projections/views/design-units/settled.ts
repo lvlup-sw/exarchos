@@ -2,7 +2,7 @@
  * The fold of one settlement into the design units of its design version.
  * Each task that the batch settles or leaves unresolved gets a state and a result: claim status, evidence, verification, integration tip and choices.
  * Each requirement then takes the fold of its tasks, and each decision that the batch reaches gets a result at a level.
- * A `deviation.decided` row and a `design.revised` row of the same settle call add their state rows first.
+ * A `deviation.decided` row and a `design.revised` row of the same settle call change no state. Each adds a related row to the history of its tasks.
  * The settle commit and a rebuild read the same ledger row and the same settlement bundle, so the two give the same rows.
  *
  * A batch whose outcome does not verify changes no unit. Only the record names the unresolved tasks, as the settle verb wrote them.
@@ -26,6 +26,7 @@ import { BundleRefV1Schema, type BundleRefV1 } from '../../../events/bundle/dige
 import type {
   CommittedRow,
   DesignUnitFold,
+  DesignUnitRelatedRow,
   DesignUnitResultRow,
   DesignUnitRowSet,
   DesignUnitStateRow,
@@ -210,21 +211,27 @@ function foldOfTasks(tasks: readonly string[], newest: ReadonlyMap<string, strin
   return states.every(state => state === 'settled') ? 'settled' : undefined;
 }
 
-/** The new state rows and result rows of one fold step, and the newest state of each unit. */
+/** The new state rows, result rows and related rows of one fold step, and the newest state of each unit. */
 class FoldStep {
   readonly states: DesignUnitStateRow[] = [];
   readonly results: DesignUnitResultRow[] = [];
+  readonly related: DesignUnitRelatedRow[] = [];
   readonly newest = new Map<string, string>();
 
   constructor(current: DesignUnitRowSet, private readonly trigger: CommittedRow) {
     for (const state of current.states) this.newest.set(state.reference, state.state);
   }
 
-  /** Writes a state row when the state of the unit changes, or always when `always` is true. */
-  setState(reference: string, state: string, row: CommittedRow = this.trigger, always = false): void {
-    if (!always && this.newest.get(reference) === state) return;
+  /** Writes a state row when the state of the unit changes. The settlement row is the trigger. */
+  setState(reference: string, state: string): void {
+    if (this.newest.get(reference) === state) return;
     this.newest.set(reference, state);
-    this.states.push({ reference, state, sequence: row.sequence, eventType: row.type, timestamp: row.timestamp });
+    this.states.push({ reference, state, sequence: this.trigger.sequence, eventType: this.trigger.type, timestamp: this.trigger.timestamp });
+  }
+
+  /** Writes a related row: the ledger row `row` is in the history of the unit and does not change its state. */
+  addRelated(reference: string, row: CommittedRow): void {
+    this.related.push({ reference, sequence: row.sequence, eventType: row.type, timestamp: row.timestamp });
   }
 
   /**
@@ -240,25 +247,20 @@ class FoldStep {
 }
 
 /**
- * The state rows of the decision rows and the revision row of one settle call, in the order of the ledger.
- * A decided deviation writes a state row for each task that it affects: `unresolved` when rejected, the current state when accepted.
- * A revision marks each task that it names `revised`.
+ * The related rows of the decision rows and the revision row of one settle call, in the order of the ledger.
+ * Only a prepare row and a settlement row change the state of a unit, so these rows write no state row.
+ * A decided deviation adds a related row for each task that it affects, accepted or rejected.
+ * A revision adds a related row for each task that it names. Only a later prepare marks a unit `revised`.
  */
 function foldRelatedRows(step: FoldStep, version: VersionUnits, related: readonly CommittedRow[], proposals: ReadonlyMap<string, readonly string[]>): void {
   const taskRefs = new Map([...version.tasks].map(([reference, id]) => [id, reference]));
   for (const row of [...related].sort((a, b) => a.sequence - b.sequence)) {
-    if (row.type === DEVIATION_DECIDED_TYPE) {
-      const decided = z.object({ deviationId: Text, decision: z.enum(['accepted', 'rejected']) }).parse(row.data);
-      for (const taskId of proposals.get(decided.deviationId) ?? []) {
-        const reference = taskRefs.get(taskId);
-        if (reference === undefined) continue;
-        step.setState(reference, decided.decision === 'rejected' ? 'unresolved' : step.newest.get(reference) ?? 'approved', row, true);
-      }
-    } else if (row.type === DESIGN_REVISED_TYPE) {
-      for (const taskId of z.object({ affectedTasks: z.array(Text) }).parse(row.data).affectedTasks) {
-        const reference = taskRefs.get(taskId);
-        if (reference !== undefined) step.setState(reference, 'revised', row);
-      }
+    const tasks = row.type === DEVIATION_DECIDED_TYPE
+      ? proposals.get(z.object({ deviationId: Text }).parse(row.data).deviationId) ?? []
+      : row.type === DESIGN_REVISED_TYPE ? z.object({ affectedTasks: z.array(Text) }).parse(row.data).affectedTasks : [];
+    for (const taskId of tasks) {
+      const reference = taskRefs.get(taskId);
+      if (reference !== undefined) step.addRelated(reference, row);
     }
   }
 }
@@ -267,7 +269,7 @@ function foldRelatedRows(step: FoldStep, version: VersionUnits, related: readonl
  * One fold step: the rows after the settlement row `trigger` with the facts `batch`.
  * `related` holds the decision rows and the revision row of the same settle call. `proposals` gives the tasks of each proposed deviation.
  * A batch of a design version with no units leaves the rows as they are.
- * A batch that verifies nothing reaches no task, so only its decision rows and its revision row add state rows.
+ * A batch that verifies nothing reaches no task and writes no state row. Only its decision rows and its revision row add related rows.
  *
  * A task gets a result when the batch holds its claim or its verification. A requirement gets a result when its tasks are all settled.
  * A decision gets a result when the batch accepts a task that it reaches, or when an accepted claim names it.
@@ -334,7 +336,8 @@ export function foldSettledUnits(
       ? { kind: 'decision', reference: decision.reference, batchId: batch.batchId, level: 'chosen', choices }
       : { kind: 'decision', reference: decision.reference, batchId: batch.batchId, level: 'settled-under', ...(choices.length === 0 ? {} : { choices }) });
   }
-  return { ...current, states: [...current.states, ...step.states], results: [...current.results, ...step.results] };
+  return { ...current, states: [...current.states, ...step.states], results: [...current.results, ...step.results],
+    related: [...current.related, ...step.related] };
 }
 
 /**
