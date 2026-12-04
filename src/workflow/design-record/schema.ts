@@ -62,6 +62,52 @@ export const DesignWorkflowSchema = z.object({
 /** The workflow block of a typed plan, as {@link DesignWorkflowSchema} parses it. */
 export type DesignWorkflow = z.infer<typeof DesignWorkflowSchema>;
 
+/** The largest decision text, in UTF-8 bytes. A bound decision of a capsule holds at most this text. */
+const DECISION_TEXT_MAX_BYTES = 4096;
+
+/**
+ * A reference to a unit of a design: the feature, a hash, the unit id, and an optional design version.
+ * Only the form is checked here. A later check finds the named unit.
+ */
+const UnitReferenceSchema = z.string().max(512).regex(
+  /^[A-Za-z0-9][A-Za-z0-9._:-]*#[A-Za-z0-9][A-Za-z0-9._:-]*(?:@[1-9][0-9]*)?$/,
+  'Expected a unit reference <feature>#<id> or <feature>#<id>@<version>',
+);
+
+/**
+ * The closed form of one decision entry. The keys and their types are strict.
+ * The status and the answer are optional here, so that the plan check names the entry that omits them.
+ */
+export const DesignDecisionShapeSchema = z.object({
+  id: SharedStableIdSchema,
+  question: TextSchema,
+  default: TextSchema,
+  status: z.enum(['approved', 'answered', 'delegated']).optional(),
+  answer: TextSchema.optional(),
+  appliesTo: unique(SharedStableIdSchema),
+  round: z.union([z.literal(1), z.literal(2)]),
+  supersedes: unique(UnitReferenceSchema).optional(),
+}).strict();
+
+/**
+ * One complete decision. It has a status, an `answered` decision has an answer,
+ * and each text is at most {@link DECISION_TEXT_MAX_BYTES} UTF-8 bytes.
+ */
+export const DesignDecisionSchema = DesignDecisionShapeSchema.superRefine((decision, ctx) => {
+  if (decision.status === undefined) {
+    ctx.addIssue({ code: 'custom', path: ['status'], message: 'A decision requires a status' });
+  }
+  if (decision.status === 'answered' && decision.answer === undefined) {
+    ctx.addIssue({ code: 'custom', path: ['answer'], message: 'An answered decision requires an answer' });
+  }
+  for (const key of ['question', 'default', 'answer'] as const) {
+    const text = decision[key];
+    if (text !== undefined && Buffer.byteLength(text, 'utf8') > DECISION_TEXT_MAX_BYTES) {
+      ctx.addIssue({ code: 'custom', path: [key], message: `Decision text exceeds ${DECISION_TEXT_MAX_BYTES} UTF-8 bytes` });
+    }
+  }
+});
+
 export const DesignPlanSchema = z.object({
   version: z.literal(1),
   workflow: DesignWorkflowSchema.optional(),
@@ -70,9 +116,13 @@ export const DesignPlanSchema = z.object({
     (tasks) => new Set(tasks.map((task) => task.id)).size === tasks.length,
     'Repeated task id',
   ),
+  decisions: z.array(DesignDecisionShapeSchema).optional(),
 }).strict();
 
 export type DesignTask = z.infer<typeof DesignTaskSchema>;
+
+/** One decision entry as the reader keeps it. The plan check refuses an entry that is not complete. */
+export type DesignDecision = z.infer<typeof DesignDecisionShapeSchema>;
 
 /** Offsets count UTF-16 code units, with an exclusive end. Lines start at one. */
 export interface SourceSpan {
@@ -101,6 +151,8 @@ export interface DesignRecordSnapshot {
   readonly workflow?: Immutable<DesignWorkflow>;
   readonly requirements: readonly string[];
   readonly tasks: readonly (Immutable<DesignTask> & { readonly span: SourceSpan })[];
+  /** The decisions of the plan. It is absent when the plan has no decisions list. */
+  readonly decisions?: readonly (Immutable<DesignDecision> & { readonly span: SourceSpan })[];
   readonly definitions: readonly RequirementDefinition[];
   readonly planSpan: SourceSpan;
 }

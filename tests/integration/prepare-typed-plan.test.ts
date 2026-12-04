@@ -367,6 +367,26 @@ describe('typed prepare', () => {
     expect(missing.error?.planFindings?.some(({ code }) => code === 'UNKNOWN_DEPENDENCY')).toBe(true);
   });
 
+  it('Prepare_DecisionEntries_RefuseByIdAndBindToTheApprovedBytes', async () => {
+    const s = await fixture();
+    const withDecisions = (decisions: readonly Record<string, unknown>[]): string =>
+      textOf([task(A)]).replace('"tasks":', `"decisions":${JSON.stringify(decisions)},"tasks":`);
+    const entry = { id: 'D-1', question: 'Compare ids with case?', default: 'Compare with case.', status: 'approved', appliesTo: ['DR-1'], round: 1 };
+    const unsound = withDecisions([entry, { ...entry, id: 'D-2', status: 'answered' }, { ...entry, id: 'D-3', appliesTo: [B] }]);
+    await s.write(unsound);
+    const result = await refuse(s, compile(unsound), 'PLAN_UNSOUND');
+    expect(result.error?.planFindings?.map(({ code, decisionIds }) => [code, decisionIds])).toEqual([
+      ['INVALID_DECISION_STRUCTURE', ['D-2']], ['UNKNOWN_APPLIES_TO', ['D-3']],
+    ]);
+    const sound = withDecisions([entry]);
+    await s.write(sound);
+    const edited = withDecisions([{ ...entry, default: 'Compare without case.' }]);
+    await s.write(edited);
+    await refuse(s, compile(sound), 'DESIGN_APPROVAL_MISMATCH');
+    await s.write(sound);
+    expect(receipt(await s.call(compile(sound))).capsule.graph.tasks.map((entry) => entry.taskId)).toEqual([A]);
+  });
+
   it('Prepare_ConflictingBootstrapTypeBaseAndPolicy_LeaveNoWrites', async () => {
     const s = await fixture();
     const empty = await fixture({ empty: true });
