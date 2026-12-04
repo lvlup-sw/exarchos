@@ -124,6 +124,7 @@ const rules = (s) => `
 Standing rules for the design units stack (the maintainer's; do not weaken):
 - Work only in ${WT} on the branch ${s.branch}. Your shell starts in another directory: give absolute paths, or begin a command with "cd ${WT} &&".
 - Do not push and do not open a pull request, except in the Publish step. Never post to a tracker. Do not start a subagent. Never start a model command line client.
+- An edit hook keeps this session in the worktree that started it, and it refuses a write to another worktree. Before you change any file under ${WT}, call the EnterWorktree tool with the path ${WT} (path mode). The maintainer approved this route on 2026-10-25 for workflow agents. It is the only route: never write a file of ${WT} through the shell (a heredoc, sed -i, a script that writes a file) before you are inside that worktree. If EnterWorktree fails, stop and report blocked.
 - Never "git stash". Never "git checkout <sha> -- <path>". Use rm only with literal paths.
 - Never weaken a guardrail, gate, census, lock or test to make it pass. Fix the cause, or stop and report. Delete no test: if a test seems wrong, stop and report it.
 - A change of src/contract/contract-authority.lock.json comes only from its named producer, and you report it for the maintainer.

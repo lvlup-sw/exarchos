@@ -31,6 +31,7 @@ const RULES = `
 Standing rules for the design units stack (the maintainer's; do not weaken):
 - Work only in ${WT}. Your shell starts in another directory: give absolute paths, or begin a command with "cd ${WT} &&".
 - Do not push and do not open a pull request, except in the Push step. Never post to a tracker. Do not start a subagent. Never start a model command line client.
+- An edit hook keeps this session in the worktree that started it, and it refuses a write to another worktree. Before you change any file under ${WT}, call the EnterWorktree tool with the path ${WT} (path mode). The maintainer approved this route on 2026-10-25 for workflow agents. It is the only route: never write a file of ${WT} through the shell (a heredoc, sed -i, a script that writes a file) before you are inside that worktree. If EnterWorktree fails, stop and report blocked.
 - Never "git stash". Never "git checkout <sha> -- <path>". Use rm only with literal paths.
 - Never weaken a guardrail, gate, census, lock or test to make it pass. Fix the cause, or stop and report. Delete no test.
 - A change of src/contract/contract-authority.lock.json comes only from its named producer, and you report it.
@@ -61,10 +62,10 @@ async function safe(prompt, opts) {
 const result = { fixes: [], verify: [], reviews: [], push: null, needsReed: [] }
 const stop = (why) => { result.status = 'stopped'; result.needsReed.push(why); return result }
 
-async function fix(key, branch, task) {
+async function fix(key, branch, task, dirty) {
   const done = await safe(`${RULES}
 
-Fix one layer of the stack: ${branch}. First run "gh stack checkout ${branch}" in ${WT} and confirm that the tree is clean.
+Fix one layer of the stack: ${branch}. First confirm that the current branch of ${WT} is ${branch}${dirty ? '. The tree is not clean: the task below says why' : ' (run "gh stack checkout ${branch}" there) and that the tree is clean'}.
 ${task}
 ${STORE_DESIGN}
 Read the code of the unit store and its fold before you write. Add a test for each behaviour that the finding names. Run the targeted tests and "npm run typecheck", then commit on ${branch} and rebase the layers above as the rules say. Set rebased=true only when "gh stack view --json" shows no branch that needs a rebase.
@@ -75,8 +76,9 @@ Set status=blocked only when the fix needs a decision that the design does not s
 }
 
 phase('Fix')
-if (!(await fix('c2', C2, `A reviewer left this finding on the layer: ${FINDING_C2}`))) return stop('the fix of the layer c2 did not finish')
-if (!(await fix('e', E, `A reviewer left this finding on the layer: ${FINDING_E}`))) return stop('the fix of the layer e did not finish')
+const SKIP_FIX = new Set((args && args.skipFix) || [])
+if (!SKIP_FIX.has('c2') && !(await fix('c2', C2, `A reviewer left this finding on the layer: ${FINDING_C2}`))) return stop('the fix of the layer c2 did not finish')
+if (!SKIP_FIX.has('e') && !(await fix('e', E, `A decision of the design author must be built on the layer: ${FINDING_E}\nAn earlier agent started this fix and stopped. The tree of the layer holds its uncommitted changes in six files under src/. Read that diff first, keep what is right, and finish the work with its tests.`, true))) return stop('the fix of the layer e did not finish')
 
 phase('Verify')
 for (const [key, branch] of [['c2', C2], ['d', D], ['e', E]]) {
