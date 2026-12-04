@@ -95,6 +95,18 @@ const SLICES = [
         notes: `Read ${NOTES}/g-findings.md first. The capsule pins the base commit and the integration tip. Add a check runner to settle that runs each check in a tree at the base commit and on the final tree, with the command that testgen returns for an emitted test or the test command of the project for a test file. For a decision of this workflow: fails then passes gives the level verified with the two outcomes and the two commits; passes then passes gives settled-under with a note that the check cannot fail; a failure on the final tree gives a finding on its tasks. A test that does not load on the base commit counts as a failure there. Settle compares the cases of an emitted test with the approved table by digest, and a mismatch means the check does not count and the claim gets a finding. For a live decision of an earlier workflow with a check, for a file that this change touches: passes and passes keeps verified; passes then fails gives a finding that names the decision and the decision keeps its state; a plan that supersedes that decision skips its check.` },
     ],
   },
+  {
+    id: 'h', branch: 'design-units/h-strategos', base: 'design-units/g-checks', section: 'H: More use of Strategos',
+    title: 'feat: Use the authority, the lifecycle table and the corpus of Strategos for design units', draft: true, contract: true,
+    steps: [
+      { id: 'h-1', title: 'The revision rule as terms of the built-in authority',
+        notes: 'In src/workflow/stages/authority.ts add one delegated decision for a point that the design does not decide (the agent decides it and states the choice) and one escalation boundary for a decision that supersedes an approved unit (it is a design revision and needs the approval of the person). A worker states a chosen delegated point under the new delegated decision: change the skills, the implementer prompt and the settle check of a rationale so that the id of the new delegated decision is the one that such an entry names. Add no approval path. A new term changes each capsule that prepare compiles after this slice: find the version that the repository changes for a new compiled term, change it by its rule, keep each capsule from before readable with its own terms, and report the change for the maintainer.' },
+      { id: 'h-2', title: 'The fold obeys the lifecycle table of the contract',
+        notes: `Read ${CONTRACT}/contract.json for the name of the transition table that the Strategos contract exports. Add a test that each transition of the fold of design unit states (prepare, settle, a revision, a supersedes) is a row of that table, and that the tests reach each row of the table. If the fold makes a transition that the table does not hold, fix the fold when the design agrees with the table, or stop and report the difference. Do not copy the table into Remit.` },
+      { id: 'h-3', title: 'The shared corpus in the conformance suite',
+        notes: 'The Strategos package ships a corpus of example design units, links, states and results (see contract.json for its path in the package). In the conformance suite under tools/conformance/, read each example with the Zod schemas of the package and with the reads of the design unit store. Add a check to the integration tests of prepare and settle that each unit, link, state and result that they write parses with the schemas of the package.' },
+    ],
+  },
 ]
 
 const WANT = new Set(a.slices || SLICES.map((s) => s.id))
@@ -137,7 +149,7 @@ const PUBLISHED = { type: 'object', properties: { status: { type: 'string', enum
 function preparePrompt(s) {
   const contract = s.contract ? `
 4. This slice needs the unreleased Strategos contract. Check that ${CONTRACT}/strategos-contracts.tgz and ${CONTRACT}/contract.json exist. If one is missing, set ok=false with the problem "the contract tarball is missing" and stop.
-5. Make the local module folder, one time: if ${NM} does not exist, copy ${REPO}/node_modules to it with "cp -al" (hard links; if that fails across file systems use "cp -a --reflink=auto"). Then replace the folder ${NM}/@lvlup-sw/strategos-contracts with the contents of the tarball: unpack the tarball under /var/tmp/design-units/contract/, remove ${NM}/@lvlup-sw/strategos-contracts with that literal path, and move the unpacked "package" folder there. If the version in ${NM}/@lvlup-sw/strategos-contracts/package.json already equals the version of contract.json, change nothing.
+5. Make the local module folder, one time: if ${NM} does not exist, copy ${REPO}/node_modules to it with "cp -al" (hard links; if that fails across file systems use "cp -a --reflink=auto"). Then replace the folder ${NM}/@lvlup-sw/strategos-contracts with the contents of the tarball: unpack the tarball under /var/tmp/design-units/contract/, remove ${NM}/@lvlup-sw/strategos-contracts with that literal path, and move the unpacked "package" folder there. Then write the "commit" value of contract.json to the file ${NM}/.contract-commit . If that file already holds the commit of contract.json, change nothing in this step.
 6. Point ${WT}/node_modules at ${NM}: it is an ignored symlink; remove the link with that literal path and create a symlink to ${NM}. Never change ${REPO}/node_modules.` : `
 4. ${WT}/node_modules must be a symlink (to ../../../node_modules or to ${NM}). Create the first one if the link is missing.`
   return `${rules(s)}
@@ -160,6 +172,7 @@ Verify slice ${s.id} at the current HEAD of ${s.branch} in ${WT} (round ${tag}${
 2. Run with a timeout of 60 minutes, and do not move it to the background: ${env}python3 ${VERIFY} ${label} ${WT} <HEAD>
    It runs typecheck, the build, render:guard, lint:comments and knip, pins the branch binary first on PATH and runs the whole vitest suite in a disposable tree. Its evidence lands beside the script under the label ${label}. If the script says that the label already has evidence, use the label ${label}b. Record its exit code and read ${NOTES}/${label}-verified.json for the step that failed.
 3. Run "npm run ci:pr:static -- --base ${s.base} --dry-run" from ${WT} to list the steps of the static lane of the pull request pipeline. Run each listed step that is a command of this repository and that the script of step 2 did not run, from ${WT}, and capture each exit code directly, never through a pipe. Skip a step only when it needs a CI service, and record it with exitCode 0 and a note that says so.
+   Host-only gate, as in the earlier slice work on this machine: the guard that needs both installer shells needs pwsh, and this host does not have it. When pwsh is absent, record that gate with exitCode 0 and the note "host-only: pwsh absent; CI enforces it". Do not install anything and do not change the guard.
 4. allPassed is true only when each run step exits 0.
 5. In failures, give each failing gate with the decisive output lines: test names, file and line, messages. Keep it short enough to act on.`,
       { label: `verify:${label}`, phase: 'Verify', model: SONNET, schema: VERIFIED })

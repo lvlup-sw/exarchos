@@ -34,6 +34,7 @@ its `verify-task.py`.
 | E. State and result from settle | Remit | D | C2 |
 | F. The skills use the units, and the correction | Remit | E | A merged, D, E |
 | G. Checks, testgen and `verified` | Remit | F | C2, E |
+| H. More use of Strategos | Remit, with one change in Strategos | G | The change of the contract |
 
 A and B started on 2026-12-03. C1 needs no contract of Strategos, so it starts on the branch of A. C2 to G
 are one stack on C1.
@@ -174,10 +175,40 @@ are one stack on C1.
 - The first step also reads why the proof that reverted source files was retired, and states how the run at
   the base commit differs.
 
+### H: More use of Strategos
+
+Remit takes the workflow kernel, the authority shape and the action predicates from Strategos today. This
+slice uses three more parts. It was added on 2026-12-04.
+
+- Branch: `design-units/h-strategos`, on G.
+- In Strategos, on the branch of slice B: a table of the transitions of a unit, and the corpus of examples
+  as a part of the npm package.
+- Files in Remit: `src/workflow/stages/authority.ts`, the settle check of a rationale, the delegate and
+  oneshot skills, the tests of the fold, and the conformance suite under `tools/conformance/`.
+
+**Acceptance**
+
+- **The revision rule is authority.** The built-in authority holds one delegated decision for a point that
+  the design does not decide, and one escalation boundary for a decision that supersedes an approved unit.
+  A worker states a chosen point under that delegated decision. No new approval path is added: capture
+  during execution waits for the spike lvlup-sw/remit#2389.
+- **The lifecycle is a table of the contract.** The Strategos contract lists each transition of a unit: the
+  state before, the state after, and the type of the ledger row that triggers it. A test of Remit proves
+  that each transition of its fold is in the table, and that a test reaches each row of the table.
+- **The corpus is shared.** The conformance suite of Remit reads each example of the Strategos corpus, and
+  it checks each unit that the integration tests of prepare and settle write with the schemas of the package.
+
+**Notes**
+
+- A new term of the built-in authority changes each capsule that prepare compiles after this slice. A
+  capsule from before keeps its terms. Say so in the pull request, and change the version that the
+  repository changes for a new compiled term.
+
 ## What needs the maintainer
 
 - The release of the Strategos package after B.
 - The contract authority lock in D, E and G.
+- The new terms of the built-in authority in H. They change each new capsule.
 - The dated change of the rule of 2026-11-05 in F.
 - The place of the design of record. It is `reports/differential-settlement/ask-design.md` on the branch of
   pull request #2340 today. The move to the docs repository is the maintainer's step.
