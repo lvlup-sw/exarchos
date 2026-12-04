@@ -13,6 +13,7 @@ import { EventStore } from '../../src/events/store.js';
 import {
   backfillDesignUnits,
   DesignUnitFoldError,
+  readDesignUnit,
   readDesignUnitFold,
   readDesignUnitStore,
   rebuildDesignUnits,
@@ -42,7 +43,10 @@ function recordOf(first: string, requirements: readonly unknown[] = ['DR-1', 'DR
     `## Tasks\n\`\`\`remit-plan-v1\n${JSON.stringify(plan)}\n\`\`\`\n`;
 }
 
-/** One event store with a checkout per stream. `prepare` writes the record of the stream, prepares it and returns the receipt. */
+/**
+ * One event store with a checkout per stream.
+ * `attempt` writes the record of the stream, prepares it and returns the result. `prepare` also asserts success and returns the receipt.
+ */
 async function fixture() {
   const root = makeTempDir('design-unit-fold-position-');
   cleanup.push(() => rmrfAsync(root));
@@ -50,7 +54,7 @@ async function fixture() {
   const events = new EventStore(stateDir);
   await events.initialize();
   cleanup.push(() => events.close());
-  const prepare = async (stream: string, text: string) => {
+  const attempt = async (stream: string, text: string) => {
     const checkout = path.join(root, stream);
     await mkdir(checkout, { recursive: true });
     await writeFile(path.join(checkout, 'plan.md'), text);
@@ -75,10 +79,21 @@ async function fixture() {
       mode: 'compile', designRef: 'plan.md', approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(checkout),
         designDigest: createHash('sha256').update(text).digest('hex') },
     } }, stateDir, { stateDir, eventStore: events, enableTelemetry: false }, deps));
+    return result;
+  };
+  const prepare = async (stream: string, text: string) => {
+    const result = await attempt(stream, text);
     expect(result.success, JSON.stringify(result.error)).toBe(true);
     return PreparedCapsuleReceiptData.parse(result.data);
   };
-  return { events, prepare };
+  return { events, prepare, attempt };
+}
+
+/** A record whose plan holds the requirements `ids`, each with a section, and one task that implements them. */
+function recordWith(ids: readonly string[], requirements: readonly unknown[] = ids): string {
+  const plan = { version: 1, requirements, tasks: [task('root', { implements: [...ids] })] };
+  const sections = ids.map(id => `### ${id}: Unit ${id}\nKeep ${id}.\n`).join('');
+  return `# Flow\n## Design & Rationale\n${sections}## Tasks\n\`\`\`remit-plan-v1\n${JSON.stringify(plan)}\n\`\`\`\n`;
 }
 
 /** The text of a bundle digest, for a comparison of the digests that a custody read names. */
@@ -149,6 +164,7 @@ describe('design unit fold position', () => {
     const reads = loseCustodyOf(s.events, bundleDigestOf(first));
     const third = await s.prepare(FLOW, recordOf('Keep every bit of the work.'));
     expect(third.capsuleVersion).toBe(3);
+    expect(third['designUnits']).toBeUndefined();
     expect(reads).not.toContain(bundleDigestOf(first));
     const tail = (await s.events.query(FLOW)).at(-1)?.sequence;
     expect(readDesignUnitFold(s.events, FLOW)).toEqual({ sequence: tail, complete: true });
@@ -168,10 +184,12 @@ describe('design unit fold position', () => {
 
     const third = await s.prepare(FLOW, recordOf('Keep every bit of the work.'));
     expect(third.capsuleVersion).toBe(3);
+    expect(third['designUnits']).toMatchObject({ incomplete: [{ streamId: FLOW, capsuleVersion: 1 }] });
     const fold = readDesignUnitFold(s.events, FLOW);
     expect(fold).toMatchObject({ complete: false, capsuleVersion: 1, sequence: (await s.events.query(FLOW)).at(-1)?.sequence });
     expect(fold?.reason).toContain('The blob is not in the store.');
     const store = readDesignUnitStore(s.events, FLOW);
+    expect(store.fold).toEqual(fold);
     expect(store.units.find(unit => unit.reference === `${FLOW}#DR-1@1`)?.text).toBe('Keep every bit of the work.');
     const second = (await s.events.query(FLOW)).filter(row => row.type === 'workflow.prepared')[1];
     expect(store.states.map(state => state.trigger.sequence)).toEqual(store.units.map(() => second?.sequence));
@@ -208,11 +226,61 @@ describe('design unit fold position', () => {
     s.events.replaceDesignUnits(FLOW, EMPTY_DESIGN_UNIT_ROWS);
     loseCustodyOf(s.events, bundleDigestOf(first));
 
-    await s.prepare(LATER, recordOf('Keep the new work.', [{ id: 'DR-1', supersedes: [`${FLOW}#DR-1`] }, 'DR-2']));
+    const later = await s.prepare(LATER, recordOf('Keep the new work.', [{ id: 'DR-1', supersedes: [`${FLOW}#DR-1`] }, 'DR-2']));
+    expect(later['designUnits']).toMatchObject({ incomplete: [{ streamId: FLOW, capsuleVersion: 1 }] });
     expect(readDesignUnitFold(s.events, FLOW)).toMatchObject({ complete: false, capsuleVersion: 1 });
     expect(readDesignUnitFold(s.events, LATER)).toMatchObject({ complete: true });
     expect(readDesignUnitStore(s.events, FLOW).units.map(unit => unit.reference)).toContain(`${FLOW}#DR-2@1`);
     expect(readDesignUnitStore(s.events, LATER).links.filter(link => link.kind === 'supersedes'))
       .toEqual([{ kind: 'supersedes', from: `${LATER}#DR-1@1`, to: `${FLOW}#DR-1@1` }]);
+  });
+
+  /**
+   * A later plan supersedes a unit that only an older capsule of an earlier workflow holds, and the custody of that capsule is missing.
+   * The refusal names the incomplete store of the earlier workflow, its capsule version and the reason, so the author can act on it.
+   */
+  it('SupersedesAUnitOfAnIncompleteStream_RefusesAndNamesTheIncompleteStore', async () => {
+    const s = await fixture();
+    const first = await s.prepare(FLOW, recordWith(['DR-1', 'DR-2', 'DR-3']));
+    await s.prepare(FLOW, recordWith(['DR-1', 'DR-2']));
+    s.events.replaceDesignUnits(FLOW, EMPTY_DESIGN_UNIT_ROWS);
+    loseCustodyOf(s.events, bundleDigestOf(first));
+
+    const result = await s.attempt(LATER, recordOf('Keep the new work.', [{ id: 'DR-1', supersedes: [`${FLOW}#DR-3`] }, 'DR-2']));
+    expect(result.success).toBe(false);
+    expect(result.error?.code).toBe('PLAN_UNSOUND');
+    const text = JSON.stringify(result.error);
+    expect(text).toContain('SUPERSEDES_STORE_INCOMPLETE');
+    expect(text).not.toContain('UNKNOWN_SUPERSEDES');
+    expect(text).toContain(`'${FLOW}' is not complete`);
+    expect(text).toContain('capsule v1');
+    expect(text).toContain('The blob is not in the store.');
+    expect(readDesignUnitFold(s.events, FLOW)).toMatchObject({ complete: false, capsuleVersion: 1 });
+    expect(readDesignUnit(s.events, `${FLOW}#DR-3`)).toBeUndefined();
+    expect(readDesignUnit(s.events, `${FLOW}#DR-1`)?.fold).toMatchObject({ complete: false, capsuleVersion: 1 });
+  });
+
+  /**
+   * A prepared row of the current compiler whose data does not parse gives an issue, so the stream is marked incomplete.
+   * A prepared row that names another compiler still holds no units and leaves the fold complete.
+   */
+  it('PreparedRowThatDoesNotParse_MarksTheStreamIncomplete', async () => {
+    const s = await fixture();
+    await s.prepare(FLOW, recordOf('Keep all work.'));
+    const ledger = await s.events.query(FLOW);
+    const prepared = ledger.find(row => row.type === 'workflow.prepared');
+    const last = ledger.at(-1)?.sequence;
+    if (prepared === undefined || last === undefined) throw new Error('No prepared row');
+    const { capsuleDigest: _digest, ...broken } = prepared.data ?? {};
+    const corrupt = ledger.map(row => row === prepared ? { ...row, data: broken } : row);
+
+    await backfillDesignUnits(s.events, 'corrupt-flow', s.events.bundleStore, corrupt);
+    const fold = readDesignUnitFold(s.events, 'corrupt-flow');
+    expect(fold).toMatchObject({ sequence: last, complete: false, capsuleVersion: 1 });
+    expect(fold?.reason).toContain('does not parse');
+
+    const other = ledger.map(row => row === prepared ? { ...row, data: { ...broken, compilerVersion: 'remit-prepare-9' } } : row);
+    await backfillDesignUnits(s.events, 'other-flow', s.events.bundleStore, other);
+    expect(readDesignUnitFold(s.events, 'other-flow')).toEqual({ sequence: last, complete: true });
   });
 });

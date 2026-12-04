@@ -91,7 +91,7 @@ import {
   type ScopeGit,
 } from './prepare-scope.js';
 import { commitPreparedCapsule, type PreparedCommit } from './prepared-record.js';
-import { backfillDesignUnitsOf } from '../../projections/views/design-units/store.js';
+import { backfillDesignUnitsOf, UnresolvedSupersedesError } from '../../projections/views/design-units/store.js';
 import { planSupersedesUnits, supersededFeatures, supersedesFindings } from '../../projections/views/design-units/supersedes.js';
 import { PreparedCapsuleReceiptData } from './schemas.js';
 import { resolveTaskStanding } from '../settle/task-standing.js';
@@ -888,9 +888,15 @@ async function prepareFromSnapshot(
   snapshot = { ...snapshot, reference: path.posix.normalize(snapshot.reference) };
   if (planSupersedesUnits(snapshot)) {
     await backfillDesignUnitsOf(ctx.eventStore, supersededFeatures(snapshot, streamId), deps.bundleStore);
-    const findings = supersedesFindings(snapshot, streamId, feature => ctx.eventStore.readDesignUnits(feature));
+    const findings = supersedesFindings(snapshot, streamId, feature => ctx.eventStore.readDesignUnits(feature), {
+      asOf: (deps.now ?? (() => new Date().toISOString()))(),
+      foldOf: feature => ctx.eventStore.readDesignUnitFoldPosition(feature),
+    });
     if (findings.length > 0) {
-      return refused({ code: 'PLAN_UNSOUND', message: 'A supersedes value of the plan names no unit of an earlier workflow.', planFindings: findings });
+      const incomplete = findings.some(finding => finding.code === 'SUPERSEDES_STORE_INCOMPLETE');
+      return refused({ code: 'PLAN_UNSOUND', planFindings: findings, message: incomplete
+        ? 'A supersedes value of the plan names a workflow whose unit store is not complete. Each finding names the capsule and the reason.'
+        : 'A supersedes value of the plan names no unit of an earlier workflow.' });
     }
   }
   const compilerVersion = PREPARE_COMPILER_VERSION;
@@ -1315,6 +1321,10 @@ async function prepareFromSnapshot(
               'compilation was not recorded. Prepare again to compile from the current state.',
           },
         };
+      }
+      if (error instanceof UnresolvedSupersedesError) {
+        return refused({ code: 'PLAN_UNSOUND', message: `${error.message} The unit store changed after the check of the plan, `
+          + 'so the compilation was not recorded. Prepare again to check the plan against the current store.' });
       }
       if (error instanceof OperationDigestMismatchError) {
         return {

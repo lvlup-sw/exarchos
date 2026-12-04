@@ -7,7 +7,9 @@
  * A unit that the plan of a later workflow supersedes gets the state `superseded` in the rows of that later workflow.
  * Prepare runs the same fold step in the commit that pins the capsule, so a rebuild gives the same rows.
  * The store keeps a fold position for each stream, and a backfill folds only the ledger rows after it.
- * A row whose custody is missing marks its stream incomplete. Only a rebuild throws on it.
+ *
+ * A row whose custody is missing, or whose data does not parse, marks its stream incomplete. Only a rebuild throws on it.
+ * A read of the store gives the fold position with the rows, so a caller can see that a stream lacks units.
  */
 import {
   DesignUnitLinkV1Schema,
@@ -92,18 +94,36 @@ function unitRow(unit: DesignUnitV1): DesignUnitRow {
     title: unit.title, digest: unit.digest, unit: canonicalJson(unit) };
 }
 
+/**
+ * The error of a fold step whose `supersedes` value names no unit of the store.
+ * Prepare refuses the plan with it as `PLAN_UNSOUND`, because the store changed after the check of the plan.
+ */
+export class UnresolvedSupersedesError extends Error {
+  readonly code = 'UNRESOLVED_SUPERSEDES' as const;
+  readonly references: readonly string[];
+  constructor(references: readonly string[]) {
+    super(references.length === 1 ? `The supersedes value ${references.join('')} names no unit of the store.`
+      : `Each of the supersedes values ${references.join(', ')} names no unit of the store.`);
+    this.name = 'UnresolvedSupersedesError';
+    this.references = references;
+  }
+}
+
 /** The exact references that each superseding unit names, or an empty map when the fold resolves no reference. */
 function resolvedSupersedes(built: PreparedDesignUnits, resolve: ((reference: string) => string | undefined) | undefined): Map<string, string[]> {
   const resolved = new Map<string, string[]>();
   if (resolve === undefined) return resolved;
+  const unresolved: string[] = [];
   for (const entry of built.supersedes ?? []) {
-    const targets = entry.references.map((reference) => {
+    const targets: string[] = [];
+    for (const reference of entry.references) {
       const target = resolve(reference);
-      if (target === undefined) throw new Error(`The unit reference '${reference}' names no unit of the store.`);
-      return target;
-    });
+      if (target === undefined) unresolved.push(reference);
+      else targets.push(target);
+    }
     resolved.set(entry.from, [...new Set(targets)]);
   }
+  if (unresolved.length > 0) throw new UnresolvedSupersedesError(unresolved);
   return resolved;
 }
 
@@ -164,11 +184,17 @@ type LedgerRows = readonly { readonly sequence: number; readonly type: string; r
 /** The rows of an earlier workflow, folded from its ledger, for the resolution of a `supersedes` value. */
 export type EarlierWorkflowRows = (feature: string) => Promise<DesignUnitRowSet>;
 
-/** One prepared row that a fold did not read: its ledger sequence, its capsule version and the reason. */
+/** One prepared row that a fold did not read: its ledger sequence, its capsule version and the reason. A row whose data does not parse can have no capsule version. */
 export interface DesignUnitFoldIssue {
   readonly sequence: number;
-  readonly capsuleVersion: number;
+  readonly capsuleVersion?: number;
   readonly reason: string;
+}
+
+/** The name of the row of an issue in a message: its capsule version, or its ledger sequence alone. */
+function issueRow(issue: DesignUnitFoldIssue): string {
+  return issue.capsuleVersion === undefined ? `the prepared row at sequence ${issue.sequence}`
+    : `capsule v${issue.capsuleVersion} at sequence ${issue.sequence}`;
 }
 
 /** The error of a strict fold. It names each prepared row that the fold did not read. */
@@ -176,7 +202,7 @@ export class DesignUnitFoldError extends Error {
   readonly code = 'DESIGN_UNIT_FOLD_INCOMPLETE' as const;
   readonly issues: readonly DesignUnitFoldIssue[];
   constructor(streamId: string, issues: readonly DesignUnitFoldIssue[]) {
-    const list = issues.map(issue => `capsule v${issue.capsuleVersion} at sequence ${issue.sequence}: ${issue.reason}`).join('; ');
+    const list = issues.map(issue => `${issueRow(issue)}: ${issue.reason}`).join('; ');
     super(`The design unit fold of '${streamId}' cannot read ${issues.length} prepared record(s): ${list}`);
     this.name = 'DesignUnitFoldError';
     this.issues = issues;
@@ -197,6 +223,32 @@ interface FoldStart {
 
 /** The units of one bundle, or the reason that the fold cannot read them. */
 type BundleUnits = { readonly built: PreparedDesignUnits | undefined } | { readonly reason: string };
+
+/** How a fold reads one ledger row: no units, a prepared record of the current compiler, or a prepared row that does not parse. */
+type PreparedRowRead =
+  | { readonly kind: 'other' }
+  | { readonly kind: 'record'; readonly record: WorkflowPrepared }
+  | { readonly kind: 'corrupt'; readonly reason: string; readonly capsuleVersion?: number };
+
+/**
+ * Reads one ledger row for the fold.
+ * A prepared row that names another compiler holds no units.
+ * A prepared row whose data does not parse, and that names no other compiler, is corrupt.
+ * The fold cannot say that a corrupt row holds no units.
+ */
+function readPreparedRow(row: LedgerRows[number]): PreparedRowRead {
+  if (row.type !== PREPARED_TYPE) return { kind: 'other' };
+  const parsed = WorkflowPreparedData.safeParse(row.data);
+  if (parsed.success) return parsed.data.compilerVersion === PREPARE_COMPILER_VERSION ? { kind: 'record', record: parsed.data } : { kind: 'other' };
+  const raw: unknown = row.data;
+  const fields = typeof raw === 'object' && raw !== null && !Array.isArray(raw) ? new Map(Object.entries(raw)) : new Map<string, unknown>();
+  const compiler = fields.get('compilerVersion');
+  if (typeof compiler === 'string' && compiler !== PREPARE_COMPILER_VERSION) return { kind: 'other' };
+  const version = fields.get('capsuleVersion');
+  const capsuleVersion = typeof version === 'number' && Number.isSafeInteger(version) && version >= 1 ? version : undefined;
+  return { kind: 'corrupt', reason: `The prepared record does not parse: ${parsed.error.issues.map(issue => issue.message).join('; ')}`,
+    ...(capsuleVersion === undefined ? {} : { capsuleVersion }) };
+}
 
 /** Reads the units of one prepared record. Missing or corrupt custody, or a bundle whose units do not parse, gives a reason. */
 async function unitsOfRecord(feature: string, record: WorkflowPrepared, bundles: Pick<RunBundleStore, 'resolve'>): Promise<BundleUnits> {
@@ -219,6 +271,7 @@ async function unitsOfRecord(feature: string, record: WorkflowPrepared, bundles:
  * The fold of one ledger. With no `earlier`, the fold leaves each `supersedes` entry out.
  * The fold reads only the rows after `start.after`, onto `start.rows`.
  * A row that the fold cannot read gives an issue, and the fold goes on with the next row.
+ * A prepared row whose data does not parse also gives an issue.
  * A row whose `supersedes` value names no unit that the fold can read keeps its units without the `supersedes` entries, and gives an issue.
  */
 async function foldLedger(
@@ -228,10 +281,14 @@ async function foldLedger(
   let folded = start.rows;
   const issues: DesignUnitFoldIssue[] = [];
   for (const row of rows) {
-    if (row.sequence <= start.after || row.type !== PREPARED_TYPE) continue;
-    const parsed = WorkflowPreparedData.safeParse(row.data);
-    if (!parsed.success || parsed.data.compilerVersion !== PREPARE_COMPILER_VERSION) continue;
-    const record = parsed.data;
+    if (row.sequence <= start.after) continue;
+    const read = readPreparedRow(row);
+    if (read.kind === 'other') continue;
+    if (read.kind === 'corrupt') {
+      issues.push({ sequence: row.sequence, reason: read.reason, ...(read.capsuleVersion === undefined ? {} : { capsuleVersion: read.capsuleVersion }) });
+      continue;
+    }
+    const record = read.record;
     const units = await unitsOfRecord(feature, record, bundles);
     if ('reason' in units) {
       issues.push({ sequence: row.sequence, capsuleVersion: record.capsuleVersion, reason: units.reason });
@@ -303,11 +360,9 @@ export async function rebuildDesignUnits(eventStore: EventStore, streamId: strin
   return fold.rows;
 }
 
-/** True when a ledger row can change the units of a stream: a prepared row of the current compiler. */
+/** True when a ledger row can change the units of a stream. This is a prepared row of the current compiler, or a prepared row that does not parse. */
 function canChangeUnits(row: LedgerRows[number]): boolean {
-  if (row.type !== PREPARED_TYPE) return false;
-  const record = WorkflowPreparedData.safeParse(row.data);
-  return record.success && record.data.compilerVersion === PREPARE_COMPILER_VERSION;
+  return readPreparedRow(row).kind !== 'other';
 }
 
 /** The next fold position: incomplete when the earlier position or this fold is incomplete. The first reason stays. */
@@ -315,7 +370,7 @@ function nextPosition(stored: DesignUnitFoldPosition | undefined, sequence: numb
   if (stored !== undefined && !stored.complete) return { ...stored, sequence };
   const first = issues[0];
   if (first === undefined) return { sequence, complete: true };
-  return { sequence, complete: false, reason: first.reason, capsuleVersion: first.capsuleVersion };
+  return { sequence, complete: false, reason: first.reason, ...(first.capsuleVersion === undefined ? {} : { capsuleVersion: first.capsuleVersion }) };
 }
 
 /**
@@ -351,6 +406,34 @@ export function readDesignUnitFold(eventStore: EventStore, streamId: string): De
   return eventStore.readDesignUnitFoldPosition(streamId);
 }
 
+/** One stream whose unit store is not complete: the reason, and the capsule version of the first row that the fold did not read. */
+export interface DesignUnitIncompleteStream {
+  readonly streamId: string;
+  readonly reason: string;
+  readonly capsuleVersion?: number;
+}
+
+/** Each of `features` whose fold position says that its store is not complete, in the given order. */
+export function incompleteDesignUnitStreams(eventStore: EventStore, features: Iterable<string>): DesignUnitIncompleteStream[] {
+  const incomplete: DesignUnitIncompleteStream[] = [];
+  for (const streamId of new Set(features)) {
+    const position = eventStore.readDesignUnitFoldPosition(streamId);
+    if (position === undefined || position.complete) continue;
+    incomplete.push({ streamId, reason: position.reason ?? 'The fold did not read a prepared row.',
+      ...(position.capsuleVersion === undefined ? {} : { capsuleVersion: position.capsuleVersion }) });
+  }
+  return incomplete;
+}
+
+/** Each other workflow that a `supersedes` value of the bundle of `feature` names. */
+export function supersededFeaturesOfBundle(feature: string, bundle: PreparedBundleV1): string[] {
+  const built = designUnitsOfBundle(feature, bundle);
+  const targets = (built?.supersedes ?? []).flatMap(entry => entry.references)
+    .map(reference => parseUnitReference(reference)?.feature)
+    .filter((target): target is string => target !== undefined && target !== feature);
+  return [...new Set(targets)];
+}
+
 /** Backfills the stream and each other workflow that a `supersedes` value of the plan names, before prepare reads their rows. */
 export async function backfillDesignUnitsOf(
   eventStore: EventStore, features: Iterable<string>, bundles?: Pick<RunBundleStore, 'resolve'>,
@@ -366,12 +449,8 @@ export async function backfillDesignUnitsOf(
 export async function backfillPreparedStreams(
   eventStore: EventStore, feature: string, bundle: PreparedBundleV1, bundles?: Pick<RunBundleStore, 'resolve'>, read?: LedgerRows,
 ): Promise<void> {
-  const built = designUnitsOfBundle(feature, bundle);
-  const targets = (built?.supersedes ?? []).flatMap(entry => entry.references)
-    .map(reference => parseUnitReference(reference)?.feature)
-    .filter((target): target is string => target !== undefined);
   await backfillDesignUnits(eventStore, feature, bundles, read);
-  await backfillDesignUnitsOf(eventStore, targets.filter(target => target !== feature), bundles);
+  await backfillDesignUnitsOf(eventStore, supersededFeaturesOfBundle(feature, bundle), bundles);
 }
 
 /** The units, links and states of one stream, each parsed with its contract schema. */
@@ -393,21 +472,31 @@ export function decodeDesignUnitRows(streamId: string, rows: DesignUnitRowSet): 
   };
 }
 
-/** Reads the store of one stream in the contract shapes. */
-export function readDesignUnitStore(eventStore: EventStore, streamId: string): DesignUnitStore {
-  return decodeDesignUnitRows(streamId, eventStore.readDesignUnits(streamId));
+/**
+ * The store of one stream with its fold position.
+ * A position with `complete: false` says that the rows lack the units of a prepared row. `undefined` says that the store never folded the stream.
+ */
+export interface DesignUnitStoreRead extends DesignUnitStore {
+  readonly fold: DesignUnitFoldPosition | undefined;
 }
 
-/** One unit and each state that a ledger row set for it, in the order of time. */
+/** Reads the store of one stream in the contract shapes, with its fold position. */
+export function readDesignUnitStore(eventStore: EventStore, streamId: string): DesignUnitStoreRead {
+  return { ...decodeDesignUnitRows(streamId, eventStore.readDesignUnits(streamId)), fold: eventStore.readDesignUnitFoldPosition(streamId) };
+}
+
+/** One unit, each state that a ledger row set for it in the order of time, and the fold position of its stream. */
 export interface DesignUnitRecord {
   readonly unit: DesignUnitV1;
   readonly states: readonly DesignUnitStateV1[];
+  readonly fold: DesignUnitFoldPosition | undefined;
 }
 
 /**
  * Reads the unit that `reference` names, or `undefined` when the store holds no such unit.
  * A reference with no version names the newest design version, so the query sees only the new version of a revised unit.
  * The states include each `superseded` state that a later workflow wrote in its own rows.
+ * When the fold of the stream is not complete, `undefined` does not prove that the unit is absent. `readDesignUnitFold` gives the reason.
  */
 export function readDesignUnit(eventStore: EventStore, reference: string): DesignUnitRecord | undefined {
   const parts = parseUnitReference(reference);
@@ -420,5 +509,5 @@ export function readDesignUnit(eventStore: EventStore, reference: string): Desig
     reference: state.reference, state: state.state, timestamp: state.timestamp,
     trigger: { streamId: state.streamId, sequence: state.sequence, eventType: state.eventType },
   }));
-  return { unit: DesignUnitV1Schema.parse(JSON.parse(row.unit)), states };
+  return { unit: DesignUnitV1Schema.parse(JSON.parse(row.unit)), states, fold: eventStore.readDesignUnitFoldPosition(parts.feature) };
 }

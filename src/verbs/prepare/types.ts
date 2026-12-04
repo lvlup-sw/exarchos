@@ -82,4 +82,11 @@ export interface PreparedCapsuleReceipt {
   readonly capsuleDiff?: CapsuleDiffReport;
   /** The binding of the plan decisions. It is present exactly when the approved plan has a decisions list. */
   readonly decisions?: PreparedDecisionBinding;
+  /**
+   * The streams whose design unit store is not complete: this stream, and each earlier workflow that a `supersedes` value names.
+   * It is present only when one of them lacks the units of a prepared row, so a reader knows that the store misses units.
+   */
+  readonly designUnits?: {
+    readonly incomplete: readonly { readonly streamId: string; readonly reason: string; readonly capsuleVersion?: number | undefined }[];
+  };
 }

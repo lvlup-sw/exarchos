@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { deriveLocalOperatorIdentity, snapshotCallerAuthorization } from '../../src/dispatch/caller-identity.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../src/dispatch/dispatch-context.js';
 import { EventStore } from '../../src/events/store.js';
@@ -28,6 +28,7 @@ const HEAD = 'a'.repeat(40);
 const cleanup: (() => Promise<void> | void)[] = [];
 
 afterEach(async () => {
+  vi.restoreAllMocks();
   for (const close of cleanup.splice(0).reverse()) await close();
 });
 
@@ -40,7 +41,7 @@ function recordOf(requirements: readonly unknown[], tasks: readonly DesignTask[]
 
 const TASKS = [task('root', { implements: ['DR-1', 'DR-2'] })];
 
-/** One event store with a checkout per stream. `prepare` writes the record of the stream and prepares it. */
+/** One event store with a checkout per stream. `prepare` writes the record of the stream and prepares it at the time `now`. */
 async function fixture() {
   const root = makeTempDir('design-unit-supersedes-');
   cleanup.push(() => rmrfAsync(root));
@@ -48,7 +49,7 @@ async function fixture() {
   const events = new EventStore(stateDir);
   await events.initialize();
   cleanup.push(() => events.close());
-  const prepare = async (stream: string, text: string) => {
+  const prepare = async (stream: string, text: string, now = '2026-12-03T00:00:00.000Z') => {
     const checkout = path.join(root, stream);
     await mkdir(checkout, { recursive: true });
     await writeFile(path.join(checkout, 'plan.md'), text);
@@ -59,7 +60,7 @@ async function fixture() {
       await events.append(stream, { type: 'state.patched', data: { patch: { 'synthesis.integrationBranch': BASE } } });
     }
     const deps: PrepareDeps = {
-      now: () => '2026-12-03T00:00:00.000Z', catalogInvariants: () => [],
+      now: () => now, catalogInvariants: () => [],
       scopeGit: {
         observe: async () => ({ kind: 'repository', toplevel: checkout, repository: path.join(checkout, '.git') }),
         commitOf: async (_checkout, ref) => ref.startsWith('refs/tags/') ? { kind: 'absent' } : { kind: 'commit', commit: HEAD },
@@ -139,5 +140,40 @@ describe('supersedes at prepare', () => {
     expect(JSON.stringify(own.error)).toContain('SUPERSEDES_OWN_WORKFLOW');
     expect((await s.events.query(LATER)).filter(row => row.type === 'workflow.prepared')).toEqual([]);
     expect(readDesignUnit(s.events, `${EARLIER}#DR-1`)?.states.map(state => state.state)).toEqual(['approved']);
+  });
+
+  /**
+   * The check of the plan resolves each value as of the time of the commit.
+   * A unit approved after that time refuses with PLAN_UNSOUND in the check, and the commit throws no plain error.
+   */
+  it('UnitApprovedAfterTheCommitTime_RefusesInTheCheck', async () => {
+    const s = await fixture();
+    expect((await s.prepare(EARLIER, recordOf(['DR-1', 'DR-2'], TASKS))).success).toBe(true);
+    const later = await s.prepare(LATER, recordOf([{ id: 'DR-1', supersedes: [`${EARLIER}#DR-1`] }, 'DR-2'], TASKS),
+      '2026-12-02T00:00:00.000Z');
+    expect(later.success).toBe(false);
+    expect(later.error?.code).toBe('PLAN_UNSOUND');
+    expect(JSON.stringify(later.error)).toContain('UNKNOWN_SUPERSEDES');
+    expect((await s.events.query(LATER)).filter(row => row.type === 'workflow.prepared')).toEqual([]);
+  });
+
+  /** A store that loses the named unit after the check makes the commit refuse with PLAN_UNSOUND, and the commit writes nothing. */
+  it('StoreChangedAfterTheCheck_RefusesTheCommitWithPlanUnsound', async () => {
+    const s = await fixture();
+    expect((await s.prepare(EARLIER, recordOf(['DR-1', 'DR-2'], TASKS))).success).toBe(true);
+    const read = s.events.readDesignUnits.bind(s.events);
+    let reads = 0;
+    vi.spyOn(s.events, 'readDesignUnits').mockImplementation((feature) => {
+      if (feature !== EARLIER) return read(feature);
+      reads += 1;
+      return reads === 1 ? read(feature) : EMPTY_DESIGN_UNIT_ROWS;
+    });
+    const later = await s.prepare(LATER, recordOf([{ id: 'DR-1', supersedes: [`${EARLIER}#DR-1`] }, 'DR-2'], TASKS));
+    expect(reads).toBeGreaterThan(1);
+    expect(later.success).toBe(false);
+    expect(later.error?.code).toBe('PLAN_UNSOUND');
+    expect(later.error?.message).toContain(`${EARLIER}#DR-1`);
+    expect((await s.events.query(LATER)).filter(row => row.type === 'workflow.prepared')).toEqual([]);
+    expect(read(LATER)).toEqual(EMPTY_DESIGN_UNIT_ROWS);
   });
 });

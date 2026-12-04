@@ -54,6 +54,13 @@ export const PreparedCapsuleReceiptData = z
       delegated: z.number().int().nonnegative(),
       unbound: z.array(z.object({ taskId: z.string().min(1), decisionId: z.string().min(1) }).passthrough()),
     }).passthrough().optional(),
+    designUnits: z.object({
+      incomplete: z.array(z.object({
+        streamId: z.string().min(1),
+        reason: z.string().min(1),
+        capsuleVersion: z.number().int().min(1).optional(),
+      }).passthrough()).min(1),
+    }).passthrough().optional(),
   })
   .passthrough();
 

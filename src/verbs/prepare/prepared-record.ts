@@ -36,7 +36,12 @@ import {
   type WorkflowEvent,
 } from '../../events/schemas.js';
 import { ArtifactIdSchema, type ArtifactId } from '../../workflow/admission/types.js';
-import { backfillPreparedStreams, preparedUnitFold } from '../../projections/views/design-units/store.js';
+import {
+  backfillPreparedStreams,
+  incompleteDesignUnitStreams,
+  preparedUnitFold,
+  supersededFeaturesOfBundle,
+} from '../../projections/views/design-units/store.js';
 import type { PreparedCapsuleReceipt, PreparedDecisionBinding, PreparedRecompile } from './types.js';
 import type { CapsuleDiffReport } from '../../workflow/capsule/capsule-diff.js';
 
@@ -163,6 +168,8 @@ export async function commitPreparedCapsule(
   const bundles = bundleStore ?? ctx.eventStore.bundleStore;
   await backfillPreparedStreams(ctx.eventStore, streamId, bundle, bundles, commit.ledger);
   const designUnits = preparedUnitFold(streamId, bundle, feature => ctx.eventStore.readDesignUnits(feature));
+  const incompleteUnits = designUnits === undefined ? []
+    : incompleteDesignUnitStreams(ctx.eventStore, [streamId, ...supersededFeaturesOfBundle(streamId, bundle)]);
   const artifactId = preparedBundleArtifactId(capsule.identity.workflowId, capsule.identity.capsuleVersion);
   const outer = outerCorrelation(ctx);
 
@@ -255,6 +262,7 @@ export async function commitPreparedCapsule(
               ...(recompile !== undefined ? { recompile } : {}),
               ...(commit.capsuleDiff === undefined ? {} : { capsuleDiff: commit.capsuleDiff }),
               ...(commit.decisions === undefined ? {} : { decisions: commit.decisions }),
+              ...(incompleteUnits.length === 0 ? {} : { designUnits: { incomplete: incompleteUnits } }),
             },
           };
         });
