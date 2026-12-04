@@ -30,6 +30,7 @@ import { z } from 'zod';
 import { PREPARE_COMPILER_VERSION } from '../../../contract/capsule/compiler-version.js';
 import type { PreparedBundleV1 } from '../../../contract/capsule/prepared-bundle.js';
 import { canonicalJson } from '../../../contract/request-context.js';
+import { ContentAddressedStoreError } from '../../../storage/artifacts/content-addressed-store.js';
 import type { RunBundleStore } from '../../../events/bundle/run-bundle-store.js';
 import { WorkflowPreparedData, type WorkflowPrepared } from '../../../events/schemas.js';
 import type { EventStore } from '../../../events/store.js';
@@ -367,18 +368,44 @@ function settledCapsuleVersion(data: unknown): number {
 }
 
 /**
+ * The design version that a settlement row settled, from the newest earlier prepared row of the same capsule version.
+ * The result is `undefined` when the ledger holds no such row.
+ */
+function settledDesignVersion(rows: LedgerRows, row: LedgerRows[number]): number | undefined {
+  const settled = z.object({ capsuleVersion: z.number() }).safeParse(row.data);
+  if (!settled.success) return undefined;
+  for (const entry of [...rows].reverse()) {
+    if (entry.sequence >= row.sequence || entry.type !== PREPARED_TYPE) continue;
+    const record = WorkflowPreparedData.safeParse(entry.data);
+    if (record.success && record.data.capsuleVersion === settled.data.capsuleVersion) return designVersionNumber(record.data.designVersion);
+  }
+  return undefined;
+}
+
+/**
+ * True when a settlement row can change the folded rows. The rows must hold a unit, and a unit of the settled design version when the ledger names it.
+ * A row that cannot change a unit is not read from custody.
+ */
+function canFoldSettlement(folded: DesignUnitRowSet, rows: LedgerRows, row: LedgerRows[number]): boolean {
+  if (folded.units.length === 0) return false;
+  const version = settledDesignVersion(rows, row);
+  return version === undefined || folded.units.some(unit => unit.designVersion === version);
+}
+/**
  * The fold step of one settlement row of a ledger, or the rows as they are for a record from before settlement custody.
- * The step reads the settlement bundle from custody. Missing or corrupt custody gives a reason, as for a prepared row.
+ * The step reads the settlement bundle from custody only when the row can change a unit.
+ * Missing or corrupt custody then gives a reason, as for a prepared row. Each other error throws.
  */
 async function foldSettlementRow(
   folded: DesignUnitRowSet, rows: LedgerRows, row: LedgerRows[number], bundles: Pick<RunBundleStore, 'resolve'>,
 ): Promise<{ readonly rows: DesignUnitRowSet } | { readonly reason: string }> {
   const ref = settledBundleRefOf(row.data);
-  if (ref === undefined) return { rows: folded };
+  if (ref === undefined || !canFoldSettlement(folded, rows, row)) return { rows: folded };
   let document: unknown;
   try {
     document = JSON.parse((await bundles.resolve(ref.digest)).toString('utf8'));
   } catch (error) {
+    if (!isCustodyError(error) && !(error instanceof SyntaxError)) throw error;
     return { reason: `Settlement custody bytes are missing or invalid: ${error instanceof Error ? error.message : String(error)}` };
   }
   const batch = settledBatchOf(row.data, document);
@@ -569,22 +596,47 @@ export function supersededFeaturesOfBundle(feature: string, bundle: PreparedBund
   return [...new Set(targets)];
 }
 
-/** Backfills the stream and each other workflow that a `supersedes` value of the plan names, before prepare reads their rows. */
+/** True when an error says that custody does not hold the bytes of a ledger row, or holds corrupt bytes. */
+function isCustodyError(error: unknown): boolean {
+  return error instanceof CustodyCorruptError || error instanceof ContentAddressedStoreError;
+}
+
+/**
+ * Backfills one stream before a commit, as `backfillDesignUnits` does.
+ * The backfill marks the stream incomplete for missing or corrupt custody of an older ledger row.
+ * A custody error that the backfill still throws leaves the store as it is, and the commit then folds from that store.
+ * The caller already read the custody that decides its commit, so the error comes from a row that does not decide it.
+ * Each other error throws.
+ */
+export async function backfillDesignUnitsBeforeCommit(
+  eventStore: EventStore, streamId: string, bundles?: Pick<RunBundleStore, 'resolve'>, read?: LedgerRows,
+): Promise<void> {
+  try {
+    await backfillDesignUnits(eventStore, streamId, bundles, read);
+  } catch (error) {
+    if (!isCustodyError(error)) throw error;
+  }
+}
+/**
+ * Backfills the stream and each other workflow that a `supersedes` value of the plan names, before prepare reads their rows.
+ * Missing or corrupt custody of an older row marks only the stream of that row incomplete.
+ */
 export async function backfillDesignUnitsOf(
   eventStore: EventStore, features: Iterable<string>, bundles?: Pick<RunBundleStore, 'resolve'>,
 ): Promise<void> {
-  for (const feature of new Set(features)) await backfillDesignUnits(eventStore, feature, bundles);
+  for (const feature of new Set(features)) await backfillDesignUnitsBeforeCommit(eventStore, feature, bundles);
 }
 
 /**
  * Backfills the stream of a prepare and each earlier workflow that a `supersedes` value of its bundle names.
  * The commit fold then starts from the rows that a rebuild gives, not from an empty store.
  * `read` is the ledger of the stream that the compilation read. The commit pins that tail, so the backfill does not read the stream again.
+ * Missing or corrupt custody of an older row marks the stream incomplete, as at settle.
  */
 export async function backfillPreparedStreams(
   eventStore: EventStore, feature: string, bundle: PreparedBundleV1, bundles?: Pick<RunBundleStore, 'resolve'>, read?: LedgerRows,
 ): Promise<void> {
-  await backfillDesignUnits(eventStore, feature, bundles, read);
+  await backfillDesignUnitsBeforeCommit(eventStore, feature, bundles, read);
   await backfillDesignUnitsOf(eventStore, supersededFeaturesOfBundle(feature, bundle), bundles);
 }
 

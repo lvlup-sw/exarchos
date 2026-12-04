@@ -1377,7 +1377,8 @@ describe('settle — a claim that records a delegated choice', () => {
   });
 
   /**
-   * The rules of a rationale. A claim that breaks one makes the request invalid, and the call
+   * The rules of a rationale and its evidence. A text of white space only breaks a rule.
+   * A claim that breaks one makes the request invalid, and the call
    * fails before any effect. It leaves no row, no blob and no claim on the batch id. The same
    * batch id then takes a well-formed batch.
    */
@@ -1398,6 +1399,16 @@ describe('settle — a claim that records a delegated choice', () => {
       [
         choosing(secondClaim(), { ...CHOICE, statement: 'x'.repeat(MAX_RATIONALE_STATEMENT_LENGTH + 1) }),
         'claims[1].rationale[0].statement must be text of 1 to 280 characters',
+      ],
+      [
+        choosing(secondClaim(), { ...CHOICE, statement: ' \t ' }),
+        'claims[1].rationale[0].statement must be text of 1 to 280 characters, not only white space',
+      ],
+      [choosing(secondClaim(), { ...CHOICE, delegatedDecision: '  ' }), 'claims[1].rationale[0].delegatedDecision is required'],
+      [choosing(secondClaim(), { ...CHOICE, decision: ' ' }), 'claims[1].rationale[0].decision must be the id of a decision of the plan'],
+      [
+        { ...secondClaim(), evidence: [{ kind: 'test', ref: ' ' }] },
+        'claims[1].evidence[0].kind and claims[1].evidence[0].ref must each hold text that is not only white space',
       ],
       [
         { taskId: SECOND_TASK, status: 'blocked', reason: 'the migration is not merged', rationale: [CHOICE] },
@@ -1435,8 +1446,8 @@ describe('settle — a claim that records a delegated choice', () => {
   /**
    * The registered schema is the one that dispatch parses before the handler runs. It admits a
    * list of up to four choices on a claim, each with a statement of up to 280 characters. It
-   * refuses a fifth choice, a longer statement, an empty text, and an entry key that it does not
-   * declare. One description says where the rationale goes and what it names.
+   * refuses a fifth choice, a longer statement, an empty text and an entry key that it does not
+   * declare. It also refuses a text of white space only. One description says where the rationale goes and what it names.
    */
   it('Settle_TheRegisteredSchema_AdmitsARationaleAndBoundsIt', () => {
     const registered = settleActions.find((action) => action.name === 'settle');
@@ -1455,6 +1466,11 @@ describe('settle — a claim that records a delegated choice', () => {
     expect(admits(choosing(passingClaim(), { ...CHOICE, statement: `${longest.statement}x` }))).toBe(false);
     expect(admits(choosing(passingClaim(), { ...CHOICE, statement: '' }))).toBe(false);
     expect(admits(choosing(passingClaim(), { ...CHOICE, delegatedDecision: '' }))).toBe(false);
+    expect(admits(choosing(passingClaim(), { ...CHOICE, statement: '  ' }))).toBe(false);
+    expect(admits(choosing(passingClaim(), { ...CHOICE, delegatedDecision: ' ' }))).toBe(false);
+    expect(admits(choosing(passingClaim(), { ...CHOICE, decision: '\t' }))).toBe(false);
+    expect(admits({ ...passingClaim(), evidence: [{ kind: ' ', ref: 'run-1' }] })).toBe(false);
+    expect(registered.schema.safeParse({ ...batch('batch-schema', [passingClaim()]), batchId: ' ' }).success).toBe(false);
     expect(admits(choosing(passingClaim(), { delegatedDecision: 'execution-order' }))).toBe(false);
     expect(admits(choosing(passingClaim(), { ...CHOICE, grants: 'a waiver' }))).toBe(false);
     expect(admits({ ...passingClaim(), rationale: CHOICE })).toBe(false);

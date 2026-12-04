@@ -69,6 +69,17 @@ function withContract(
   );
 }
 
+/**
+ * Refuses a text of white space only, as the design unit result does.
+ * It is a refinement and not a pattern, so the published JSON Schema keeps its size under the describe budget.
+ */
+function nonBlank(text: string): boolean {
+  return /\S/.test(text);
+}
+
+/** The message of a refused text of white space only. */
+const NOT_ONLY_WHITE_SPACE = 'must hold text that is not only white space';
+
 export const settleActions: readonly BuiltinToolAction[] = [
   withContract({
     name: 'settle',
@@ -100,6 +111,7 @@ export const settleActions: readonly BuiltinToolAction[] = [
         batchId: z
           .string()
           .min(1)
+          .refine(nonBlank, NOT_ONLY_WHITE_SPACE)
           .describe(
             'Names this batch. With the capsule version it is the settlement key: a retry reuses ' +
               'it and gets the recorded verdict, and a correction takes a new one',
@@ -127,18 +139,19 @@ export const settleActions: readonly BuiltinToolAction[] = [
                   ),
                 fields: z.record(z.string(), z.unknown()).optional(),
                 evidence: z
-                  .array(z.object({ kind: z.string().min(1), ref: z.string().min(1) }).strict())
+                  .array(z.object({ kind: z.string().min(1).refine(nonBlank, NOT_ONLY_WHITE_SPACE), ref: z.string().min(1).refine(nonBlank, NOT_ONLY_WHITE_SPACE) }).strict())
                   .optional(),
                 rationale: z
                   .array(
                     z
                       .object({
-                        delegatedDecision: z.string().min(1).max(MAX_DELEGATED_DECISION_ID_LENGTH),
-                        statement: z.string().min(1).max(MAX_RATIONALE_STATEMENT_LENGTH),
+                        delegatedDecision: z.string().min(1).max(MAX_DELEGATED_DECISION_ID_LENGTH).refine(nonBlank, NOT_ONLY_WHITE_SPACE),
+                        statement: z.string().min(1).max(MAX_RATIONALE_STATEMENT_LENGTH).refine(nonBlank, NOT_ONLY_WHITE_SPACE),
                         decision: z
                           .string()
                           .min(1)
                           .max(MAX_PLAN_DECISION_ID_LENGTH)
+                          .refine(nonBlank, NOT_ONLY_WHITE_SPACE)
                           .optional(),
                       })
                       .strict(),

@@ -471,7 +471,8 @@ describe('remit design', () => {
       claims: [{ taskId: 'left', fields: {}, evidence: [{ kind: 'test', ref: 'run-1' }] }], verification: [{ taskId: 'left', outcome: 'verified' }] });
     const trigger = { sequence: decided.sequence + 1, type: 'execution.settled', timestamp: new Date(Date.parse(decided.timestamp) + 1000).toISOString(), data: record };
     const decidedRow = { sequence: decided.sequence, type: decided.type, timestamp: decided.timestamp, data: decided.data };
-    s.events.replaceDesignUnits('feat', foldSettledUnits(s.events.readDesignUnits('feat'), batch, trigger, [decidedRow], new Map([['dev:a', ['left']]])));
+    s.events.replaceDesignUnits('feat', foldSettledUnits(s.events.readDesignUnits('feat'), batch, trigger, [decidedRow], new Map([['dev:a', ['left']]])),
+      { sequence: trigger.sequence, complete: true });
     const current = await s.read({ current: true, path: 'src/b.ts' });
     const units = current.units as { reference: string; state: { state: string }; result: Record<string, unknown> | null }[];
     expect(units.map(unit => [unit.reference, unit.state.state, unit.result?.kind ?? null, unit.result?.level ?? null])).toEqual([

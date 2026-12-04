@@ -184,4 +184,30 @@ describe('settlement fold', () => {
     ];
     expect(addedStates(fold(prepared(), committed))).toEqual([['f#emit@1', 'unresolved', 'deviation.decided']]);
   });
+
+  /**
+   * A stored settlement can hold text of white space only, which the result contract refuses. The fold does not throw.
+   * It drops a blank evidence entry, a blank choice and a blank failed leaf. A blank batch id writes the states and no result.
+   */
+  it('StoredSettlementWithBlankText_FoldsWithoutThrowing', () => {
+    const data = record('op-8', ['emit']);
+    const document = {
+      ...bundle('batch-8', ['parse'], [
+        claim('parse', [{ kind: ' ', ref: 'run-1' }, { kind: 'test', ref: '\t' }, { kind: 'test', ref: 'run-2' }],
+          [{ delegatedDecision: 'implementation-approach', statement: ' ', decision: 'parser-choice' }, { delegatedDecision: ' ', statement: 'In order.' }]),
+        { ...claim('emit'), status: 'failed', reason: 'It broke.' },
+      ], ['emit']),
+      verification: [{ taskId: 'parse', outcome: 'verified' }, { taskId: 'emit', outcome: 'failed', failedLeaf: ' ' }],
+    };
+    const rows = foldSettledUnits(prepared(), settledBatchOf(data, document), settledRow(9, data), [], new Map());
+    const results = resultsOf(rows);
+    expect(results.find(result => result.reference === 'f#parse@1')).toMatchObject({ evidence: [{ kind: 'test', ref: 'run-2' }], choices: [] });
+    expect(results.find(result => result.reference === 'f#emit@1')?.verification).toEqual([{ outcome: 'failed' }]);
+    expect(results.find(result => result.reference === 'f#parser-choice@1')).toEqual({ kind: 'decision', reference: 'f#parser-choice@1', batchId: 'batch-8', level: 'settled-under' });
+
+    const blank = { ...document, capsule: { designVersion: 'design-v1', batchId: ' ' } };
+    const unnamed = foldSettledUnits(prepared(), settledBatchOf(data, blank), settledRow(9, data), [], new Map());
+    expect(addedStates(unnamed)).toEqual(addedStates(rows));
+    expect(unnamed.results).toEqual([]);
+  });
 });
