@@ -10,22 +10,31 @@ import { z } from 'zod';
 import { EnvelopeSchema } from '../../../contract/schemas/envelope.js';
 
 /** The four parts of a unit. Intent and decisions come from the plan, state and result come from the ledger. */
-export const DESIGN_PARTS = ['intent', 'decisions', 'state', 'result'] as const;
+const DesignPartSchema = z.enum(['intent', 'decisions', 'state', 'result']);
+
+/** The same values, in their order. */
+export const DESIGN_PARTS = DesignPartSchema.options;
 
 /** One part of a unit. */
-export type DesignPart = (typeof DESIGN_PARTS)[number];
+export type DesignPart = z.infer<typeof DesignPartSchema>;
 
 /** The reads of `remit design`. */
-export const DESIGN_READS = ['unit', 'context', 'find', 'outline', 'current', 'history', 'export'] as const;
+const DesignReadSchema = z.enum(['unit', 'context', 'find', 'outline', 'current', 'history', 'export']);
+
+/** The same values, in their order. */
+export const DESIGN_READS = DesignReadSchema.options;
 
 /** One read of `remit design`. */
-export type DesignRead = (typeof DESIGN_READS)[number];
+export type DesignRead = z.infer<typeof DesignReadSchema>;
 
 /** The two exports: the decisions of a workflow, or its whole record. */
-export const DESIGN_EXPORTS = ['decisions', 'record'] as const;
+const DesignExportSchema = z.enum(['decisions', 'record']);
+
+/** The same values, in their order. */
+export const DESIGN_EXPORTS = DesignExportSchema.options;
 
 /** One export of `remit design`. */
-export type DesignExport = (typeof DESIGN_EXPORTS)[number];
+export type DesignExport = z.infer<typeof DesignExportSchema>;
 
 /** The response ceiling of the action in estimated output tokens. A caller budget stays below it, so dispatch never caps the answer. */
 export const DESIGN_ECONOMY_BUDGET_TOKENS = 16000;
@@ -54,11 +63,11 @@ export const DesignArgumentsSchema = z.object({
   path: z.string().min(1).max(1024).optional().describe('The path prefix of a current read. A prefix that ends with / names a directory'),
   history: z.string().min(1).max(512).optional()
     .describe('A unit reference <feature>#<id>. The answer is each version of the unit and each ledger row that changed its state'),
-  export: z.enum(DESIGN_EXPORTS).optional()
+  export: DesignExportSchema.optional()
     .describe('With featureId: markdown from the units of the newest design version. decisions gives the decisions, record gives each unit'),
   budget: z.number().int().min(1).max(DESIGN_MAX_BUDGET_TOKENS).optional()
     .describe(`The token budget of the units. The default is ${DESIGN_DEFAULT_BUDGET_TOKENS}. The answer names each unit that it left out`),
-  parts: z.array(z.enum(DESIGN_PARTS)).min(1).max(DESIGN_PARTS.length).optional()
+  parts: z.array(DesignPartSchema).min(1).max(DESIGN_PARTS.length).optional()
     .describe('The parts of each unit to return: intent, decisions, state, result. The default is all four'),
   ifDigest: z.string().min(1).max(100).optional().describe('The digest of an earlier answer. The same answer returns unchanged: true'),
   limit: z.number().int().min(1).max(200).optional().describe('The largest number of hits of a find. The default is 20'),
@@ -142,7 +151,7 @@ const FileReadSchema = z.object({
 
 /** The answer of a read whose digest is the digest that the caller gave. */
 const UnchangedSchema = z.object({
-  read: z.enum(DESIGN_READS),
+  read: DesignReadSchema,
   digest: z.string(),
   unchanged: z.literal(true),
 }).strict();
@@ -153,14 +162,14 @@ const UnchangedSchema = z.object({
  * When the file read is cheaper, the answer holds `fileRead` and no unit.
  */
 const AnswerSchema = z.object({
-  read: z.enum(DESIGN_READS),
+  read: DesignReadSchema,
   digest: z.string(),
   empty: z.boolean(),
   message: z.string().optional(),
   units: z.array(DesignUnitViewSchema).optional(),
   heads: z.array(DesignUnitHeadSchema).optional(),
   versions: z.array(DesignUnitVersionSchema).optional(),
-  export: z.enum(DESIGN_EXPORTS).optional(),
+  export: DesignExportSchema.optional(),
   markdown: z.string().optional(),
   exported: z.array(ExportedUnitSchema).optional(),
   fileRead: FileReadSchema.optional(),
