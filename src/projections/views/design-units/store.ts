@@ -99,7 +99,7 @@ function unitRow(unit: DesignUnitV1): DesignUnitRow {
  * Prepare refuses the plan with it as `PLAN_UNSOUND`, because the store changed after the check of the plan.
  */
 export class UnresolvedSupersedesError extends Error {
-  readonly code = 'UNRESOLVED_SUPERSEDES' as const;
+  readonly code: 'UNRESOLVED_SUPERSEDES' = 'UNRESOLVED_SUPERSEDES';
   readonly references: readonly string[];
   constructor(references: readonly string[]) {
     super(references.length === 1 ? `The supersedes value ${references.join('')} names no unit of the store.`
@@ -199,7 +199,7 @@ function issueRow(issue: DesignUnitFoldIssue): string {
 
 /** The error of a strict fold. It names each prepared row that the fold did not read. */
 export class DesignUnitFoldError extends Error {
-  readonly code = 'DESIGN_UNIT_FOLD_INCOMPLETE' as const;
+  readonly code: 'DESIGN_UNIT_FOLD_INCOMPLETE' = 'DESIGN_UNIT_FOLD_INCOMPLETE';
   readonly issues: readonly DesignUnitFoldIssue[];
   constructor(streamId: string, issues: readonly DesignUnitFoldIssue[]) {
     const list = issues.map(issue => `${issueRow(issue)}: ${issue.reason}`).join('; ');
