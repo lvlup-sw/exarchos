@@ -1,0 +1,127 @@
+/**
+ * Prepare checks each `supersedes` value of a plan against the unit store and marks each named unit of an earlier workflow as superseded.
+ * @oracle-sources: ../../src/projections/views/design-units/store.ts, literal authored plans and their expected states
+ */
+import { createHash } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { deriveLocalOperatorIdentity, snapshotCallerAuthorization } from '../../src/dispatch/caller-identity.js';
+import { mintDispatchContext, runWithDispatchContext } from '../../src/dispatch/dispatch-context.js';
+import { EventStore } from '../../src/events/store.js';
+import {
+  readDesignUnit,
+  readDesignUnitStore,
+  rebuildDesignUnits,
+} from '../../src/projections/views/design-units/store.js';
+import { EMPTY_DESIGN_UNIT_ROWS } from '../../src/storage/sqlite/design-unit-rows.js';
+import { handlePrepare, type PrepareDeps } from '../../src/verbs/prepare/handler.js';
+import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
+import type { DesignTask } from '../../src/workflow/design-record/schema.js';
+import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
+import { approvedProfileDigest, task } from '../helpers/capsule/prepared-authority.js';
+
+const EARLIER = 'earlier-flow';
+const LATER = 'later-flow';
+const BASE = 'codex/integration';
+const HEAD = 'a'.repeat(40);
+const cleanup: (() => Promise<void> | void)[] = [];
+
+afterEach(async () => {
+  for (const close of cleanup.splice(0).reverse()) await close();
+});
+
+/** A record with two requirements and the plan. */
+function recordOf(requirements: readonly unknown[], tasks: readonly DesignTask[], decisions: readonly unknown[] = []): string {
+  const plan = { version: 1, requirements, ...(decisions.length === 0 ? {} : { decisions }), tasks };
+  return '# Flow\n## Design & Rationale\n### DR-1: First\nKeep all work.\n### DR-2: Second\nKeep the rest.\n' +
+    `## Tasks\n\`\`\`remit-plan-v1\n${JSON.stringify(plan)}\n\`\`\`\n`;
+}
+
+const TASKS = [task('root', { implements: ['DR-1', 'DR-2'] })];
+
+/** One event store with a checkout per stream. `prepare` writes the record of the stream and prepares it. */
+async function fixture() {
+  const root = makeTempDir('design-unit-supersedes-');
+  cleanup.push(() => rmrfAsync(root));
+  const stateDir = path.join(root, 'state');
+  const events = new EventStore(stateDir);
+  await events.initialize();
+  cleanup.push(() => events.close());
+  const prepare = async (stream: string, text: string) => {
+    const checkout = path.join(root, stream);
+    await mkdir(checkout, { recursive: true });
+    await writeFile(path.join(checkout, 'plan.md'), text);
+    if ((await events.query(stream)).length === 0) {
+      await events.append(stream, { type: 'workflow.started', schemaVersion: '1.1', data: {
+        featureId: stream, workflowType: 'feature', initialPhase: 'delegate',
+      } });
+      await events.append(stream, { type: 'state.patched', data: { patch: { 'synthesis.integrationBranch': BASE } } });
+    }
+    const deps: PrepareDeps = {
+      now: () => '2026-12-03T00:00:00.000Z', catalogInvariants: () => [],
+      scopeGit: {
+        observe: async () => ({ kind: 'repository', toplevel: checkout, repository: path.join(checkout, '.git') }),
+        commitOf: async (_checkout, ref) => ref.startsWith('refs/tags/') ? { kind: 'absent' } : { kind: 'commit', commit: HEAD },
+        isAncestor: async () => ({ kind: 'ancestor' }),
+      },
+    };
+    const identity = deriveLocalOperatorIdentity(stateDir);
+    const dispatch = mintDispatchContext(undefined, snapshotCallerAuthorization(identity,
+      createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'remit'])));
+    return runWithDispatchContext(dispatch, () => handlePrepare({ featureId: stream, repoRoot: checkout, intent: {
+      mode: 'compile', designRef: 'plan.md', approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(checkout),
+        designDigest: createHash('sha256').update(text).digest('hex') },
+    } }, stateDir, { stateDir, eventStore: events, enableTelemetry: false }, deps));
+  };
+  return { events, prepare };
+}
+
+describe('supersedes at prepare', () => {
+  /** A requirement, a task and a decision of a later workflow mark the named units as superseded. A rebuild gives the same rows. */
+  it('LaterPlan_MarksTheNamedUnitsSuperseded_AndRebuildsToTheSameRows', async () => {
+    const s = await fixture();
+    const earlierDecision = { id: 'D-1', question: 'Which store?', default: 'SQLite.', status: 'approved', appliesTo: ['DR-1'], round: 1 };
+    const first = await s.prepare(EARLIER, recordOf(['DR-1', 'DR-2'], TASKS, [earlierDecision]));
+    expect(first.success, JSON.stringify(first.error)).toBe(true);
+    const laterDecision = { ...earlierDecision, id: 'D-2', default: 'Postgres.', supersedes: [`${EARLIER}#D-1@1`] };
+    const later = await s.prepare(LATER, recordOf([{ id: 'DR-1', supersedes: [`${EARLIER}#DR-1`] }, 'DR-2'],
+      [task('root', { implements: ['DR-1', 'DR-2'], supersedes: [`${EARLIER}#root`] })], [laterDecision]));
+    expect(later.success, JSON.stringify(later.error)).toBe(true);
+
+    for (const id of ['DR-1', 'root', 'D-1']) {
+      const states = readDesignUnit(s.events, `${EARLIER}#${id}`)?.states ?? [];
+      expect(states.map(state => [state.state, state.trigger.streamId])).toEqual([['approved', EARLIER], ['superseded', LATER]]);
+    }
+    expect(readDesignUnit(s.events, `${EARLIER}#DR-2`)?.states.map(state => state.state)).toEqual(['approved']);
+    const store = readDesignUnitStore(s.events, LATER);
+    expect(store.links.filter(link => link.kind === 'supersedes')).toEqual([
+      { kind: 'supersedes', from: `${LATER}#DR-1@1`, to: `${EARLIER}#DR-1@1` },
+      { kind: 'supersedes', from: `${LATER}#root@1`, to: `${EARLIER}#root@1` },
+      { kind: 'supersedes', from: `${LATER}#D-2@1`, to: `${EARLIER}#D-1@1` },
+    ]);
+    expect(store.units.find(unit => unit.id === 'DR-1')).toMatchObject({ supersedes: [`${EARLIER}#DR-1@1`] });
+
+    const written = s.events.readDesignUnits(LATER);
+    s.events.replaceDesignUnits(LATER, EMPTY_DESIGN_UNIT_ROWS);
+    s.events.replaceDesignUnits(EARLIER, EMPTY_DESIGN_UNIT_ROWS);
+    expect(await rebuildDesignUnits(s.events, LATER)).toEqual(written);
+  });
+
+  /** A value that names no unit of the store, or a unit of the same workflow, refuses with PLAN_UNSOUND and commits nothing. */
+  it('UnknownOrOwnReference_RefusesWithPlanUnsound', async () => {
+    const s = await fixture();
+    expect((await s.prepare(EARLIER, recordOf(['DR-1', 'DR-2'], TASKS))).success).toBe(true);
+    const unknown = await s.prepare(LATER, recordOf([{ id: 'DR-1', supersedes: [`${EARLIER}#DR-9`] }, 'DR-2'], TASKS));
+    expect(unknown.success).toBe(false);
+    expect(unknown.error?.code).toBe('PLAN_UNSOUND');
+    expect(JSON.stringify(unknown.error)).toContain('UNKNOWN_SUPERSEDES');
+    const version = await s.prepare(LATER, recordOf(['DR-1', 'DR-2'], [task('root', { implements: ['DR-1', 'DR-2'], supersedes: [`${EARLIER}#root@2`] })]));
+    expect(version.error?.code).toBe('PLAN_UNSOUND');
+    const own = await s.prepare(EARLIER, recordOf([{ id: 'DR-1', supersedes: [`${EARLIER}#DR-1@1`] }, 'DR-2'], TASKS));
+    expect(own.error?.code).toBe('PLAN_UNSOUND');
+    expect(JSON.stringify(own.error)).toContain('SUPERSEDES_OWN_WORKFLOW');
+    expect((await s.events.query(LATER)).filter(row => row.type === 'workflow.prepared')).toEqual([]);
+    expect(readDesignUnit(s.events, `${EARLIER}#DR-1`)?.states.map(state => state.state)).toEqual(['approved']);
+  });
+});

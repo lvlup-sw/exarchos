@@ -68,7 +68,7 @@ function findCycles(snapshot: DesignRecordSnapshot): PlanFinding[] {
 /**
  * Check each decision entry and name it in each finding.
  * A decision id is unique among the decisions, the requirements and the tasks, because a unit reference names one unit.
- * Each `appliesTo` value names a requirement or a task of the same plan. A `supersedes` value is checked for its form only.
+ * Each `appliesTo` value names a requirement or a task of the same plan. Prepare checks each `supersedes` value against the unit store.
  */
 function checkDecisions(snapshot: DesignRecordSnapshot, taskIds: ReadonlySet<string>): PlanFinding[] {
   const findings: PlanFinding[] = [];

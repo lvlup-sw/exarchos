@@ -8,6 +8,7 @@ import { TextDecoder } from 'node:util';
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import {
   DesignPlanSchema,
+  requirementIdOf,
   type DesignRecordReadResult,
   type RequirementDefinition,
   type SourceSpan,
@@ -175,6 +176,7 @@ export function readDesignRecord(bytes: Uint8Array, reference: string, limits: D
     const value: unknown = JSON.parse(body);
     const spans = jsonEntrySpans(body, block.start, maxDepth, span);
     const plan = DesignPlanSchema.parse(value);
+    const superseding = plan.requirements.flatMap((entry) => typeof entry === 'string' ? [] : [entry]);
     return freeze({
       kind: 'typed',
       snapshot: {
@@ -183,7 +185,8 @@ export function readDesignRecord(bytes: Uint8Array, reference: string, limits: D
         rawBytes: Array.from(owned),
         version: plan.version,
         ...(plan.workflow === undefined ? {} : { workflow: plan.workflow }),
-        requirements: plan.requirements,
+        requirements: plan.requirements.map(requirementIdOf),
+        ...(superseding.length === 0 ? {} : { requirementSupersedes: superseding }),
         tasks: plan.tasks.map((task, index) => ({ ...task, span: required(spans.tasks[index]) })),
         ...(plan.decisions === undefined ? {} : {
           decisions: plan.decisions.map((decision, index) => ({ ...decision, span: required(spans.decisions[index]) })),

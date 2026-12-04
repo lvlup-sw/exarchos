@@ -153,4 +153,5 @@ CREATE TABLE IF NOT EXISTS design_unit_states (
   PRIMARY KEY (streamId, position)
 );
 CREATE INDEX IF NOT EXISTS idx_design_unit_states_reference ON design_unit_states(streamId, reference);
+CREATE INDEX IF NOT EXISTS idx_design_unit_states_by_reference ON design_unit_states(reference);
 `;

@@ -2,6 +2,9 @@
  * The design unit store is a fold of the ledger and the bundle store.
  * Each `workflow.prepared` row adds the units of its bundle. A new unit gets the state `approved`, with that row as its trigger.
  * A unit that a later row pins again takes the new content and keeps its state.
+ *
+ * A new design version marks each earlier version of a unit with a changed text as `revised`.
+ * A unit that the plan of a later workflow supersedes gets the state `superseded` in the rows of that later workflow.
  * Prepare runs the same fold step in the commit that pins the capsule, so a rebuild gives the same rows.
  */
 import {
@@ -34,49 +37,133 @@ const PREPARED_TYPE = 'workflow.prepared';
 /** The state of a unit that a pinned capsule holds. */
 const APPROVED = 'approved';
 
+/** The state of an earlier version of a unit whose text a later design version of the same workflow changes. */
+const REVISED = 'revised';
+
+/** The state of a unit that a unit of a later workflow supersedes. */
+const SUPERSEDED = 'superseded';
+
+/** The parts of a unit reference: the feature, the unit id and the optional design version. */
+export interface UnitReferenceParts {
+  readonly feature: string;
+  readonly id: string;
+  readonly version?: number;
+}
+
+/** The parts of a unit reference `<feature>#<id>` or `<feature>#<id>@<version>`, or `undefined` for another form. */
+export function parseUnitReference(reference: string): UnitReferenceParts | undefined {
+  const match = /^([^\s#@]+)#([^\s#@]+)(?:@([1-9][0-9]{0,8}))?$/.exec(reference);
+  if (match?.[1] === undefined || match[2] === undefined) return undefined;
+  return { feature: match[1], id: match[2], ...(match[3] === undefined ? {} : { version: Number(match[3]) }) };
+}
+
+/** The stored rows of one stream, as a resolver of unit references reads them. */
+export type DesignUnitRowsOf = (feature: string) => DesignUnitRowSet;
+
+/**
+ * The exact reference of the unit that `reference` names, or `undefined` when the store holds no such unit.
+ * A reference with no version names the newest design version.
+ * With `asOf`, only a unit approved at or before that time counts. Thus a rebuild resolves a reference as the commit did.
+ */
+export function resolveUnitReference(rowsOf: DesignUnitRowsOf, reference: string, asOf?: string): string | undefined {
+  const parts = parseUnitReference(reference);
+  if (parts === undefined) return undefined;
+  const rows = rowsOf(parts.feature);
+  const approvedAt = new Map<string, string>();
+  for (const state of rows.states) {
+    if (state.state === APPROVED && !approvedAt.has(state.reference)) approvedAt.set(state.reference, state.timestamp);
+  }
+  let best: DesignUnitRow | undefined;
+  for (const unit of rows.units) {
+    if (unit.unitId !== parts.id || (parts.version !== undefined && unit.designVersion !== parts.version)) continue;
+    const approved = approvedAt.get(unit.reference);
+    if (asOf !== undefined && (approved === undefined || approved > asOf)) continue;
+    if (best === undefined || unit.designVersion > best.designVersion) best = unit;
+  }
+  return best?.reference;
+}
+
 /** The stored row of one unit. */
 function unitRow(unit: DesignUnitV1): DesignUnitRow {
   return { reference: unit.reference, kind: unit.kind, unitId: unit.id, designVersion: unit.designVersion,
     title: unit.title, digest: unit.digest, unit: canonicalJson(unit) };
 }
 
-/** One fold step: the rows after the prepared row `trigger` pinned the units `built`. */
-export function foldPreparedUnits(current: DesignUnitRowSet, trigger: CommittedRow, built: PreparedDesignUnits): DesignUnitRowSet {
-  const rows = built.units.map(unitRow);
+/** The exact references that each superseding unit names, or an empty map when the fold resolves no reference. */
+function resolvedSupersedes(built: PreparedDesignUnits, resolve: ((reference: string) => string | undefined) | undefined): Map<string, string[]> {
+  const resolved = new Map<string, string[]>();
+  if (resolve === undefined) return resolved;
+  for (const entry of built.supersedes ?? []) {
+    const targets = entry.references.map((reference) => {
+      const target = resolve(reference);
+      if (target === undefined) throw new Error(`The unit reference '${reference}' names no unit of the store.`);
+      return target;
+    });
+    resolved.set(entry.from, [...new Set(targets)]);
+  }
+  return resolved;
+}
+
+/**
+ * One fold step: the rows after the prepared row `trigger` pinned the units `built`.
+ * `resolve` gives the exact reference of each `supersedes` value. With no `resolve`, the step leaves the `supersedes` entries out.
+ * Only the read of an earlier workflow during a rebuild leaves them out, because that read needs only its units and approvals.
+ */
+export function foldPreparedUnits(
+  current: DesignUnitRowSet, trigger: CommittedRow, built: PreparedDesignUnits,
+  resolve?: (reference: string) => string | undefined,
+): DesignUnitRowSet {
+  const superseding = resolvedSupersedes(built, resolve);
+  const rows = built.units.map((unit) => {
+    const targets = superseding.get(unit.reference);
+    return unitRow(targets === undefined ? unit : DesignUnitV1Schema.parse({ ...unit, supersedes: targets }));
+  });
   const pinned = new Map(rows.map(row => [row.reference, row]));
   const known = new Set(current.units.map(row => row.reference));
   const added = rows.filter(row => !known.has(row.reference));
+  const stateOf = (reference: string, state: string) => ({
+    reference, state, sequence: trigger.sequence, eventType: trigger.type, timestamp: trigger.timestamp,
+  });
+  const marked = (state: string) => new Set(current.states.filter(row => row.state === state).map(row => row.reference));
+  const revisedBefore = marked(REVISED);
+  const revised = current.units.filter(old => !revisedBefore.has(old.reference) && added.some(row =>
+    row.unitId === old.unitId && old.designVersion < row.designVersion && row.digest !== old.digest)).map(old => old.reference);
+  const supersededBefore = marked(SUPERSEDED);
+  const superseded = [...new Set([...superseding.values()].flat())].filter(reference => !supersededBefore.has(reference));
+  const supersedesLinks = [...superseding].flatMap(([from, targets]) => targets.map(to => ({ kind: 'supersedes', from, to })));
   return {
     units: [...current.units.map(row => pinned.get(row.reference) ?? row), ...added],
-    links: [...current.links.filter(link => !pinned.has(link.from)), ...built.links.map(({ kind, from, to }) => ({ kind, from, to }))],
-    states: [...current.states, ...added.map(row => ({
-      reference: row.reference, state: APPROVED, sequence: trigger.sequence, eventType: trigger.type, timestamp: trigger.timestamp,
-    }))],
+    links: [...current.links.filter(link => !pinned.has(link.from)), ...built.links.map(({ kind, from, to }) => ({ kind, from, to })),
+      ...supersedesLinks],
+    states: [...current.states, ...added.map(row => stateOf(row.reference, APPROVED)),
+      ...revised.map(reference => stateOf(reference, REVISED)), ...superseded.map(reference => stateOf(reference, SUPERSEDED))],
   };
 }
 
 /**
  * The fold step of a prepare commit, or `undefined` for a bundle with no units.
  * The units are built before the transaction, so a unit that the contract refuses fails the prepare before custody.
+ * The step resolves each `supersedes` value against `rowsOf` as of the prepared row, inside the write transaction.
  */
-export function preparedUnitFold(feature: string, bundle: PreparedBundleV1): DesignUnitFold | undefined {
+export function preparedUnitFold(feature: string, bundle: PreparedBundleV1, rowsOf: DesignUnitRowsOf): DesignUnitFold | undefined {
   const built = designUnitsOfBundle(feature, bundle);
   if (built === undefined) return undefined;
   return (current, committed) => {
     const trigger = [...committed].reverse().find(row => row.type === PREPARED_TYPE);
     if (trigger === undefined) throw new Error('A design unit fold needs the prepared row of its commit.');
-    return foldPreparedUnits(current, trigger, built);
+    return foldPreparedUnits(current, trigger, built, reference => resolveUnitReference(rowsOf, reference, trigger.timestamp));
   };
 }
 
-/**
- * The rows of one stream, folded from its ledger rows and the bundle store.
- * A prepared row of another compiler holds no units. Missing or corrupt custody throws, because a rebuild never drops a pinned unit.
- */
-export async function designUnitRowsFromLedger(
-  feature: string,
-  rows: readonly { readonly sequence: number; readonly type: string; readonly timestamp: string; readonly data?: unknown }[],
-  bundles: Pick<RunBundleStore, 'resolve'>,
+/** The ledger rows of one stream, as the fold reads them. */
+type LedgerRows = readonly { readonly sequence: number; readonly type: string; readonly timestamp: string; readonly data?: unknown }[];
+
+/** The rows of an earlier workflow, folded from its ledger, for the resolution of a `supersedes` value in a rebuild. */
+export type EarlierWorkflowRows = (feature: string) => Promise<DesignUnitRowSet>;
+
+/** The fold of one ledger. With no `earlier`, the fold leaves each `supersedes` entry out. */
+async function foldLedger(
+  feature: string, rows: LedgerRows, bundles: Pick<RunBundleStore, 'resolve'>, earlier: EarlierWorkflowRows | undefined,
 ): Promise<DesignUnitRowSet> {
   let folded = EMPTY_DESIGN_UNIT_ROWS;
   for (const row of rows) {
@@ -85,14 +172,49 @@ export async function designUnitRowsFromLedger(
     if (!record.success || record.data.compilerVersion !== PREPARE_COMPILER_VERSION) continue;
     const bundle = await capsuleOfRecord(record.data, bundles);
     const built = bundle === undefined ? undefined : designUnitsOfBundle(feature, bundle);
-    if (built !== undefined) folded = foldPreparedUnits(folded, row, built);
+    if (built === undefined) continue;
+    if (earlier === undefined) {
+      folded = foldPreparedUnits(folded, row, built);
+      continue;
+    }
+    const targets = new Map<string, DesignUnitRowSet>();
+    for (const entry of built.supersedes ?? []) {
+      for (const reference of entry.references) {
+        const target = parseUnitReference(reference)?.feature;
+        if (target !== undefined && !targets.has(target)) targets.set(target, await earlier(target));
+      }
+    }
+    const rowsOf: DesignUnitRowsOf = (target) => targets.get(target) ?? EMPTY_DESIGN_UNIT_ROWS;
+    folded = foldPreparedUnits(folded, row, built, reference => resolveUnitReference(rowsOf, reference, row.timestamp));
   }
   return folded;
 }
 
-/** Rebuilds the store of one stream from the ledger and the bundle store, and returns the new rows. */
+/**
+ * The rows of one stream, folded from its ledger rows and the bundle store.
+ * A prepared row of another compiler holds no units. Missing or corrupt custody throws, because a rebuild never drops a pinned unit.
+ * `earlier` gives the rows of each workflow that a `supersedes` value names. A plan with such a value and no `earlier` throws.
+ */
+export async function designUnitRowsFromLedger(
+  feature: string,
+  rows: LedgerRows,
+  bundles: Pick<RunBundleStore, 'resolve'>,
+  earlier?: EarlierWorkflowRows,
+): Promise<DesignUnitRowSet> {
+  const missing: EarlierWorkflowRows = async () => {
+    throw new Error('A rebuild of a plan with supersedes needs the rows of the earlier workflows.');
+  };
+  return foldLedger(feature, rows, bundles, earlier ?? missing);
+}
+
+/**
+ * Rebuilds the store of one stream from the ledger and the bundle store, and returns the new rows.
+ * An earlier workflow that a `supersedes` value names is folded from its own ledger, so the rebuild reads no stored row.
+ */
 export async function rebuildDesignUnits(eventStore: EventStore, streamId: string, bundles?: Pick<RunBundleStore, 'resolve'>): Promise<DesignUnitRowSet> {
-  const rows = await designUnitRowsFromLedger(streamId, await eventStore.query(streamId), bundles ?? eventStore.bundleStore);
+  const custody = bundles ?? eventStore.bundleStore;
+  const earlier: EarlierWorkflowRows = async (feature) => foldLedger(feature, await eventStore.query(feature), custody, undefined);
+  const rows = await foldLedger(streamId, await eventStore.query(streamId), custody, earlier);
   eventStore.replaceDesignUnits(streamId, rows);
   return rows;
 }
@@ -119,4 +241,29 @@ export function decodeDesignUnitRows(streamId: string, rows: DesignUnitRowSet): 
 /** Reads the store of one stream in the contract shapes. */
 export function readDesignUnitStore(eventStore: EventStore, streamId: string): DesignUnitStore {
   return decodeDesignUnitRows(streamId, eventStore.readDesignUnits(streamId));
+}
+
+/** One unit and each state that a ledger row set for it, in the order of time. */
+export interface DesignUnitRecord {
+  readonly unit: DesignUnitV1;
+  readonly states: readonly DesignUnitStateV1[];
+}
+
+/**
+ * Reads the unit that `reference` names, or `undefined` when the store holds no such unit.
+ * A reference with no version names the newest design version, so the query sees only the new version of a revised unit.
+ * The states include each `superseded` state that a later workflow wrote in its own rows.
+ */
+export function readDesignUnit(eventStore: EventStore, reference: string): DesignUnitRecord | undefined {
+  const parts = parseUnitReference(reference);
+  if (parts === undefined) return undefined;
+  const rows = eventStore.readDesignUnits(parts.feature);
+  const exact = resolveUnitReference(() => rows, reference);
+  const row = rows.units.find(unit => unit.reference === exact);
+  if (exact === undefined || row === undefined) return undefined;
+  const states = eventStore.readDesignUnitStatesOf(exact).map(state => DesignUnitStateV1Schema.parse({
+    reference: state.reference, state: state.state, timestamp: state.timestamp,
+    trigger: { streamId: state.streamId, sequence: state.sequence, eventType: state.eventType },
+  }));
+  return { unit: DesignUnitV1Schema.parse(JSON.parse(row.unit)), states };
 }

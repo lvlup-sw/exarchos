@@ -16,11 +16,18 @@ import { readDesignRecord } from '../../../workflow/design-record/read.js';
 import { boundDecisionText, delegatedDecisionStatement } from '../../../workflow/design-record/schema.js';
 import { designSectionsOf } from '../../../workflow/design-record/sections.js';
 
-/** The units and links of one design version of one stream. */
+/** The units of earlier workflows that one unit of the plan supersedes, as the plan writes them. */
+export interface WrittenSupersedes {
+  readonly from: string;
+  readonly references: readonly string[];
+}
+
+/** The units and links of one design version of one stream, and the `supersedes` entries of the plan. */
 export interface PreparedDesignUnits {
   readonly designVersion: number;
   readonly units: readonly DesignUnitV1[];
   readonly links: readonly DesignUnitLinkV1[];
+  readonly supersedes?: readonly WrittenSupersedes[];
 }
 
 /** The number of a capsule design version id, such as 2 for `design-v2`. */
@@ -53,6 +60,13 @@ export function designUnitsOfBundle(feature: string, bundle: PreparedBundleV1): 
     ({ reference: ref(id), feature, id, designVersion, title, text: body, digest: unitDigest(body) });
   const units: DesignUnitV1[] = [];
   const links: DesignUnitLinkV1[] = [];
+  const supersedes: WrittenSupersedes[] = [];
+  const supersede = (id: string, references: readonly string[] | undefined) => {
+    if (references !== undefined && references.length > 0) supersedes.push({ from: ref(id), references });
+  };
+  for (const entry of snapshot.requirementSupersedes ?? []) supersede(entry.id, entry.supersedes);
+  for (const task of snapshot.tasks) supersede(task.id, task.supersedes);
+  for (const decision of snapshot.decisions ?? []) if (decision.status !== undefined) supersede(decision.id, decision.supersedes);
   const definitions = new Map(snapshot.definitions.map(definition => [definition.id, definition]));
   for (const id of snapshot.requirements) {
     const definition = definitions.get(id);
@@ -80,5 +94,5 @@ export function designUnitsOfBundle(feature: string, bundle: PreparedBundleV1): 
   for (const section of designSectionsOf(text, taken)) {
     units.push(DesignUnitV1Schema.parse({ kind: 'section', ...base(section.id, section.title, section.text) }));
   }
-  return { designVersion, units, links };
+  return { designVersion, units, links, ...(supersedes.length === 0 ? {} : { supersedes }) };
 }

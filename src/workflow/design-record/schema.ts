@@ -18,6 +18,29 @@ function unique<T extends z.ZodType>(item: T) {
   return z.array(item).refine((items) => new Set(items).size === items.length, 'Repeated array value');
 }
 
+/**
+ * A reference to a unit of a design: the feature, a hash, the unit id, and an optional design version.
+ * Only the form is checked here. A later check finds the named unit.
+ */
+const UnitReferenceSchema = z.string().max(512).regex(
+  /^[A-Za-z0-9][A-Za-z0-9._:-]*#[A-Za-z0-9][A-Za-z0-9._:-]*(?:@[1-9][0-9]*)?$/,
+  'Expected a unit reference <feature>#<id> or <feature>#<id>@<version>',
+);
+
+/**
+ * One entry of the requirement list: the id, or an object with the id and the units of earlier workflows that it supersedes.
+ * The object form is optional, so a plan with a list of ids keeps its meaning.
+ */
+const RequirementEntrySchema = z.union([
+  RequirementSchema,
+  z.object({ id: RequirementSchema, supersedes: unique(UnitReferenceSchema).min(1) }).strict(),
+]);
+
+/** The id of one requirement entry. */
+export function requirementIdOf(entry: z.infer<typeof RequirementEntrySchema>): string {
+  return typeof entry === 'string' ? entry : entry.id;
+}
+
 export const DesignTaskSchema = z.object({
   id: SharedStableIdSchema,
   title: TextSchema,
@@ -33,6 +56,7 @@ export const DesignTaskSchema = z.object({
   parallelizable: z.boolean(),
   knowledgeSlice: CapsuleKnowledgeSliceSchema.optional(),
   policyChecks: z.array(AuthoredPolicyCheckSchema).max(16).optional(),
+  supersedes: unique(UnitReferenceSchema).optional(),
 }).strict().superRefine((task, ctx) => {
   for (const [key, values] of Object.entries(task.knowledgeSlice ?? {})) {
     if (values.some(value => !value.trim() || Buffer.byteLength(value, 'utf8') > 512)) {
@@ -64,15 +88,6 @@ export type DesignWorkflow = z.infer<typeof DesignWorkflowSchema>;
 
 /** The largest decision text, in UTF-8 bytes. A bound decision of a capsule holds at most this text. */
 const DECISION_TEXT_MAX_BYTES = 4096;
-
-/**
- * A reference to a unit of a design: the feature, a hash, the unit id, and an optional design version.
- * Only the form is checked here. A later check finds the named unit.
- */
-const UnitReferenceSchema = z.string().max(512).regex(
-  /^[A-Za-z0-9][A-Za-z0-9._:-]*#[A-Za-z0-9][A-Za-z0-9._:-]*(?:@[1-9][0-9]*)?$/,
-  'Expected a unit reference <feature>#<id> or <feature>#<id>@<version>',
-);
 
 /**
  * The closed form of one decision entry. The keys and their types are strict.
@@ -133,7 +148,10 @@ export const DesignDecisionSchema = DesignDecisionShapeSchema.superRefine((decis
 export const DesignPlanSchema = z.object({
   version: z.literal(1),
   workflow: DesignWorkflowSchema.optional(),
-  requirements: unique(RequirementSchema).min(1),
+  requirements: z.array(RequirementEntrySchema).min(1).refine(
+    (entries) => new Set(entries.map(requirementIdOf)).size === entries.length,
+    'Repeated array value',
+  ),
   tasks: z.array(DesignTaskSchema).min(1).refine(
     (tasks) => new Set(tasks.map((task) => task.id)).size === tasks.length,
     'Repeated task id',
@@ -172,6 +190,8 @@ export interface DesignRecordSnapshot {
   /** The workflow block of the plan. It is absent when the plan states none. */
   readonly workflow?: Immutable<DesignWorkflow>;
   readonly requirements: readonly string[];
+  /** The requirements that supersede units of earlier workflows. It is absent when no requirement supersedes a unit. */
+  readonly requirementSupersedes?: readonly { readonly id: string; readonly supersedes: readonly string[] }[];
   readonly tasks: readonly (Immutable<DesignTask> & { readonly span: SourceSpan })[];
   /** The decisions of the plan. It is absent when the plan has no decisions list. */
   readonly decisions?: readonly (Immutable<DesignDecision> & { readonly span: SourceSpan })[];

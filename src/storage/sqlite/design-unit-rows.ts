@@ -32,6 +32,11 @@ export interface DesignUnitStateRow {
   readonly timestamp: string;
 }
 
+/** One state row with the stream whose ledger row set it. */
+export interface DesignUnitStateOfStream extends DesignUnitStateRow {
+  readonly streamId: string;
+}
+
 /** The complete design unit rows of one stream. */
 export interface DesignUnitRowSet {
   readonly units: readonly DesignUnitRow[];
@@ -78,6 +83,17 @@ export function readDesignUnitRows(db: Database, streamId: string): DesignUnitRo
     .map(row => ({ reference: text(row, 'reference'), state: text(row, 'state'), sequence: integer(row, 'sequence'),
       eventType: text(row, 'event_type'), timestamp: text(row, 'timestamp') }));
   return { units, links, states };
+}
+
+/**
+ * Reads each state row of one unit reference in every stream, in the order of time.
+ * A later workflow writes the `superseded` state of an earlier unit in its own rows, so one stream does not hold each state.
+ */
+export function readDesignUnitStatesOfReference(db: Database, reference: string): DesignUnitStateOfStream[] {
+  const rows = db.prepare('SELECT streamId, reference, state, sequence, event_type, timestamp FROM design_unit_states WHERE reference = ? ORDER BY timestamp, streamId, position')
+    .all(reference) as Record<string, unknown>[];
+  return rows.map(row => ({ streamId: text(row, 'streamId'), reference: text(row, 'reference'), state: text(row, 'state'),
+    sequence: integer(row, 'sequence'), eventType: text(row, 'event_type'), timestamp: text(row, 'timestamp') }));
 }
 
 /** Replaces the rows of one stream. The caller holds the transaction. */

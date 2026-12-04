@@ -155,7 +155,7 @@ export async function commitPreparedCapsule(
   };
   validatePreparedBundle(bundle);
   const bytes = encodePreparedBundle(bundle);
-  const designUnits = preparedUnitFold(streamId, bundle);
+  const designUnits = preparedUnitFold(streamId, bundle, feature => ctx.eventStore.readDesignUnits(feature));
   const bundles = bundleStore ?? ctx.eventStore.bundleStore;
   const artifactId = preparedBundleArtifactId(capsule.identity.workflowId, capsule.identity.capsuleVersion);
   const outer = outerCorrelation(ctx);

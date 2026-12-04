@@ -91,6 +91,7 @@ import {
   type ScopeGit,
 } from './prepare-scope.js';
 import { commitPreparedCapsule, type PreparedCommit } from './prepared-record.js';
+import { planSupersedesUnits, supersedesFindings } from '../../projections/views/design-units/supersedes.js';
 import { PreparedCapsuleReceiptData } from './schemas.js';
 import { resolveTaskStanding } from '../settle/task-standing.js';
 import { pendingRevisionOf, recompiledSliceOf } from './recompiled-slice.js';
@@ -884,6 +885,12 @@ async function prepareFromSnapshot(
     return refused({ code: 'PREPARE_INTENT_REQUIRED', message: 'Prepare requires an approved typed plan and a compile intent.' });
   }
   snapshot = { ...snapshot, reference: path.posix.normalize(snapshot.reference) };
+  if (planSupersedesUnits(snapshot)) {
+    const findings = supersedesFindings(snapshot, streamId, feature => ctx.eventStore.readDesignUnits(feature));
+    if (findings.length > 0) {
+      return refused({ code: 'PLAN_UNSOUND', message: 'A supersedes value of the plan names no unit of an earlier workflow.', planFindings: findings });
+    }
+  }
   const compilerVersion = PREPARE_COMPILER_VERSION;
   const phase = planned?.phase ?? (typeof state.phase === 'string' ? state.phase : undefined);
   const planFacts = workflowPlanFactsOf(workflowType, snapshot.workflow, approvedIntent?.refactor);

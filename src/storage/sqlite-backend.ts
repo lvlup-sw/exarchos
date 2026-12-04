@@ -32,7 +32,13 @@ import type {
   AtomicDecideOnceOutcome,
 } from './sqlite/wire-types.js';
 import { SCHEMA_VERSION, SCHEMA_DDL } from './sqlite/schema.js';
-import { readDesignUnitRows, replaceDesignUnitRows, type DesignUnitRowSet } from './sqlite/design-unit-rows.js';
+import {
+  readDesignUnitRows,
+  readDesignUnitStatesOfReference,
+  replaceDesignUnitRows,
+  type DesignUnitRowSet,
+  type DesignUnitStateOfStream,
+} from './sqlite/design-unit-rows.js';
 import type { Statements } from './sqlite/statements.js';
 import type { EventChainRow } from './backend.js';
 import {
@@ -1374,6 +1380,11 @@ export class SqliteBackend implements StorageBackend {
   /** Reads the design unit rows of one stream in their stored order. */
   readDesignUnits(streamId: string): DesignUnitRowSet {
     return readDesignUnitRows(this.db, streamId);
+  }
+
+  /** Reads each state row of one unit reference in every stream, in the order of time. */
+  readDesignUnitStatesOf(reference: string): DesignUnitStateOfStream[] {
+    return readDesignUnitStatesOfReference(this.db, reference);
   }
 
   /** Replaces the design unit rows of one stream in one transaction. A rebuild of the fold is its one caller. */

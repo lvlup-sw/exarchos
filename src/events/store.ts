@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { WorkflowEventBase } from './schemas.js';
 import type { WorkflowEvent } from './schemas.js';
 import type { StorageBackend } from '../storage/backend.js';
-import type { DesignUnitRowSet } from '../storage/sqlite/design-unit-rows.js';
+import type { DesignUnitRowSet, DesignUnitStateOfStream } from '../storage/sqlite/design-unit-rows.js';
 import { validateStreamId } from '../contract/shared/validation.js';
 import { AtomicAppender, type DecideOnceStreamSnapshot } from './atomic-appender.js';
 import { getDispatchContext } from '../dispatch/dispatch-context.js';
@@ -555,6 +555,11 @@ export class EventStore {
   /** Reads the design unit rows of one stream. The rows live in the SQLite store of the appender. */
   readDesignUnits(streamId: string): DesignUnitRowSet {
     return this.getAppender().ensureSqliteBackendSync().readDesignUnits(streamId);
+  }
+
+  /** Reads each state row of one unit reference in every stream. A later workflow writes the `superseded` state in its own rows. */
+  readDesignUnitStatesOf(reference: string): DesignUnitStateOfStream[] {
+    return this.getAppender().ensureSqliteBackendSync().readDesignUnitStatesOf(reference);
   }
 
   /** Replaces the design unit rows of one stream. Only a rebuild of the fold writes rows outside a commit. */

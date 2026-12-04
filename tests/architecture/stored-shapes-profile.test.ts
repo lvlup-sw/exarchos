@@ -110,7 +110,7 @@ describe('the stored-shape decision of the verification profile', () => {
     ]);
     expect(Object.keys(DesignTaskSchema.shape).sort()).toEqual([
       'acceptance', 'blockedBy', 'boundaryTouching', 'files', 'id', 'implements', 'instructions',
-      'knowledgeSlice', 'parallelizable', 'policyChecks', 'riskTier', 'testFiles', 'testLayer', 'title',
+      'knowledgeSlice', 'parallelizable', 'policyChecks', 'riskTier', 'supersedes', 'testFiles', 'testLayer', 'title',
     ]);
     const bindingDecision = decisions.filter(entry => entry.date === '2026-11-14').at(-1);
     expect(bindingDecision?.source).toContain('S7 revision 7 accepted A4');
