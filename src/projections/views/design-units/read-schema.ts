@@ -30,9 +30,6 @@ export type DesignRead = z.infer<typeof DesignReadSchema>;
 /** The two exports: the decisions of a workflow, or its whole record. */
 const DesignExportSchema = z.enum(['decisions', 'record']);
 
-/** The same values, in their order. */
-export const DESIGN_EXPORTS = DesignExportSchema.options;
-
 /** One export of `remit design`. */
 export type DesignExport = z.infer<typeof DesignExportSchema>;
 
