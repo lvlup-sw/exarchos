@@ -10,6 +10,7 @@
  * A read of units then keeps each unit with no intent part, so the state, the result and the live units stay in the answer.
  * Settle folds each batch into the states and the results. A unit view holds the newest result, or null when no settlement reached the unit.
  * A history read holds each result of each version and the actor of each decided deviation.
+ *
  * A read that touches a stream whose unit store is not complete names the stream, the capsule version and the reason.
  */
 import { createHash } from 'node:crypto';
