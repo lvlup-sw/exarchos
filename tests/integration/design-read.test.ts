@@ -19,6 +19,7 @@ import { EventStore } from '../../src/events/store.js';
 import { ECONOMY_META_DEGRADED, ECONOMY_META_TRUNCATED, type ToolResult } from '../../src/format.js';
 import { handleDesign } from '../../src/projections/views/design-units/read.js';
 import { DesignOutputSchema } from '../../src/projections/views/design-units/read-schema.js';
+import { foldSettledUnits, settledBatchOf } from '../../src/projections/views/design-units/settled.js';
 import { foldPreparedUnits, rebuildDesignUnits } from '../../src/projections/views/design-units/store.js';
 import { WorkflowPreparedData } from '../../src/events/schemas.js';
 import { EMPTY_DESIGN_UNIT_ROWS } from '../../src/storage/sqlite/design-unit-rows.js';
@@ -454,6 +455,38 @@ describe('remit design', () => {
     const missing = await s.read({ history: 'feat#nothing' });
     expect(missing.empty).toBe(true);
     expect(missing.versions).toEqual([]);
+  });
+
+  /**
+   * After a settlement, a current read gives the state and the newest result of each unit, and a history read gives each result.
+   * The history row of a decided deviation names the actor that decided it.
+   */
+  it('CurrentAndHistory_AfterASettlement_ReturnTheStateTheResultAndTheDecider', async () => {
+    const s = await fixture();
+    await s.prepare('feat', recordOf('Feat', TASKS, DECISIONS));
+    const decided = await s.events.append('feat', { type: 'deviation.decided', data: { operationId: 'op-settle', workflowId: 'feat',
+      capsuleVersion: 1, batchId: 'batch-1', deviationId: 'dev:a', decision: 'accepted', actor: 'human:reviewer', rationale: 'It is sound.' } });
+    const record = { operationId: 'op-settle' };
+    const batch = settledBatchOf(record, { capsule: { designVersion: 'design-v1', batchId: 'batch-1' }, acceptedTasks: ['left'], findings: [],
+      claims: [{ taskId: 'left', fields: {}, evidence: [{ kind: 'test', ref: 'run-1' }] }], verification: [{ taskId: 'left', outcome: 'verified' }] });
+    const trigger = { sequence: decided.sequence + 1, type: 'execution.settled', timestamp: new Date(Date.parse(decided.timestamp) + 1000).toISOString(), data: record };
+    const decidedRow = { sequence: decided.sequence, type: decided.type, timestamp: decided.timestamp, data: decided.data };
+    s.events.replaceDesignUnits('feat', foldSettledUnits(s.events.readDesignUnits('feat'), batch, trigger, [decidedRow], new Map([['dev:a', ['left']]])));
+    const current = await s.read({ current: true, path: 'src/b.ts' });
+    const units = current.units as { reference: string; state: { state: string }; result: Record<string, unknown> | null }[];
+    expect(units.map(unit => [unit.reference, unit.state.state, unit.result?.kind ?? null, unit.result?.level ?? null])).toEqual([
+      ['feat#left@1', 'settled', 'task', null], ['feat#DR-2@1', 'settled', 'requirement', null],
+      ['feat#D-1@1', 'settled', 'decision', 'settled-under'], ['feat#D-2@1', 'settled', 'decision', 'settled-under'],
+    ]);
+    expect(units[0]?.result).toEqual({ kind: 'task', reference: 'feat#left@1', batchId: 'batch-1', status: 'completed',
+      evidence: [{ kind: 'test', ref: 'run-1' }], verification: [{ outcome: 'verified' }], choices: [] });
+    const history = await s.read({ history: 'feat#left' });
+    const [version] = history.versions as { changes: { state: string; trigger: Record<string, unknown> }[];
+      results: { result: Record<string, unknown>; trigger: Record<string, unknown> }[] }[];
+    expect(version?.changes.map(change => [change.state, change.trigger.eventType, change.trigger.actor])).toEqual([
+      ['approved', 'workflow.prepared', undefined], ['approved', 'deviation.decided', 'human:reviewer'], ['settled', 'execution.settled', undefined],
+    ]);
+    expect(version?.results.map(entry => [entry.result.batchId, entry.trigger.eventType])).toEqual([['batch-1', 'execution.settled']]);
   });
 
   /** An export of the decisions is markdown from the decision units, with the reference, the digest and the state of each one. */

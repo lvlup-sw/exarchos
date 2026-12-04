@@ -1,0 +1,187 @@
+/**
+ * The fold of a settlement into the states and the results of the design units of its design version.
+ * @oracle-sources: ../../../../../src/projections/views/design-units/settled.ts, literal units, literal batches and literal expected rows
+ */
+import type { DesignUnitV1 } from '@lvlup-sw/strategos-contracts';
+import { describe, expect, it } from 'vitest';
+import { foldSettledUnits, settledBatchOf, settledUnitFold } from '../../../../../src/projections/views/design-units/settled.js';
+import { foldPreparedUnits } from '../../../../../src/projections/views/design-units/store.js';
+import { EMPTY_DESIGN_UNIT_ROWS, type DesignUnitRowSet } from '../../../../../src/storage/sqlite/design-unit-rows.js';
+
+const DIGEST = `sha256:${'0'.repeat(64)}`;
+const TIP = 'c'.repeat(40);
+
+/** The common fields of a unit of the workflow `f` at design version 1. */
+function base(id: string) {
+  return { reference: `f#${id}@1`, feature: 'f', id, designVersion: 1, title: id, text: id, digest: DIGEST };
+}
+
+/** A decision unit that applies to the units `targets`. */
+function decision(id: string, status: 'approved' | 'delegated', targets: readonly string[]): DesignUnitV1 {
+  return { kind: 'decision', ...base(id), status, question: `${id}?`, default: 'The default.', appliesTo: targets.map(target => `f#${target}@1`), round: 1 };
+}
+
+/**
+ * The rows of `f` after its prepare. The requirement `keep` has the tasks `parse` and `emit`, and `name` has the task `index`.
+ * The decision `store-choice` is approved for `keep`. The decisions `index-choice` and `parser-choice` are delegated for `index` and `parse`.
+ * With `decisions` false, the plan holds no decision.
+ */
+function prepared(decisions = true): DesignUnitRowSet {
+  const tasks = [['parse', 'keep'], ['emit', 'keep'], ['index', 'name']] as const;
+  const units: DesignUnitV1[] = [
+    { kind: 'requirement', ...base('keep') }, { kind: 'requirement', ...base('name') },
+    ...tasks.map(([id]): DesignUnitV1 => ({ kind: 'task', ...base(id), touches: [`src/${id}.ts`] })),
+    ...(decisions ? [decision('store-choice', 'approved', ['keep']), decision('index-choice', 'delegated', ['index']), decision('parser-choice', 'delegated', ['parse'])] : []),
+  ];
+  const links = [
+    ...tasks.map(([id, requirement]) => ({ kind: 'implements' as const, from: `f#${id}@1`, to: `f#${requirement}@1` })),
+    ...(decisions ? [{ kind: 'appliesTo' as const, from: 'f#store-choice@1', to: 'f#keep@1' }, { kind: 'appliesTo' as const, from: 'f#index-choice@1', to: 'f#index@1' },
+      { kind: 'appliesTo' as const, from: 'f#parser-choice@1', to: 'f#parse@1' }] : []),
+  ];
+  return foldPreparedUnits(EMPTY_DESIGN_UNIT_ROWS, { sequence: 2, type: 'workflow.prepared', timestamp: 't2' }, { designVersion: 1, units, links });
+}
+
+/** A settlement record of the operation `op`, with the tasks that it leaves unresolved. */
+function record(op: string, unresolved: readonly string[] = []) {
+  return { operationId: op, ...(unresolved.length === 0 ? {} : { unresolvedTasks: unresolved.map(taskId => ({ taskId, cause: 'verification-failed' })) }) };
+}
+
+/** A settlement bundle of design version 1 with these accepted tasks, findings and claims, and the integration tip. */
+function bundle(batchId: string, accepted: readonly string[], claims: readonly Record<string, unknown>[], findings: readonly string[] = []) {
+  return {
+    capsule: { designVersion: 'design-v1', batchId }, acceptedTasks: accepted,
+    findings: findings.map(subject => ({ kind: 'verification-failed', subject, at: 'claims[0]', message: 'It failed.' })),
+    claims, verification: accepted.map(taskId => ({ taskId, outcome: 'verified' })), integration: { tip: TIP },
+  };
+}
+
+/** A completed claim of a task, with its evidence and its choices. */
+function claim(taskId: string, evidence: readonly Record<string, string>[] = [], rationale?: readonly Record<string, string>[]) {
+  return { taskId, fields: {}, evidence, ...(rationale === undefined ? {} : { rationale }) };
+}
+
+const settledRow = (sequence: number, data: unknown) => ({ sequence, type: 'execution.settled', timestamp: `t${sequence}`, data });
+
+/** The state rows that the fold added after the prepare, as reference, state and event type. */
+function addedStates(rows: DesignUnitRowSet): string[][] {
+  return rows.states.filter(state => state.eventType !== 'workflow.prepared').map(state => [state.reference, state.state, state.eventType]);
+}
+
+/** The results of the rows, parsed. */
+function resultsOf(rows: DesignUnitRowSet): Record<string, unknown>[] {
+  return rows.results.map(row => JSON.parse(row.result) as Record<string, unknown>);
+}
+
+describe('settlement fold', () => {
+  /**
+   * The batch accepts each task of `keep`. The tasks are settled and their results hold the claim, the verification and the tip.
+   * `keep` is settled with the evidence and the tip of the batch. `parser-choice` holds the choice of the agent at the level `chosen`.
+   * `store-choice` is settled under the batch. The units that the batch does not reach get no row.
+   */
+  it('Batch_AcceptsEachTaskOfARequirement_SettlesItWithTheEvidenceAndTipOfTheBatch', () => {
+    const data = record('op-1');
+    const document = bundle('batch-1', ['parse', 'emit'], [
+      claim('parse', [{ kind: 'test', ref: 'run-1' }], [{ delegatedDecision: 'implementation-approach', statement: 'A table drives it.', decision: 'parser-choice' }]),
+      claim('emit', [{ kind: 'test', ref: 'run-1' }, { kind: 'test', ref: 'run-2' }], [{ delegatedDecision: 'execution-order', statement: 'In sequence.' }]),
+    ]);
+    const rows = foldSettledUnits(prepared(), settledBatchOf(data, document), settledRow(9, data), [], new Map());
+    expect(addedStates(rows)).toEqual([
+      ['f#parse@1', 'settled', 'execution.settled'], ['f#emit@1', 'settled', 'execution.settled'],
+      ['f#keep@1', 'settled', 'execution.settled'], ['f#store-choice@1', 'settled', 'execution.settled'], ['f#parser-choice@1', 'settled', 'execution.settled'],
+    ]);
+    expect(resultsOf(rows)).toEqual([
+      { kind: 'task', reference: 'f#parse@1', batchId: 'batch-1', status: 'completed', evidence: [{ kind: 'test', ref: 'run-1' }],
+        verification: [{ outcome: 'verified' }], integrationTip: TIP, choices: [{ decision: 'f#parser-choice@1', statement: 'A table drives it.' }] },
+      { kind: 'task', reference: 'f#emit@1', batchId: 'batch-1', status: 'completed',
+        evidence: [{ kind: 'test', ref: 'run-1' }, { kind: 'test', ref: 'run-2' }], verification: [{ outcome: 'verified' }], integrationTip: TIP,
+        choices: [{ delegatedDecision: 'execution-order', statement: 'In sequence.' }] },
+      { kind: 'requirement', reference: 'f#keep@1', batchId: 'batch-1',
+        evidence: [{ kind: 'test', ref: 'run-1' }, { kind: 'test', ref: 'run-2' }], integrationTip: TIP },
+      { kind: 'decision', reference: 'f#store-choice@1', batchId: 'batch-1', level: 'settled-under' },
+      { kind: 'decision', reference: 'f#parser-choice@1', batchId: 'batch-1', level: 'chosen', choices: [{ decision: 'f#parser-choice@1', statement: 'A table drives it.' }] },
+    ]);
+    expect(rows.results.every(row => row.sequence === 9 && row.eventType === 'execution.settled')).toBe(true);
+  });
+
+  /**
+   * A finding on `parse` leaves it unresolved, with the status of its claim and its failed leaf. Its requirement becomes unresolved.
+   * The task `emit` is settled. The decision of the requirement reaches `emit`, so it gets a result.
+   * The decision of `parse` reaches only that task, so it gets a state and no result.
+   */
+  it('Finding_LeavesTheTaskAndItsRequirementUnresolved', () => {
+    const data = record('op-2', ['parse']);
+    const document = { ...bundle('batch-2', ['emit'], [{ ...claim('parse'), status: 'failed', reason: 'It broke.' }, claim('emit')], ['parse']),
+      verification: [{ taskId: 'parse', outcome: 'failed', failedLeaf: 'static-analysis' }, { taskId: 'emit', outcome: 'verified' }] };
+    const rows = foldSettledUnits(prepared(), settledBatchOf(data, document), settledRow(9, data), [], new Map());
+    expect(addedStates(rows)).toEqual([
+      ['f#parse@1', 'unresolved', 'execution.settled'], ['f#emit@1', 'settled', 'execution.settled'],
+      ['f#keep@1', 'unresolved', 'execution.settled'], ['f#store-choice@1', 'unresolved', 'execution.settled'], ['f#parser-choice@1', 'unresolved', 'execution.settled'],
+    ]);
+    expect(resultsOf(rows).map(result => [result.reference, result.kind, result.status ?? result.level])).toEqual([
+      ['f#parse@1', 'task', 'failed'], ['f#emit@1', 'task', 'completed'], ['f#store-choice@1', 'decision', 'settled-under'],
+    ]);
+    expect(resultsOf(rows)[0]?.verification).toEqual([{ outcome: 'failed', failedLeaf: 'static-analysis' }]);
+  });
+
+  /** A delegated decision with no stated choice is settled under the batch, and a later batch that settles the last task settles its requirement. */
+  it('DelegatedDecisionWithNoChoice_IsSettledUnder_AndALaterBatchCompletesTheRequirement', () => {
+    const first = record('op-3');
+    const rows = foldSettledUnits(prepared(), settledBatchOf(first, bundle('batch-3', ['parse'], [claim('parse')])), settledRow(9, first), [], new Map());
+    expect(addedStates(rows)).toEqual([['f#parse@1', 'settled', 'execution.settled'], ['f#parser-choice@1', 'settled', 'execution.settled']]);
+    expect(resultsOf(rows).map(result => [result.reference, result.level])).toEqual([
+      ['f#parse@1', undefined], ['f#store-choice@1', 'settled-under'], ['f#parser-choice@1', 'settled-under'],
+    ]);
+    const second = record('op-4');
+    const next = foldSettledUnits(rows, settledBatchOf(second, bundle('batch-4', ['emit'], [claim('emit')])), settledRow(12, second), [], new Map());
+    expect(addedStates(next).slice(2)).toEqual([
+      ['f#emit@1', 'settled', 'execution.settled'], ['f#keep@1', 'settled', 'execution.settled'], ['f#store-choice@1', 'settled', 'execution.settled'],
+    ]);
+  });
+
+  /** A capsule whose plan holds no decision folds to units with a state, and no decision unit and no decision result exist. */
+  it('PlanWithNoDecisions_FoldsToUnitsWithAStateAndNoDecision', () => {
+    const data = record('op-5');
+    const rows = foldSettledUnits(prepared(false), settledBatchOf(data, bundle('batch-5', ['index'], [claim('index')])), settledRow(9, data), [], new Map());
+    expect(addedStates(rows)).toEqual([['f#index@1', 'settled', 'execution.settled'], ['f#name@1', 'settled', 'execution.settled']]);
+    expect(rows.units.some(unit => unit.kind === 'decision')).toBe(false);
+    expect(resultsOf(rows).map(result => result.kind)).toEqual(['task', 'requirement']);
+  });
+
+  /** A batch of a design version with no units leaves the rows as they are. So does a batch of a version id of another form. */
+  it('DesignVersionWithNoUnits_LeavesTheRows', () => {
+    const data = record('op-6');
+    for (const designVersion of ['design-v2', 'design-1']) {
+      const document = { ...bundle('batch-6', ['parse'], [claim('parse')]), capsule: { designVersion, batchId: 'batch-6' } };
+      const rows = prepared();
+      expect(foldSettledUnits(rows, settledBatchOf(data, document), settledRow(9, data), [], new Map())).toBe(rows);
+    }
+  });
+
+  /**
+   * The rows of a decision round come first, in ledger order. A rejected deviation makes its tasks unresolved.
+   * An accepted deviation writes the current state of its tasks.
+   * A revision marks the tasks that it names revised. A row of another settle call adds nothing.
+   */
+  it('DecisionRows_FeedTheHistory_AndARevisionMarksTheTasksRevised', () => {
+    const data = record('op-7');
+    const related = [
+      { sequence: 5, type: 'deviation.decided', timestamp: 't5', data: { operationId: 'op-7', deviationId: 'dev:a', decision: 'accepted', actor: 'human:r', rationale: 'Fine.' } },
+      { sequence: 6, type: 'deviation.decided', timestamp: 't6', data: { operationId: 'op-7', deviationId: 'dev:b', decision: 'rejected', actor: 'human:r', rationale: 'No.' } },
+      { sequence: 7, type: 'design.revised', timestamp: 't7', data: { operationId: 'op-7', affectedTasks: ['index'] } },
+    ];
+    const proposals = new Map([['dev:a', ['index']], ['dev:b', ['emit']]]);
+    const rows = foldSettledUnits(prepared(), settledBatchOf(data, bundle('batch-7', [], [])), settledRow(8, data), related, proposals);
+    expect(addedStates(rows)).toEqual([
+      ['f#index@1', 'approved', 'deviation.decided'], ['f#emit@1', 'unresolved', 'deviation.decided'], ['f#index@1', 'revised', 'design.revised'],
+    ]);
+    const fold = settledUnitFold(bundle('batch-7', [], []), [
+      { sequence: 3, type: 'deviation.proposed', timestamp: 't3', data: { deviationId: 'dev:b', affectedTasks: ['emit'] } },
+    ]);
+    const committed = [
+      { sequence: 5, type: 'deviation.decided', timestamp: 't5', data: { operationId: 'other', deviationId: 'dev:b', decision: 'rejected' } },
+      { sequence: 6, type: 'deviation.decided', timestamp: 't6', data: { operationId: 'op-7', deviationId: 'dev:b', decision: 'rejected' } },
+      settledRow(8, data),
+    ];
+    expect(addedStates(fold(prepared(), committed))).toEqual([['f#emit@1', 'unresolved', 'deviation.decided']]);
+  });
+});

@@ -35,6 +35,7 @@ import {
   type DesignUnitHead,
   type DesignUnitVersion,
   type DesignUnitView,
+  type DesignResultChange,
 } from './read-schema.js';
 import { isLiveState, isTerminalState } from './lifecycle.js';
 import {
@@ -44,7 +45,24 @@ import {
   readDesignUnitStore,
   readPreparedDesignRecord,
   type DesignUnitStore,
+  type DesignUnitResultEntry,
 } from './store.js';
+
+
+/**
+ * `remit design` reads the design unit store. It appends no event.
+ * A unit read names units by reference. A context read gives a task, its requirements and its decisions.
+ * A find uses the full-text index of the store. An outline lists the units of a workflow.
+ *
+ * A current read gives the live units that reach a path. A history read gives each version of a unit. An export gives markdown.
+ *
+ * The text comes from the store, which prepare folds from the bundle store, so a read needs no docs mount.
+ * When the file read is cheaper and the file holds the record bytes, the answer gives the path and digest of the file.
+ * A read of units then keeps each unit with no intent part, so the state, the result and the live units stay in the answer.
+ * Settle folds each batch into the states and the results. A unit view holds the newest result, or null when no settlement reached the unit.
+ * A history read holds each result of each version and the actor of each decided deviation.
+ * A read that touches a stream whose unit store is not complete names the stream, the capsule version and the reason.
+ */
 
 /** The number of hits of a find that names no limit. */
 const DEFAULT_FIND_LIMIT = 20;
@@ -122,6 +140,11 @@ class StoreCache {
   stateOf(reference: string): DesignUnitStateV1 | undefined {
     return this.statesOf(reference).at(-1);
   }
+
+  /** Each result of one unit, oldest first. Settle writes the results of a unit in the stream of the unit. */
+  resultsOf(unit: DesignUnitV1): DesignUnitResultEntry[] {
+    return this.of(unit.feature).results.filter(entry => entry.result.reference === unit.reference);
+  }
 }
 
 /** The newest design version of a store, or `undefined` for a store with no unit. */
@@ -182,7 +205,7 @@ function viewOf(unit: DesignUnitV1, cache: StoreCache, parts: ReadonlySet<Design
     const state = cache.stateOf(reference);
     view.state = state === undefined ? null : { state: state.state, timestamp: state.timestamp, trigger: state.trigger };
   }
-  if (parts.has('result')) view.result = null;
+  if (parts.has('result')) view.result = cache.resultsOf(unit).at(-1)?.result ?? null;
   return view;
 }
 
@@ -363,19 +386,33 @@ function selectExport(feature: string, kind: DesignExport, cache: StoreCache): S
   return { read: 'export', as: 'export', units, exportKind: kind, title, emptyMessage: `The workflow '${feature}' holds no ${what}.` };
 }
 
-/** The ledger rows of the store, read one time each, for the agent id and the source of the row that set a state. */
+/** The fields of a ledger row that a history read adds to the trigger of a state or a result. */
+interface RowFacts {
+  agentId?: string;
+  source?: string;
+  actor?: string;
+}
+
+/** The actor of a `deviation.decided` row, or `undefined` for another row. */
+function deciderOf(type: string, data: unknown): string | undefined {
+  if (type !== 'deviation.decided' || typeof data !== 'object' || data === null || !('actor' in data)) return undefined;
+  return typeof data.actor === 'string' ? data.actor : undefined;
+}
+/** The ledger rows of the store, read one time each. A row gives the agent id, the source and the decider of a state change. */
 class LedgerRowCache {
-  private readonly rows = new Map<string, { agentId?: string; source?: string }>();
+  private readonly rows = new Map<string, RowFacts>();
 
   constructor(private readonly eventStore: EventStore) {}
 
-  async of(streamId: string, sequence: number): Promise<{ agentId?: string; source?: string }> {
+  async of(streamId: string, sequence: number): Promise<RowFacts> {
     const key = `${streamId}\u0000${sequence}`;
     let row = this.rows.get(key);
     if (row === undefined) {
       const [event] = await this.eventStore.query(streamId, { sinceSequence: sequence - 1, limit: 1 });
+      const actor = event === undefined ? undefined : deciderOf(event.type, event.data);
       row = event?.sequence === sequence
-        ? { ...(event.agentId === undefined ? {} : { agentId: event.agentId }), ...(event.source === undefined ? {} : { source: event.source }) }
+        ? { ...(event.agentId === undefined ? {} : { agentId: event.agentId }), ...(event.source === undefined ? {} : { source: event.source }),
+          ...(actor === undefined ? {} : { actor }) }
         : {};
       this.rows.set(key, row);
     }
@@ -389,15 +426,24 @@ function actorOf(unit: DesignUnitV1): DesignUnitVersion['actor'] {
   return { kind: unit.status === 'delegated' ? 'agent' : 'person', status: unit.status };
 }
 
-/** One version of a unit with the parts that the caller asked for, each change of its state and the actor of a decision. */
+/**
+ * One version of a unit with the parts that the caller asked for, each change of its state and the actor of a decision.
+ * With the result part, the version also holds each result that a settlement set.
+ */
 async function versionOf(unit: DesignUnitV1, cache: StoreCache, ledger: LedgerRowCache, parts: ReadonlySet<DesignPart>): Promise<DesignUnitVersion> {
   const changes: DesignStateChange[] = [];
   for (const state of cache.statesOf(unit.reference)) {
     const row = await ledger.of(state.trigger.streamId, state.trigger.sequence);
     changes.push({ state: state.state, timestamp: state.timestamp, trigger: { ...state.trigger, ...row } });
   }
+  const results: DesignResultChange[] = [];
+  for (const entry of parts.has('result') ? cache.resultsOf(unit) : []) {
+    const row = await ledger.of(entry.trigger.streamId, entry.trigger.sequence);
+    results.push({ result: entry.result, timestamp: entry.timestamp, trigger: { ...entry.trigger, ...row } });
+  }
   const actor = actorOf(unit);
-  return { ...viewOf(unit, cache, parts), designVersion: unit.designVersion, changes, ...(actor === undefined ? {} : { actor }) };
+  return { ...viewOf(unit, cache, parts), designVersion: unit.designVersion, changes,
+    ...(parts.has('result') ? { results } : {}), ...(actor === undefined ? {} : { actor }) };
 }
 
 /** A bullet list line for each field of a block that has a value. */

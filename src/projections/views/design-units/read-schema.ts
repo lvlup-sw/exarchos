@@ -76,7 +76,7 @@ export const DesignArgumentsSchema = z.object({
 /** The parsed arguments of `remit design`. */
 export type DesignArguments = z.infer<typeof DesignArgumentsSchema>;
 
-/** The state part of a unit: its newest state and the ledger row that set it. */
+/** The state part of a unit: its newest state and the ledger row that set it. The result part is the newest result that settle wrote. */
 const UnitStatePartSchema = z.object({
   state: z.string(),
   timestamp: z.string(),
@@ -99,13 +99,17 @@ const DesignUnitViewSchema = z.object({
   result: z.record(z.string(), z.unknown()).nullable().optional(),
 }).strict();
 
-/** The ledger row that set one state of a unit. A row that holds an agent id or a source gives them. */
+/**
+ * The ledger row that set one state or one result of a unit. A row that holds an agent id or a source gives them.
+ * A `deviation.decided` row also gives the actor that decided the deviation.
+ */
 const StateTriggerSchema = z.object({
   streamId: z.string(),
   sequence: z.number(),
   eventType: z.string(),
   agentId: z.string().optional(),
   source: z.string().optional(),
+  actor: z.string().optional(),
 }).strict();
 
 /** One change of the state of a unit and the ledger row that made it. */
@@ -114,10 +118,17 @@ const StateChangeSchema = z.object({ state: z.string(), timestamp: z.string(), t
 /** Who made a decision: the person, who approved its default or answered it, or the agent, to whom the person delegated it. */
 const DecisionActorSchema = z.object({ kind: z.enum(['person', 'agent']), status: z.string() }).strict();
 
-/** One version of a unit in a history read: the unit, each change of its state, and the actor of a decision. */
+/** One result of a unit and the settlement row that set it. */
+const ResultChangeSchema = z.object({ result: z.record(z.string(), z.unknown()), timestamp: z.string(), trigger: StateTriggerSchema }).strict();
+
+/**
+ * One version of a unit in a history read: the unit, each change of its state, and the actor of a decision.
+ * With the result part, `results` holds each result that a settlement set, oldest first.
+ */
 const DesignUnitVersionSchema = DesignUnitViewSchema.extend({
   designVersion: z.number(),
   changes: z.array(StateChangeSchema),
+  results: z.array(ResultChangeSchema).optional(),
   actor: DecisionActorSchema.optional(),
 }).strict();
 
@@ -203,6 +214,9 @@ export type DesignUnitVersion = z.infer<typeof DesignUnitVersionSchema>;
 
 /** One change of state of a history read. */
 export type DesignStateChange = z.infer<typeof StateChangeSchema>;
+
+/** One result of a history read. */
+export type DesignResultChange = z.infer<typeof ResultChangeSchema>;
 
 /** The pointer to the file of the record. */
 export type DesignFileRead = z.infer<typeof FileReadSchema>;

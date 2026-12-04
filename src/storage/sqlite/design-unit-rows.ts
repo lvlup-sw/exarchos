@@ -1,5 +1,5 @@
 /**
- * The rows of the design unit store of one stream: units, links and states.
+ * The rows of the design unit store of one stream: units, links, states and results.
  * Storage keeps each list in its given order and returns it in the same order.
  * The projection layer owns the meaning of the rows. Storage only reads and replaces them.
  */
@@ -37,18 +37,29 @@ export interface DesignUnitStateOfStream extends DesignUnitStateRow {
   readonly streamId: string;
 }
 
+/** One result row, with the ledger row that set the result. `result` is the JSON text of the result. */
+export interface DesignUnitResultRow {
+  readonly reference: string;
+  readonly sequence: number;
+  readonly eventType: string;
+  readonly timestamp: string;
+  readonly result: string;
+}
+
 /** The complete design unit rows of one stream. */
 export interface DesignUnitRowSet {
   readonly units: readonly DesignUnitRow[];
   readonly links: readonly DesignUnitLinkRow[];
   readonly states: readonly DesignUnitStateRow[];
+  readonly results: readonly DesignUnitResultRow[];
 }
 
-/** One ledger row of a commit, as a design unit fold reads it. */
+/** One ledger row of a commit, as a design unit fold reads it. `data` is the payload of the row. */
 export interface CommittedRow {
   readonly sequence: number;
   readonly type: string;
   readonly timestamp: string;
+  readonly data?: unknown;
 }
 
 /** A fold step that a commit runs in its write transaction: the current rows and the committed rows give the next rows. */
@@ -67,7 +78,7 @@ export interface DesignUnitFoldPosition {
 }
 
 /** The row set of a stream with no unit. */
-export const EMPTY_DESIGN_UNIT_ROWS: DesignUnitRowSet = Object.freeze({ units: [], links: [], states: [] });
+export const EMPTY_DESIGN_UNIT_ROWS: DesignUnitRowSet = Object.freeze({ units: [], links: [], states: [], results: [] });
 
 /** Reads one result row as an object of columns, or throws on a value that is not one. */
 function columns(value: unknown): Record<string, unknown> {
@@ -105,7 +116,10 @@ export function readDesignUnitRows(db: Database, streamId: string): DesignUnitRo
   const states = all('SELECT reference, state, sequence, event_type, timestamp FROM design_unit_states WHERE streamId = ? ORDER BY position')
     .map(row => ({ reference: text(row, 'reference'), state: text(row, 'state'), sequence: integer(row, 'sequence'),
       eventType: text(row, 'event_type'), timestamp: text(row, 'timestamp') }));
-  return { units, links, states };
+  const results = all('SELECT reference, sequence, event_type, timestamp, result FROM design_unit_results WHERE streamId = ? ORDER BY position')
+    .map(row => ({ reference: text(row, 'reference'), sequence: integer(row, 'sequence'), eventType: text(row, 'event_type'),
+      timestamp: text(row, 'timestamp'), result: text(row, 'result') }));
+  return { units, links, states, results };
 }
 
 /**
@@ -121,7 +135,7 @@ export function readDesignUnitStatesOfReference(db: Database, reference: string)
 
 /** Replaces the rows of one stream. The caller holds the transaction. */
 export function replaceDesignUnitRows(db: Database, streamId: string, rows: DesignUnitRowSet): void {
-  for (const table of ['design_units', 'design_unit_links', 'design_unit_states']) {
+  for (const table of ['design_units', 'design_unit_links', 'design_unit_states', 'design_unit_results']) {
     db.prepare(`DELETE FROM ${table} WHERE streamId = ?`).run(streamId);
   }
   const unit = db.prepare('INSERT INTO design_units (streamId, position, reference, kind, unit_id, design_version, title, digest, unit) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
@@ -130,6 +144,8 @@ export function replaceDesignUnitRows(db: Database, streamId: string, rows: Desi
   rows.links.forEach((row, index) => link.run(streamId, index, row.kind, row.from, row.to));
   const state = db.prepare('INSERT INTO design_unit_states (streamId, position, reference, state, sequence, event_type, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?)');
   rows.states.forEach((row, index) => state.run(streamId, index, row.reference, row.state, row.sequence, row.eventType, row.timestamp));
+  const result = db.prepare('INSERT INTO design_unit_results (streamId, position, reference, sequence, event_type, timestamp, result) VALUES (?, ?, ?, ?, ?, ?, ?)');
+  rows.results.forEach((row, index) => result.run(streamId, index, row.reference, row.sequence, row.eventType, row.timestamp, row.result));
   indexDesignUnitText(db, streamId);
 }
 
