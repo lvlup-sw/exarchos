@@ -67,6 +67,7 @@ export type SettlementFindingClass = 'stale' | 'refuse' | 'hold' | 'unresolved';
  * The class of each finding kind. The record is exhaustive, and it keeps each class as a literal type.
  * A deviation inside the envelope is a valid answer to a wrong capsule assumption, so its finding holds the batch.
  * A rationale that names a decision that the capsule does not delegate is a request error, so it refuses the batch.
+ * So is a rationale that names a plan decision that the plan does not hold.
  *
  * A failed verification leaves its task unresolved, and it does not refuse the tasks that passed.
  * A claim that reports its task as not completed also leaves the task unresolved.
@@ -173,6 +174,8 @@ export const CLAIM_STATUSES = closedNames('completed', ...INCOMPLETE_CLAIM_STATU
 /**
  * One delegated choice that a completed claim records.
  * `delegatedDecision` is the id of a delegated decision of the capsule. `statement` is the choice, in the words of the worker.
+ * `decision` is the optional id of the plan decision that the choice answers.
+ *
  * A rationale grants nothing: settlement runs the same gates for a task with one and for a task without one.
  * It is no evidence, and it does not accept a claim that has a finding or a failed verification.
  * It changes only the outcome of a batch that has no finding.
@@ -180,6 +183,7 @@ export const CLAIM_STATUSES = closedNames('completed', ...INCOMPLETE_CLAIM_STATU
 export interface ClaimRationale {
   readonly delegatedDecision: string;
   readonly statement: string;
+  readonly decision?: string | undefined;
 }
 
 /**
@@ -394,6 +398,32 @@ function rationaleNotDelegated(
 }
 
 /**
+ * The finding for a rationale entry that names a decision that the plan does not hold.
+ * The kind is that of a rationale outside the delegated decisions. The subject is the decision id that the entry gives.
+ * The message lists the decision ids of the plan.
+ */
+function rationaleNamesNoPlanDecision(
+  taskId: string,
+  decision: string,
+  planDecisions: ReadonlySet<string>,
+  at: string,
+): SettlementFinding {
+  const ids = [...planDecisions].sort().map((id) => JSON.stringify(id));
+  return {
+    kind: 'rationale-not-delegated',
+    subject: decision,
+    at,
+    message:
+      `the claim for task ${JSON.stringify(taskId)} records a choice for the plan decision ${JSON.stringify(decision)}, ` +
+      'and the plan holds no decision with that id. ' +
+      (ids.length > 0
+        ? `The ids of its decisions are ${ids.join(', ')}. `
+        : 'The plan holds no decision, so no rationale can name one. ') +
+      'Give the id of a decision of the plan, or leave `decision` out',
+  };
+}
+
+/**
  * Whether verification runs after the shape pass that gave these findings.
  * It runs when no finding is stale, refuses the batch, or holds it. A finding that leaves a task unresolved does not stop it.
  */
@@ -474,6 +504,12 @@ export interface AdjudicationContext {
    * Without the function, no claim gets the check.
    */
   readonly claimScope?: (taskId: string) => ClaimScope | undefined;
+  /**
+   * The ids of the decisions of the plan that the capsule pins. A rationale entry with a `decision` must name one of them.
+   * Without the set, the plan holds no decision, so each entry that names a decision gets a finding.
+   * An entry with no `decision` gets no check here.
+   */
+  readonly planDecisions?: ReadonlySet<string>;
   /**
    * The verification outcome per task. It is absent on the shape pass, which decides whether verification runs.
    * On the final pass, a claim without a passing entry is not accepted.
@@ -703,6 +739,7 @@ export function adjudicateSettlement(
   const admissibleEvidence = new Set(capsule.contracts.evidenceKinds);
   const allowedDeviations = new Set(capsule.contracts.deviationEnvelope.allowedDeviationKinds);
   const delegated = delegatedDecisionIds(capsule);
+  const planDecisions = context.planDecisions ?? new Set<string>();
 
   const seen = new Set<string>();
   const claimedAsCompleted = tasksClaimedAsCompleted(claims);
@@ -831,9 +868,14 @@ export function adjudicateSettlement(
       });
 
       (claim.rationale ?? []).forEach((entry, j) => {
-        if (delegated.has(entry.delegatedDecision)) return;
+        if (!delegated.has(entry.delegatedDecision)) {
+          findings.push(
+            rationaleNotDelegated(claim.taskId, entry.delegatedDecision, delegated, `${at}.rationale[${j}].delegatedDecision`),
+          );
+        }
+        if (entry.decision === undefined || planDecisions.has(entry.decision)) return;
         findings.push(
-          rationaleNotDelegated(claim.taskId, entry.delegatedDecision, delegated, `${at}.rationale[${j}].delegatedDecision`),
+          rationaleNamesNoPlanDecision(claim.taskId, entry.decision, planDecisions, `${at}.rationale[${j}].decision`),
         );
       });
 

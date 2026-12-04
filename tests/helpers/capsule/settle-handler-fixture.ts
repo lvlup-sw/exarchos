@@ -48,7 +48,8 @@ import { createInMemoryResolver } from '../../../src/workflow/capabilities/resol
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 import { seedActivePhaseAttempt } from '../../../tools/test-helpers/trusted-context.js';
 import { scopeOfCheckout } from '../scoped-capsule.js';
-import { settlementFixture } from './settlement-fixture.js';
+import { settlementFixture, textOf } from './settlement-fixture.js';
+import type { DesignDecision } from '../../../src/workflow/design-record/schema.js';
 import { task as approvedTask } from './prepared-authority.js';
 import { scopedRepository,type ScopedRepository } from '../scoped-repository.js';
 import { nodeTestProfile,staticAnalysisTerm } from '../verification-profile.js';
@@ -132,6 +133,7 @@ export async function seedPassingStaticAnalysis(taskId: string): Promise<void> {
 export async function seedPrepared(
   capsule: RemitCapsuleV1 = baseValidCapsule(),
   approvedTaskIds: readonly string[] = [],
+  decisions?: readonly DesignDecision[],
 ): Promise<void> {
   const graph = new Map(capsule.graph.tasks.map((entry) => [entry.taskId, entry]));
   const ids = [...new Set([...graph.keys(), ...PLAN.map((entry) => String(entry.id)), ...approvedTaskIds])];
@@ -156,6 +158,7 @@ export async function seedPrepared(
     baseCommit: repository.baseCommit,
     profile,
     tasks,
+    ...(decisions === undefined ? {} : { designRecord: { reference: 'fixture.md', text: textOf(tasks, decisions) } }),
   });
   await runWithDispatchContext(correlation(), () =>
     commitPreparedCapsule(wiring(), {

@@ -2492,7 +2492,8 @@ export async function handleSettle(
     const observations = new Map<string, ClaimedTree>();
     const documentObservations: ReadonlyMap<string, DocumentObservation> | undefined = documents === undefined ? undefined
       : await observeBatchDocuments(capsule, documents, processObservationalGitPath());
-    let inputs: SettlementInputs = { capsule, claims, deviations, decided, round, evidenceChecks: new Map(), observations,
+    const planDecisions = new Set((pinned.snapshot.decisions ?? []).map((decision) => decision.id));
+    let inputs: SettlementInputs = { capsule, claims, deviations, decided, round, evidenceChecks: new Map(), observations, planDecisions,
       ...(critic === undefined ? {} : { critic }),
       ...(documents === undefined || documentObservations === undefined ? {} : { documents, documentObservations }) };
 

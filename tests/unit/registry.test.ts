@@ -2519,6 +2519,8 @@ const CLAIM_REQUEST_BOUNDS: readonly ClaimRequestBound[] = [
   },
   { path: [...RATIONALE_FIELD, 'statement'], keyword: 'minLength', value: 1 },
   { path: [...RATIONALE_FIELD, 'statement'], keyword: 'maxLength', value: { constant: 'MAX_RATIONALE_STATEMENT_LENGTH' } },
+  { path: [...RATIONALE_FIELD, 'decision'], keyword: 'minLength', value: 1 },
+  { path: [...RATIONALE_FIELD, 'decision'], keyword: 'maxLength', value: { constant: 'MAX_PLAN_DECISION_ID_LENGTH' } },
   { path: [...CRITIC_FIELD, 'high'], keyword: 'maximum', value: { constant: 'MAX_CRITIC_FINDING_COUNT' } },
   { path: [...CRITIC_FIELD, 'medium'], keyword: 'maximum', value: 100000 },
   { path: [...CRITIC_FIELD, 'low'], keyword: 'maximum', value: 100000 },
@@ -2591,6 +2593,7 @@ describe('settle — the published input schema and the request reader', () => {
       'MAX_DELEGATED_DECISION_ID_LENGTH',
       'MAX_DOCUMENT_CLAIMS',
       'MAX_DOCUMENT_PATHS',
+      'MAX_PLAN_DECISION_ID_LENGTH',
       'MAX_RATIONALE_ENTRIES_PER_CLAIM',
       'MAX_RATIONALE_STATEMENT_LENGTH',
     ]);

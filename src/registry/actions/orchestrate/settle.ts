@@ -20,6 +20,7 @@ import {
   MAX_DOCUMENT_CLAIMS,
   MAX_DOCUMENT_PATHS,
   MAX_DELEGATED_DECISION_ID_LENGTH,
+  MAX_PLAN_DECISION_ID_LENGTH,
   MAX_RATIONALE_ENTRIES_PER_CLAIM,
   MAX_RATIONALE_STATEMENT_LENGTH,
 } from '../../../verbs/settle/claim-codec.js';
@@ -134,6 +135,12 @@ export const settleActions: readonly BuiltinToolAction[] = [
                       .object({
                         delegatedDecision: z.string().min(1).max(MAX_DELEGATED_DECISION_ID_LENGTH),
                         statement: z.string().min(1).max(MAX_RATIONALE_STATEMENT_LENGTH),
+                        decision: z
+                          .string()
+                          .min(1)
+                          .max(MAX_PLAN_DECISION_ID_LENGTH)
+                          .optional()
+                          .describe('The id of the plan decision that the choice answers'),
                       })
                       .strict(),
                   )
