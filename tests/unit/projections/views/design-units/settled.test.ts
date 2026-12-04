@@ -46,10 +46,13 @@ function record(op: string, unresolved: readonly string[] = []) {
   return { operationId: op, ...(unresolved.length === 0 ? {} : { unresolvedTasks: unresolved.map(taskId => ({ taskId, cause: 'verification-failed' })) }) };
 }
 
-/** A settlement bundle of design version 1 with these accepted tasks, findings and claims, and the integration tip. */
+/**
+ * A settlement bundle of design version 1 with these accepted tasks, findings and claims, and the integration tip.
+ * Each finding is of the kind `verification-failed`, so a bundle with a finding has the outcome `corrective-capsule`.
+ */
 function bundle(batchId: string, accepted: readonly string[], claims: readonly Record<string, unknown>[], findings: readonly string[] = []) {
   return {
-    capsule: { designVersion: 'design-v1', batchId }, acceptedTasks: accepted,
+    capsule: { designVersion: 'design-v1', batchId }, outcome: findings.length === 0 ? 'settled' : 'corrective-capsule', acceptedTasks: accepted,
     findings: findings.map(subject => ({ kind: 'verification-failed', subject, at: 'claims[0]', message: 'It failed.' })),
     claims, verification: accepted.map(taskId => ({ taskId, outcome: 'verified' })), integration: { tip: TIP },
   };
@@ -209,5 +212,58 @@ describe('settlement fold', () => {
     const unnamed = foldSettledUnits(prepared(), settledBatchOf(data, blank), settledRow(9, data), [], new Map());
     expect(addedStates(unnamed)).toEqual(addedStates(rows));
     expect(unnamed.results).toEqual([]);
+  });
+
+  /**
+   * A refused batch verifies nothing. Its deviation names the settled task `parse`, so the finding has that task as its subject.
+   * The batch still lists `emit` as accepted. The fold at the commit and the fold of a rebuild change no unit.
+   */
+  it('RejectedBatch_WithAFindingOnASettledTask_ChangesNoUnit', () => {
+    const first = record('op-9');
+    const settled = foldSettledUnits(prepared(), settledBatchOf(first, bundle('batch-9', ['parse'], [claim('parse')])), settledRow(9, first), [], new Map());
+    const data = record('op-10');
+    const document = {
+      ...bundle('batch-10', ['emit'], [claim('emit')]), outcome: 'rejected',
+      findings: [{ kind: 'deviation-names-finished-task', subject: 'parse', at: 'deviations[0].affectedTasks[0]', message: 'It is finished.' }],
+    };
+    expect(foldSettledUnits(settled, settledBatchOf(data, document), settledRow(12, data), [], new Map())).toEqual(settled);
+    expect(settledUnitFold(document, [])(settled, [settledRow(12, data)])).toEqual(settled);
+  });
+
+  /**
+   * A stale batch verifies nothing. Its claim of the revised task `index` gets the finding `claim-superseded-by-revision`.
+   * The task stays revised, and the fold writes no result for the claim that settle did not judge.
+   */
+  it('RecompileRequiredBatch_KeepsTheRevisedState_AndWritesNoResult', () => {
+    const revised = foldSettledUnits(prepared(), settledBatchOf(record('op-11'), bundle('batch-11', [], [])), settledRow(8, record('op-11')),
+      [{ sequence: 7, type: 'design.revised', timestamp: 't7', data: { operationId: 'op-11', affectedTasks: ['index'] } }], new Map());
+    expect(addedStates(revised)).toEqual([['f#index@1', 'revised', 'design.revised']]);
+    const data = record('op-12');
+    const document = {
+      ...bundle('batch-12', [], [claim('index')]), outcome: 'recompile-required',
+      findings: [{ kind: 'claim-superseded-by-revision', subject: 'index', at: 'claims[0].taskId', message: 'A revision names it.' }],
+    };
+    const rows = foldSettledUnits(revised, settledBatchOf(data, document), settledRow(12, data), [], new Map());
+    expect(rows).toEqual(revised);
+    expect(rows.results).toEqual([]);
+  });
+
+  /** In a corrective batch, only a task that the record names is unresolved. A finding whose subject is another task changes nothing. */
+  it('CorrectiveBatch_LeavesOnlyTheTasksOfTheRecordUnresolved', () => {
+    const data = record('op-13', ['parse']);
+    const document = { ...bundle('batch-13', [], [{ ...claim('parse'), status: 'failed', reason: 'It broke.' }], ['parse', 'index']) };
+    const rows = foldSettledUnits(prepared(), settledBatchOf(data, document), settledRow(9, data), [], new Map());
+    expect(addedStates(rows).map(([reference, state]) => [reference, state])).toEqual([
+      ['f#parse@1', 'unresolved'], ['f#keep@1', 'unresolved'], ['f#store-choice@1', 'unresolved'], ['f#parser-choice@1', 'unresolved'],
+    ]);
+  });
+
+  /** An outcome that this build does not know does not verify, so the fold changes no unit. A bundle with no outcome does not parse. */
+  it('UnknownOutcome_ChangesNoUnit_AndABundleWithNoOutcomeThrows', () => {
+    const data = record('op-14');
+    const rows = prepared();
+    expect(foldSettledUnits(rows, settledBatchOf(data, { ...bundle('batch-14', ['parse'], [claim('parse')]), outcome: 'later-outcome' }),
+      settledRow(9, data), [], new Map())).toEqual(rows);
+    expect(() => settledBatchOf(data, { ...bundle('batch-14', ['parse'], [claim('parse')]), outcome: undefined })).toThrow();
   });
 });

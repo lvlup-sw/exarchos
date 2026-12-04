@@ -5,7 +5,7 @@
  */
 import { readdir, unlink } from 'node:fs/promises';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RemitCapsuleV1 } from '../../src/contract/capsule/remit-capsule.js';
 import { runWithDispatchContext } from '../../src/dispatch/dispatch-context.js';
 import type { RunBundleStore } from '../../src/events/bundle/run-bundle-store.js';
@@ -201,6 +201,23 @@ describe('design units at settle', () => {
   });
 
   /**
+   * Evidence of a kind that the capsule does not admit refuses the batch, so it verifies nothing.
+   * The kind of the evidence is a task id, so the finding has that task as its subject. The other task has a clean claim.
+   * The commit changes no state and writes no result, and a rebuild gives the same rows.
+   */
+  it('Settle_RejectedBatch_ChangesNoUnit_AndARebuildGivesTheSameRows', async () => {
+    const before = store.readDesignUnits(STREAM);
+    const receipt = receiptOf(await settle({ featureId: STREAM, capsuleVersion: VERSION, batchId: 'batch-refused',
+      claims: [{ ...passingClaim(), evidence: [{ kind: SECOND_TASK, ref: 'run-1' }] }, secondClaim()] }));
+    expect(receipt.outcome).toBe('rejected');
+    expect(receipt.findings.map(finding => [finding.kind, finding.subject])).toEqual([['inadmissible-evidence', SECOND_TASK]]);
+    const rows = store.readDesignUnits(STREAM);
+    expect(rows.states).toEqual(before.states);
+    expect(rows.results).toEqual([]);
+    expect(await rebuildDesignUnits(store, STREAM)).toEqual(rows);
+  });
+
+  /**
    * A typed plan with a choice whose statement is white space only is refused as invalid input before any effect.
    * The same batch with a real statement then settles, and its fold writes the result.
    */
@@ -339,6 +356,24 @@ describe('design units at settle', () => {
     expect(readDesignUnitFold(store, STREAM)).toMatchObject({ complete: false, capsuleVersion: VERSION });
     expect(readDesignUnitFold(store, other)).toEqual({ sequence: (await store.query(other)).at(-1)?.sequence, complete: true });
     expect(store.readDesignUnits(other).units.map(unit => unit.reference)).toContain(`${other}#task-verify@1`);
+  });
+
+  /**
+   * After a settle, the stored fold position is at the tail of the stream. A backfill then compares the two and does not query the ledger.
+   * A new row moves the tail, and the next backfill queries the ledger and moves the position.
+   */
+  it('Backfill_PositionAtTheTail_DoesNotQueryTheLedger', async () => {
+    receiptOf(await settle(acceptedBatch('batch-tail')));
+    const tail = (await store.query(STREAM)).at(-1)?.sequence;
+    expect(readDesignUnitFold(store, STREAM)?.sequence).toBe(tail);
+    const query = vi.spyOn(store, 'query');
+    await backfillDesignUnits(store, STREAM);
+    expect(query).not.toHaveBeenCalled();
+    const added = await store.append(STREAM, { type: 'state.patched', data: { patch: {} } });
+    await backfillDesignUnits(store, STREAM);
+    expect(query).toHaveBeenCalledTimes(1);
+    expect(readDesignUnitFold(store, STREAM)?.sequence).toBe(added.sequence);
+    query.mockRestore();
   });
 
   /** The current read of the files of a task and the history read of a decision return the state and the result that settle wrote. */

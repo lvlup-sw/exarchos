@@ -575,6 +575,7 @@ async function backfillStream(
 ): Promise<void> {
   seen.add(streamId);
   const stored = eventStore.readDesignUnitFoldPosition(streamId);
+  if (read === undefined && stored !== undefined && await eventStore.tailSequence(streamId) <= stored.sequence) return;
   const ledger = read ?? await eventStore.query(streamId);
   const after = stored?.sequence ?? 0;
   const last = ledger.at(-1)?.sequence;
@@ -598,7 +599,9 @@ async function backfillStream(
  * Missing or corrupt custody of a row does not throw. The fold writes each unit that it can read and marks the stream incomplete.
  * A later call then folds only the rows after the position, and the stream stays incomplete until a rebuild.
  * The write happens only when the stored position did not move, so a commit that folded first keeps its rows.
+ *
  * `read` is the ledger of the stream that the caller already read. With no `read`, the backfill queries the ledger.
+ * It first compares the stored position with the tail of the stream, so a stream that holds no new row is not queried.
  */
 export async function backfillDesignUnits(
   eventStore: EventStore, streamId: string, bundles?: Pick<RunBundleStore, 'resolve'>, read?: LedgerRows,

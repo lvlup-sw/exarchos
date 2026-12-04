@@ -12,7 +12,7 @@
  * Adjudication returns every finding and does not stop at the first, so a caller can correct a rejected batch in one round trip.
  */
 
-import type { SettlementOutcome } from '../../contract/settlement-outcomes.js';
+import { SETTLEMENT_OUTCOME_VERIFIES, type SettlementOutcome } from '../../contract/settlement-outcomes.js';
 import type { RemitCapsuleV1 } from '../../contract/capsule/remit-capsule.js';
 import { criticShapeFindings, judgeCritic, type CriticClaim, type CriticJudgement } from './critic.js';
 import type { CriticSegmentOutcome } from './critic.js';
@@ -255,30 +255,30 @@ export interface SettlementOutcomeRule {
 /**
  * The rule of each outcome. The record is exhaustive, so an outcome with no rule does not compile.
  * Each text of the code that names the call after an outcome takes the call from here.
- * Each finding class takes from here whether its batch still verifies.
+ * Each finding class takes from here whether its batch still verifies. The contract record of the outcomes gives that answer.
  */
 export const SETTLEMENT_OUTCOME_RULES: Readonly<Record<SettlementOutcome, SettlementOutcomeRule>> = {
-  settled: { verifies: true, holds: false, next: 'none', movesPhase: true },
-  rejected: { verifies: false, holds: false, next: 'settle the correction under a new batchId', movesPhase: false },
+  settled: { verifies: SETTLEMENT_OUTCOME_VERIFIES.settled, holds: false, next: 'none', movesPhase: true },
+  rejected: { verifies: SETTLEMENT_OUTCOME_VERIFIES.rejected, holds: false, next: 'settle the correction under a new batchId', movesPhase: false },
   'deviation-pending': {
-    verifies: false,
+    verifies: SETTLEMENT_OUTCOME_VERIFIES['deviation-pending'],
     holds: true,
     next: 'settle the same batchId with `decisions` only',
     movesPhase: false,
   },
   'recompile-required': {
-    verifies: false,
+    verifies: SETTLEMENT_OUTCOME_VERIFIES['recompile-required'],
     holds: false,
     next: 'prepare, then settle under the new capsule',
     movesPhase: false,
   },
   'corrective-capsule': {
-    verifies: true,
+    verifies: SETTLEMENT_OUTCOME_VERIFIES['corrective-capsule'],
     holds: false,
     next: 'settle a new batchId on the same capsule with only the `unresolved` tasks',
     movesPhase: false,
   },
-  'accepted-with-rationale': { verifies: true, holds: false, next: 'none', movesPhase: true },
+  'accepted-with-rationale': { verifies: SETTLEMENT_OUTCOME_VERIFIES['accepted-with-rationale'], holds: false, next: 'none', movesPhase: true },
 };
 
 /** What a finding of one class does to its batch. */
