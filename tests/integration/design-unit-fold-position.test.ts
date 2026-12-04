@@ -216,6 +216,27 @@ describe('design unit fold position', () => {
   });
 
   /**
+   * A backfill of a later workflow with no fold position reads the stored rows of the earlier workflow that it supersedes.
+   * It reads no custody of an earlier capsule version, and it gives the rows that the prepare commit wrote.
+   */
+  it('BackfillOfALaterWorkflow_ReadsNoCustodyOfTheEarlierWorkflow', async () => {
+    const s = await fixture();
+    const first = await s.prepare(FLOW, recordOf('Keep all work.'));
+    const second = await s.prepare(FLOW, recordOf('Keep all the work.'));
+    await s.prepare(LATER, recordOf('Keep the new work.', [{ id: 'DR-1', supersedes: [`${FLOW}#DR-1`] }, 'DR-2']));
+    const written = s.events.readDesignUnits(LATER);
+    s.events.replaceDesignUnits(LATER, EMPTY_DESIGN_UNIT_ROWS);
+    const reads = loseCustodyOf(s.events, bundleDigestOf(first));
+
+    await backfillDesignUnits(s.events, LATER);
+    expect(reads).not.toContain(bundleDigestOf(first));
+    expect(reads).not.toContain(bundleDigestOf(second));
+    expect(s.events.readDesignUnits(LATER)).toEqual(written);
+    expect(readDesignUnitFold(s.events, LATER)).toMatchObject({ complete: true });
+    expect(readDesignUnitFold(s.events, FLOW)).toMatchObject({ complete: true });
+  });
+
+  /**
    * A missing bundle of one stream marks only that stream.
    * A later workflow supersedes a unit of it that the fold can read, its prepare succeeds, and its own fold is complete.
    */

@@ -54,7 +54,7 @@ import {
 import type { ToolResult } from '../../format.js';
 import { rowStatusByTask, foldGuardInput, foldWorkflowState } from '../../projections/guard-input/fold.js';
 import { settledUnitFold } from '../../projections/views/design-units/settled.js';
-import { backfillDesignUnitsBeforeCommit } from '../../projections/views/design-units/store.js';
+import { backfillDesignUnits } from '../../projections/views/design-units/store.js';
 import { designVersionNumber } from '../../projections/views/design-units/units.js';
 import { canonicalPath, processObservationalGitPath } from '../../utils/git-tree.js';
 import { observeConstrainedClaimedTree } from './claimed-tree.js';
@@ -1959,7 +1959,7 @@ async function commitJudgement(
   });
 
   const bundles = deps.bundleStore ?? ctx.eventStore.bundleStore;
-  await backfillDesignUnitsBeforeCommit(ctx.eventStore, streamId, bundles);
+  await backfillDesignUnits(ctx.eventStore, streamId, bundles);
   const unitVersion = designVersionNumber(identity.designVersion);
   const foldsUnits = unitVersion !== undefined
     && ctx.eventStore.readDesignUnits(streamId).units.some(unit => unit.designVersion === unitVersion);

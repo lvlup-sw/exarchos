@@ -12,7 +12,13 @@ import type { RunBundleStore } from '../../src/events/bundle/run-bundle-store.js
 import { WorkflowPreparedData } from '../../src/events/schemas.js';
 import type { ToolResult } from '../../src/format.js';
 import { handleDesign } from '../../src/projections/views/design-units/read.js';
-import { readDesignUnitFold, rebuildDesignUnits } from '../../src/projections/views/design-units/store.js';
+import {
+  backfillDesignUnits,
+  backfillDesignUnitsOf,
+  DesignUnitFoldError,
+  readDesignUnitFold,
+  rebuildDesignUnits,
+} from '../../src/projections/views/design-units/store.js';
 import { ContentAddressedStoreError } from '../../src/storage/artifacts/content-addressed-store.js';
 import { EMPTY_DESIGN_UNIT_ROWS } from '../../src/storage/sqlite/design-unit-rows.js';
 import { handleSettle } from '../../src/verbs/settle/handler.js';
@@ -96,6 +102,32 @@ async function deleteBlob(value: string): Promise<void> {
   const blob = files.find(file => path.basename(file) === value.slice(2));
   if (blob === undefined) throw new Error(`custody holds no blob of ${value}`);
   await unlink(path.join(store.bundleStore.root, blob));
+}
+
+/** The bundle store with a `resolve` that gives `bytes` for the digest `value`, and the digest value of each read. */
+function servingFor(value: string, bytes: Buffer): { readonly bundles: RunBundleStore; readonly reads: string[] } {
+  const reads: string[] = [];
+  const real = store.bundleStore;
+  const bundles = new Proxy(real, {
+    get(target, key) {
+      if (key === 'resolve') {
+        return async (...args: Parameters<RunBundleStore['resolve']>) => {
+          reads.push(args[0].value);
+          if (args[0].value === value) return bytes;
+          return target.resolve(...args);
+        };
+      }
+      const member: unknown = Reflect.get(target, key, target);
+      return typeof member === 'function' ? member.bind(target) : member;
+    },
+  });
+  return { bundles, reads };
+}
+
+/** The batch ids of the results that the store of the stream holds. */
+function resultBatches(): string[] {
+  const batches = store.readDesignUnits(STREAM).results.map(row => (JSON.parse(row.result) as { batchId?: string }).batchId ?? '');
+  return [...new Set(batches)];
 }
 
 /** The bundle store with a `resolve` that throws `error` for the digest `value`. */
@@ -232,6 +264,81 @@ describe('design units at settle', () => {
       handleSettle(acceptedBatch('batch-newer'), stateDir, wiring(), { execute: executeDeps(), bundleStore: bundles }))).rejects.toThrow('the disk failed');
     expect(await store.query(STREAM, { type: 'execution.settled' })).toHaveLength(1);
     expect(store.readDesignUnits(STREAM)).toEqual(EMPTY_DESIGN_UNIT_ROWS);
+  });
+
+  /**
+   * An older settlement bundle that custody holds but that does not parse does not stop the backfill.
+   * The new settlement commits, and the stream is marked incomplete with the reason.
+   */
+  it('Settle_OlderSettlementBundleThatDoesNotParse_Commits_AndMarksTheStreamIncomplete', async () => {
+    const older = receiptOf(await settle(acceptedBatch('batch-older')));
+    store.replaceDesignUnits(STREAM, EMPTY_DESIGN_UNIT_ROWS);
+    const { bundles } = servingFor(digestOf(older), Buffer.from(JSON.stringify({ capsule: {} })));
+    const receipt = receiptOf(await runWithDispatchContext(correlation(), () =>
+      handleSettle(acceptedBatch('batch-newer'), stateDir, wiring(), { execute: executeDeps(), bundleStore: bundles })));
+    expect(receipt.capsule.batchId).toBe('batch-newer');
+    const fold = readDesignUnitFold(store, STREAM);
+    expect(fold).toMatchObject({ complete: false, capsuleVersion: VERSION });
+    expect(fold?.reason).toContain('The settlement bundle does not parse');
+    expect(store.readDesignUnits(STREAM).units.length).toBeGreaterThan(0);
+  });
+
+  /**
+   * A missing settlement bundle stops neither the backfill nor the fold of a later settlement row that the backfill can read.
+   * The backfill moves the position to the tail and marks the stream incomplete, so no later call takes the store as complete.
+   * A later settle then reads no custody of an older settlement.
+   */
+  it('Backfill_MissingSettlementBundle_FoldsEachReadableRow_AndALaterSettleReadsNoOlderCustody', async () => {
+    const older = receiptOf(await settle(acceptedBatch('batch-older')));
+    const newer = receiptOf(await settle(acceptedBatch('batch-newer')));
+    store.replaceDesignUnits(STREAM, EMPTY_DESIGN_UNIT_ROWS);
+    const { bundles, reads } = servingFor(digestOf(older), Buffer.from('not json'));
+
+    await backfillDesignUnits(store, STREAM, bundles);
+    const fold = readDesignUnitFold(store, STREAM);
+    expect(fold).toMatchObject({ complete: false, capsuleVersion: VERSION, sequence: (await store.query(STREAM)).at(-1)?.sequence });
+    expect(fold?.reason).toContain('Settlement custody bytes are missing or invalid');
+    expect(resultBatches()).toEqual(['batch-newer']);
+
+    reads.length = 0;
+    const third = receiptOf(await runWithDispatchContext(correlation(), () =>
+      handleSettle(acceptedBatch('batch-third'), stateDir, wiring(), { execute: executeDeps(), bundleStore: bundles })));
+    expect(third.capsule.batchId).toBe('batch-third');
+    expect(reads).not.toContain(digestOf(older));
+    expect(reads).not.toContain(digestOf(newer));
+    expect(readDesignUnitFold(store, STREAM)).toMatchObject({ complete: false, sequence: (await store.query(STREAM)).at(-1)?.sequence });
+    expect(resultBatches()).toEqual(['batch-newer', 'batch-third']);
+  });
+
+  /** An explicit rebuild names the settlement record whose custody is missing, and it writes nothing, so no unit is dropped. */
+  it('Rebuild_MissingSettlementBundle_NamesTheRecord_AndWritesNothing', async () => {
+    const older = receiptOf(await settle(acceptedBatch('batch-older')));
+    const settledRow = (await store.query(STREAM, { type: 'execution.settled' })).at(-1);
+    const stored = store.readDesignUnits(STREAM);
+    const position = readDesignUnitFold(store, STREAM);
+    const bundles = failingFor(digestOf(older), new ContentAddressedStoreError('CONTENT_NOT_FOUND', 'the blob is gone'));
+
+    const error = await rebuildDesignUnits(store, STREAM, bundles).then(() => undefined, (caught: unknown) => caught);
+    if (!(error instanceof DesignUnitFoldError)) throw new Error('The rebuild did not throw a fold error.');
+    expect(error.issues.map(issue => [issue.sequence, issue.capsuleVersion])).toEqual([[settledRow?.sequence, VERSION]]);
+    expect(error.message).toContain('the blob is gone');
+    expect(store.readDesignUnits(STREAM)).toEqual(stored);
+    expect(readDesignUnitFold(store, STREAM)).toEqual(position);
+  });
+
+  /** A missing settlement bundle of one stream marks only that stream, and the backfill still folds the next stream. */
+  it('BackfillOf_MissingSettlementBundleOfOneStream_FoldsTheNextStream', async () => {
+    const other = 'other-flow';
+    const prepared = (await store.query(STREAM, { type: 'workflow.prepared' })).at(-1);
+    await store.append(other, { type: 'workflow.prepared', data: prepared?.data });
+    const older = receiptOf(await settle(acceptedBatch('batch-older')));
+    store.replaceDesignUnits(STREAM, EMPTY_DESIGN_UNIT_ROWS);
+    const bundles = failingFor(digestOf(older), new ContentAddressedStoreError('CONTENT_NOT_FOUND', 'the blob is gone'));
+
+    await backfillDesignUnitsOf(store, [STREAM, other], bundles);
+    expect(readDesignUnitFold(store, STREAM)).toMatchObject({ complete: false, capsuleVersion: VERSION });
+    expect(readDesignUnitFold(store, other)).toEqual({ sequence: (await store.query(other)).at(-1)?.sequence, complete: true });
+    expect(store.readDesignUnits(other).units.map(unit => unit.reference)).toContain(`${other}#task-verify@1`);
   });
 
   /** The current read of the files of a task and the history read of a decision return the state and the result that settle wrote. */
