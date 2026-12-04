@@ -1,6 +1,6 @@
-# Design units in Remit: the ask, the record and the read
+# Design units in Remit: the ask, the record, the read and the check
 
-Date: 2026-12-03. Status: a design for the maintainer to approve. It replaces the two earlier drafts of this
+Date: 2026-12-03. Status: a design for the maintainer to approve. It replaces the earlier drafts of this
 file. Nothing under `src/`, `content/` or `tests/` changed. An agent on `claude-fable-5-2` wrote it. The
 facts about Remit are from `origin/main` at `45bf39630`. The facts about Strategos are from a local clone,
 read by an agent on Opus. After approval, the plan skill adds the typed task block and the file goes to
@@ -39,6 +39,8 @@ the design. It holds four things.
 - **The record comes from the last two parts.** They are a fold of ledger rows that exist today.
 - **One read verb returns units.** A caller gets a unit, the units for a task or a file, or the live units
   of a path.
+- **A decision can carry a check.** Testgen makes its cases from a typed domain, the person approves the
+  expected values, and settle runs the check on two trees. A decision that passes is `verified`.
 
 No workflow verb is added. The capsule format does not change. A normal run still has two workflow calls.
 
@@ -79,8 +81,13 @@ flowchart LR
 - **Result of a task:** the status of its claim, its evidence, its verification results, the integration tip
   that the settlement observed, and each choice that the worker stated.
 - **Result of a requirement:** the fold of the results of its tasks.
-- **Result of a decision:** the batch that settled under it. For a delegated point, also what the agent chose.
-  Remit does not check that the code obeys a decision. Only a test can do that.
+- **Result of a decision** has one of three levels.
+
+| Level | Meaning | Needs |
+|---|---|---|
+| `chosen` | The point was delegated, and the result holds what the agent chose | Nothing |
+| `settled-under` | The tasks of the decision settled while the decision was bound | Nothing |
+| `verified` | The check of the decision fails on the base commit and passes on the final tree | A check, by DR-10 |
 
 ### Where the unit is defined
 
@@ -118,7 +125,8 @@ approves the design. The oneshot skill has the step in a shorter form.
 
 The `remit-plan-v1` block gets an optional list `decisions`. An entry has `id`, `question`, `default`,
 `status` (`approved`, `answered` or `delegated`), `answer` for `answered`, `appliesTo`, `round` (1 before the
-build, 2 after it) and an optional `supersedes`. A requirement and a task also get an optional `supersedes`.
+build, 2 after it), an optional `supersedes` and an optional `check` (DR-10). A requirement and a task also
+get an optional `supersedes`.
 
 **Acceptance criteria:**
 - Given a plan with no `decisions` list
@@ -262,13 +270,74 @@ compile path that exists: a new capsule version, the repair, and settle. The ear
   When a caller asks for the history of the unit
   Then the response holds the two versions and the actor of the change
 
+### DR-10: A decision can carry a check
+
+A decision has an optional `check`. It is off by default. The agent proposes one for a decision that states
+a rule over inputs, and the one reply of the person covers it.
+
+| Kind of check | What the plan holds | What the build adds |
+|---|---|---|
+| `testgen` | A typed domain and a table of cases: each input with its expected value | A binding module. Testgen emits the test from the approved table |
+| `test` | The path of a test file | The test file |
+
+- **The question shows the table.** For a rule, the default in the question is a short table of cases at
+  the limits of the domain, such as "0 gives `0`, 99 gives `99`, 100 gives `99+`". Testgen gives the inputs.
+  The agent fills the expected values, and the person corrects a row in plain words.
+- **The approval covers the table.** The worker cannot change an expected value, because the digest of the
+  design holds it.
+- **The reference links the two.** The `propertyRef` of the testgen request is the reference of the decision.
+- **A decision that fixes one value has no domain.** It gets no check, or a `test`.
+- Testgen is an optional component. Without it, a `test` check works.
+
+**Acceptance criteria:**
+- Given a decision with a `testgen` check
+  When the worker runs testgen with the request of the plan
+  Then the emitted test holds each approved case, and its `propertyRef` is the reference of the decision
+- Given a test file whose cases differ from the approved table
+  When settle reads the check
+  Then the check does not count, and the claim gets a finding
+- Given a decision with no check
+  When settle returns
+  Then its result is `settled-under` or `chosen`, as in DR-5
+
+### DR-11: Settle runs a check on two trees
+
+The capsule pins the base commit and the integration tip. Settle runs each check on the two.
+
+| Whose decision | On the base commit | On the final tree | Result |
+|---|---|---|---|
+| A decision of this workflow | fails | passes | `verified` |
+| A decision of this workflow | passes | passes | `settled-under`, with a note that the check cannot fail |
+| A decision of this workflow | any | fails | A finding on its tasks |
+| A live decision of an earlier workflow, for a file that this change touches | passes | passes | It stays `verified` |
+| The same | passes | fails | A finding that names the decision. The plan supersedes it, or the build is repaired |
+
+- A test that does not load on the base commit counts as a failure there.
+- Settle runs the command that testgen returns for the emitted test, or the test command of the project for
+  a `test` check.
+- **This is the two-tree comparison of the experiments.** There it agreed with the grader on each of 20
+  trees, and the banked test failed on 3 of 3 lost decisions and on none of 50 kept ones.
+
+**Acceptance criteria:**
+- Given a decision whose check fails on the base commit and passes on the final tree
+  When settle returns
+  Then the result of the decision is `verified`, with the two outcomes and the two commits
+- Given a change that makes the check of an earlier live decision fail
+  When settle adjudicates
+  Then the batch holds a finding that names the earlier decision, and the decision keeps its state
+- Given a plan that supersedes that earlier decision
+  When settle adjudicates the same change
+  Then the check of the earlier decision does not run
+
 ### Technical Design
 
 | Part | Where | Change |
 |---|---|---|
 | Ask text and form | `content/design/skills/plan/SKILL.md`, its spec template, the oneshot skill | New step |
 | Unit schemas | Strategos, `src/Strategos.Contracts/` | Four TypeSpec models, then a release of the package |
-| Plan schema | `src/workflow/design-record/schema.ts`, `validate.ts`, `plan-checks.ts` | `decisions` and `supersedes`, with their checks |
+| Plan schema | `src/workflow/design-record/schema.ts`, `validate.ts`, `plan-checks.ts` | `decisions`, `supersedes` and the `check` of a decision, with their validation |
+| Check runner | The settle handler, with the test commands that settle runs today | Each check on the base commit and on the final tree |
+| Testgen | `src/testgen/` | No change is planned. The request has `propertyRef`, `domain`, `cases` and a seed today. A case holds the input and the expected value |
 | Binding | `src/verbs/prepare/bind-knowledge.ts`, `src/verbs/prepare/schemas.ts` | Decisions into task contexts, counts into the receipt |
 | Unit store | A projection beside `src/projections/views/lifecycle/` | Unit rows, relation rows and a full-text table in the local store |
 | Fold | The commit of prepare and the commit of settle | From `workflow.prepared`, `capsule.recompiled`, `design.revised`, `deviation.decided` and `execution.settled` |
@@ -281,12 +350,19 @@ compile path that exists: a new capsule version, the repair, and settle. The ear
 - The unit store needs the text of the design record in the bundle. Today a bundle can leave it out. Prepare
   must keep it for each typed plan.
 - `find` stays as it is. It returns capsules and does not search design text.
+- Settle compares the cases of the emitted test with the approved table by digest. How the emitted test
+  exposes its cases is a point for the plan. This design did not run the emitters with such a case.
+- The gate registry holds a class `test-adequacy` for a proof that reverted source files, and no action
+  produces it today. DR-11 does not revert files. It runs the check in a tree at the base commit.
 
 ### Integration Points
 
 - **Approval.** The digest that the person approves covers the decisions and each `supersedes`.
 - **Capsule.** Bound decisions and delegated choices exist. No authority category is added.
-- **Settle.** One optional field. The outcome `accepted-with-rationale` exists for a recorded choice.
+- **Settle.** One optional field in a claim, and the run of the checks. The outcome
+  `accepted-with-rationale` exists for a recorded choice.
+- **Testgen.** The plan skill calls it to get the inputs at the limits of a domain. The worker calls it to
+  emit the test. It writes no file itself: the agent applies its patch.
 - **Strategos.** A release of the Contracts package comes first. Remit pins `0.18.0` today.
 - **The knowledge binder.** The decision records and the invariants of `.remit/knowledge` stay with the
   interim binder. They can become units when they have a typed shape.
@@ -303,6 +379,7 @@ compile path that exists: a new capsule version, the repair, and settle. The ear
 | Schemas are declared one time (INV-2, INV-5a) | The action is a registry declaration. The unit is a contract of Strategos |
 | Workers do not fetch design knowledge | Packets hold the context of each task |
 | A human approves a material change | A correction is a design revision with a new approval |
+| Remit makes no model call | Testgen makes the cases with no model. The agent writes the binding |
 
 ### Alternatives considered
 
@@ -315,7 +392,9 @@ compile path that exists: a new capsule version, the repair, and settle. The ear
 - **A separate decisions file.** It needs a second approval and a second path to bind.
 - **A second round of questions after the build.** The author sees 24 questions for each run in the
   protocol. The default is a report and a correction in words.
-- **A test for each answer, and decisions merged into the prose.** No measured gain in X1, X6, X9 and Y1.
+- **A test for each answer as the default.** No stage shows that a test makes the build more faithful, so
+  the check is an option. It is in the design for the record: it is what makes a result `verified`.
+- **Decisions merged into the prose.** The gate of Y1 failed, with 1 loss in 13.
 
 ### What the evidence does not cover
 
@@ -325,6 +404,11 @@ compile path that exists: a new capsule version, the repair, and settle. The ear
 - **No real change was built with answers.**
 - **The earlier units before the ask are not shown to cut the questions.** In X4 the count stayed at 12.
 - **The size measure rests on two design records.** DR-7 makes it a test.
+- **A check proves what the table says.** In X10 a test over a domain caught 0 of 5 faults, because each
+  answer of the script was one example of a rule. The table of cases is the guard for that fault, and no
+  stage tests it with a person.
+- **Testgen made the cases for 18 typed domains in the experiments.** 2 of 10 decisions had no domain.
+- **A check costs tokens of the builder.** No stage measures that cost alone.
 - **The local clone of Strategos is behind.** It shows the Contracts package at 0.15.0, and Remit pins
   0.18.0. The shape of the package can differ from what this design read.
 
@@ -340,6 +424,7 @@ The plan skill adds the `remit-plan-v1` block here after the approval. The order
 | D. The read verb and its test | DR-6, DR-7 | C. The reads of unit, context and find need no result |
 | E. State and result from settle | DR-5 | C |
 | F. The skills use the units, and the correction | DR-8, DR-9 | D and E |
+| G. Checks, testgen and the `verified` level | DR-10, DR-11 | C and E |
 
 Slice A gives the measured gain and waits for nothing. Slices B to D give the smaller read. Slice E makes
-Remit the record of what was built.
+Remit the record of what was built, and slice G lets that record say `verified`.
