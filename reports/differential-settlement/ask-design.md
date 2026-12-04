@@ -289,8 +289,11 @@ a rule over inputs, and the one reply of the person covers it.
 | `test` | The path of a test file | The test file |
 
 - **The question shows the table.** For a rule, the default in the question is a short table of cases at
-  the limits of the domain, such as "0 gives `0`, 99 gives `99`, 100 gives `99+`". Testgen gives the inputs.
-  The agent fills the expected values, and the person corrects a row in plain words.
+  the limits of the domain, such as "0 gives `0`, 99 gives `99`, 100 gives `99+`". The
+  agent takes the inputs at the limits of the domain by the rule that testgen uses for a bound: the lowest
+  value, the next, the value before the highest, and the highest. It adds the rows at the limits of the rule
+  itself. The agent fills the expected values, and the person corrects a row in plain words. The receipt of
+  prepare names a limit of the domain that the table does not cover.
 - **The approval covers the table.** The worker cannot change an expected value, because the digest of the
   design holds it.
 - **The reference links the two.** The `propertyRef` of the testgen request is the reference of the decision.
@@ -309,6 +312,13 @@ a rule over inputs, and the one reply of the person covers it.
   Then its result is `settled-under` or `chosen`, as in DR-5
 
 ### DR-11: Settle runs a check on two trees
+
+**Open on 2026-12-04, and not built.** On 2026-11-25 the maintainer scoped the proof that reverted source
+files out of Remit: Remit does not run a test to prove that it can fail, and the review judges that. A run
+of a check on the base commit inside settle is a proof of the same kind. Slice G also found that a binding
+which ignores the expected value can read `verified`, and that the guard for it is a second run with one
+changed value, which is a mutation check. The maintainer decides if settle runs the check on the base
+commit, or if the worker supplies that outcome as evidence. The text below is the first form.
 
 The capsule pins the base commit and the integration tip. Settle runs each check on the two.
 
@@ -358,8 +368,13 @@ The capsule pins the base commit and the integration tip. Settle runs each check
 - The unit store needs the text of the design record in the bundle. Today a bundle can leave it out. Prepare
   must keep it for each typed plan.
 - `find` stays as it is. It returns capsules and does not search design text.
-- Settle compares the cases of the emitted test with the approved table by digest. How the emitted test
-  exposes its cases is a point for the plan. This design did not run the emitters with such a case.
+- The cases of the emitted test are compared with the approved table by digest. Slice G ran the emitters:
+  each case is one test that holds the case as a canonical JSON literal, and the digest of the cases read
+  from the file equals the digest of the table. No run is needed for the comparison.
+- A case holds its expected value by a convention: the domain is a record with an input field and an
+  expected field. A testgen request for a table uses its cases only, with no generation.
+- The workflow layer cannot import testgen, so the plan validation holds a copy of the domain grammar. A
+  test keeps the two the same.
 - The gate registry holds a class `test-adequacy` for a proof that reverted source files, and no action
   produces it today. DR-11 does not revert files. It runs the check in a tree at the base commit.
 
@@ -369,8 +384,9 @@ The capsule pins the base commit and the integration tip. Settle runs each check
 - **Capsule.** Bound decisions and delegated choices exist. No authority category is added.
 - **Settle.** One optional field in a claim, and the run of the checks. The outcome
   `accepted-with-rationale` exists for a recorded choice.
-- **Testgen.** The plan skill calls it to get the inputs at the limits of a domain. The worker calls it to
-  emit the test. It writes no file itself: the agent applies its patch.
+- **Testgen.** The worker calls it to emit the test. It writes no file itself: the agent applies its patch.
+  The plan skill does not call it. A guard permits an authoring skill only a registered read of Remit, and
+  the guard did not change.
 - **Strategos.** A release of the Contracts package comes first. Remit pins `0.18.0` today.
 - **The knowledge binder.** The decision records and the invariants of `.remit/knowledge` stay with the
   interim binder. They can become units when they have a typed shape.

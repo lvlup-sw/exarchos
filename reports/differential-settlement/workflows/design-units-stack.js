@@ -1,7 +1,7 @@
 export const meta = {
   name: 'design-units-stack',
   description: 'Build slices C1 to G of the design units as one gh-stack. Each slice is built in steps, verified, reviewed one time, and opened as its own pull request',
-  whenToUse: 'args: { slices?: [ids to run, in stack order], skipSteps?: [step ids that are on the branch], attempt?: number that changes the prepare prompt after a stop, maxFixRounds? }. The stack worktree holds slice A as its bottom layer.',
+  whenToUse: 'args: { slices?: [ids to run, in stack order], skipSteps?: [step ids that are on the branch or wait for a decision], noPublish?: [slice ids that get no pull request yet], attempt?: number that changes the prepare prompt after a stop, maxFixRounds? }. The stack worktree holds slice A as its bottom layer.',
   phases: [
     { title: 'Prepare', detail: 'add the branch of the slice on top of the stack, and install the unreleased contract for the slices that need it' },
     { title: 'Build', detail: 'one builder on Opus for each step of the slice, in order, with commits' },
@@ -91,6 +91,8 @@ const SLICES = [
         notes: `Change no tracked file in this step and make no commit. (1) Run the testgen emitters under src/testgen for the vitest target with a typed request whose cases each hold an input and an expected value, and record how the emitted test exposes its cases and how a reader can compare them with an approved table by digest. (2) Read the git history for why the proof that reverted source files (the gate class test-adequacy, check_test_adequacy) was retired, and state how a run of a test in a tree at the base commit differs. Write both to ${NOTES}/g-findings.md. Set status blocked with a needsReed entry only when a finding makes DR-10 or DR-11 impossible as written.` },
       { id: 'g-1', title: 'The check of a decision in the plan and in the ask',
         notes: `Read ${NOTES}/g-findings.md first. Add the optional "check" of a decision to the plan schema: { kind: "testgen", domain, cases: [{ input, expected }] } or { kind: "test", path }, with validation. The plan skill proposes a check for a decision that states a rule over inputs, asks testgen for the inputs at the limits of the domain, and shows the default in the question as a short table of cases that the person corrects in plain words. The propertyRef of the testgen request is the reference of the decision. A decision that fixes one value gets no check or a test file. The approval digest covers the table.` },
+      { id: 'g-1b', title: 'The receipt names a limit that the table does not cover, and one domain grammar',
+        notes: 'The maintainer did not allow a testgen call in an authoring skill, so the committed skill text stays: the agent takes the inputs at the limits of the domain itself, and only the worker calls testgen. Do not change the authoring guard or the call-shape extractor. Add two things on this branch. (1) The prepare receipt names, for each decision with a testgen check, each limit of its input domain that the approved table does not cover: for an integer or a number bound the lowest value, the next, the value before the highest and the highest; for an enum each member; for a length bound the shortest and the longest. Prepare does not refuse for it, and the receipt stays inside its economy budget. (2) src/workflow/design-record/decision-check.ts holds a copy of the testgen domain grammar, because the workflow layer cannot import testgen. Add a test, in a tier that can read the two, that the copy and the grammar of src/testgen/domains/schema.ts accept and refuse the same domains and give the same canonical JSON for the same value, so that the two cannot drift.' },
       { id: 'g-2', title: 'Settle runs each check on the base commit and on the final tree',
         notes: `Read ${NOTES}/g-findings.md first. The capsule pins the base commit and the integration tip. Add a check runner to settle that runs each check in a tree at the base commit and on the final tree, with the command that testgen returns for an emitted test or the test command of the project for a test file. For a decision of this workflow: fails then passes gives the level verified with the two outcomes and the two commits; passes then passes gives settled-under with a note that the check cannot fail; a failure on the final tree gives a finding on its tasks. A test that does not load on the base commit counts as a failure there. Settle compares the cases of an emitted test with the approved table by digest, and a mismatch means the check does not count and the claim gets a finding. For a live decision of an earlier workflow with a check, for a file that this change touches: passes and passes keeps verified; passes then fails gives a finding that names the decision and the decision keeps its state; a plan that supersedes that decision skips its check.` },
     ],
@@ -111,6 +113,7 @@ const SLICES = [
 
 const WANT = new Set(a.slices || SLICES.map((s) => s.id))
 const SKIP_STEPS = new Set(a.skipSteps || [])
+const NO_PUBLISH = new Set(a.noPublish || [])
 
 async function safe(prompt, opts) {
   if (!opts || !ALLOWED.has(opts.model)) { log(`REFUSED ${opts ? opts.label : 'a call'}: its model is not Opus or Sonnet`); return null }
@@ -254,6 +257,8 @@ Confirm that each one is fixed, and report anything new.`, { label: `review:${s.
     }
   }
 
+  if (NO_PUBLISH.has(s.id)) { record.status = 'built'; return record }
+
   phase('Publish')
   const wait = s.contract ? ` Say in Post-Merge Operations that the pull request waits for the release of the Strategos contract package, that the pin of @lvlup-sw/strategos-contracts in package.json and the lockfile changes after that release, and that CI cannot pass before it.` : ''
   const published = await safe(`${rules(s)}
@@ -280,9 +285,9 @@ for (const s of SLICES) {
   const r = await runSlice(s)
   results.push(r)
   log(`${s.id}: ${r.status}${r.pr && r.pr.number ? ` (pull request ${r.pr.number})` : ''}`)
-  if (!['opened', 'opened-with-notes'].includes(r.status)) {
+  if (!['opened', 'opened-with-notes', 'built'].includes(r.status)) {
     log(`the stack stops at ${s.id}: each later slice builds on it`)
     break
   }
 }
-return { slices: results, stoppedAt: results.length && !['opened', 'opened-with-notes'].includes(results[results.length - 1].status) ? results[results.length - 1].slice : null }
+return { slices: results, stoppedAt: results.length && !['opened', 'opened-with-notes', 'built'].includes(results[results.length - 1].status) ? results[results.length - 1].slice : null }
