@@ -8,20 +8,22 @@ import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { DesignUnitV1 } from '@lvlup-sw/strategos-contracts';
+import Database from 'better-sqlite3';
 import { afterEach, describe, expect, it } from 'vitest';
 import { contentDigest } from '../../src/contract/capsule/capsule-digest.js';
 import { deriveLocalOperatorIdentity, snapshotCallerAuthorization } from '../../src/dispatch/caller-identity.js';
-import type { DispatchContext } from '../../src/dispatch/core/dispatch.js';
+import { dispatch, type DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../src/dispatch/dispatch-context.js';
 import { envelopeWrap } from '../../src/envelope-wrap.js';
 import { EventStore } from '../../src/events/store.js';
-import type { ToolResult } from '../../src/format.js';
+import { ECONOMY_META_DEGRADED, ECONOMY_META_TRUNCATED, type ToolResult } from '../../src/format.js';
 import { handleDesign } from '../../src/projections/views/design-units/read.js';
 import { DesignOutputSchema } from '../../src/projections/views/design-units/read-schema.js';
 import { foldPreparedUnits } from '../../src/projections/views/design-units/store.js';
 import { EMPTY_DESIGN_UNIT_ROWS } from '../../src/storage/sqlite/design-unit-rows.js';
 import { handleOrchestrate } from '../../src/verbs/composite.js';
 import { handlePrepare, type PrepareDeps } from '../../src/verbs/prepare/handler.js';
+import { STORE_DB_FILENAME } from '../../src/utils/paths.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
 import type { DesignTask } from '../../src/workflow/design-record/schema.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
@@ -257,14 +259,88 @@ describe('remit design', () => {
     expect(referencesOf(await s.read({ query: '"AND" OR(' }))).toEqual([]);
   });
 
-  /** A store that got its unit rows before the full-text table existed is indexed at the first find. */
+  /**
+   * A store that got its unit rows before the full-text table existed is indexed at the first find.
+   * The test removes the text rows through a second handle on the SQLite file, as a store of the earlier build holds them.
+   */
   it('Find_AStoreWithNoTextRows_IndexesItFirst', async () => {
     const s = await fixture();
     await s.prepare('feat', recordOf('Feat', TASKS, DECISIONS));
-    const rows = s.events.readDesignUnits('feat');
-    s.events.replaceDesignUnits('feat', EMPTY_DESIGN_UNIT_ROWS);
-    s.events.fillDesignUnitsIfEmpty('feat', rows);
+    const db = new Database(path.join(s.ctx.stateDir, STORE_DB_FILENAME));
+    try {
+      db.prepare('DELETE FROM design_unit_text').run();
+      expect(db.prepare('SELECT count(*) AS texts FROM design_unit_text').get()).toEqual({ texts: 0 });
+      expect((db.prepare('SELECT count(*) AS units FROM design_units').get() as { units: number }).units).toBeGreaterThan(0);
+    } finally {
+      db.close();
+    }
     expect(referencesOf(await s.read({ query: 'reference' }))).toEqual(['feat#DR-2@1']);
+  });
+
+  /**
+   * A small record on disk under the working directory makes a text read point to the file in place of the unit text.
+   * Each unit keeps its head, its decisions, its state and its result, and a unit read keeps its missing references.
+   * A read with no intent part does not point to the file, so a caller that asks for the state gets the state.
+   */
+  it('FileRead_ASmallRecord_KeepsTheStateOfEachUnitAndTheMissingReferences', async () => {
+    const s = await fixture();
+    const checkout = await s.prepare('feat', recordOf('Feat', TASKS, DECISIONS));
+    const atCheckout = async (args: Record<string, unknown>): Promise<Record<string, unknown>> => {
+      const result = await handleDesign(args, { ...s.ctx, cwd: checkout });
+      expect(result.success, JSON.stringify(result.error)).toBe(true);
+      expect(DesignOutputSchema.safeParse(envelopeWrap(result, Date.now())).success, JSON.stringify(result)).toBe(true);
+      return result.data as Record<string, unknown>;
+    };
+    const stateOnly = await atCheckout({ id: ['feat#DR-1'], parts: ['state'] });
+    expect(stateOnly.fileRead).toBeUndefined();
+    expect(stateOnly.units).toEqual([expect.objectContaining({ reference: 'feat#DR-1@1', state: expect.objectContaining({ state: 'approved' }) })]);
+    const whole = await atCheckout({ id: ['feat#DR-1', 'feat#nothing'] });
+    expect(whole.fileRead).toMatchObject({ path: 'plan.md', reason: 'small-record' });
+    expect(whole.missing).toEqual(['feat#nothing']);
+    const units = whole.units as Record<string, unknown>[];
+    expect(units.map(unit => unit.reference)).toEqual(['feat#DR-1@1']);
+    expect(Object.keys(units[0] ?? {}).sort()).toEqual(['decisions', 'digest', 'kind', 'reference', 'result', 'size', 'state', 'title']);
+    expect(units[0]?.state).toMatchObject({ state: 'approved' });
+    const again = await atCheckout({ id: ['feat#DR-1', 'feat#nothing'], ifDigest: whole.digest });
+    expect(again).toEqual({ read: 'unit', digest: whole.digest, unchanged: true });
+  });
+
+  /** A current read that points to the file keeps its liveness filter, so a unit that a later workflow superseded is not in the answer. */
+  it('FileRead_ACurrentRead_KeepsOnlyTheLiveUnits', async () => {
+    const s = await fixture();
+    const checkout = await s.prepare('feat', recordOf('Feat', TASKS, DECISIONS));
+    await s.prepare('other', recordOf('Other', [task('solo', { title: 'Solo task', files: ['src/z.ts'], implements: ['DR-1', 'DR-2', 'DR-3'] })], [],
+      ['DR-1', { id: 'DR-2', supersedes: ['feat#DR-2'] }, 'DR-3']), '2026-12-03T01:00:00.000Z');
+    const result = await handleDesign({ current: true, path: 'src/b.ts' }, { ...s.ctx, cwd: checkout });
+    expect(result.success, JSON.stringify(result.error)).toBe(true);
+    const data = result.data as Record<string, unknown>;
+    expect(data.fileRead).toMatchObject({ path: 'plan.md', reason: 'small-record' });
+    expect(referencesOf(data)).toEqual(['feat#left@1', 'feat#D-1@1', 'feat#D-2@1']);
+    expect((data.units as { state: { state: string } }[]).map(unit => unit.state.state)).toEqual(['approved', 'approved', 'approved']);
+  });
+
+  /**
+   * The outline of a plan with many units, at the largest budget, stays below the response ceiling of dispatch.
+   * Dispatch does not cap the answer, and the answer names each unit that it left out.
+   */
+  it('Outline_ManyUnitsAtTheLargestBudget_ThroughDispatch_IsNotCapped_AndNamesEachUnitLeftOut', async () => {
+    const s = await fixture();
+    const count = 600;
+    const units: DesignUnitV1[] = Array.from({ length: count }, (_, index) => {
+      const text = `Requirement ${index} keeps one rule of the store.`;
+      return { kind: 'requirement', reference: `big#DR-${index}@1`, feature: 'big', id: `DR-${index}`, designVersion: 1,
+        title: `DR-${index}: A requirement with a title of some length for the outline`, text, digest: digestOf(text) };
+    });
+    s.events.replaceDesignUnits('big', foldPreparedUnits(EMPTY_DESIGN_UNIT_ROWS,
+      { sequence: 1, type: 'workflow.prepared', timestamp: '2026-12-01T00:00:00.000Z' }, { designVersion: 1, units, links: [] }));
+    const result = await dispatch('remit', { action: 'design', featureId: 'big', budget: 14000 }, s.ctx);
+    expect(result.success, JSON.stringify(result.error)).toBe(true);
+    const meta: unknown = result._meta ?? {};
+    expect(meta).not.toHaveProperty(ECONOMY_META_TRUNCATED);
+    expect(meta).not.toHaveProperty(ECONOMY_META_DEGRADED);
+    const data = result.data as { heads: { reference: string }[]; omitted: { reference: string }[] };
+    expect(data.omitted.length).toBeGreaterThan(0);
+    expect([...data.heads, ...data.omitted].map(entry => entry.reference)).toEqual(units.map(unit => unit.reference));
   });
 
   /** An empty answer says that it is empty. */

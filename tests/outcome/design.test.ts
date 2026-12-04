@@ -1,6 +1,6 @@
 /**
  * Outcome test for `remit design`, run through the compiled binary.
- * A record under 4 KB on disk makes a text read point to the file of the record.
+ * A record under 4 KB on disk makes a text read point to the file of the record. Each unit then has no intent part.
  * With no record file, the context of a task, a find with the full-text index and a unit read return units.
  * The flags of a current read, a history read and an export reach the handler.
  * No read writes an event.
@@ -28,7 +28,9 @@ describe('design outcome', () => {
       expect(pointer.status, `${pointer.stdout}\n${pointer.stderr}`).toBe(0);
       expect(pointer.json).toMatchObject({ success: true, data: { read: 'context', empty: false,
         fileRead: { path: 'design.md', digest: `sha256:${ws.planDigest}`, reason: 'small-record' } } });
-      expect(pointer.json?.data).not.toHaveProperty('units');
+      const pointed = (pointer.json?.data as { units: Record<string, unknown>[] }).units;
+      expect(pointed.map(unit => unit.reference)).toEqual([`${featureId}#alpha@1`, `${featureId}#DR-1@1`]);
+      for (const unit of pointed) expect(unit).not.toHaveProperty('intent');
 
       fs.rmSync(path.join(ws.repo, 'design.md'));
 

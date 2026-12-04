@@ -33,7 +33,10 @@ const DesignExportSchema = z.enum(['decisions', 'record']);
 /** One export of `remit design`. */
 export type DesignExport = z.infer<typeof DesignExportSchema>;
 
-/** The response ceiling of the action in estimated output tokens. A caller budget stays below it, so dispatch never caps the answer. */
+/**
+ * The response ceiling of the action in estimated output tokens. A caller budget stays below it.
+ * The list of the units left out counts against it too, so dispatch never caps the answer.
+ */
 export const DESIGN_ECONOMY_BUDGET_TOKENS = 16000;
 
 /** The largest budget that a caller can ask for. The rest of the ceiling holds the envelope and the list of the units left out. */
@@ -135,7 +138,7 @@ const DesignUnitHeadSchema = z.object({
 const OmittedUnitSchema = z.object({ reference: z.string(), tokens: z.number() }).strict();
 
 /**
- * The pointer to the file of the record, in place of the units, when the file read is cheaper.
+ * The pointer to the file of the record, in place of the unit text, when the file read is cheaper.
  * `reason` is `small-record` for a record under 4 KB, or `large-answer` for an answer of more than half of the record.
  */
 const FileReadSchema = z.object({
@@ -156,7 +159,7 @@ const UnchangedSchema = z.object({
 /**
  * The answer of a read. A unit, context and current read return units, a find and an outline return heads.
  * A history read returns versions. An export returns markdown and the units that it holds.
- * When the file read is cheaper, the answer holds `fileRead` and no unit.
+ * When the file read is cheaper, the answer holds `fileRead`. Each unit then has no intent, and an export has no markdown.
  */
 const AnswerSchema = z.object({
   read: DesignReadSchema,

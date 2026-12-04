@@ -249,13 +249,16 @@ describe('remit design beats the file read', () => {
     expect(bytes).toBeLessThan(1024);
   }, CASE_TIMEOUT_MS);
 
-  /** A record under 4 KB gives the path and the digest of the file for one unit. */
+  /** A record under 4 KB gives the path and the digest of the file for one unit. The unit keeps its state and has no intent part. */
   it('RecordUnder4KB_ReturnsThePathAndDigestOfTheRecord', async () => {
     const file = await readFile(path.join(small.checkout, 'plan.md'));
     const { data } = await timedRead({ id: ['small#DR-1'] }, small.checkout);
     expect(data.fileRead).toMatchObject({ path: 'plan.md', digest: fileDigest(file), bytes: small.bytes, reason: 'small-record' });
     expect(data.message).toMatch(/^The file read is cheaper/u);
-    expect(data.units).toBeUndefined();
+    const units = data.units as Record<string, unknown>[];
+    expect(units.map(unit => unit.reference)).toEqual(['small#DR-1@1']);
+    expect(units[0]).not.toHaveProperty('intent');
+    expect(units[0]).toHaveProperty('state');
   }, CASE_TIMEOUT_MS);
 
   /** With no file of the record, or a file with other bytes, under the working directory, the read gives the units from the store. */
