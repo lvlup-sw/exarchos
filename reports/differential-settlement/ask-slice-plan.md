@@ -182,20 +182,21 @@ are one stack on C1.
 ### H: More use of Strategos
 
 Remit takes the workflow kernel, the authority shape and the action predicates from Strategos today. This
-slice uses three more parts. It was added on 2026-12-04.
+slice uses two more parts. It was added on 2026-12-04.
 
 - Branch: `design-units/h-strategos`, on G.
 - In Strategos, on the branch of slice B: a table of the transitions of a unit, and the corpus of examples
   as a part of the npm package.
-- Files in Remit: `src/workflow/stages/authority.ts`, the settle check of a rationale, the delegate and
-  oneshot skills, the tests of the fold, and the conformance suite under `tools/conformance/`.
+- Files in Remit: the tests of the fold, and the conformance suite under `tools/conformance/`.
 
 **Acceptance**
 
-- **The revision rule is authority.** The built-in authority holds one delegated decision for a point that
-  the design does not decide, and one escalation boundary for a decision that supersedes an approved unit.
-  A worker states a chosen point under that delegated decision. No new approval path is added: capture
-  during execution waits for the spike lvlup-sw/remit#2389.
+- **The revision rule needs no new term.** The first plan added two terms to the built-in authority. Prepare
+  copies the authority into each task, so the two terms put a receipt after eight revisions over its budget
+  of 8000 tokens, and each new capsule changed. The authority that exists already holds the rule: a decision
+  that supersedes an approved unit before settle is an invalidated assumption, which is an escalation
+  boundary, and after settle it is a new workflow with its own approval. The commit with the two terms is
+  kept on the local branch `design-units/wip-h-authority-terms` and is not in the stack.
 - **The lifecycle is a table of the contract.** The Strategos contract lists each transition of a unit: the
   state before, the state after, and the type of the ledger row that triggers it. A test of Remit proves
   that each transition of its fold is in the table, and that a test reaches each row of the table.
@@ -204,9 +205,7 @@ slice uses three more parts. It was added on 2026-12-04.
 
 **Notes**
 
-- A new term of the built-in authority changes each capsule that prepare compiles after this slice. A
-  capsule from before keeps its terms. Say so in the pull request, and change the version that the
-  repository changes for a new compiled term.
+- This slice changes no compiled term and no capsule.
 
 ### I: The check run and `verified` (DR-11)
 
@@ -227,7 +226,6 @@ DR-11.
 
 - The release of the Strategos package after B.
 - The contract authority lock in D, E and G.
-- The new terms of the built-in authority in H. They change each new capsule.
 - The dated change of the rule of 2026-11-05 in F.
 - The decision on DR-11 before slice I starts.
 - The place of the design of record. It is `reports/differential-settlement/ask-design.md` on the branch of

@@ -1,7 +1,7 @@
 export const meta = {
   name: 'design-units-stack',
   description: 'Build slices C1 to G of the design units as one gh-stack. Each slice is built in steps, verified, reviewed one time, and opened as its own pull request',
-  whenToUse: 'args: { slices?: [ids to run, in stack order], skipSteps?: [step ids that are on the branch or wait for a decision], noPublish?: [slice ids that get no pull request yet], attempt?: number that changes the prepare prompt after a stop, maxFixRounds? }. The stack worktree holds slice A as its bottom layer.',
+  whenToUse: 'args: { slices?: [ids to run, in stack order], skipSteps?: [step ids that are on the branch or wait for a decision], noPublish?: [slice ids that get no pull request yet], publishOnly?: [slice ids that are built and reviewed and need only their pull request], verified?: { id: rounds }, attempt?: number that changes the prepare prompt after a stop, maxFixRounds? }. The stack worktree holds slice A as its bottom layer.',
   phases: [
     { title: 'Prepare', detail: 'add the branch of the slice on top of the stack, and install the unreleased contract for the slices that need it' },
     { title: 'Build', detail: 'one builder on Opus for each step of the slice, in order, with commits' },
@@ -85,7 +85,7 @@ const SLICES = [
   },
   {
     id: 'g', branch: 'design-units/g-checks', base: 'design-units/f-skills-read', section: 'G: Checks, testgen and',
-    title: 'feat: Prove a decision with a check on the base commit and the final tree', draft: true, contract: true,
+    title: 'feat: Let a decision carry a check with an approved table of cases', draft: true, contract: true,
     steps: [
       { id: 'g-0', title: 'Two findings before the build, with no product change',
         notes: `Change no tracked file in this step and make no commit. (1) Run the testgen emitters under src/testgen for the vitest target with a typed request whose cases each hold an input and an expected value, and record how the emitted test exposes its cases and how a reader can compare them with an approved table by digest. (2) Read the git history for why the proof that reverted source files (the gate class test-adequacy, check_test_adequacy) was retired, and state how a run of a test in a tree at the base commit differs. Write both to ${NOTES}/g-findings.md. Set status blocked with a needsReed entry only when a finding makes DR-10 or DR-11 impossible as written.` },
@@ -99,10 +99,8 @@ const SLICES = [
   },
   {
     id: 'h', branch: 'design-units/h-strategos', base: 'design-units/g-checks', section: 'H: More use of Strategos',
-    title: 'feat: Use the authority, the lifecycle table and the corpus of Strategos for design units', draft: true, contract: true,
+    title: 'feat: Test the fold of design units against the lifecycle table of Strategos, and read its corpus', draft: true, contract: true,
     steps: [
-      { id: 'h-1', title: 'The revision rule as terms of the built-in authority',
-        notes: 'In src/workflow/stages/authority.ts add one delegated decision for a point that the design does not decide (the agent decides it and states the choice) and one escalation boundary for a decision that supersedes an approved unit (it is a design revision and needs the approval of the person). A worker states a chosen delegated point under the new delegated decision: change the skills, the implementer prompt and the settle check of a rationale so that the id of the new delegated decision is the one that such an entry names. Add no approval path. A new term changes each capsule that prepare compiles after this slice: find the version that the repository changes for a new compiled term, change it by its rule, keep each capsule from before readable with its own terms, and report the change for the maintainer.' },
       { id: 'h-2', title: 'The fold obeys the lifecycle table of the contract',
         notes: `Read ${CONTRACT}/contract.json for the name of the transition table that the Strategos contract exports. Add a test that each transition of the fold of design unit states (prepare, settle, a revision, a supersedes) is a row of that table, and that the tests reach each row of the table. If the fold makes a transition that the table does not hold, fix the fold when the design agrees with the table, or stop and report the difference. Do not copy the table into Remit.` },
       { id: 'h-3', title: 'The shared corpus in the conformance suite',
@@ -114,6 +112,8 @@ const SLICES = [
 const WANT = new Set(a.slices || SLICES.map((s) => s.id))
 const SKIP_STEPS = new Set(a.skipSteps || [])
 const NO_PUBLISH = new Set(a.noPublish || [])
+const PUBLISH_ONLY = new Set(a.publishOnly || [])
+const VERIFIED_BEFORE = a.verified || {}
 
 async function safe(prompt, opts) {
   if (!opts || !ALLOWED.has(opts.model)) { log(`REFUSED ${opts ? opts.label : 'a call'}: its model is not Opus or Sonnet`); return null }
@@ -210,8 +210,10 @@ async function runSlice(s) {
   if (!prep || !prep.ok) return stop('prepare-failed', `prepare failed: ${prep ? prep.problems.join('; ') : 'no result'}`)
   log(`${s.id}: ${s.steps.length} steps from ${prep.head.slice(0, 9)}`)
 
+  const only = PUBLISH_ONLY.has(s.id)
+  if (only) record.verify.push(...(VERIFIED_BEFORE[s.id] || []))
   phase('Build')
-  for (const step of s.steps) {
+  for (const step of only ? [] : s.steps) {
     if (SKIP_STEPS.has(step.id)) { log(`${step.id}: skipped, it is on the branch`); continue }
     const built = await safe(`${rules(s)}
 
@@ -228,14 +230,14 @@ Set status=blocked only when the step needs a decision that the design and the s
   }
 
   phase('Verify')
-  const first = await verifyLoop(s, 'r', record)
+  const first = only ? { ok: true } : await verifyLoop(s, 'r', record)
   if (!first.ok) return stop('verify-failed', first.why)
 
   phase('Review')
   const reviewPrompt = `You are an independent reviewer with no stake in this change. Review slice ${s.id} of the design units: the diff ${s.base}..${s.branch} in ${WT} (use "git diff ${s.base}...HEAD" and "git log ${s.base}..HEAD" from that worktree). Change no file. Do not start a subagent.
 Judge it against the section "### ${s.section}" of ${PLAN} (scope and acceptance) and the requirements it names in ${DESIGN}. Look for: an acceptance line that no test covers, behaviour broken for history (old plans, capsules, events, receipts), a weakened gate or test, a pin or a lock changed for another cause than this slice, a response with no bound on its size, a state that only a model could set, dead code, and a comment that breaks the comment policy.
 Report only real problems, each with file, line, severity and a concrete fix. high = wrong or unsafe behaviour; medium = an acceptance line not met or a missing negative test; low = each other thing. verdict=approve when no high or medium finding remains.`
-  const review = await safe(reviewPrompt, { label: `review:${s.id}`, phase: 'Review', model: OPUS, schema: REVIEWED })
+  const review = only ? { verdict: 'approve', findings: [] } : await safe(reviewPrompt, { label: `review:${s.id}`, phase: 'Review', model: OPUS, schema: REVIEWED })
   if (!review) return stop('review-failed', 'the reviewer returned nothing')
   record.review = { verdict: review.verdict, high: review.findings.filter((f) => f.severity === 'high').length, medium: review.findings.filter((f) => f.severity === 'medium').length, low: review.findings.filter((f) => f.severity === 'low').length }
   const blocking = review.findings.filter((f) => f.severity !== 'low')
