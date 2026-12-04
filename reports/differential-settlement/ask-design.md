@@ -75,6 +75,11 @@ flowchart LR
 | `superseded` | A unit of a later workflow names it | prepare |
 
 - **A live unit** is `approved`, `settled` or `unresolved`. The current design of a path is its live units.
+- **Only a prepare row and a settlement row change a state.** A decision on a deviation and a design
+  revision are in the history of a unit, with the actor. They set no state.
+- **`revised` and `superseded` are terminal.** A plan that supersedes a unit that is not live is refused, with
+  the reference of the unit that replaced it. The lifecycle table of the Strategos contract holds these
+  rules, and a test of Remit checks the fold against it.
 - **The state says what Remit verified at settle.** It makes no claim about commits after that. A measure by
   Git revision is out of date almost each time, so this design has none.
 - **Result of a task:** the status of its claim, its evidence, its verification results, the integration tip
@@ -358,7 +363,7 @@ The capsule pins the base commit and the integration tip. Settle runs each check
 | Testgen | `src/testgen/` | No change is planned. The request has `propertyRef`, `domain`, `cases` and a seed today. A case holds the input and the expected value |
 | Binding | `src/verbs/prepare/bind-knowledge.ts`, `src/verbs/prepare/schemas.ts` | Decisions into task contexts, counts into the receipt |
 | Unit store | A projection beside `src/projections/views/lifecycle/` | Unit rows, relation rows and a full-text table in the local store |
-| Fold | The commit of prepare and the commit of settle | From `workflow.prepared`, `capsule.recompiled`, `design.revised`, `deviation.decided` and `execution.settled` |
+| Fold | The commit of prepare and the commit of settle | States from `workflow.prepared`, `capsule.recompiled` and `execution.settled`. `design.revised` and `deviation.decided` feed the history only |
 | Claim | `src/registry/actions/orchestrate/settle.ts` | An optional decision name in a `rationale` entry, and one finding |
 | Verb | `src/registry/actions/view/lifecycle.ts` and its handler | The action `design`, declared one time, as `find` is |
 | Skills | The delegate skill, the plan skill, the pull request skill | Packets, earlier units, the export |
