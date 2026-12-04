@@ -8,7 +8,7 @@
  * The states `revised` and `superseded` are terminal. The fold writes no state row for a unit that is terminal in any stream.
  * Prepare runs the same fold step in the commit that pins the capsule, so a rebuild gives the same rows.
  * The store keeps a fold position for each stream, and a backfill folds only the ledger rows after it.
- * A row whose custody is missing, or whose data does not parse, marks its stream incomplete. Only a rebuild throws on it.
+ * A row whose custody is missing or corrupt, or whose data does not parse, marks its stream incomplete. Only a rebuild throws on it.
  * A read of the store gives the fold position with the rows, so a caller can see that a stream lacks units.
  *
  * Each `execution.settled` row folds its settlement bundle into the states and the results of its design version.
@@ -348,24 +348,43 @@ function canFoldSettlement(folded: DesignUnitRowSet, rows: LedgerRows, row: Ledg
   const version = settledDesignVersion(rows, row);
   return version === undefined || folded.units.some(unit => unit.designVersion === version);
 }
+
+/** The message of an error, for the reason of a fold issue. */
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
 /**
  * The fold step of one settlement row of a ledger, or the rows as they are for a record from before settlement custody.
  * The step reads the settlement bundle from custody only when the row can change a unit.
- * Missing or corrupt custody then gives a reason, as for a prepared row. Each other error throws.
+ * Missing or corrupt custody, or a record or a bundle that does not parse, then gives a reason, as for a prepared row.
+ * Each other error throws.
  */
 async function foldSettlementRow(
   folded: DesignUnitRowSet, rows: LedgerRows, row: LedgerRows[number], bundles: Pick<RunBundleStore, 'resolve'>,
 ): Promise<{ readonly rows: DesignUnitRowSet } | { readonly reason: string }> {
-  const ref = settledBundleRefOf(row.data);
-  if (ref === undefined || !canFoldSettlement(folded, rows, row)) return { rows: folded };
+  if (!canFoldSettlement(folded, rows, row)) return { rows: folded };
+  let ref: ReturnType<typeof settledBundleRefOf>;
+  try {
+    ref = settledBundleRefOf(row.data);
+  } catch (error) {
+    if (!(error instanceof z.ZodError)) throw error;
+    return { reason: `The settlement record does not parse: ${messageOf(error)}` };
+  }
+  if (ref === undefined) return { rows: folded };
   let document: unknown;
   try {
     document = JSON.parse((await bundles.resolve(ref.digest)).toString('utf8'));
   } catch (error) {
     if (!isCustodyError(error) && !(error instanceof SyntaxError)) throw error;
-    return { reason: `Settlement custody bytes are missing or invalid: ${error instanceof Error ? error.message : String(error)}` };
+    return { reason: `Settlement custody bytes are missing or invalid: ${messageOf(error)}` };
   }
-  const batch = settledBatchOf(row.data, document);
+  let batch: ReturnType<typeof settledBatchOf>;
+  try {
+    batch = settledBatchOf(row.data, document);
+  } catch (error) {
+    if (!(error instanceof z.ZodError)) throw error;
+    return { reason: `The settlement bundle does not parse: ${messageOf(error)}` };
+  }
   const before = rows.filter(entry => entry.sequence < row.sequence);
   const related = before.filter(entry => isRelatedRow(entry, batch.operationId));
   return { rows: foldSettledUnits(folded, batch, row, related, proposedDeviationsOf(before)) };
@@ -488,17 +507,22 @@ function nextPosition(stored: DesignUnitFoldPosition | undefined, sequence: numb
 }
 
 /**
- * Folds the ledger rows of one stream after its stored fold position into the store.
- * A stream with no position, such as a stream prepared before the store existed, is folded from the start of its ledger once.
- * Each later call folds only the rows after the position. The position moves also for a stream whose plans hold no units.
- *
- * Missing or corrupt custody of a row does not throw. The fold writes each unit that it can read and marks the stream incomplete.
- * The write happens only when the stored position did not move, so a commit that folded first keeps its rows.
- * `read` is the ledger of the stream that the caller already read. With no `read`, the backfill queries the ledger.
+ * The rows of an earlier workflow for a backfill: the stored rows, after a backfill of that workflow.
+ * The backfill reads only the ledger rows after the stored position, so it reads no custody of an older capsule version.
+ * `seen` holds each stream that this backfill already folded, so a cycle of `supersedes` values ends.
  */
-export async function backfillDesignUnits(
-  eventStore: EventStore, streamId: string, bundles?: Pick<RunBundleStore, 'resolve'>, read?: LedgerRows,
+function earlierFromStore(eventStore: EventStore, bundles: Pick<RunBundleStore, 'resolve'>, seen: Set<string>): EarlierWorkflowRows {
+  return async (feature) => {
+    if (!seen.has(feature)) await backfillStream(eventStore, feature, bundles, seen);
+    return eventStore.readDesignUnits(feature);
+  };
+}
+
+/** One backfill of one stream, as `backfillDesignUnits` describes. `seen` holds each stream that the backfill already folded. */
+async function backfillStream(
+  eventStore: EventStore, streamId: string, custody: Pick<RunBundleStore, 'resolve'>, seen: Set<string>, read?: LedgerRows,
 ): Promise<void> {
+  seen.add(streamId);
   const stored = eventStore.readDesignUnitFoldPosition(streamId);
   const ledger = read ?? await eventStore.query(streamId);
   const after = stored?.sequence ?? 0;
@@ -509,11 +533,26 @@ export async function backfillDesignUnits(
     eventStore.advanceDesignUnits(streamId, stored?.sequence, undefined, nextPosition(stored, last, []));
     return;
   }
-  const custody = bundles ?? eventStore.bundleStore;
   const start = stored === undefined ? EMPTY_DESIGN_UNIT_ROWS : eventStore.readDesignUnits(streamId);
-  const fold = await foldLedger(streamId, ledger, custody, earlierFromLedger(eventStore, custody), { rows: start, after },
+  const fold = await foldLedger(streamId, ledger, custody, earlierFromStore(eventStore, custody, seen), { rows: start, after },
     reference => eventStore.readDesignUnitStatesOf(reference));
   eventStore.advanceDesignUnits(streamId, stored?.sequence, fold.rows, nextPosition(stored, last, fold.issues));
+}
+/**
+ * Folds the ledger rows of one stream after its stored fold position into the store.
+ * A stream with no position, such as a stream prepared before the store existed, is folded from the start of its ledger once.
+ * Each later call folds only the rows after the position. The position moves also for a stream whose plans hold no units.
+ * An earlier workflow that a `supersedes` value names is backfilled first, and the fold reads its stored rows.
+ *
+ * Missing or corrupt custody of a row does not throw. The fold writes each unit that it can read and marks the stream incomplete.
+ * A later call then folds only the rows after the position, and the stream stays incomplete until a rebuild.
+ * The write happens only when the stored position did not move, so a commit that folded first keeps its rows.
+ * `read` is the ledger of the stream that the caller already read. With no `read`, the backfill queries the ledger.
+ */
+export async function backfillDesignUnits(
+  eventStore: EventStore, streamId: string, bundles?: Pick<RunBundleStore, 'resolve'>, read?: LedgerRows,
+): Promise<void> {
+  await backfillStream(eventStore, streamId, bundles ?? eventStore.bundleStore, new Set(), read);
 }
 
 /** Reads the fold position of one stream. A position with `complete: false` names the reason that the store lacks some units. */
@@ -553,43 +592,26 @@ export function supersededFeaturesOfBundle(feature: string, bundle: PreparedBund
 function isCustodyError(error: unknown): boolean {
   return error instanceof CustodyCorruptError || error instanceof ContentAddressedStoreError;
 }
-
-/**
- * Backfills one stream before a commit, as `backfillDesignUnits` does.
- * The backfill marks the stream incomplete for missing or corrupt custody of an older ledger row.
- * A custody error that the backfill still throws leaves the store as it is, and the commit then folds from that store.
- * The caller already read the custody that decides its commit, so the error comes from a row that does not decide it.
- * Each other error throws.
- */
-export async function backfillDesignUnitsBeforeCommit(
-  eventStore: EventStore, streamId: string, bundles?: Pick<RunBundleStore, 'resolve'>, read?: LedgerRows,
-): Promise<void> {
-  try {
-    await backfillDesignUnits(eventStore, streamId, bundles, read);
-  } catch (error) {
-    if (!isCustodyError(error)) throw error;
-  }
-}
 /**
  * Backfills the stream and each other workflow that a `supersedes` value of the plan names, before prepare reads their rows.
- * Missing or corrupt custody of an older row marks only the stream of that row incomplete.
+ * Missing or corrupt custody of an older row marks only the stream of that row incomplete, and the next stream is still folded.
  */
 export async function backfillDesignUnitsOf(
   eventStore: EventStore, features: Iterable<string>, bundles?: Pick<RunBundleStore, 'resolve'>,
 ): Promise<void> {
-  for (const feature of new Set(features)) await backfillDesignUnitsBeforeCommit(eventStore, feature, bundles);
+  for (const feature of new Set(features)) await backfillDesignUnits(eventStore, feature, bundles);
 }
 
 /**
  * Backfills the stream of a prepare and each earlier workflow that a `supersedes` value of its bundle names.
  * The commit fold then starts from the rows that a rebuild gives, not from an empty store.
  * `read` is the ledger of the stream that the compilation read. The commit pins that tail, so the backfill does not read the stream again.
- * Missing or corrupt custody of an older row marks the stream incomplete, as at settle.
+ * Missing or corrupt custody of an older row marks the stream of that row incomplete, as at settle.
  */
 export async function backfillPreparedStreams(
   eventStore: EventStore, feature: string, bundle: PreparedBundleV1, bundles?: Pick<RunBundleStore, 'resolve'>, read?: LedgerRows,
 ): Promise<void> {
-  await backfillDesignUnitsBeforeCommit(eventStore, feature, bundles, read);
+  await backfillDesignUnits(eventStore, feature, bundles, read);
   await backfillDesignUnitsOf(eventStore, supersededFeaturesOfBundle(feature, bundle), bundles);
 }
 
