@@ -206,7 +206,7 @@ function choicesOf(claim: SettledClaim | undefined, decisionRef: (id: string) =>
 /**
  * The facts of one unit at a settlement row, by the fact names of the lifecycle table.
  * `tasks` are the tasks of the unit. `reached` holds the tasks that the batch accepts or leaves unresolved.
- * `stateOf` gives the state of a task after the row.
+ * `stateOf` gives the state of a task in this stream after the row.
  */
 function settledFacts(tasks: readonly string[], reached: ReadonlySet<string>, stateOf: (task: string) => string | undefined): SettledFacts {
   return {
@@ -257,6 +257,14 @@ class FoldStep {
     if (this.changed.has(reference)) return this.inStream.get(reference);
     if (!this.other.has(reference)) this.other.set(reference, this.elsewhere(reference));
     return this.other.get(reference) ?? this.inStream.get(reference);
+  }
+
+  /**
+   * The state of a unit in this stream after the rows that this step set so far.
+   * The facts of a requirement and a decision read their tasks with it. A terminal state of a task in another stream does not count.
+   */
+  ownStateOf(reference: string): string | undefined {
+    return this.inStream.get(reference);
   }
 
   /** Writes a state row when the lifecycle table gives a next state for `facts`. The settlement row is the trigger. */
@@ -315,8 +323,8 @@ function foldRelatedRows(step: FoldStep, version: VersionUnits, related: readonl
  * The level is `chosen` for a delegated decision with a choice, and `settled-under` for each other decision.
  *
  * The lifecycle table picks each state from the state of the unit before the row and its facts at the row.
- * The facts of the tasks come from the batch. The facts of a requirement and a decision come from the states of their tasks after the row.
- * `elsewhere` gives the terminal state of a unit in another stream as of the row, or `undefined`.
+ * The facts of the tasks come from the batch. The facts of a requirement and a decision come from the states of their tasks in this stream after the row.
+ * `elsewhere` gives the terminal state of a unit in another stream as of the row, or `undefined`. That state is only the state before the row of the unit that the step advances.
  */
 export function foldSettledUnits(
   current: DesignUnitRowSet, batch: SettledBatch, trigger: CommittedRow,
@@ -358,7 +366,7 @@ export function foldSettledUnits(
   }
   for (const requirement of version.requirements) {
     const tasks = implementers.get(requirement) ?? [];
-    const facts = settledFacts(tasks, reached, task => step.stateOf(task));
+    const facts = settledFacts(tasks, reached, task => step.ownStateOf(task));
     step.advance(requirement, facts);
     if (allTasksSettled(facts)) {
       step.addResult({ kind: 'requirement', reference: requirement, batchId: batch.batchId,
@@ -369,7 +377,7 @@ export function foldSettledUnits(
     const targets = current.links.filter(link => link.kind === 'appliesTo' && link.from === decision.reference).map(link => link.to);
     const tasks = [...new Set(targets.flatMap(target => (version.tasks.has(target) ? [target] : implementers.get(target) ?? [])))];
     const choices = distinct(named.get(decision.reference) ?? []);
-    step.advance(decision.reference, settledFacts(tasks, reached, task => step.stateOf(task)));
+    step.advance(decision.reference, settledFacts(tasks, reached, task => step.ownStateOf(task)));
     if (!tasks.some(task => accepted.has(task)) && choices.length === 0) continue;
     step.addResult(decision.delegated && choices.length > 0
       ? { kind: 'decision', reference: decision.reference, batchId: batch.batchId, level: 'chosen', choices }

@@ -360,4 +360,23 @@ describe('settlement fold', () => {
       expect(resultsOf(folded).map(result => [result.reference, result.kind])).toEqual([['f#index@1', 'task']]);
     }
   });
+
+  /**
+   * A later workflow supersedes only `parse` after the batch that settled it. A second batch settles `emit`.
+   * The facts of `keep` and its decision read the state of `parse` in this stream, so both are settled and `keep` gets its result.
+   * The superseded state of `parse` in the other stream is only the state before the row of `parse` itself.
+   */
+  it('TaskSupersededElsewhereAfterItSettled_StillCountsAsSettledForItsRequirement', () => {
+    const first = record('op-32');
+    const rows = foldSettledUnits(prepared(), settledBatchOf(first, bundle('batch-32', ['parse'], [claim('parse')])), settledRow(32, first), [], new Map());
+    const second = record('op-33');
+    const elsewhere = (reference: string) => (reference === 'f#parse@1' ? 'superseded' : undefined);
+    const next = foldSettledUnits(rows, settledBatchOf(second, bundle('batch-33', ['emit'], [claim('emit')])), settledRow(33, second), [], new Map(), elsewhere);
+    expect(addedStates(next).slice(addedStates(rows).length)).toEqual([
+      ['f#emit@1', 'settled', 'execution.settled'], ['f#keep@1', 'settled', 'execution.settled'], ['f#store-choice@1', 'settled', 'execution.settled'],
+    ]);
+    expect(resultsOf(next).slice(rows.results.length).map(result => [result.reference, result.kind])).toEqual([
+      ['f#emit@1', 'task'], ['f#keep@1', 'requirement'], ['f#store-choice@1', 'decision'],
+    ]);
+  });
 });
