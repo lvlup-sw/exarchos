@@ -3,7 +3,8 @@
  * Generated domains, some valid and some not, get the same parse result and the same rule from both.
  * Generated values get the same membership result and the same canonical JSON from both.
  * The value limits that prepare names for a generated domain are in that domain.
- * @oracle-sources: ../../../../src/testgen/domains/schema.ts, ../../../../src/testgen/domains/generate.ts
+ * The testgen generator imports the testgen grammar, so the two are one authority.
+ * @oracle-sources: ../../../../src/testgen/domains/schema.ts, the candidate domains and values that fast-check generates in each case
  */
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
