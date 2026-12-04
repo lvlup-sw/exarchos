@@ -8,7 +8,7 @@ Save the completed file to `docs/specs/YYYY-MM-DD-<feature>.md`. Choose a design
 | `standard` (default) | Add the chosen approach, technical design, integration points and relevant alternatives. |
 | `deep` | Add Exploration with two or three approaches and a research note citation. Cite the note by path and by a `correlationId` recorded in both files. |
 
-Copy the Markdown inside the outer fence. The example shows deep depth. Omit Exploration at standard depth and keep only the problem and requirements at thin depth. Keep the Decisions section at every depth. Replace the example headings, acceptance criteria and requirements with the design's own terms. Replace `__TASK_OBJECTS__` with comma-separated JSON objects using [the task template](./task-template.md).
+Copy the Markdown inside the outer fence. The example shows deep depth. Omit Exploration at standard depth and keep only the problem and requirements at thin depth. Keep the `decisions` list at every depth. Replace the example headings, acceptance criteria and requirements with the design's own terms. Replace `__TASK_OBJECTS__` with comma-separated JSON objects using [the task template](./task-template.md).
 
 ````markdown
 # [Feature Name]
@@ -62,35 +62,38 @@ Buffered validation was excluded because the importer accepts inputs larger than
   "requirements": ["DR-1", "DR-2"],
   "tasks": [
     __TASK_OBJECTS__
+  ],
+  "decisions": [
+    { "id": "D-1", "question": "Required-field check: report only the first missing field of a record, or each missing field?", "default": "Report only the first missing field.", "status": "approved", "appliesTo": ["DR-1"], "round": 1 },
+    { "id": "D-2", "question": "Duplicate check: compare identifiers with case, or without case?", "default": "Compare with case.", "status": "answered", "answer": "Compare without case.", "appliesTo": ["DR-2"], "round": 1 },
+    { "id": "D-3", "question": "Duplicate check: which structure holds the accepted identifiers during one import?", "default": "A hash set.", "status": "delegated", "appliesTo": ["T-02"], "round": 1 }
   ]
 }
 ```
-
-## Decisions
-
-| ID | Question | Default | Status | Answer | Applies to |
-| --- | --- | --- | --- | --- | --- |
-| D-1 | Required-field check: report only the first missing field of a record, or each missing field? | Report only the first missing field. | approved | | DR-1 |
-| D-2 | Duplicate check: compare identifiers with case, or without case? | Compare with case. | answered | Compare without case. | DR-2 |
-| D-3 | Duplicate check: which structure holds the accepted identifiers during one import? | A hash set. | delegated | | T-02 |
 ````
 
 Keep exactly one top-level `remit-plan-v1` fence in the actual document. Use valid JSON without comments or trailing commas. List the exact `DR-N` headings from Design & Rationale in `requirements`. The plan block defines the task membership and dependencies. Use surrounding prose for context and deferred scope.
 
-## The Decisions section
+## The decisions list
 
-The Decisions section holds the answers to the open points of the design. Write it in plain Markdown after the plan block, and never in the plan block. The plan block has no key for decisions, and prepare refuses an unknown key.
+The `decisions` list of the plan block holds the answers to the open points of the design. It is the only record of these answers. Do not write them again in a Markdown section. The approval digest covers the list, so an edit after the approval makes prepare refuse with `DESIGN_APPROVAL_MISMATCH`.
 
-| Column | Value |
+| Key | Value |
 | --- | --- |
-| ID | `D-1`, `D-2` and so on, in the order of the questions. |
-| Question | The question as the user saw it. It names the part of the product and states the options. |
-| Default | The decision that the implementer builds when the user gives no answer. |
-| Status | `approved` (the default is the decision), `answered` (the user wrote another decision) or `delegated` (the implementer decides and states the choice at settle). |
-| Answer | The decision of the user. Leave it empty unless the status is `answered`. |
-| Applies to | The `DR-N` requirements or the task ids that the point changes. |
+| `id` | `D-1`, `D-2` and so on, in the order of the questions. It differs from each requirement and task id. |
+| `question` | The question as the user saw it. It names the part of the product and states the options. |
+| `default` | The decision that the implementer builds when the user gives no answer. |
+| `status` | `approved` (the default is the decision), `answered` (the user wrote another decision) or `delegated` (the implementer decides and states the choice at settle). |
+| `answer` | The decision of the user. Write it only when the status is `answered`. |
+| `appliesTo` | The `DR-N` requirements or the task ids that the point changes. |
+| `round` | `1` for a point that the user answers before the build. `2` is for a point that comes after the build. |
+| `supersedes` | Optional. Each decision of an earlier workflow that this decision replaces, as `<feature>#<id>` or `<feature>#<id>@<version>`. |
 
-A design with no open point keeps the heading and one line under it, for example "The design decides each point that changes the build."
+Each text holds at most 4,096 UTF-8 bytes. Prepare refuses with `PLAN_UNSOUND` and names the entry when a decision has no status, an `answered` decision has no answer, or an `appliesTo` value names no requirement or task of the plan.
+
+Prepare binds the decisions into the capsule. Each `approved` and `answered` decision is a bound decision of each task that it reaches: the tasks that it names, and the tasks that implement the requirements that it names. Each `delegated` point is a delegated choice of those tasks. A task holds at most 16 bound decisions, and the receipt of prepare names each decision that did not fit.
+
+A design with no open point has an empty list, `"decisions": []`. A plan with no `decisions` key is a plan from before the ask, and it prepares as before.
 
 ## The workflow block
 

@@ -68,6 +68,11 @@ If the switch fails, or the check fails after it, STOP and report it. Settlement
 ## Task Description
 [Compiler 8: exact pinned taskContext instructions, acceptance, files and testFiles, plus the referenced result contract. Compiler 7: full description from the matching approved plan. Include the content inline; never send a mutable plan reference in its place.]
 
+## Design Decisions
+[Compiler 8: `taskContext.boundKnowledge.decisions[].text` and `taskContext.boundKnowledge.delegatedChoices`, verbatim. Omit the section when the task context has no `boundKnowledge`.]
+
+Build each bound decision as it is written: it is an approved answer of the design. A delegated choice is yours to make.
+
 ## Files to Modify
 
 > Paths are **relative to your worktree** (the Working Directory above). Never an absolute parent-repo path — see Key Principle #3.
@@ -310,9 +315,9 @@ Your packet lists the **delegated decisions** of the capsule, each with an `id`.
 
 Use the `id` of a delegated decision from your packet, with no change. Write each statement in at most 280 characters, and record at most four choices. Add a rationale only to a completed task, with the result fields.
 
-For each `delegated` row of the design decisions in your packet, record your choice under `implementation-approach`, and start the statement with the row id, for example `D-3: a hash set holds the seen ids`. With more than four such rows, put several rows in one statement.
+Your packet also lists the delegated points of the design plan in `boundKnowledge.delegatedChoices`, with ids such as `D-3`. Record your choice for each one under `implementation-approach`, and start the statement with the point id, for example `D-3: a hash set holds the seen ids`. With more than four such points, put several points in one statement.
 
-A rationale changes no gate: settlement verifies your work in the same way with it and without it. Do not name an `id` that your packet does not list, because settlement rejects the batch for it. A choice outside the delegated decisions is a deviation, so report it as a deviation.
+A rationale changes no gate: settlement verifies your work in the same way with it and without it. Name only an `id` of the delegated decisions of the capsule, never a point id such as `D-3`, because settlement rejects the batch for any other id. A choice outside the delegated decisions is a deviation, so report it as a deviation.
 
 ### If Your Own Task Rests on a Wrong Assumption
 

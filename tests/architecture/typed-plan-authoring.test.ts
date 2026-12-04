@@ -8,6 +8,7 @@ import { prepareActions } from '../../src/registry/actions/orchestrate/prepare.j
 import { evaluatePlanCoverage, evaluatePlanExploration } from '../../src/workflow/design-record/plan-checks.js';
 import { PrepareIntentSchema } from '../../src/verbs/prepare/intent.js';
 import { readDesignRecord } from '../../src/workflow/design-record/read.js';
+import { DesignPlanSchema } from '../../src/workflow/design-record/schema.js';
 import { validateDesignRecord } from '../../src/workflow/design-record/validate.js';
 import { extractSites } from '../../tools/audit/core/call-shape/extract.js';
 import { readLiveCallShapeInputs } from '../../tools/audit/core/call-shape/measure.js';
@@ -234,6 +235,61 @@ it('Templates_AuthoredTypedExample_Parses', () => {
   const demonstration = '\n> ```remit-plan-v1\n> {}\n> ```\n';
   expect(typedSnapshot(deep + demonstration).tasks).toHaveLength(2);
   expect(typedSnapshot(deep + '\n ').digest).not.toBe(typedSnapshot(deep).digest);
+});
+
+/**
+ * The template writes the answers to the open points into the typed plan block only.
+ * Each status has an example, and no Markdown section repeats the list.
+ */
+it('Templates_AuthoredDecisions_AreTypedInThePlanBlockOnly', () => {
+  const markdown = authoredMarkdown();
+  const snapshot = typedSnapshot(markdown);
+  expect(validateDesignRecord(snapshot).passed).toBe(true);
+  expect(snapshot.decisions?.map(({ span: _span, ...decision }) => decision)).toEqual([
+    expect.objectContaining({ id: 'D-1', status: 'approved', appliesTo: ['DR-1'], round: 1 }),
+    expect.objectContaining({ id: 'D-2', status: 'answered', answer: 'Compare without case.', appliesTo: ['DR-2'], round: 1 }),
+    expect.objectContaining({ id: 'D-3', status: 'delegated', appliesTo: ['T-02'], round: 1 }),
+  ]);
+  expect(snapshot.decisions?.[0]).not.toHaveProperty('answer');
+  expect(markdown).not.toMatch(/^#+ Decisions\b/m);
+  expect(markdown).not.toMatch(/^\| ID \| Question \|/m);
+  const empty = markdown.replace(/"decisions": \[[\s\S]*?\n {2}\]/, '"decisions": []');
+  expect(empty).not.toBe(markdown);
+  const emptySnapshot = typedSnapshot(empty);
+  expect(validateDesignRecord(emptySnapshot).passed).toBe(true);
+  expect(emptySnapshot.decisions).toEqual([]);
+  const unanswered = markdown.replace('"answer": "Compare without case.", ', '');
+  expect(validateDesignRecord(typedSnapshot(unanswered)).findings).toEqual([
+    expect.objectContaining({ code: 'INVALID_DECISION_STRUCTURE', decisionIds: ['D-2'] }),
+  ]);
+});
+
+/**
+ * The plan, oneshot and delegate skills name one source for the decisions: the typed list, then the task context.
+ * No skill tells the agent to keep or copy a Markdown Decisions section.
+ */
+it('Skills_Decisions_HaveOneTypedSource', () => {
+  const plan = read(path.join(CONTENT, 'design/skills/plan/SKILL.md'));
+  const oneshot = read(path.join(CONTENT, 'delivery/skills/oneshot/SKILL.md'));
+  const delegate = read(path.join(DELEGATE, 'SKILL.md'));
+  const prompt = read(path.join(DELEGATE, 'references/implementer-prompt.md'));
+  expect(plan).toMatch(/into the `decisions` list of the plan block/);
+  expect(plan).toMatch(/write an empty `decisions` list/);
+  expect(oneshot).toMatch(/into the `decisions` list before you take the digest/);
+  expect(oneshot).toMatch(/taskContext\.boundKnowledge\.decisions/);
+  expect(delegate).toMatch(/`taskContext\.boundKnowledge\.decisions` holds/);
+  expect(delegate).toMatch(/`taskContext\.boundKnowledge\.delegatedChoices` holds each `delegated` point/);
+  expect(delegate).toMatch(/`decisions\.unbound`/);
+  expect(prompt).toMatch(/boundKnowledge\.decisions\[\]\.text/);
+  for (const [name, body] of Object.entries({ plan, oneshot, delegate, prompt })) {
+    expect(body, name).not.toMatch(/Decisions (?:section|heading)/);
+    expect(body, name).not.toMatch(/\bcopy into each packet the rows\b/);
+  }
+  const [example] = templateFences(oneshot, '```', 'json').filter((block) => block.includes('"workflow"'));
+  if (example === undefined) throw new Error('The oneshot skill needs its typed plan example.');
+  const parsed = DesignPlanSchema.safeParse(JSON.parse(example));
+  expect(parsed.success).toBe(true);
+  expect(parsed.data?.decisions).toEqual([]);
 });
 
 const initialBytes = authoredMarkdown();

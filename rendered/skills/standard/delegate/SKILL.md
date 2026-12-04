@@ -130,6 +130,7 @@ Check `capsule.provenance.compilerVersion` before dispatch. A fresh prepare comp
 | `authority.invariants[]`, `authority.escalationBoundaries[]` | What judges the work, and what the worker escalates instead of deciding. Put them into every packet |
 | `authority.delegatedDecisions[]` | The decisions that the capsule leaves to the worker, each with an `id`. Put them into every packet |
 | `knowledge.rationale[]` | The design of record and, under a revised design, the accepted changes after it |
+| `graph.tasks[].taskContext.boundKnowledge` | The bound decisions of the task (`decisions`) and its delegated choices (`delegatedChoices`), from the `decisions` list of the plan. The receipt counts them in `decisions`, and `decisions.unbound` names each decision that did not fit in a task |
 
 **Refusals.** None of these compiled anything:
 
@@ -161,7 +162,7 @@ A root task starts its own branch at `<baseCommit>` with `git switch -c <own bra
 
 The capsule pins the terms **and** the context of each task. Copy `graph.tasks[].taskContext` and the referenced result contract into each packet. Do not parse the current plan text again, and do not shorten the acceptance obligations. Use `taskContext.source` as provenance only.
 
-The capsule does not hold the Decisions section of the design, so that section is the one exception. From the approved design file, copy into each packet the rows whose "Applies to" names the task or a requirement that the task implements. The worker states each `delegated` point that it chose as a rationale under `implementation-approach`, with a statement that starts with the point id, for example `D-3: a hash set holds the seen ids`.
+The task context carries the decisions of the design plan. `taskContext.boundKnowledge.decisions` holds the knowledge files of `adrRefs`, then each `approved` and `answered` decision that reaches the task, with its digest. `taskContext.boundKnowledge.delegatedChoices` holds each `delegated` point, after the delegated decisions of the authority. Do not copy decisions from the design file. The one exception is a decision that `decisions.unbound` of the receipt names for a task: the capsule holds no room for it, so copy its entry from the `decisions` list of the approved plan into the packet of that task. The worker states each delegated point that it chose as a rationale under `implementation-approach`, with a statement that starts with the point id, for example `D-3: a hash set holds the seen ids`.
 
 File paths in a packet are **relative to the worktree** (for example `src/foo.ts`). Never give an absolute path into the parent repository, and never give a `..` path that escapes the worktree root. Either one writes into the main worktree.
 
@@ -183,7 +184,8 @@ Every packet carries, verbatim from the capsule:
 2. **The result contract**: the `contracts.taskResults[taskId]` fields. The completion report of the worker is the claim. No evidence field exists: settlement records the evidence when it runs the gates.
 3. **The authority**: `authority.invariants[]`, `authority.escalationBoundaries[]` and the **deviation envelope**. If a capsule assumption is wrong, the worker reports a deviation instead of a silent workaround.
 4. **The delegated decisions**: `authority.delegatedDecisions[]`, each with its `id`. The worker can record a choice as a rationale that names the `id`.
-5. **The accepted design changes**: under a revised design, the `knowledge.rationale[]` statements after the design of record.
+5. **The design decisions**: `taskContext.boundKnowledge.decisions` and `taskContext.boundKnowledge.delegatedChoices`. The worker builds each bound decision as it is written.
+6. **The accepted design changes**: under a revised design, the `knowledge.rationale[]` statements after the design of record.
 
 The coordinator owns `prepare` and `settle`. Workers may load the optional execution guidance named in a task packet and use its permitted verification tools.
 
