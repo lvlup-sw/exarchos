@@ -28,13 +28,15 @@ its `verify-task.py`.
 |---|---|---|---|
 | A. The ask in the skills | Remit | `main` | Nothing |
 | B. The unit contract | Strategos | `main` | Nothing |
-| C. Typed decisions, units at prepare, binding | Remit | `main` | The release of B |
-| D. The read verb and its test | Remit | C | C |
-| E. State and result from settle | Remit | D | C |
+| C1. Typed decisions and binding | Remit | A | Nothing |
+| C2. Units at prepare | Remit | C1 | The release of B |
+| D. The read verb and its test | Remit | C2 | C2 |
+| E. State and result from settle | Remit | D | C2 |
 | F. The skills use the units, and the correction | Remit | E | A merged, D, E |
-| G. Checks, testgen and `verified` | Remit | F | C, E |
+| G. Checks, testgen and `verified` | Remit | F | C2, E |
 
-A and B start now and do not touch the same files. C to G are one stack.
+A and B started on 2026-12-03. C1 needs no contract of Strategos, so it starts on the branch of A. C2 to G
+are one stack on C1.
 
 ## Slices
 
@@ -85,24 +87,44 @@ A and B start now and do not touch the same files. C to G are one stack.
 - The open fields of the process layer in `OntologicalLifecycle.tsp` can take these models later. This
   slice does not change them.
 
-### C: Typed decisions, units at prepare, binding (DR-2, DR-4)
+### C1: Typed decisions and binding (DR-2, and the binding of DR-4)
 
-- Branch: `design-units/c-units-at-prepare`, from `main`, after the release of B.
+- Branch: `design-units/c1-typed-decisions`, on `design-units/a-ask-skill`.
 - Files: `src/workflow/design-record/schema.ts`, `validate.ts`, `plan-checks.ts`,
-  `src/verbs/prepare/bind-knowledge.ts`, `src/verbs/prepare/schemas.ts`, the prepare handler, a new
-  projection beside `src/projections/views/lifecycle/`, `package.json` for the new package version, and the
-  spec template for the typed `decisions` list.
+  `src/verbs/prepare/bind-knowledge.ts`, `src/verbs/prepare/schemas.ts`, the prepare handler, the plan and
+  oneshot skills and the spec template for the typed `decisions` list.
 
 **Acceptance**
 
-- The acceptance criteria of DR-2 and DR-4.
+- The acceptance criteria of DR-2, without `check`. Slice G adds it.
+- Each `approved` and `answered` decision is a bound decision of each task that it reaches, with its digest.
+  Each `delegated` point is a delegated choice of those tasks.
+- The receipt of prepare holds the three counts, and it names each decision that did not fit in a task.
+- A plan with no `decisions` list prepares to the same capsule digest as before this slice.
+- The skills write the decisions into the typed block. The plain section of slice A goes out, or the skill
+  renders it from the typed block.
+
+**Notes**
+
+- This slice carries the measured part: a builder that gets the decisions gets 1.7% wrong.
+- A `supersedes` of a decision is checked for its form only. C2 checks that the named unit exists.
+
+### C2: Units at prepare (the unit store of DR-4)
+
+- Branch: `design-units/c2-units-at-prepare`, on C1, after the release of B.
+- Files: a new projection beside `src/projections/views/lifecycle/`, the prepare handler, the plan schema
+  for `supersedes` of a requirement and a task, `package.json` for the new package version.
+
+**Acceptance**
+
+- Prepare writes each unit of the design with its intent, its relations and the state `approved`, in the
+  shapes of the Strategos contract. It marks each unit that the plan supersedes or revises.
 - Prepare keeps the text of the design record in the bundle for each typed plan.
 - The unit store rebuilds from the ledger and the bundle store to the same rows.
-- A plan with no `decisions` list prepares to the same capsule digest as before this slice.
 
 ### D: The read verb and its test (DR-6, DR-7)
 
-- Branch: `design-units/d-read-verb`, on C.
+- Branch: `design-units/d-read-verb`, on C2.
 - Files: `src/registry/actions/view/lifecycle.ts`, a handler beside `src/projections/views/lifecycle/`, the
   generated CLI surface, a benchmark under `tests/benchmarks/`.
 
@@ -123,6 +145,7 @@ A and B start now and do not touch the same files. C to G are one stack.
 - The acceptance criteria of DR-5.
 - A settlement of a capsule from before this slice folds to units with a state and no decision.
 - Current and history of D return the state and the result.
+- A settlement of a plan with decisions and no unit contract still settles: C1 ships before this slice.
 
 ### F: The skills use the units, and the correction (DR-8, DR-9)
 
