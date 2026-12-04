@@ -49,7 +49,10 @@ import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 import { seedActivePhaseAttempt } from '../../../tools/test-helpers/trusted-context.js';
 import { scopeOfCheckout } from '../scoped-capsule.js';
 import { settlementFixture, textOf } from './settlement-fixture.js';
-import type { DesignDecision } from '../../../src/workflow/design-record/schema.js';
+import { designUnitReference, type DesignDecision } from '../../../src/workflow/design-record/schema.js';
+import { readDesignRecord } from '../../../src/workflow/design-record/read.js';
+import { partitionTypedGraph } from '../../../src/verbs/prepare/partition-tasks.js';
+import { bindTaskKnowledge } from '../../../src/verbs/prepare/bind-knowledge.js';
 import { task as approvedTask } from './prepared-authority.js';
 import { scopedRepository,type ScopedRepository } from '../scoped-repository.js';
 import { nodeTestProfile,staticAnalysisTerm } from '../verification-profile.js';
@@ -130,10 +133,15 @@ export async function seedPassingStaticAnalysis(taskId: string): Promise<void> {
   }
 }
 
+/**
+ * Prepares a capsule over the plan. With `bindKnowledge`, the fixture binds the knowledge of each task from the decisions.
+ * Each approved decision check then reaches its tasks as a testgen request under the unit reference of the decision.
+ */
 export async function seedPrepared(
   capsule: RemitCapsuleV1 = baseValidCapsule(),
   approvedTaskIds: readonly string[] = [],
   decisions?: readonly DesignDecision[],
+  options: { readonly bindKnowledge?: boolean } = {},
 ): Promise<void> {
   const graph = new Map(capsule.graph.tasks.map((entry) => [entry.taskId, entry]));
   const ids = [...new Set([...graph.keys(), ...PLAN.map((entry) => String(entry.id)), ...approvedTaskIds])];
@@ -151,6 +159,8 @@ export async function seedPrepared(
   const profile = nodeTestProfile();
   profile.staticAnalysis = staticAnalysisTerm({ lint: [process.execPath, 'verify.cjs', 'static'] });
   profile.integration.command = { state: 'resolved', argv: [process.execPath, 'verify.cjs', 'integration'], source: 'config' };
+  const taskContexts = decisions === undefined || options.bindKnowledge !== true ? undefined
+    : await boundTaskContexts(textOf(tasks, decisions), capsule.identity.designVersion);
   const prepared = settlementFixture({
     capsule,
     scope,
@@ -159,6 +169,7 @@ export async function seedPrepared(
     profile,
     tasks,
     ...(decisions === undefined ? {} : { designRecord: { reference: 'fixture.md', text: textOf(tasks, decisions) } }),
+    ...(taskContexts === undefined ? {} : { taskContexts }),
   });
   await runWithDispatchContext(correlation(), () =>
     commitPreparedCapsule(wiring(), {
@@ -172,6 +183,19 @@ export async function seedPrepared(
     }),
   );
   preparedCapsules.set(capsule.identity.capsuleVersion, prepared.capsule);
+}
+
+/** The task context of each task of a typed plan, with the knowledge that prepare binds and the unit references of the stream. */
+async function boundTaskContexts(text: string, designVersion: string) {
+  const read = readDesignRecord(Buffer.from(text), 'fixture.md');
+  if (read.kind !== 'typed') throw new Error('The fixture plan is not typed');
+  const partition = partitionTypedGraph(read.snapshot, 'delegate');
+  if (!partition.ok) throw new Error(partition.refusal.message);
+  const version = Number(designVersion.replace(/^design-v/, ''));
+  const bound = await bindTaskKnowledge(repository.checkout, read.snapshot, partition.batch, [], undefined,
+    id => designUnitReference(STREAM, id, version));
+  if (!bound.ok) throw new Error(bound.refusal.message);
+  return new Map(bound.batch.tasks.flatMap(entry => entry.taskContext === undefined ? [] : [[entry.taskId, entry.taskContext] as const]));
 }
 
 /** Corrupt stored bytes after encoding so the normal custody writer remains strict. */

@@ -28,6 +28,11 @@ const UnitReferenceSchema = z.string().max(512).regex(
   'Expected a unit reference <feature>#<id> or <feature>#<id>@<version>',
 );
 
+/** The reference of one unit of a design version: `<feature>#<id>@<design version>`. */
+export function designUnitReference(feature: string, id: string, designVersion: number): string {
+  return `${feature}#${id}@${designVersion}`;
+}
+
 /**
  * One entry of the requirement list: the id, or an object with the id and the units of earlier workflows that it supersedes.
  * The object form is optional, so a plan with a list of ids keeps its meaning.

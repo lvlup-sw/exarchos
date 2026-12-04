@@ -1416,6 +1416,12 @@ decisions:
     status: "Built on design-units/f-skills-read."
 
   - date: "2026-12-04"
+    source: "Slice G of reports/differential-settlement/ask-slice-plan.md, under Reed's approval of ask-design.md on #2340 (DR-10)"
+    decision: >-
+      A decision of a typed plan can carry a check: a testgen check holds an input domain, an expected domain and a table of cases, and a test check holds a test path. Prepare refuses a table that breaks a rule of the domain grammar, and the receipt names each limit of the input domain that the table does not cover. Prepare binds the testgen request of each approved or answered decision with a testgen check to each task that it reaches, in taskContext.boundKnowledge.checks, with the unit reference of the decision as the propertyRef. The delegate skill and the implementer prompt put each request into the packet, and the worker runs testgen with it. Settle reads the files that a claimed task changed at its head, finds each file that names the propertyRef, and compares the digest of its case literals with the digest of the approved table. A file whose cases differ, or a tree that settle cannot read, gives the unresolved finding check-table-mismatch that names the decision, so the check does not count. No test runs for the comparison. DR-11 (a check run on the base commit and on the final tree, the level verified) is open and waits on the maintainer.
+    status: "Built on design-units/g-checks, except DR-11."
+
+  - date: "2026-12-04"
     source: "Slice H of reports/differential-settlement/ask-slice-plan.md (the lifecycle is a table of the contract)"
     decision: >-
       The fold of design unit states obeys DESIGN_UNIT_LIFECYCLE of @lvlup-sw/strategos-contracts 0.19.0. Remit keeps no copy of the table: the prepare and settle folds ask it for each next state. tests/unit/projections/views/design-units/lifecycle.test.ts runs each sequence of up to five prepare, settle, revision and supersedes steps over two workflows, and proves that each state change is a row of the table and that the steps reach each row. Because the table has no transition out of revised or superseded, the settle fold writes no state row for a unit that is terminal in its own stream or, as of the settlement row, in another stream, at the settle commit and in a rebuild. That rule is the table, read on design-units/e-settle-record. This layer adds no second rule.

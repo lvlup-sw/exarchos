@@ -140,6 +140,24 @@ import { integrationAttemptIntact, integrationRefusal, runIntegrationAttempt, un
 import { observeDocumentTrees, observeIntegration, observeIntegrationDiff } from './integration-observation.js';
 import { runCriticSegment } from './critic-segment.js';
 
+import { observeCheckTables } from './check-tables.js';
+
+/**
+ * and records one verdict. A refused batch is still a settlement: it returns success with `outcome: 'rejected'`.
+ *
+ * The adjudication bundle goes into content-addressed custody first, and only then does the record that names it commit.
+ * A failed bundle write fails the whole settlement, with no settlement claim and no record. Settlement reads the pinned
+ * capsule back from custody, and it only compares a submitted capsule with the record.
+ *
+ * A batch that the shape pass does not stop is verified task by task. Of the halts of a segment, only one at a gate leaf
+ * leaves its task unresolved, also if the gate did not run. Completion wins. A decision round that accepts a material
+ * deviation also commits one design revision, numbered inside the write transaction.
+ *
+ * The operation claim derives from the batch identity, so a resubmitted batch gets its existing verdict. The commit can
+ * also move the phase. It uses the pinned stage path and the facts from the ledger fold of its own rows.
+ * The rows of the move come before the settlement record.
+ */
+
 /** The runbook every accepted task's verification is compiled from. */
 const TASK_COMPLETION_INTENT = 'task-completion';
 
@@ -2542,9 +2560,11 @@ export async function handleSettle(
         if (!(error instanceof SettlementStandingCorrupt)) throw error;
         return (await replay()) ?? refused('SEGMENT_INPUT_REFUSED', error.message);
       }
-      call.inputs = { ...call.inputs, observations: await observeClaimedTrees(ctx, capsule,
-        claims.filter(claim => !call.runs.has(claim.taskId) && !call.recoveredInputs.has(claim.taskId)
-          && !call.inputs.acceptedStanding?.has(claim.taskId))) };
+      const observed = claims.filter(claim => !call.runs.has(claim.taskId) && !call.recoveredInputs.has(claim.taskId)
+        && !call.inputs.acceptedStanding?.has(claim.taskId));
+      const observations = await observeClaimedTrees(ctx, capsule, observed);
+      const checkTables = await observeCheckTables(processObservationalGitPath(), capsule, observed, observations);
+      call.inputs = { ...call.inputs, observations, ...(checkTables.size === 0 ? {} : { checkTables }) };
     }
     for (let attempt = 1; attempt <= MAX_SETTLE_ATTEMPTS; attempt += 1) {
       try {

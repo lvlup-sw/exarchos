@@ -13,7 +13,7 @@ import {
 import { contentDigest } from '../../../contract/capsule/capsule-digest.js';
 import type { PreparedBundleV1 } from '../../../contract/capsule/prepared-bundle.js';
 import { readDesignRecord } from '../../../workflow/design-record/read.js';
-import { boundDecisionText, delegatedDecisionStatement } from '../../../workflow/design-record/schema.js';
+import { boundDecisionText, delegatedDecisionStatement, designUnitReference } from '../../../workflow/design-record/schema.js';
 import { designSectionsOf } from '../../../workflow/design-record/sections.js';
 
 /** The units of earlier workflows that one unit of the plan supersedes, as the plan writes them. */
@@ -55,7 +55,7 @@ export function designUnitsOfBundle(feature: string, bundle: PreparedBundleV1): 
   if (read.kind !== 'typed') return undefined;
   const { snapshot } = read;
   const text = record.text;
-  const ref = (id: string) => `${feature}#${id}@${designVersion}`;
+  const ref = (id: string) => designUnitReference(feature, id, designVersion);
   const base = (id: string, title: string, body: string) =>
     ({ reference: ref(id), feature, id, designVersion, title, text: body, digest: unitDigest(body) });
   const units: DesignUnitV1[] = [];

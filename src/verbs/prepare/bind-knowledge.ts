@@ -10,7 +10,7 @@ import type { WorkflowAuthorityV1 } from '@lvlup-sw/strategos-contracts';
 import { appliesToIntersects } from '../../workflow/policy/project-catalog.js';
 import { contentDigest } from '../../contract/capsule/capsule-digest.js';
 import { boundDecisionText, delegatedDecisionStatement, type DesignRecordSnapshot } from '../../workflow/design-record/schema.js';
-import { uncoveredCheckLimits } from '../../workflow/design-record/decision-check.js';
+import { checkTestgenRequest, uncoveredCheckLimits } from '../../workflow/design-record/decision-check.js';
 import type { CatalogInvariant } from './bind-authority.js';
 import type { DelegationBatch } from './partition-tasks.js';
 import type { PreparedDecisionBinding, PrepareRefusal, UnboundDecision, UncoveredCheckLimit } from './types.js';
@@ -91,13 +91,18 @@ function decisionBinding(decisions: readonly PlanDecision[], unbound: readonly U
   return { ...decisionCounts(decisions), unbound, ...(uncovered.length === 0 ? {} : { uncovered }) };
 }
 
-/** Resolve each reference from approved plan bytes, the effective invariant catalog and the pinned workflow definition. */
+/**
+ * Resolve each reference from approved plan bytes, the effective invariant catalog and the pinned workflow definition.
+ * `unitReference` gives the unit reference of a decision. An approved or answered decision with a `testgen` check
+ * binds its testgen request to each task that it reaches. The `propertyRef` of the request is the unit reference.
+ */
 export async function bindTaskKnowledge(
   checkout: string,
   snapshot: DesignRecordSnapshot,
   batch: DelegationBatch,
   catalog: readonly CatalogInvariant[],
   authority?: WorkflowAuthorityV1,
+  unitReference?: (decisionId: string) => string,
 ): Promise<BoundBatch> {
   const plan = new Map(snapshot.tasks.map(task => [task.id, task]));
   const definitions = new Map(snapshot.definitions.map(definition => [definition.id, definition]));
@@ -146,6 +151,7 @@ export async function bindTaskKnowledge(
         records.push(record);
       }
       const delegatedChoices = [...(authority?.delegatedDecisions ?? [])];
+      const checks: { decisionId: string; request: ReturnType<typeof checkTestgenRequest> }[] = [];
       for (const decision of snapshot.decisions ?? []) {
         if (!reaches(decision, source)) continue;
         if (decision.status === 'delegated') {
@@ -156,11 +162,16 @@ export async function bindTaskKnowledge(
           const text = decisionText(decision);
           if (records.length < MAX_BOUND_DECISIONS) records.push({ reference: snapshot.reference, digest: contentDigest(text), text });
           else unbound.push({ taskId: task.taskId, decisionId: decision.id });
+          if (decision.check?.kind === 'testgen' && unitReference !== undefined) {
+            if (checks.length >= MAX_BOUND_DECISIONS) throw new Error(`Decision '${decision.id}' exceeds ${MAX_BOUND_DECISIONS} bound checks.`);
+            checks.push({ decisionId: decision.id, request: checkTestgenRequest(unitReference(decision.id), decision.check) });
+          }
         }
       }
       tasks.push({ ...task, taskContext: { ...context, boundKnowledge: {
         mustPreserve, rationale, decisions: records, assumptions: [...(authority?.assumptions ?? [])],
         delegatedChoices, escalationTriggers: [...(authority?.escalationBoundaries ?? [])],
+        ...(checks.length === 0 ? {} : { checks }),
       } } });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);

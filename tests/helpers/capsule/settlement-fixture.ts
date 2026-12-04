@@ -35,6 +35,8 @@ interface SettlementFixtureOptions {
   readonly stepId?: string;
   readonly skipPhases?: readonly string[];
   readonly designRecord?: NonNullable<PreparedBundleV1['designRecord']>;
+  /** The task context of each named task in place of the partitioned one, such as a context with bound knowledge. */
+  readonly taskContexts?: ReadonlyMap<string, NonNullable<RemitCapsuleV1['graph']['tasks'][number]['taskContext']>>;
 }
 
 /** Returns a prepared bundle and the digest needed to record its approved plan. */
@@ -88,7 +90,7 @@ export function settlementFixture(options: SettlementFixtureOptions) {
         ...capsule.graph,
         stages,
         tasks: batch.tasks.map(({ taskId, title, taskContext }) => ({
-          taskId, title, stepId, stage: { kind: 'task-batch', stepId }, taskContext,
+          taskId, title, stepId, stage: { kind: 'task-batch', stepId }, taskContext: options.taskContexts?.get(taskId) ?? taskContext,
         })),
         dependencies: [...batch.dependencies],
         joins: batch.joins.map((join) => ({ ...join, waitsFor: [...join.waitsFor], mode: 'all' })),

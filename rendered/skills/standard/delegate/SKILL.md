@@ -132,7 +132,7 @@ Check `capsule.provenance.compilerVersion` before dispatch. A fresh prepare comp
 | `authority.invariants[]`, `authority.escalationBoundaries[]` | What judges the work, and what the worker escalates instead of deciding. Put them into every packet |
 | `authority.delegatedDecisions[]` | The decisions that the capsule leaves to the worker, each with an `id`. Put them into every packet |
 | `knowledge.rationale[]` | The design of record and, under a revised design, the accepted changes after it |
-| `graph.tasks[].taskContext.boundKnowledge` | The bound decisions of the task (`decisions`) and its delegated choices (`delegatedChoices`), from the `decisions` list of the plan. The receipt counts them in `decisions`, and `decisions.unbound` names each decision that did not fit in a task |
+| `graph.tasks[].taskContext.boundKnowledge` | The bound decisions of the task (`decisions`), its delegated choices (`delegatedChoices`) and the testgen request of each decision check (`checks`), from the `decisions` list of the plan. The receipt counts them in `decisions`, and `decisions.unbound` names each decision that did not fit in a task |
 
 **Refusals.** None of these compiled anything:
 
@@ -199,7 +199,8 @@ Every packet carries, verbatim from the capsule:
 3. **The authority**: `authority.invariants[]`, `authority.escalationBoundaries[]` and the **deviation envelope**. If a capsule assumption is wrong, the worker reports a deviation instead of a silent workaround.
 4. **The delegated decisions**: `authority.delegatedDecisions[]`, each with its `id`. The worker can record a choice as a rationale that names the `id`.
 5. **The design units**: the requirement texts and the decisions from the design read of the task, then `taskContext.boundKnowledge.decisions` and `taskContext.boundKnowledge.delegatedChoices`. The worker builds each bound decision as it is written.
-6. **The accepted design changes**: under a revised design, the `knowledge.rationale[]` statements after the design of record.
+6. **The checks**: each entry of `taskContext.boundKnowledge.checks`, verbatim. An entry is the testgen request of an approved decision. Its `propertyRef` is the unit reference of the decision, and its `cases` are the approved table. The worker adds `framework`, `frameworkVersion` and `target`, runs `remit testgen generate_property_tests --input <request file>`, applies the patch, and writes the binding module. The worker changes no case, because settle compares the cases of the emitted test with the approved table. Testgen is the one Remit command that a worker runs.
+7. **The accepted design changes**: under a revised design, the `knowledge.rationale[]` statements after the design of record.
 
 The coordinator owns `prepare`, `settle` and the design reads. A worker makes no Remit call. Workers may load the optional execution guidance named in a task packet and use its permitted verification tools.
 

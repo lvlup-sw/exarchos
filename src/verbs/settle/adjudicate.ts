@@ -43,6 +43,7 @@ export const SETTLEMENT_FINDING_KINDS = [
   'task-blocked',
   'task-skipped',
   'worktree-out-of-scope',
+  'check-table-mismatch',
   'unknown-stage',
   'critic-blocked',
   'critic-stale-tip',
@@ -71,7 +72,7 @@ export type SettlementFindingClass = 'stale' | 'refuse' | 'hold' | 'unresolved';
  *
  * A failed verification leaves its task unresolved, and it does not refuse the tasks that passed.
  * A claim that reports its task as not completed also leaves the task unresolved.
- * So does a claimed worktree outside the scope that the capsule pins, because its recovery is a correction of that task.
+ * So does a claimed worktree outside the scope that the capsule pins, or an emitted decision check that differs from the approved table.
  * A critic claim for a stage that the capsule does not name refuses the batch, and a blocked critic holds it.
  * A stale critic tip, a NEEDS_FIXES verdict and a failed integration tip leave the critic stage unresolved, with the stage id as the subject.
  * A document claim whose head tree lacks a claimed path leaves the document stage unresolved in the same way.
@@ -98,6 +99,7 @@ export const SETTLEMENT_FINDING_CLASSES = Object.freeze({
   'task-blocked': 'unresolved',
   'task-skipped': 'unresolved',
   'worktree-out-of-scope': 'unresolved',
+  'check-table-mismatch': 'unresolved',
   'unknown-stage': 'refuse',
   'critic-blocked': 'hold',
   'critic-stale-tip': 'unresolved',
@@ -466,6 +468,15 @@ export interface IntegrationFailure {
   readonly message: string;
 }
 
+/**
+ * One decision check of a claimed task whose emitted test does not hold the approved table.
+ * `decisionId` names the decision, and `message` names the file and the cause.
+ */
+export interface CheckTableMismatch {
+  readonly decisionId: string;
+  readonly message: string;
+}
+
 /** What adjudication needs beyond the capsule and the batch. */
 export interface AdjudicationContext {
   /**
@@ -504,6 +515,11 @@ export interface AdjudicationContext {
    * Without the function, no claim gets the check.
    */
   readonly claimScope?: (taskId: string) => ClaimScope | undefined;
+  /**
+   * Each decision check of a completed claim whose emitted test does not hold the approved table. Each one leaves the task unresolved.
+   * Without the function, no claim gets the check.
+   */
+  readonly checkTables?: (taskId: string) => readonly CheckTableMismatch[] | undefined;
   /**
    * The ids of the decisions of the plan that the capsule pins. A rationale entry with a `decision` must name one of them.
    * Without the set, the plan holds no decision, so each entry that names a decision gets a finding.
@@ -886,6 +902,11 @@ export function adjudicateSettlement(
         findings.push({ kind: 'worktree-out-of-scope', subject: claim.taskId, at: `${at}.fields.worktreePath`, message: scoped.message });
         return;
       }
+      const mismatches = context.checkTables?.(claim.taskId) ?? [];
+      for (const mismatch of mismatches) {
+        findings.push({ kind: 'check-table-mismatch', subject: claim.taskId, at: `${at}.checks.${mismatch.decisionId}`, message: mismatch.message });
+      }
+      if (mismatches.length > 0) return;
     }
 
     const verification = context.verification;

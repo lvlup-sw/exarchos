@@ -76,6 +76,11 @@ If the switch fails, or the check fails after it, STOP and report it. Settlement
 
 Build each bound decision as it is written: it is an approved answer of the design. A delegated choice is yours to make. This packet is your whole context: make no Remit call, and read no design file.
 
+## Decision Checks
+[Each entry of `taskContext.boundKnowledge.checks`, verbatim. Omit the section when the task context has no `checks`.]
+
+Each check is the testgen request of an approved decision. Add `framework`, `frameworkVersion` and `target` to the request, write it to a file, and run `remit testgen generate_property_tests --input <file>`. Apply the patch that it prints, and write the binding module that the emitted test imports. Do not change a case, an expected value or the `propertyRef`: settle compares the cases of the emitted test with the approved table, and a changed case leaves the task unresolved. Testgen is the one Remit command that you run.
+
 ## Files to Modify
 
 > Paths are **relative to your worktree** (the Working Directory above). Never an absolute parent-repo path — see Key Principle #3.

@@ -53,7 +53,7 @@ import { currentStandingProofs, preparedTaskTerms, loadPreparedCustody, selectPr
 import { pinStagePath } from '../../workflow/stages/kernel.js';
 import { isBuiltInWorkflowType, stagePathFor, type StageTemplate } from '../../workflow/stages/template.js';
 import { completionFactsOf } from '../../workflow/stages/facts.js';
-import type { DesignRecordSnapshot } from '../../workflow/design-record/schema.js';
+import { designUnitReference, type DesignRecordSnapshot } from '../../workflow/design-record/schema.js';
 import { validateDesignRecord } from '../../workflow/design-record/validate.js';
 import { FeatureIdSchema } from '../../workflow/schemas.js';
 import { VERIFICATION_GATE_NAMES } from '../../workflow/verification-policy.js';
@@ -1046,7 +1046,9 @@ async function prepareFromSnapshot(
   const catalogInvariants = catalogTerms(catalog.invariants);
   let decisionBinding: PreparedDecisionBinding | undefined;
   if (verificationProfileApproval !== undefined) {
-    const knowledge = await bindTaskKnowledge(checkout, snapshot, batch, catalog.invariants, lowered.definition.authority);
+    const unitVersion = designVersionOf(events);
+    const knowledge = await bindTaskKnowledge(checkout, snapshot, batch, catalog.invariants, lowered.definition.authority,
+      decisionId => designUnitReference(streamId, decisionId, unitVersion));
     if (!knowledge.ok) return refused(knowledge.refusal);
     batch = knowledge.batch;
     decisionBinding = knowledge.decisions;

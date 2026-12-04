@@ -332,6 +332,20 @@ const CASES: readonly AdjudicationCase[] = [
     },
   ),
   bend(
+    'a completed claim whose emitted decision check differs from the approved table',
+    'check-table-mismatch',
+    'unresolved',
+    'claims[0].checks.D-badge',
+    [passingClaim()],
+    () => scopedValidCapsule(),
+    undefined,
+    {
+      evidenceResolves: () => true,
+      checkTables: (taskId) =>
+        taskId === 'task-verify' ? [{ decisionId: 'D-badge', message: 'the emitted test holds a changed case' }] : undefined,
+    },
+  ),
+  bend(
     'a deviation outside the envelope',
     'deviation-outside-envelope',
     'refuse',
@@ -462,13 +476,13 @@ describe('settlement adjudication', () => {
 
   /**
    * The class table holds each declared kind and no other key. One kind is stale, and two hold: a deviation and a blocked critic.
-   * Each other kind refuses the batch, so twelve kinds do not refuse.
+   * Each other kind refuses the batch, so thirteen kinds do not refuse.
    *
    * Nine leave a task or a stage unresolved. The first is a failed verification, and three more are the statuses of an incomplete claim.
    * The next is a claimed worktree out of scope. Three are critic kinds: a stale tip, a critic that needs fixes and a failed integration tip.
    * The last is a document claim whose head tree lacks a path.
    */
-  it('Adjudicate_TheClassTable_CoversEachKindAndNamesTheTwelveThatDoNotRefuse', () => {
+  it('Adjudicate_TheClassTable_CoversEachKindAndNamesTheThirteenThatDoNotRefuse', () => {
     expect(Object.keys(SETTLEMENT_FINDING_CLASSES).sort()).toEqual([...SETTLEMENT_FINDING_KINDS].sort());
     const kindsOf = (findingClass: SettlementFindingClass): SettlementFindingKind[] =>
       SETTLEMENT_FINDING_KINDS.filter((kind) => SETTLEMENT_FINDING_CLASSES[kind] === findingClass);
@@ -480,12 +494,13 @@ describe('settlement adjudication', () => {
       'task-blocked',
       'task-skipped',
       'worktree-out-of-scope',
+      'check-table-mismatch',
       'critic-stale-tip',
       'critic-needs-fixes',
       'critic-integration-failed',
       'document-unverified',
     ]);
-    expect(kindsOf('refuse')).toHaveLength(SETTLEMENT_FINDING_KINDS.length - 12);
+    expect(kindsOf('refuse')).toHaveLength(SETTLEMENT_FINDING_KINDS.length - 13);
   });
 
   /** The six outcome names. The first three are the names that stored rows, bundles and claims carry. */
@@ -1653,7 +1668,7 @@ describe('the findings that stop verification', () => {
     },
   );
 
-  /** Each declared kind but the eight that leave a task or a stage unresolved stops verification. */
+  /** Each declared kind but the ten that leave a task or a stage unresolved stops verification. */
   it('VerificationRuns_ForEachDeclaredKind_IsTrueOnlyForAKindThatLeavesATaskUnresolved', () => {
     const letsItRun = SETTLEMENT_FINDING_KINDS.filter((kind) => verificationRuns([finding(kind)]));
     expect(letsItRun).toEqual([
@@ -1662,6 +1677,7 @@ describe('the findings that stop verification', () => {
       'task-blocked',
       'task-skipped',
       'worktree-out-of-scope',
+      'check-table-mismatch',
       'critic-stale-tip',
       'critic-needs-fixes',
       'critic-integration-failed',

@@ -232,6 +232,11 @@ const FEATURE: WorkflowModel = {
     },
     { ref: at('delegate', 'native:load-skill:synthesize', 'Load `@skills/synthesize/SKILL.md`'), kind: 'beyond-boundary', why: 'invokes the synthesize skill after the settle that completes the workflow' },
     {
+      ref: at('delegate', 'cli.testgen', 'runs `remit testgen generate_property_tests --input <request file>`'),
+      kind: 'beyond-boundary',
+      why: 'the worker runs testgen in its worktree to emit the test of a decision check. It is no workflow call of the coordinator',
+    },
+    {
       ref: at('synthesize', `${O}.describe`, 'remit describe -f <featureId> --json'),
       kind: 'beyond-boundary',
       why: 'a read of the completed workflow when the coordinator does not hold the last settle receipt',

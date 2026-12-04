@@ -20,6 +20,7 @@ import { zodToJsonSchema } from '../../utils/json-schema.js';
 import { VerificationProfileSchema } from '../../workflow/verification/profile.js';
 import { EdgeConditionDeclarationSchema, EdgeConditionNodeSchema } from './condition-schema.js';
 import { SharedStableIdSchema } from './stable-id.js';
+import { CHECK_CASES_MAX, CheckDomainSchema, CheckJsonValueSchema } from '../../workflow/design-record/decision-check.js';
 import { CapsuleInvariantPolicySchema } from './invariant-policy.js';
 import { deepStrictify, requireNonEmptyArrayFields, unwrapOptional } from './kernel-derivation.js';
 
@@ -125,7 +126,11 @@ export const CapsuleKnowledgeSliceSchema = z.object({
   files: z.array(CapsuleContextPathSchema).max(64),
 }).strict();
 
-/** Eager guidance for one task. Source text remains with its digest for review and replay. */
+/**
+ * Eager guidance for one task. Source text remains with its digest for review and replay.
+ * `checks` holds the testgen request of each approved decision with a `testgen` check that reaches the task.
+ * The `propertyRef` of a request is the unit reference of its decision. The field is absent when no such decision reaches the task.
+ */
 const CapsuleBoundKnowledgeSchema = z.object({
   mustPreserve: z.array(CapsuleStatementSchema).max(64),
   rationale: z.array(CapsuleStatementSchema).max(32),
@@ -135,6 +140,16 @@ const CapsuleBoundKnowledgeSchema = z.object({
   decisions: z.array(z.object({
     reference: CapsuleContextPathSchema, digest: KernelDigestSchema, text: z.string().min(1).max(4096),
   }).strict()).max(16),
+  checks: z.array(z.object({
+    decisionId: SharedStableIdSchema,
+    request: z.object({
+      contractVersion: z.literal(2),
+      propertyRef: z.string().min(1).max(512),
+      assumptions: z.array(z.string()).max(0),
+      domain: CheckDomainSchema,
+      cases: z.array(CheckJsonValueSchema).min(2).max(CHECK_CASES_MAX),
+    }).strict(),
+  }).strict()).min(1).max(16).optional(),
 }).strict();
 
 /** Source offsets use UTF-16 with an exclusive end and one-based line coordinates. */

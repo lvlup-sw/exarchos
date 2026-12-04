@@ -1,6 +1,6 @@
 /**
  * Full typed graphs retain approved context, with an explicit historical frontier control.
- * @oracle-sources: ../../src/verbs/prepare/handler.ts, literal authored graphs and source coordinates
+ * @oracle-sources: ../../src/verbs/prepare/handler.ts, literal authored graphs and source coordinates, the testgen emitter for a bound request
  */
 import * as outputEconomy from '../../src/dispatch/core/economy.js';
 import { summarizePreparedCapsuleReceipt } from '../../src/verbs/prepare/economy.js';
@@ -25,6 +25,7 @@ import { EventStore } from '../../src/events/store.js';
 import { handlePrepare, type PrepareDeps } from '../../src/verbs/prepare/handler.js';
 import { PreparedCapsuleReceiptData } from '../../src/verbs/prepare/schemas.js';
 import { ContentDigestV1Schema } from '../../src/workflow/admission/types.js';
+import { dispatch as testgen } from '../../src/testgen/contract/operations.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { approvedProfileDigest, task, textOf } from '../helpers/capsule/prepared-authority.js';
@@ -331,6 +332,36 @@ describe('complete approved graph compilation', () => {
     expect(receipt.decisions).toEqual({ approved: 3, answered: 0, delegated: 0, unbound: [], uncovered });
     expect(PreparedCapsuleReceiptData.safeParse(receipt).success).toBe(true);
     expect(summarizePreparedCapsuleReceipt(receipt)).toMatchObject({ counts: { uncoveredLimits: 3 }, decisions: { uncovered } });
+    expect(await s.prepare()).toEqual(receipt);
+  });
+
+  /**
+   * Each approved decision with a testgen check binds its testgen request to each task that it reaches.
+   * The `propertyRef` is the unit reference of the decision, and the cases are the approved table with no change.
+   * A `test` check and a task that no checked decision reaches bind no request. Testgen emits each approved case under that reference.
+   */
+  it('Decisions_WithATestgenCheck_BindTheRequestOfTheApprovedTableToTheTask', async () => {
+    const table = [{ input: '0', expected: '0' }, { input: '99', expected: '99' }, { input: '100', expected: '99+' }];
+    const domain = { input: { kind: 'integer', min: '0', max: '1000' }, expected: { kind: 'string', alphabet: '0123456789+', minLength: 1, maxLength: 4 } };
+    const text = planOf([task('root'), task('other', { implements: ['DR-2'] })], [
+      decision('D-1', { check: { kind: 'testgen', domain, cases: table } }),
+      decision('D-2', { check: { kind: 'test', path: 'tests/unit/badge.test.ts' } }),
+    ]);
+    const s = await fixture(text);
+    const receipt = await s.prepare();
+    const bound = (taskId: string) => receipt.capsule.graph.tasks.find(node => node.taskId === taskId)?.taskContext?.boundKnowledge;
+    const reference = `${STREAM}#D-1@1`;
+    expect(bound('root')?.checks).toEqual([{ decisionId: 'D-1', request: {
+      contractVersion: 2, propertyRef: reference, assumptions: [],
+      domain: { kind: 'record', fields: domain }, cases: table,
+    } }]);
+    expect(bound('other')).not.toHaveProperty('checks');
+    const request = bound('root')?.checks?.[0]?.request;
+    const emitted = testgen('generate_property_tests', { ...request, framework: 'vitest', frameworkVersion: '3.2.7',
+      target: { path: 'tests/badge.test.ts', bindingModule: 'src/badge-binding.ts' } });
+    if (!emitted.ok) throw new Error(JSON.stringify(emitted));
+    expect(emitted.propertyRefs).toEqual([reference]);
+    expect(emitted.fixture.cases).toEqual(table);
     expect(await s.prepare()).toEqual(receipt);
   });
 
