@@ -2,6 +2,8 @@
  * The input and the output of `remit design`, the read verb of the design units.
  * A read names units by reference, or gives the context of a task or of files.
  * A read can also find units by text, or give the outline of a workflow.
+ * A current read gives the live units of each workflow whose tasks reach a path, and a history read gives each version of a unit.
+ * An export gives markdown from the units of one workflow.
  * Each read takes a token budget, a list of unit parts and the digest of an earlier answer.
  */
 import { z } from 'zod';
@@ -14,10 +16,16 @@ export const DESIGN_PARTS = ['intent', 'decisions', 'state', 'result'] as const;
 export type DesignPart = (typeof DESIGN_PARTS)[number];
 
 /** The reads of `remit design`. */
-export const DESIGN_READS = ['unit', 'context', 'find', 'outline'] as const;
+export const DESIGN_READS = ['unit', 'context', 'find', 'outline', 'current', 'history', 'export'] as const;
 
 /** One read of `remit design`. */
 export type DesignRead = (typeof DESIGN_READS)[number];
+
+/** The two exports: the decisions of a workflow, or its whole record. */
+export const DESIGN_EXPORTS = ['decisions', 'record'] as const;
+
+/** One export of `remit design`. */
+export type DesignExport = (typeof DESIGN_EXPORTS)[number];
 
 /** The response ceiling of the action in estimated output tokens. A caller budget stays below it, so dispatch never caps the answer. */
 export const DESIGN_ECONOMY_BUDGET_TOKENS = 16000;
@@ -29,7 +37,8 @@ export const DESIGN_MAX_BUDGET_TOKENS = 14000;
 export const DESIGN_DEFAULT_BUDGET_TOKENS = 6000;
 
 /**
- * The arguments of `remit design`. One of `id`, `taskId`, `files` and `query` names the read. A workflow alone asks for its outline.
+ * The arguments of `remit design`. One of `id`, `taskId`, `files`, `query`, `current`, `history` and `export` names the read.
+ * A workflow alone asks for its outline.
  * The task field is `taskId`, because dispatch removes a field named `task` as the request of a long-running task.
  */
 export const DesignArgumentsSchema = z.object({
@@ -40,6 +49,13 @@ export const DesignArgumentsSchema = z.object({
   files: z.array(z.string().min(1).max(1024)).min(1).max(100).optional()
     .describe('Repository paths. The answer is each live task that touches one, with its requirements and its decisions'),
   query: z.string().min(1).max(512).optional().describe('Terms to find in the title and the text of the units'),
+  current: z.boolean().optional()
+    .describe('With path: the live units of each local workflow whose tasks touch a file under the path, newest workflow first'),
+  path: z.string().min(1).max(1024).optional().describe('The path prefix of a current read. A prefix that ends with / names a directory'),
+  history: z.string().min(1).max(512).optional()
+    .describe('A unit reference <feature>#<id>. The answer is each version of the unit and each ledger row that changed its state'),
+  export: z.enum(DESIGN_EXPORTS).optional()
+    .describe('With featureId: markdown from the units of the newest design version. decisions gives the decisions, record gives each unit'),
   budget: z.number().int().min(1).max(DESIGN_MAX_BUDGET_TOKENS).optional()
     .describe(`The token budget of the units. The default is ${DESIGN_DEFAULT_BUDGET_TOKENS}. The answer names each unit that it left out`),
   parts: z.array(z.enum(DESIGN_PARTS)).min(1).max(DESIGN_PARTS.length).optional()
@@ -74,6 +90,31 @@ const DesignUnitViewSchema = z.object({
   result: z.record(z.string(), z.unknown()).nullable().optional(),
 }).strict();
 
+/** The ledger row that set one state of a unit. A row that holds an agent id or a source gives them. */
+const StateTriggerSchema = z.object({
+  streamId: z.string(),
+  sequence: z.number(),
+  eventType: z.string(),
+  agentId: z.string().optional(),
+  source: z.string().optional(),
+}).strict();
+
+/** One change of the state of a unit and the ledger row that made it. */
+const StateChangeSchema = z.object({ state: z.string(), timestamp: z.string(), trigger: StateTriggerSchema }).strict();
+
+/** Who made a decision: the person, who approved its default or answered it, or the agent, to whom the person delegated it. */
+const DecisionActorSchema = z.object({ kind: z.enum(['person', 'agent']), status: z.string() }).strict();
+
+/** One version of a unit in a history read: the unit, each change of its state, and the actor of a decision. */
+const DesignUnitVersionSchema = DesignUnitViewSchema.extend({
+  designVersion: z.number(),
+  changes: z.array(StateChangeSchema),
+  actor: DecisionActorSchema.optional(),
+}).strict();
+
+/** One unit that an export holds, by reference and digest. */
+const ExportedUnitSchema = z.object({ reference: z.string(), digest: z.string() }).strict();
+
 /** One unit of an answer as a head. */
 const DesignUnitHeadSchema = z.object({
   reference: z.string(),
@@ -94,7 +135,10 @@ const UnchangedSchema = z.object({
   unchanged: z.literal(true),
 }).strict();
 
-/** The answer of a read. A unit read and a context read return units, a find and an outline return heads. */
+/**
+ * The answer of a read. A unit, context and current read return units, a find and an outline return heads.
+ * A history read returns versions. An export returns markdown and the units that it holds.
+ */
 const AnswerSchema = z.object({
   read: z.enum(DESIGN_READS),
   digest: z.string(),
@@ -102,6 +146,10 @@ const AnswerSchema = z.object({
   message: z.string().optional(),
   units: z.array(DesignUnitViewSchema).optional(),
   heads: z.array(DesignUnitHeadSchema).optional(),
+  versions: z.array(DesignUnitVersionSchema).optional(),
+  export: z.enum(DESIGN_EXPORTS).optional(),
+  markdown: z.string().optional(),
+  exported: z.array(ExportedUnitSchema).optional(),
   omitted: z.array(OmittedUnitSchema),
   missing: z.array(z.string()).optional(),
   budget: z.object({ tokens: z.number(), used: z.number() }).strict(),
@@ -112,6 +160,12 @@ export const DesignOutputSchema = EnvelopeSchema(z.union([AnswerSchema, Unchange
 
 /** One unit of an answer. */
 export type DesignUnitView = z.infer<typeof DesignUnitViewSchema>;
+
+/** One version of a history read. */
+export type DesignUnitVersion = z.infer<typeof DesignUnitVersionSchema>;
+
+/** One change of state of a history read. */
+export type DesignStateChange = z.infer<typeof StateChangeSchema>;
 
 /** One head of an answer. */
 export type DesignUnitHead = z.infer<typeof DesignUnitHeadSchema>;

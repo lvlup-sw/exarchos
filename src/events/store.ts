@@ -573,6 +573,11 @@ export class EventStore {
     return this.getAppender().ensureSqliteBackendSync().readDesignUnitLinksTo(kind, targets);
   }
 
+  /** Reads each design unit link of one kind whose target is under the path `prefix`, in every stream. */
+  readDesignUnitLinksUnder(kind: string, prefix: string): DesignUnitLinkOfStream[] {
+    return this.getAppender().ensureSqliteBackendSync().readDesignUnitLinksUnder(kind, prefix);
+  }
+
   /** The design units whose title or text holds each term, best match first, from the full-text index of the store. */
   searchDesignUnits(terms: readonly string[], limit: number, streamId?: string): DesignUnitTextHit[] {
     return this.getAppender().ensureSqliteBackendSync().searchDesignUnits(terms, limit, streamId);

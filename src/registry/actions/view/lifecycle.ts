@@ -202,6 +202,9 @@ const LIFECYCLE_VIEW_DECLARATIONS: readonly BuiltinActionDraft[] = [
       'Pass id for units by reference <feature>#<id>[@<version>]. Pass featureId with taskId, or files, for the context of a task: ' +
       'the task, the text of each requirement that it implements and its decisions, and no other task. Pass query to find units ' +
       'by text, as heads: reference, kind, title, state and size. Pass featureId alone for the outline of the workflow. ' +
+      'Pass current with path for the live units of each local workflow whose tasks touch a file under the path, newest first. ' +
+      'Pass history with a reference for each version of the unit and each ledger row that changed its state, with the actor of a ' +
+      'decision. Pass featureId with export decisions or record for markdown from the units. ' +
       'budget bounds the tokens of the units, most relevant first, and the answer names each unit that it left out. parts selects ' +
       'intent, decisions, state and result. ifDigest returns unchanged:true when the answer has that digest. The text comes from ' +
       'the local store, so no docs mount is needed. It appends no event.',
@@ -217,6 +220,9 @@ const LIFECYCLE_VIEW_DECLARATIONS: readonly BuiltinActionDraft[] = [
         'remit design --files src/a.ts,src/b.ts',
         'remit design -q "operator grant"',
         'remit design -f my-feature --budget 2000 --parts intent,state',
+        'remit design --current --path src/verbs/prepare/',
+        'remit design --history my-feature#DR-3',
+        'remit design -f my-feature --export decisions',
       ],
     },
     economy: { budgetTokens: DESIGN_ECONOMY_BUDGET_TOKENS },

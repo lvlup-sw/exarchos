@@ -3,8 +3,10 @@
  * A unit read names units by reference. A context read gives a task, its requirements and its decisions.
  * A find uses the full-text index of the store. An outline lists the units of a workflow.
  *
+ * A current read gives the live units that reach a path. A history read gives each version of a unit. An export gives markdown.
+ *
  * The text comes from the store, which prepare folds from the bundle store, so a read needs no docs mount.
- * Settle writes no result yet, so the result part of each unit is null.
+ * Settle writes no state and no result yet, so each read returns the states that the store holds and a null result.
  */
 import { DesignUnitStateV1Schema, type DesignUnitStateV1, type DesignUnitV1 } from '@lvlup-sw/strategos-contracts';
 import { contentDigest } from '../../../contract/capsule/capsule-digest.js';
@@ -14,11 +16,15 @@ import type { ToolResult } from '../../../format.js';
 import {
   DESIGN_DEFAULT_BUDGET_TOKENS,
   DESIGN_PARTS,
+  DESIGN_READS,
   DesignArgumentsSchema,
   type DesignArguments,
+  type DesignExport,
   type DesignPart,
   type DesignRead,
+  type DesignStateChange,
   type DesignUnitHead,
+  type DesignUnitVersion,
   type DesignUnitView,
 } from './read-schema.js';
 import {
@@ -35,15 +41,30 @@ const DEFAULT_FIND_LIMIT = 20;
 /** The states of a unit that is no longer live. */
 const NOT_LIVE: ReadonlySet<string> = new Set(['revised', 'superseded']);
 
-/** An item of an answer: a unit or a head. */
-type AnswerItem = DesignUnitView | DesignUnitHead;
+/** The states of a unit that is live: a current read returns only units in one of them. */
+const LIVE: ReadonlySet<string> = new Set(['approved', 'settled', 'unresolved']);
 
-/** The items of one read before the budget, most relevant first, and the references that named no unit. */
+/** One block of an export: the markdown of one unit, with its reference and its digest. */
+interface ExportBlock {
+  readonly reference: string;
+  readonly digest: string;
+  readonly markdown: string;
+}
+
+/** An item of an answer: a unit, a head, a version or an export block. */
+type AnswerItem = DesignUnitView | DesignUnitHead | DesignUnitVersion | ExportBlock;
+
+/**
+ * The items of one read before the budget, most relevant first, and the references that named no unit.
+ * `as` says how the answer gives the units: as unit views, heads, versions of one unit, or export blocks.
+ */
 interface Selection {
   readonly read: DesignRead;
-  readonly units?: readonly DesignUnitV1[];
-  readonly heads?: readonly DesignUnitV1[];
+  readonly units: readonly DesignUnitV1[];
+  readonly as: 'units' | 'heads' | 'versions' | 'export';
   readonly missing?: readonly string[];
+  readonly exportKind?: DesignExport;
+  readonly title?: string;
   readonly emptyMessage: string;
 }
 
@@ -155,8 +176,8 @@ function headOf(unit: DesignUnitV1, cache: StoreCache): DesignUnitHead {
 }
 
 /** The items that fit the budget, in their order. An item that does not fit is left out, and a later smaller item can still fit. */
-function fit(items: readonly AnswerItem[], budget: number): { kept: AnswerItem[]; omitted: { reference: string; tokens: number }[]; used: number } {
-  const kept: AnswerItem[] = [];
+function fit<T extends AnswerItem>(items: readonly T[], budget: number): { kept: T[]; omitted: { reference: string; tokens: number }[]; used: number } {
+  const kept: T[] = [];
   const omitted: { reference: string; tokens: number }[] = [];
   let used = 0;
   for (const item of items) {
@@ -173,13 +194,22 @@ function fit(items: readonly AnswerItem[], budget: number): { kept: AnswerItem[]
 
 /** The read that the arguments name, or a message that says why they name none or more than one. */
 function readOf(args: DesignArguments): DesignRead | string {
-  const named = [args.id !== undefined, args.taskId !== undefined, args.files !== undefined, args.query !== undefined].filter(Boolean).length;
-  if (named > 1) return 'Name one read: id, taskId, files or query.';
+  const current = args.current === true;
+  const named = [args.id !== undefined, args.taskId !== undefined, args.files !== undefined, args.query !== undefined, current,
+    args.history !== undefined, args.export !== undefined].filter(Boolean).length;
+  if (named > 1) return 'Name one read: id, taskId, files, query, current, history or export.';
+  if (args.path !== undefined && !current) return 'path goes with current: pass current with path.';
+  if (current) return args.path === undefined ? 'A current read needs path.' : 'current';
+  if (args.history !== undefined) {
+    return args.featureId === undefined ? 'history' : 'A history reference names its workflow, so do not give featureId with history.';
+  }
+  if (args.export !== undefined) return args.featureId === undefined ? 'An export needs featureId.' : 'export';
   if (args.id !== undefined) return args.featureId === undefined ? 'unit' : 'A unit reference names its workflow, so do not give featureId with id.';
   if (args.taskId !== undefined) return args.featureId === undefined ? 'A taskId read needs featureId.' : 'context';
   if (args.files !== undefined) return 'context';
   if (args.query !== undefined) return 'find';
-  return args.featureId === undefined ? 'Name one read: id, taskId, files, query, or featureId alone for an outline.' : 'outline';
+  return args.featureId === undefined
+    ? 'Name one read: id, taskId, files, query, current with path, history, export, or featureId alone for an outline.' : 'outline';
 }
 
 /** The units of a unit read, and each reference that names no unit. */
@@ -191,7 +221,7 @@ function selectUnits(ids: readonly string[], eventStore: EventStore): Selection 
     if (record === undefined) missing.push(reference);
     else units.push(record.unit);
   }
-  return { read: 'unit', units: distinct(units), missing, emptyMessage: 'The store holds no unit that these references name.' };
+  return { read: 'unit', as: 'units', units: distinct(units), missing, emptyMessage: 'The store holds no unit that these references name.' };
 }
 
 /** The context of one task: the newest design version of the task, its requirements and its decisions. */
@@ -201,7 +231,7 @@ function selectTask(feature: string, taskId: string, cache: StoreCache): Selecti
   for (const unit of store.units) {
     if (unit.kind === 'task' && unit.id === taskId && (task === undefined || unit.designVersion > task.designVersion)) task = unit;
   }
-  return { read: 'context', units: task === undefined ? [] : contextOfTasks(store, [task]),
+  return { read: 'context', as: 'units', units: task === undefined ? [] : contextOfTasks(store, [task]),
     emptyMessage: `The workflow '${feature}' holds no task '${taskId}'.` };
 }
 
@@ -224,32 +254,158 @@ function selectFiles(files: readonly string[], feature: string | undefined, even
     tasks.push(...live);
     context.push(...contextOfTasks(store, live).filter(unit => unit.kind !== 'task'));
   }
-  return { read: 'context', units: distinct([...tasks, ...context]), emptyMessage: 'No live task touches these files.' };
+  return { read: 'context', as: 'units', units: distinct([...tasks, ...context]), emptyMessage: 'No live task touches these files.' };
 }
 
 /** The heads of the units whose title or text holds each term, best match first. */
 function selectFind(query: string, feature: string | undefined, limit: number, eventStore: EventStore, cache: StoreCache): Selection {
   const terms = query.split(/\s+/u).filter(term => term.length > 0);
-  const heads = eventStore.searchDesignUnits(terms, limit, feature)
+  const units = eventStore.searchDesignUnits(terms, limit, feature)
     .map(hit => cache.of(hit.streamId).units.find(unit => unit.reference === hit.reference))
     .filter((unit): unit is DesignUnitV1 => unit !== undefined);
-  return { read: 'find', heads, emptyMessage: `No unit holds the terms '${query}'.` };
+  return { read: 'find', as: 'heads', units, emptyMessage: `No unit holds the terms '${query}'.` };
 }
 
 /** The heads of the units of the newest design version of a workflow, in the order of the design record. */
 function selectOutline(feature: string, cache: StoreCache): Selection {
-  return { read: 'outline', heads: newestUnits(cache.of(feature)), emptyMessage: `The workflow '${feature}' holds no design unit.` };
+  return { read: 'outline', as: 'heads', units: newestUnits(cache.of(feature)), emptyMessage: `The workflow '${feature}' holds no design unit.` };
+}
+
+/** The newest timestamp of a state row of a store, or the empty text for a store with no state. */
+function newestTimestamp(store: DesignUnitStore): string {
+  let newest = '';
+  for (const state of store.states) if (state.timestamp > newest) newest = state.timestamp;
+  return newest;
+}
+
+/**
+ * The current units of a path. A workflow counts when a live task of its newest design version touches a file under the path.
+ * The answer holds those tasks, their requirements and their decisions. Each unit is live, so no unit is superseded or revised.
+ * The newest workflow comes first, by the newest state row of its store.
+ */
+function selectCurrent(prefix: string, feature: string | undefined, eventStore: EventStore, cache: StoreCache): Selection {
+  const links = eventStore.readDesignUnitLinksUnder('touches', prefix).filter(link => feature === undefined || link.streamId === feature);
+  const live = (unit: DesignUnitV1) => LIVE.has(cache.stateOf(unit.reference)?.state ?? '');
+  const groups: { streamId: string; newest: string; units: DesignUnitV1[] }[] = [];
+  for (const streamId of [...new Set(links.map(link => link.streamId))]) {
+    const store = cache.of(streamId);
+    const from = new Set(links.filter(link => link.streamId === streamId).map(link => link.from));
+    const tasks = newestUnits(store).filter(unit => unit.kind === 'task' && from.has(unit.reference) && live(unit));
+    if (tasks.length > 0) groups.push({ streamId, newest: newestTimestamp(store), units: distinct(contextOfTasks(store, tasks)).filter(live) });
+  }
+  groups.sort((a, b) => (a.newest === b.newest ? a.streamId.localeCompare(b.streamId) : a.newest > b.newest ? -1 : 1));
+  return { read: 'current', as: 'units', units: groups.flatMap(group => group.units),
+    emptyMessage: `No live task of a local workflow touches a file under '${prefix}'.` };
+}
+
+/** Each version of the unit that a reference names, oldest design version first. The version of the reference does not limit the list. */
+function selectHistory(reference: string, cache: StoreCache): Selection {
+  const parts = parseUnitReference(reference);
+  const units = parts === undefined ? [] : cache.of(parts.feature).units
+    .filter(unit => unit.id === parts.id).sort((a, b) => a.designVersion - b.designVersion);
+  return { read: 'history', as: 'versions', units, emptyMessage: `The store holds no unit that '${reference}' names.` };
+}
+
+/** The units of an export: the decisions, or each unit, of the newest design version of a workflow, in the order of the store. */
+function selectExport(feature: string, kind: DesignExport, cache: StoreCache): Selection {
+  const units = newestUnits(cache.of(feature)).filter(unit => kind === 'record' || unit.kind === 'decision');
+  const title = kind === 'decisions' ? `# Decisions of ${feature}` : `# Design record of ${feature}`;
+  const what = kind === 'decisions' ? 'decision' : 'design unit';
+  return { read: 'export', as: 'export', units, exportKind: kind, title, emptyMessage: `The workflow '${feature}' holds no ${what}.` };
+}
+
+/** The ledger rows of the store, read one time each, for the agent id and the source of the row that set a state. */
+class LedgerRowCache {
+  private readonly rows = new Map<string, { agentId?: string; source?: string }>();
+
+  constructor(private readonly eventStore: EventStore) {}
+
+  async of(streamId: string, sequence: number): Promise<{ agentId?: string; source?: string }> {
+    const key = `${streamId}\u0000${sequence}`;
+    let row = this.rows.get(key);
+    if (row === undefined) {
+      const [event] = await this.eventStore.query(streamId, { sinceSequence: sequence - 1, limit: 1 });
+      row = event?.sequence === sequence
+        ? { ...(event.agentId === undefined ? {} : { agentId: event.agentId }), ...(event.source === undefined ? {} : { source: event.source }) }
+        : {};
+      this.rows.set(key, row);
+    }
+    return row;
+  }
+}
+
+/** The person approved the default of a decision or answered it. The agent makes a delegated choice. */
+function actorOf(unit: DesignUnitV1): DesignUnitVersion['actor'] {
+  if (unit.kind !== 'decision') return undefined;
+  return { kind: unit.status === 'delegated' ? 'agent' : 'person', status: unit.status };
+}
+
+/** One version of a unit with the parts that the caller asked for, each change of its state and the actor of a decision. */
+async function versionOf(unit: DesignUnitV1, cache: StoreCache, ledger: LedgerRowCache, parts: ReadonlySet<DesignPart>): Promise<DesignUnitVersion> {
+  const changes: DesignStateChange[] = [];
+  for (const state of cache.statesOf(unit.reference)) {
+    const row = await ledger.of(state.trigger.streamId, state.trigger.sequence);
+    changes.push({ state: state.state, timestamp: state.timestamp, trigger: { ...state.trigger, ...row } });
+  }
+  const actor = actorOf(unit);
+  return { ...viewOf(unit, cache, parts), designVersion: unit.designVersion, changes, ...(actor === undefined ? {} : { actor }) };
+}
+
+/** A bullet list line for each field of a block that has a value. */
+function lines(entries: readonly (readonly [string, string | undefined])[]): string {
+  return entries.filter((entry): entry is readonly [string, string] => entry[1] !== undefined)
+    .map(([label, value]) => `- ${label}: ${value}`).join('\n');
+}
+
+/** The markdown of one unit in an export, with its reference, its digest and the state that the store holds. */
+function blockOf(unit: DesignUnitV1, cache: StoreCache): ExportBlock {
+  const state = cache.stateOf(unit.reference)?.state ?? 'none';
+  const tag = `\`${unit.reference}\` (${unit.digest})`;
+  let markdown: string;
+  if (unit.kind === 'decision') {
+    const choice = unit.status === 'answered' ? unit.answer : unit.status === 'approved' ? unit.default : undefined;
+    markdown = `### ${unit.id}: ${unit.question}\n\n${lines([
+      ['Decision', choice], ['Delegated, with the default', unit.status === 'delegated' ? unit.default : undefined],
+      ['Status', unit.status], ['Applies to', unit.appliesTo.map(target => `\`${target}\``).join(', ')],
+      ['Round', String(unit.round)], ['State', state], ['Reference', tag],
+    ])}`;
+  } else {
+    const heading = unit.kind === 'task' ? `${unit.id}: ${unit.title}` : unit.title;
+    const touches = unit.kind === 'task' && unit.touches.length > 0 ? unit.touches.map(file => `\`${file}\``).join(', ') : undefined;
+    markdown = `### ${heading}\n\n${unit.text}\n\n${lines([['Kind', unit.kind], ['Touches', touches], ['State', state], ['Reference', tag]])}`;
+  }
+  return { reference: unit.reference, digest: unit.digest, markdown };
+}
+
+/** The selection of the read that the arguments name. */
+function selectionOf(read: DesignRead, args: DesignArguments, prefix: string | undefined, eventStore: EventStore, cache: StoreCache): Selection {
+  const feature = args.featureId;
+  switch (read) {
+    case 'unit': return selectUnits(args.id ?? [], eventStore);
+    case 'find': return selectFind(args.query ?? '', feature, args.limit ?? DEFAULT_FIND_LIMIT, eventStore, cache);
+    case 'outline': return selectOutline(feature ?? '', cache);
+    case 'current': return selectCurrent(prefix ?? '', feature, eventStore, cache);
+    case 'history': return selectHistory(args.history ?? '', cache);
+    case 'export': return selectExport(feature ?? '', args.export ?? 'decisions', cache);
+    case 'context': return args.taskId !== undefined ? selectTask(feature ?? '', args.taskId, cache)
+      : selectFiles(args.files ?? [], feature, eventStore, cache);
+  }
 }
 
 /** The workflows whose store a read opens by name. Their ledger rows are folded first when the store holds none of their rows. */
 function namedFeatures(args: DesignArguments): string[] {
   const features = new Set<string>();
   if (args.featureId !== undefined) features.add(args.featureId);
-  for (const reference of args.id ?? []) {
+  for (const reference of [...(args.id ?? []), ...(args.history === undefined ? [] : [args.history])]) {
     const feature = parseUnitReference(reference)?.feature;
     if (feature !== undefined) features.add(feature);
   }
   return [...features];
+}
+
+/** True when a value names a read, not a message that refuses the arguments. */
+function isDesignRead(value: string): value is DesignRead {
+  return DESIGN_READS.some(read => read === value);
 }
 
 /** Runs `design`. It writes no event. */
@@ -257,10 +413,13 @@ export async function handleDesign(raw: Record<string, unknown>, ctx: DispatchCo
   const parsed = DesignArgumentsSchema.safeParse(raw);
   if (!parsed.success) return invalid(parsed.error.message);
   const args = parsed.data;
-  const read = readOf(args);
-  if (!(read === 'unit' || read === 'context' || read === 'find' || read === 'outline')) return invalid(read);
-  const malformed = (args.id ?? []).filter(reference => parseUnitReference(reference) === undefined);
+  const named = readOf(args);
+  if (!isDesignRead(named)) return invalid(named);
+  const references = [...(args.id ?? []), ...(args.history === undefined ? [] : [args.history])];
+  const malformed = references.filter(reference => parseUnitReference(reference) === undefined);
   if (malformed.length > 0) return invalid(`Each unit reference is <feature>#<id> or <feature>#<id>@<version>: ${malformed.join(', ')}.`);
+  const prefix = args.path === undefined ? undefined : normalPath(args.path);
+  if (prefix === '') return invalid('A current path names a file or a directory of the repository.');
   const { eventStore } = ctx;
   try {
     for (const feature of namedFeatures(args)) await backfillDesignUnits(eventStore, feature);
@@ -269,25 +428,38 @@ export async function handleDesign(raw: Record<string, unknown>, ctx: DispatchCo
     return { success: false, error: { code: 'CUSTODY_CORRUPT', message: `The design units cannot be folded from custody: ${message}` } };
   }
   const cache = new StoreCache(eventStore);
-  const feature = args.featureId;
-  const selection = read === 'unit' ? selectUnits(args.id ?? [], eventStore)
-    : read === 'find' ? selectFind(args.query ?? '', feature, args.limit ?? DEFAULT_FIND_LIMIT, eventStore, cache)
-      : read === 'outline' ? selectOutline(feature ?? '', cache)
-        : args.taskId !== undefined ? selectTask(feature ?? '', args.taskId, cache)
-          : selectFiles(args.files ?? [], feature, eventStore, cache);
+  const selection = selectionOf(named, args, prefix, eventStore, cache);
   const parts = new Set<DesignPart>(args.parts ?? DESIGN_PARTS);
-  const items: AnswerItem[] = selection.heads !== undefined
-    ? selection.heads.map(unit => headOf(unit, cache))
-    : (selection.units ?? []).map(unit => viewOf(unit, cache, parts));
   const budget = args.budget ?? DESIGN_DEFAULT_BUDGET_TOKENS;
-  const { kept, omitted, used } = fit(items, budget);
-  const key = selection.heads !== undefined ? 'heads' : 'units';
+  const empty = selection.units.length === 0;
   const missing = selection.missing !== undefined && selection.missing.length > 0 ? { missing: [...selection.missing] } : {};
-  const digest = `sha256:${contentDigest({ read, [key]: kept, omitted, ...missing })}`;
-  if (args.ifDigest === digest) return { success: true, data: { read, digest, unchanged: true } };
-  const empty = items.length === 0;
+  let body: Record<string, unknown>;
+  let used: number;
+  let omitted: { reference: string; tokens: number }[];
+  if (selection.as === 'export') {
+    const fitted = fit(selection.units.map(unit => blockOf(unit, cache)), budget);
+    ({ used, omitted } = fitted);
+    const markdown = [selection.title ?? '', ...fitted.kept.map(block => block.markdown)].join('\n\n') + '\n';
+    body = { export: selection.exportKind, markdown, exported: fitted.kept.map(({ reference, digest }) => ({ reference, digest })) };
+  } else if (selection.as === 'versions') {
+    const ledger = new LedgerRowCache(eventStore);
+    const versions: DesignUnitVersion[] = [];
+    for (const unit of selection.units) versions.push(await versionOf(unit, cache, ledger, parts));
+    const fitted = fit(versions, budget);
+    ({ used, omitted } = fitted);
+    body = { versions: fitted.kept };
+  } else {
+    const items: (DesignUnitView | DesignUnitHead)[] = selection.as === 'heads'
+      ? selection.units.map(unit => headOf(unit, cache))
+      : selection.units.map(unit => viewOf(unit, cache, parts));
+    const fitted = fit(items, budget);
+    ({ used, omitted } = fitted);
+    body = { [selection.as]: fitted.kept };
+  }
+  const digest = `sha256:${contentDigest({ read: named, ...body, omitted, ...missing })}`;
+  if (args.ifDigest === digest) return { success: true, data: { read: named, digest, unchanged: true } };
   return { success: true, data: {
-    read, digest, empty, ...(empty ? { message: selection.emptyMessage } : {}),
-    [key]: kept, omitted, ...missing, budget: { tokens: budget, used },
+    read: named, digest, empty, ...(empty ? { message: selection.emptyMessage } : {}),
+    ...body, omitted, ...missing, budget: { tokens: budget, used },
   } };
 }
