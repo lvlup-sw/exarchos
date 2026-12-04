@@ -1,6 +1,6 @@
 /**
  * The typed decisions of a plan: the reader keeps each entry, and the plan check names each entry that it refuses.
- * @oracle-sources: ../../../../src/workflow/design-record/schema.ts, ../../../../src/workflow/design-record/validate.ts, authored plans and literal expected findings in this file
+ * @oracle-sources: ../../../../src/workflow/design-record/validate.ts, authored plans and literal expected findings in this file
  */
 import { describe, expect, it } from 'vitest';
 import { readDesignRecord } from '../../../../src/workflow/design-record/read.js';
