@@ -33,11 +33,14 @@ import type {
   DesignUnitRowSet,
   DesignUnitStateRow,
 } from '../../../storage/sqlite/design-unit-rows.js';
-import { isTerminalState, nextUnitState, type UnitFacts } from './lifecycle.js';
+import { admitsUnitState, isTerminalState, nextUnitState, type UnitFacts } from './lifecycle.js';
 import { designVersionNumber } from './units.js';
 
 /** The ledger row of a settlement. Its bundle holds the claims and the verification of the batch. */
 export const SETTLED_TYPE = 'execution.settled';
+
+/** The state of a unit whose tasks are all settled. A requirement gets a result when the lifecycle table admits it. */
+const SETTLED_STATE = 'settled';
 
 /** The row of a decision round that decides one deviation. */
 const DEVIATION_DECIDED_TYPE = 'deviation.decided';
@@ -207,10 +210,13 @@ function choicesOf(claim: SettledClaim | undefined, decisionRef: (id: string) =>
  * The facts of one unit at a settlement row, by the fact names of the lifecycle table.
  * `tasks` are the tasks of the unit. `reached` holds the tasks that the batch accepts or leaves unresolved.
  * `stateOf` gives the state of a task in this stream after the row.
+ * `choosers` holds the accepted tasks that state a choice for a decision. Each also counts as a reached task of that decision.
  */
-function settledFacts(tasks: readonly string[], reached: ReadonlySet<string>, stateOf: (task: string) => string | undefined): SettledFacts {
+function settledFacts(
+  tasks: readonly string[], reached: ReadonlySet<string>, stateOf: (task: string) => string | undefined, choosers: ReadonlySet<string> = new Set(),
+): SettledFacts {
   return {
-    'batch.reachedTasks': tasks.filter(task => reached.has(task)).length,
+    'batch.reachedTasks': new Set([...tasks.filter(task => reached.has(task)), ...choosers]).size,
     'tasks.count': tasks.length,
     'tasks.unresolved': tasks.filter(task => stateOf(task) === 'unresolved').length,
     'tasks.notSettled': tasks.filter(task => stateOf(task) !== 'settled').length,
@@ -224,11 +230,6 @@ type SettledFacts = {
   readonly 'tasks.unresolved': number;
   readonly 'tasks.notSettled': number;
 };
-
-/** True when the batch reaches a task of the unit and each task of the unit is settled after the row. */
-function allTasksSettled(facts: SettledFacts): boolean {
-  return facts['batch.reachedTasks'] > 0 && facts['tasks.count'] > 0 && facts['tasks.notSettled'] === 0;
-}
 
 /** The new state rows, result rows and related rows of one fold step, and the state of each unit. */
 class FoldStep {
@@ -318,7 +319,7 @@ function foldRelatedRows(step: FoldStep, version: VersionUnits, related: readonl
  * A batch of a design version with no units leaves the rows as they are.
  * A batch that verifies nothing reaches no task and writes no state row. Only its decision rows and its revision row add related rows.
  *
- * A task gets a result when the batch holds its claim or its verification. A requirement gets a result when its tasks are all settled.
+ * A task gets a result when the batch holds its claim or its verification. A requirement gets a result when the table admits `settled` for its facts.
  * A decision gets a result when the batch accepts a task that it reaches, or when an accepted claim names it.
  * The level is `chosen` for a delegated decision with a choice, and `settled-under` for each other decision.
  *
@@ -342,6 +343,7 @@ export function foldSettledUnits(
   const accepted = new Set<string>();
   const evidenceByTask = new Map<string, readonly DesignEvidenceV1[]>();
   const named = new Map<string, DesignChoiceV1[]>();
+  const choosers = new Map<string, Set<string>>();
   for (const [reference, taskId] of version.tasks) {
     const settled = batch.accepted.has(taskId);
     if (!settled && !batch.unresolved.has(taskId)) continue;
@@ -355,7 +357,9 @@ export function foldSettledUnits(
     const choices = choicesOf(claim, id => decisionRefs.get(id));
     evidenceByTask.set(reference, evidence);
     for (const choice of settled ? choices : []) {
-      if ('decision' in choice) named.set(choice.decision, [...(named.get(choice.decision) ?? []), choice]);
+      if (!('decision' in choice)) continue;
+      named.set(choice.decision, [...(named.get(choice.decision) ?? []), choice]);
+      choosers.set(choice.decision, new Set([...(choosers.get(choice.decision) ?? []), reference]));
     }
     step.addResult({ kind: 'task', reference, batchId: batch.batchId, status: claim?.status ?? 'completed', evidence,
       verification: verification === undefined ? [] : [...verification], ...tip, choices });
@@ -368,7 +372,7 @@ export function foldSettledUnits(
     const tasks = implementers.get(requirement) ?? [];
     const facts = settledFacts(tasks, reached, task => step.ownStateOf(task));
     step.advance(requirement, facts);
-    if (allTasksSettled(facts)) {
+    if (admitsUnitState(SETTLED_STATE, trigger.type, facts)) {
       step.addResult({ kind: 'requirement', reference: requirement, batchId: batch.batchId,
         evidence: distinct(tasks.flatMap(task => evidenceByTask.get(task) ?? [])), ...tip });
     }
@@ -377,7 +381,7 @@ export function foldSettledUnits(
     const targets = current.links.filter(link => link.kind === 'appliesTo' && link.from === decision.reference).map(link => link.to);
     const tasks = [...new Set(targets.flatMap(target => (version.tasks.has(target) ? [target] : implementers.get(target) ?? [])))];
     const choices = distinct(named.get(decision.reference) ?? []);
-    step.advance(decision.reference, settledFacts(tasks, reached, task => step.ownStateOf(task)));
+    step.advance(decision.reference, settledFacts(tasks, reached, task => step.ownStateOf(task), choosers.get(decision.reference)));
     if (!tasks.some(task => accepted.has(task)) && choices.length === 0) continue;
     step.addResult(decision.delegated && choices.length > 0
       ? { kind: 'decision', reference: decision.reference, batchId: batch.batchId, level: 'chosen', choices }

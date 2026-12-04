@@ -346,6 +346,31 @@ describe('settlement fold', () => {
   });
 
   /**
+   * The decision `store-choice` is approved, and the rows already hold the states of its tasks `parse` and `emit`.
+   * The batch reaches neither task. It accepts `index`, whose claim states a choice for `store-choice`, so that task counts as reached.
+   * The decision takes the state of its tasks: settled when both are settled, unresolved when one is unresolved.
+   */
+  it('AcceptedChoiceNamesADecisionWhoseTasksTheBatchDoesNotReach_DecisionTakesTheStateOfItsTasks', () => {
+    const data = record('op-34');
+    const document = bundle('batch-34', ['index'], [
+      claim('index', [], [{ delegatedDecision: 'implementation-approach', statement: 'One file.', decision: 'store-choice' }]),
+    ]);
+    for (const [emit, expected] of [['settled', 'settled'], ['unresolved', 'unresolved']] as const) {
+      const base = prepared();
+      const taskRows = [['f#parse@1', 'settled'], ['f#emit@1', emit]].map(([reference, state]) => ({
+        reference, state, sequence: 3, eventType: 'execution.settled', timestamp: 't3' }));
+      const rows = foldSettledUnits({ ...base, states: [...base.states, ...taskRows] }, settledBatchOf(data, document), settledRow(34, data), [], new Map());
+      expect(addedStates(rows).slice(taskRows.length).map(([reference, state]) => [reference, state])).toEqual([
+        ['f#index@1', 'settled'], ['f#name@1', 'settled'], ['f#store-choice@1', expected], ['f#index-choice@1', 'settled'],
+      ]);
+      expect(resultsOf(rows).find(result => result.reference === 'f#store-choice@1')).toEqual({
+        kind: 'decision', reference: 'f#store-choice@1', batchId: 'batch-34', level: 'settled-under',
+        choices: [{ decision: 'f#store-choice@1', statement: 'One file.' }],
+      });
+    }
+  });
+
+  /**
    * A task that is superseded in its own stream, or terminal in another stream, has no settle transition in the table.
    * The batch accepts it, so it gets its result and no state row, and its requirement stays approved.
    */
