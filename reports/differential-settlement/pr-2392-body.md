@@ -15,7 +15,7 @@ This pull request builds the approved design "Design units in Remit". Remit asks
 
 **Sources**
 
-- The design, the slice plan and each report of the experiments: lvlup-sw/docs#30 (`exarchos/reports/differential-settlement/ask-design.md` is the design of record).
+- The design, the slice plan and each report of the experiments: lvlup-sw/docs#30, which is merged (`exarchos/reports/differential-settlement/ask-design.md` is the design of record).
 - The contract of the unit and its lifecycle table: Contracts 0.19.0, merged in lvlup-sw/strategos#324. It was first proposed in lvlup-sw/strategos#321.
 - The proposal of the algorithm: the Charter document "Differential settlement" (`art_9GVD7M923W9MN6FXSTYD28VRW0`, revision 17, 2026-12-03).
 - The open spike on a noisy working context: #2389.
@@ -78,7 +78,7 @@ Only a prepare row and a settlement row change the state of a unit. The lifecycl
 
 **Not in this pull request**
 
-- A run of a check on the base commit, and the level `verified`. The maintainer has not decided this part.
+- The level `verified`. Settle will not run a check on the base commit. The worker will supply that outcome as evidence, and a later slice builds it.
 - Two new terms of the built-in authority for the revision rule. They put a receipt over its budget of 8000 tokens, and the present authority holds the rule.
 - Capture of a decision during execution, and reads by a worker. The spike #2389 gates them.
 
@@ -113,13 +113,11 @@ The diff is 102 files, +10807 and -189. `src/` has 40 files with +4141, and `tes
 
 Before the merge:
 
-1. Publish Strategos Contracts 0.19.0 from the main branch of Strategos.
+1. Publish Strategos Contracts 0.19.0 from the main branch of Strategos. The publisher runs only after the repository cutover, with `BIFROST_UNIFIED_PUBLISH_ENABLED` set to true.
 2. Change the pin of `@lvlup-sw/strategos-contracts` in `package.json` and the lockfile.
 3. Mark this pull request ready.
 4. Post `/bk`.
 
 After the merge:
 
-1. Merge lvlup-sw/docs#30.
-2. Install the new binary, so that the skills call the action `design`.
-3. Decide if settle runs a check on the base commit.
+1. Install the new binary, so that the skills call the action `design`.
