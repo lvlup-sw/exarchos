@@ -243,7 +243,14 @@ same day for one. Slice H moved below slice F, with no change of the final tree.
 - The release of the Strategos package after B.
 - The contract authority lock in D, E and G.
 - The dated change of the rule of 2026-11-05 in F.
-- The decision on DR-11 before slice I starts.
+- The decision on DR-11 before slice I starts. On 2026-12-05 the maintainer authorized the open steps in one
+  message. The recommendation stands until the maintainer says otherwise: the worker supplies the outcome on
+  the base commit as evidence.
+- The code that agents wrote through the shell before the worktree rule was in the scripts is kept, on the
+  same authorization. It passed each review and the full verification.
+- The release of the contract waits for the cutover of the Strategos repository. The publisher runs only in
+  `lvlup-sw/bifrost`, with the variable `BIFROST_UNIFIED_PUBLISH_ENABLED` set to true. On 2026-12-05 the
+  variable was false and the repository was still `lvlup-sw/strategos`.
 - The place of the design of record. It is `reports/differential-settlement/ask-design.md` on the branch of
   pull request #2340 today. The move to the docs repository is the maintainer's step.
 - The merge of each pull request. The maintainer allowed the pushes and the pull requests of this stack.

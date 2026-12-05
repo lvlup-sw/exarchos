@@ -361,6 +361,12 @@ which ignores the expected value can read `verified`, and that the guard for it 
 changed value, which is a mutation check. The maintainer decides if settle runs the check on the base
 commit, or if the worker supplies that outcome as evidence. The text below is the first form.
 
+**Decided on 2026-12-05, and not built.** The maintainer authorized the open steps of this work in one
+message, with no separate answer to this question. The recommendation of the author is the decision until
+the maintainer says otherwise: settle does not run a check on the base commit, and the worker supplies the
+outcome on the base commit as evidence. Slice I rewrites the acceptance criteria below in that form before it
+builds.
+
 The capsule pins the base commit and the integration tip. Settle runs each check on the two.
 
 | Whose decision | On the base commit | On the final tree | Result |
