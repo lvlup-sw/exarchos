@@ -16,7 +16,7 @@ This pull request builds the approved design "Design units in Remit". Remit asks
 **Sources**
 
 - The design, the slice plan and each report of the experiments: lvlup-sw/docs#30 (`exarchos/reports/differential-settlement/ask-design.md` is the design of record).
-- The contract of the unit and its lifecycle table: lvlup-sw/strategos#321, Contracts 0.19.0.
+- The contract of the unit and its lifecycle table: Contracts 0.19.0, merged in lvlup-sw/strategos#324. It was first proposed in lvlup-sw/strategos#321.
 - The proposal of the algorithm: the Charter document "Differential settlement" (`art_9GVD7M923W9MN6FXSTYD28VRW0`, revision 17, 2026-12-03).
 - The open spike on a noisy working context: #2389.
 
@@ -104,7 +104,8 @@ The diff is 102 files, +10807 and -189. `src/` has 40 files with +4141, and `tes
 - A differential run drove the folds before and after the guard change with 12000 random sequences. The stored rows had 0 differences, apart from the one case that the design names.
 - The read benchmark measured a median answer of 2.6% of the design record.
 - One independent review approved each slice. Three independent reviews read the guard change, and the last one approved.
-- The checks ran with a local build of the contract at 82e43efc. The pin in `package.json` is 0.18.0.
+- The contract is not published yet, and the pin in `package.json` is 0.18.0. The checks ran with a local build of the contract.
+- After the contract merged, the head passed the same checks again with a package built from the merge commit 35f0f27d of Strategos: 8922 tests passed, 0 failed.
 - No Buildkite run was made.
 - Limits of the evidence: the author in each benchmark run is a script, and no person validated a handoff, an answer or a grade.
 
@@ -112,7 +113,7 @@ The diff is 102 files, +10807 and -189. `src/` has 40 files with +4141, and `tes
 
 Before the merge:
 
-1. Release Strategos Contracts 0.19.0 from lvlup-sw/strategos#321.
+1. Publish Strategos Contracts 0.19.0 from the main branch of Strategos.
 2. Change the pin of `@lvlup-sw/strategos-contracts` in `package.json` and the lockfile.
 3. Mark this pull request ready.
 4. Post `/bk`.
